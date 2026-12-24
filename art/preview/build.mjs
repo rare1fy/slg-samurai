@@ -51,6 +51,10 @@ const snippets=frames.map(screen)
 const toolbar='<header><strong>赤松奉行所</strong><nav><button data-id="all">三屏</button>'+frames.slice(0,3).map(f=>'<button data-id="'+f.id+'">'+f.title+'</button>').join('')+'</nav><nav><button data-id="fte">新手对照</button><button id="overlay">叠加 LA 布局</button></nav></header>'
 out('preview.html','<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>赤松奉行所 · 幕府监狱 UX 预览</title><style>@font-face{font-family:Round;src:url(data:font/woff2;base64,'+b64('hud.woff2')+');font-weight:200 900}'+style+'</style><body>'+sprites+toolbar+'<main>'+snippets.join('')+'</main><footer></footer><script>'+inspect+'</script><!--'+fs.readFileSync('OFL.txt','utf8').replaceAll('--','—')+'--></body></html>')
 fs.copyFileSync('preview.html','../../index.html')
+if(manifest.guideRows && fs.existsSync('report.local.mjs')){
+ await import('./report.local.mjs')
+ out('preview.html',fs.readFileSync('preview.html','utf8').replace('</header>','<a style="color:#f1d5ae" href="audit.html">X21 配置核对</a></header>'))
+}
 if(process.argv.includes('--preview-only'))process.exit(0)
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-timer-throttling']})
 try{
@@ -80,5 +84,13 @@ try{
  await page.locator('#overlay').click()
  await page.locator('[data-id=fte]').click()
  assert(await page.locator('#opening').isVisible()&&await page.locator('#lumber').isVisible())
+ if(manifest.guideRows && fs.existsSync('report.local.mjs')){
+   await page.locator('header a').click()
+   assert.equal(await page.locator('#tasks tr').count(),manifest.meta.guideTasks)
+   await page.locator('#hide').check()
+   assert.equal(await page.locator('#tasks tr:visible').count(),manifest.guideRows.filter(r=>r.HideOutcity).length)
+   await page.locator('#search').fill('14246005')
+   assert.equal(await page.locator('#tasks tr:visible').count(),1)
+ }
  console.log('Verified 5 frames, 3 navigation targets, 2 FTE states, LA overlay')
 }finally{await browser.close()}

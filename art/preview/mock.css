@@ -1,11 +1,11 @@
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#162c44;color:#fff2d5;font:14px 'Microsoft YaHei',sans-serif}
+html,body{margin:0;height:100%;background:#22232b;color:#fff2d5;font:14px 'Microsoft YaHei',sans-serif}
 body{display:flex;flex-direction:column}
 header,nav,footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
 header{gap:14px;padding:12px}
 strong{font-size:18px;letter-spacing:2px}
-button{background:#25435e;border:1px solid #587488;border-radius:6px;font:inherit;color:#e5f5ff;padding:7px 12px;cursor:pointer}
-button.active,button:hover{color:#fff;background:#3481cb;border-color:#91d6fa}
+button{background:#343747;border:1px solid #6f685d;border-radius:6px;font:inherit;color:#fff4dc;padding:7px 12px;cursor:pointer}
+button.active,button:hover{color:#fff;background:#ae442e;border-color:#ebbc78}
 footer{padding:10px 12px 14px;font-size:13px;line-height:1.65;color:#d5c8b4;text-align:center}
 main{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;gap:8px;container-type:size;--n:3}
 figure{margin:0;position:relative;width:min(calc(100cqh * 824 / 1464),calc((100cqw - (var(--n) - 1) * 8px) / var(--n)));aspect-ratio:824/1464;container-type:inline-size;overflow:hidden}
@@ -31,3 +31,9 @@ body:not(.export) svg [data-page]:hover{filter:brightness(1.16)}
  strong{display:none}
  footer{font-size:12px;padding:6px}
 }
+
+svg .brush{font-family:"STXingkai","STKaiti","KaiTi","Round",serif;font-weight:normal;stroke:currentColor;stroke-width:.55px}
+svg .print{font-family:"KaiTi","STKaiti","Round",serif;font-weight:bold}
+svg .shadow{filter:drop-shadow(0 2px 2px #47271543)}
+svg .floating{stroke:#3c2a21aa;stroke-width:3.5px;filter:drop-shadow(0 2px 1px #3520178a)}
+svg .number{font-weight:700}

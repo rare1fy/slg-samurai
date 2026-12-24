@@ -4,9 +4,20 @@
 
 ![三屏效果图](art/preview/three-scenes.png)
 
+## 版本
+
+| 标签 | 评审内容 |
+| --- | --- |
+| v0.4.0 | 幕府配色、朱印横卷、家纹与暖帘，沿用三屏分区 |
+| v0.3.0 | 立体图标与简化后的蓝色界面试稿 |
+| v0.2.0 | 主城、地图、监狱三屏对照和新手显隐样例 |
+| v0.1.0 | 初版人物、建筑与场景风格 |
+
+[新手阶段](art/preview/fte.png) · [主城](art/preview/city.png) · [大地图](art/preview/world.png) · [监狱](art/preview/prison.png)
+
 ## 查看
 
-安装 Node.js 后运行 `npm ci` 和 `npm run dev`。也可以执行 `npm run preview:art` 生成离线单文件 `index.html`。点右下角切换主城和世界，点斗笠打开监狱。工具栏可查看新手对照或叠加参考布局。
+安装 Node.js 后运行 `npm ci` 和 `npm run dev`。也可以执行 `npm run preview:art` 生成离线单文件 `index.html`。点右下角切换主城和世界，点斗笠打开监狱。工具栏可查看新手对照或叠加参考布局。其他图标仅演示位置。行楷、楷体使用系统字体，缺少时回退到内嵌圆体。
 
 ## 校验
 
