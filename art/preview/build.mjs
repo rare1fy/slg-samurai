@@ -23,7 +23,7 @@ assert(!frames[3].parts['主城']&&!frames[3].parts['英雄'])
 assert(frames[4].parts['主城']&&!frames[4].parts['英雄'])
 out('positions.json',JSON.stringify({referenceSize:[W,H],centerPoints:Object.fromEntries(frames.map(x=>[x.id,x.parts])),...manifest},null,2))
 const glyphs=Array.from(new Set(frames.map(f=>f.body).join('').match(/[\u3400-\u9fff]/g))).join('')
-const font='../../../fonts/body_src/NotoSerifSC.ttf'
+const font='../../../fonts/rounded/ResourceHanRoundedCN-Heavy.ttf'
 if(!fs.existsSync('hud.woff2')||process.argv.includes('--font')){
  execFileSync('python',['-m','fontTools.subset',font,'--text='+glyphs,'--flavor=woff2','--output-file=hud.woff2','--name-IDs=0,1,2,3,4,5,6,13,14'])
 }
@@ -46,14 +46,16 @@ function screen(f){
  const vector=(head+f.body+'</svg>').replace(/id="([^"]+)"/g,'id="'+f.id+'-$1"').replaceAll('url(#','url(#'+f.id+'-')
  return '<figure id="'+f.id+'" aria-label="'+f.title+'"><img alt="" src="data:image/png;base64,'+b64('plates/'+f.src+'.png')+'">'+vector+originalHud(f.id==='world')+'</figure>'
 }
+const sprites='<svg width="0" height="0" style="position:absolute"><defs><image id="sprites" width="1254" height="1254" href="data:image/png;base64,'+b64('atlas.png')+'"/></defs></svg>'
 const snippets=frames.map(screen)
 const toolbar='<header><strong>赤松奉行所</strong><nav><button data-id="all">三屏</button>'+frames.slice(0,3).map(f=>'<button data-id="'+f.id+'">'+f.title+'</button>').join('')+'</nav><nav><button data-id="fte">新手对照</button><button id="overlay">叠加 LA 布局</button></nav></header>'
-out('preview.html','<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>赤松奉行所 · 幕府监狱 UX 预览</title><style>@font-face{font-family:Mincho;src:url(data:font/woff2;base64,'+b64('hud.woff2')+');font-weight:200 900}'+style+'</style><body>'+toolbar+'<main>'+snippets.join('')+'</main><footer></footer><script>'+inspect+'</script><!--'+fs.readFileSync('OFL.txt','utf8').replaceAll('--','—')+'--></body></html>')
+out('preview.html','<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>赤松奉行所 · 幕府监狱 UX 预览</title><style>@font-face{font-family:Round;src:url(data:font/woff2;base64,'+b64('hud.woff2')+');font-weight:200 900}'+style+'</style><body>'+sprites+toolbar+'<main>'+snippets.join('')+'</main><footer></footer><script>'+inspect+'</script><!--'+fs.readFileSync('OFL.txt','utf8').replaceAll('--','—')+'--></body></html>')
 fs.copyFileSync('preview.html','../../index.html')
 if(process.argv.includes('--preview-only'))process.exit(0)
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-timer-throttling']})
 try{
  const page=await browser.newPage({viewport:{width:W,height:H},deviceScaleFactor:1})
+ page.setDefaultTimeout(6000)
  page.on('pageerror',e=>{throw e})
  await page.goto(pathToFileURL(process.cwd()+'/preview.html').href)
  await page.evaluate(async()=>{await Promise.all([...document.images].map(a=>a.decode()));await document.fonts.ready})

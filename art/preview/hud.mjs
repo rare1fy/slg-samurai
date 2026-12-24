@@ -1,103 +1,90 @@
-import {g,path,pen,rect,circle,icon,defs} from './icons.mjs'
+import {g,path,rect,circle,icon,defs} from './icons.mjs'
 import {scLabel as labels,stages,vw as W,vh as H} from './layout.mjs'
-const dark='#211620',ivory='#fff5d5',gold='#ffdb7a',black='url(#ink)',red='url(#active)',jade='url(#jade)',brass='url(#copper)',paper='url(#paper)'
-const txt=(x,y,str,sz=28,c=ivory,stroke=dark,sw=0,anchor='middle',font='title')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" dominant-baseline="central" fill="'+c+'" class="'+font+'" font-size="'+sz+'" stroke="'+stroke+'" stroke-width="'+sw+'" paint-order="stroke fill">'+str+'</text>'
-const num=(x,y,str,sz=28,c=ivory,sw=0,a='middle')=>txt(x,y,str,sz,c,dark,sw,a,'number')
+const white='#fff',navy='#213e62',jade='url(#jade)',glass='#22374ab5'
+const txt=(x,y,str,sz=27,c=white,anchor='middle',font='title')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" dominant-baseline="central" fill="'+c+'" class="'+font+'" font-size="'+sz+'">'+str+'</text>'
+const num=(x,y,str,sz=27,c=white,a='middle')=>txt(x,y,str,sz,c,a,'number')
 const at=(x,y,v)=>g('transform="translate('+x+' '+y+')"',v)
-const shadow=(v)=>g('class="shadow"',v)
-const plate=(x,y,w,h,fill=black,border=brass,k=8,s=2.5)=>{
- let d='M'+k+' 0 H'+(w-k)+' l'+k+' '+k+' V'+(h-k)+' l-'+k+' '+k+' H'+k+' L0 '+(h-k)+' V'+k+'Z'
- return at(x,y,path(d,fill,dark,s+4)+path(d,fill,border,s))
-}
-const waves='<pattern id="wave" width="44" height="22" patternUnits="userSpaceOnUse">'+[[-22,21],[22,21],[66,21],[0,32],[44,32],[0,10],[44,10]].map(([x,y])=>at(x,y,[21,16,11,6].map(r=>pen('M-'+r+' 0a'+r+' '+r+' 0 0 1 '+(r*2)+' 0','#ffdc93',1.9)).join(''))).join('')+'</pattern>'
-const print=(x,y,w,h,opacity=.12)=>g('opacity="'+opacity+'"',rect(x,y,w,h,'url(#wave)','none'))
-const badge=(x,y,n)=>n?at(x,y,circle(0,0,n===true?11:17,'url(#red)','#6b2016',3)+circle(0,0,n===true?10:16,'none','#ffdc88',2)+(n===true?circle(-3,-4,3,'#fff5d5','none'):num(0,0,n,22,'#fff6db',1))):''
-const silk=(x,y,L=19)=>at(x,y,path('M-3 0H3L4 10H-4Z',gold,dark,2)+path('M-5 11Q-10 17 -10 '+(L+12)+'Q0 '+(L+19)+' 10 '+(L+12)+'Q10 17 5 11Z',red,'#612522',2)+pen('M0 18V'+(L+10),'#fc9659',2)+circle(0,10,6,brass,dark,1.5))
-const mon=(x,y,s,a=.22)=>g('opacity="'+a+'"',icon('mon',x,y,s))
-const meter=(x,y,w,f,col=jade)=>rect(x,y,w,12,dark,'#ffda90',2,6)+rect(x+2,y+2,(w-4)*f,8,col,'none',0,5)
+const shadow=v=>g('class="shadow"',v)
+const label=(x,y,t,s=25)=>g('class="floating"',txt(x,y,t,s))
+const badge=(x,y,n)=>n?at(x,y,circle(0,0,n===true?10:16,'#ff433b','#fff5d8',2.5)+(n===true?'':num(0,0,n,21))):''
+const meter=(x,y,w,f)=>rect(x,y,w,13,navy,'#fff9',2,6)+rect(x+2,y+2,(w-4)*f,9,jade,'none',0,5)
 const parts={}
 const part=(name,x,y,body,link='')=>{
  parts[name]={x,y}
- return g('data-ui="'+name+'" '+(link?'data-page="'+link+'" role="link" tabindex="0"':''),at(x,y,body))
+ const corner=y>=1390
+ const hit=link?g('data-page="'+link+'" aria-label="'+name+'" role="link" tabindex="0"',rect(corner?-80:-43,corner?-61:-43,corner?160:86,corner?120:86,'transparent')):''
+ return g('data-ui="'+name+'"',at(x,y,body+hit))
 }
-// Coordinates on the 206 x 366 design column, rendered at four samples per art unit.
-// Each section uses the center of the corresponding control in the supplied triptych.
+// Portrait anchor points from the three-screen reference. Visibility is configured separately.
 function profile(kind,early){
- let out=part('头像与体力',67,69,shadow(
-  plate(-51,-51,102,102,red,brass,13,5)+print(-46,-46,92,92)+circle(0,0,41,'#77221e','#e4a952',3)+icon('portrait',0,1,95)
-  +rect(-51,46,102,29,'#2a2424','#f3cb81',2,7)+rect(-48,49,early?94:79,23,'#418954','none',0,4)
-  +icon('energy',-37,60,29)+num(6,60,early?'120':'96/120',20,ivory,3)
- )+badge(47,-42,!early))
- const compact=(key,x,y,w,ico,val,color=ivory)=>part(key,x,y,plate(-w/2,-22,w,44,black,'#ac804c',8,2)+icon(ico,23-w/2,0,49)+num(19,0,val,28,color,1.4))
+ const compact=(key,x,y,w,ico,val,shade='#2049748f')=>part(key,x,y,
+    rect(-w/2,-19,w,38,shade,'none',0,10)+icon(ico,19-w/2,0,47)+num(19,-1,val,26))
+ let out=''
  if(!early){
-  out+=compact('粮食',213,38,160,'food','2.08万')+compact('木材',382,38,155,'wood','7250')+compact('药材',541,38,145,'herb','9040')
-  out+=part('勾玉',725,55,shadow(plate(-87,-37,174,74,red,brass,13,4)+print(-80,-33,160,66)+icon('gem',-48,1,66)+num(25,0,'4907',32,'#fff3b1',4)+badge(78,-32,true)))
+  out+=rect(0,0,W,83,'url(#top)')+path('M0 83V0H524L163 83Z','#ffffff0b')+rect(0,81,W,2,'#dcf4ff6b')
+  out+=compact('粮食',207,41,152,'food','2.08万')+compact('木材',369,41,145,'wood','7250')+compact('药材',524,41,138,'herb','9040')
+  out+=part('钻石',717,42,rect(-92,-27,184,54,'url(#gold)','none',0,14)+icon('gem',-64,1,56)+num(3,0,'4907',28,'#74452b')+circle(67,0,17,'#fff5cd')+txt(67,-2,'+',26,'#b9662f'))
  }
- if(kind==='prison'||early)out+=compact('铜钱',235,early?43:98,196,'coin',early?'320':'6,660',gold)
- else out+=compact('战力',240,98,206,'sword','127,246',gold)
+ out+=part('头像与体力',66,64,shadow(
+  rect(-49,-49,98,98,'url(#pale)',white,4,20)+icon('portrait',0,-2,99)
+  +rect(-48,41,96,28,'#233952','#d6f5ff',2,11)+rect(-46,43,early?92:77,24,'#28a785','none',0,10)
+  +num(0,55,early?'120':'96/120',21)))
+ const money=kind==='prison'
+ out+=compact(money?'铜钱':'战力',225,early?44:115,184,money?'coin':'sword',money?(early?'320':'6,660'):'127,246',glass)
  return out
 }
-const ring=(ico,size=84,skin=black)=>shadow(circle(0,0,size/2,skin,dark,5)+circle(0,0,size/2-3,'none',brass,3)+circle(0,0,size/2-9,'none','#967446',1.5)+icon(ico,0,0,size*.8))
+const disc=(ico,size=71,skin='url(#blue)')=>shadow(circle(0,2,size/2,'#23446e9e')+circle(0,-1,size/2,skin,'#ffffffc7',2.3)+icon(ico,0,-3,size*.78))
 function upper(kind){
  const left=kind==='city'?
-   part('身份',57,225,ring('vip',79)+num(0,32,'VIP 3',24,gold,5)+badge(31,-29,true))+
-   part('建造队列',57,333,ring('build',79)+num(1,32,'1/2',25,ivory,5)+badge(31,-28,true))
-   :kind==='prison'?part('离线收益',57,225,ring('gift',76)+badge(32,-26,true)):''
- const drawer=part('收起的侧栏',0,732,shadow(path('M-3 -60L35 -40V40L-3 60Z',black,dark,5)+pen('M-2 -58L34 -39V39L-2 58',brass,3)+path('M8 -20L26 0L8 20Z',ivory,'none'))+badge(31,-45,true))
+  part('身份',56,222,shadow(icon('fan',0,-10,81))+label(0,25,'VIP 3',23))+
+  part('建造队列',56,330,disc('build',72,'url(#bubble)')+rect(-27,11,54,29,navy,'none',0,10)+num(0,25,'1/2',21))
+  :kind==='prison'?part('离线收益',56,222,disc('coin',70,'url(#bubble)')):''
+ const drawer=part('收起的侧栏',0,732,path('M0 -51H12Q33 -51 33 -30V30Q33 51 12 51H0Z','#2b5e8dcc')+path('M10 -12L21 0L10 12','none',white,5))
  return left+drawer+[
-   ['portrait','首礼',true],['gift','祭典',true],['quest','悬赏',false],['city','攻城',false],
- ].map(([ico,title,b],i)=>part(title,763,[160,288,409,527][i],
-  shadow(path('M-36 -38H36V26L0 46L-36 26Z',i===2?jade:red,dark,5)+pen('M-32 -37V24L0 41L32 24V-37',brass,3)
-   +rect(-46,-43,92,9,brass,dark,2.3,3)+icon(ico,0,-7,83)
-   +txt(0,39,title,29,'#fff3c4',dark,6))+badge(36,-34,b))).join('')
+  ['hero','首礼',false],['gift','祭典',true],['quest','悬赏',false],['city','攻城',false],
+ ].map(([ico,title,b],i)=>part(title,763,[165,289,409,529][i],
+  shadow(icon(ico,0,-9,81))+label(0,39,title)+badge(32,-35,b))).join('')
 }
 function lower(kind){
- const dock=(ico,key,y,number=0)=>part(key,761,y,shadow(
-    plate(-47,-38,94,77,black,brass,10,3)+print(-42,-30,84,62)
-    +icon(ico,0,-18,62)+txt(0,24,key,26,ivory,dark,5)
-   )+badge(39,-33,number))
- let out=dock('star','评星',939)+dock('alliance',labels.hud_nav_alliance,1044,true)
-  +dock('mail',labels.hud_sc_mail,1148,3)+dock('bag',labels.hud_sc_bag,1250,true)
-  +part('互助',652,1046,shadow(plate(-37,-38,74,76,paper,brass,9)+icon('help',0,0,69)))
- const left=(key,ico,y,n=0,link='')=>part(key,56,y,ring(ico,76)+badge(30,-27,n),link)
+ const dock=(ico,key,y,number=0)=>part(key,761,y,
+   rect(-43,-39,86,86,'#304d7680','none',0,21)+shadow(icon(ico,0,-16,65))+label(0,25,key,24)+badge(38,-33,number))
+ let out=dock('star','评星',939)+dock('alliance',labels.hud_nav_alliance,1044)
+    +dock('mail',labels.hud_sc_mail,1148,3)+dock('bag',labels.hud_sc_bag,1250)
+    +part('互助',656,1046,shadow(rect(-33,-33,66,66,'url(#gold)','#fff8',2,16)+icon('help',0,0,57)))
+ const left=(key,ico,y,n=0,link='')=>part(key,55,y,disc(ico,72)+badge(30,-27,n),link)
  if(kind==='prison'){
-   out+=left('派遣','march',1163)+part('接收',553,1149,ring('quest',68,jade))
-      +part('雇用',663,1149,ring('hero',68,jade)+badge(29,-25,true))
- }else out+=left(kind==='city'?'奉行所':'定位主城',kind==='city'?'clinic':'city',980,true,kind==='city'?'prison':'city')
-   +left(kind==='city'?'编队':'行军','horse',1076,kind==='world'?1:3)
+  out+=left('派遣','alliance',1163)+part('接收',547,1147,disc('quest',62,jade))
+    +part('雇用',665,1147,disc('portrait',62,jade))
+ }else out+=left(kind==='city'?'奉行所':'定位主城',kind==='city'?'clinic':'city',980,false,kind==='city'?'prison':'city')
+   +left(kind==='city'?'编队':'行军','horse',1076,kind==='world'?1:0)
    +left(kind==='city'?'建造':'搜索',kind==='city'?'build':'search',1170)
  return out
 }
-function quest(title,amount,claim=false){
- return part('主线引导',236,1271,shadow(
-   plate(-192,-37,380,77,paper,'#eeb366',8,3)
-   +rect(-199,-45,15,94,brass,'#3a2321',3,4)+rect(181,-45,15,94,brass,'#3a2321',3,4)
-   +pen('M-174 -29H172M-174 31H172','#9c622d',1.8)
-   +icon('quest',-174,1,105)
-   +txt(-117,0,title,29,'#3e2021','none',0,'start')
-   +num(139,0,amount,25,'#943127')
-   +(claim?circle(186,0,22,'#319365',ivory,3)+pen('M174 0L184 9L201 -11',ivory,6):'')
- )+badge(-140,-38,claim?1:false))
+function quest(title,amount){
+ return part('主线引导',232,1272,
+  rect(-166,-35,392,70,'url(#fade)','none',0,15)+at(-168,0,disc('quest',88))+
+  txt(-111,0,title,29,white,'start')+num(126,0,amount,28,'#ffdf74')+
+  path('M180 -9L189 0L180 9','none',white,5))
 }
-function corner(left,ico,name,link=''){
- return part(name,left?91:733,1400,shadow(
-  plate(-85,-58,170,127,black,brass,12,3)+print(-78,-50,156,102)
-  +path('M-59 -53H59L47 20L0 34L-47 20Z',left?red:jade,'#cf9c53',3)
-  +mon(0,-13,86,.24)+icon(ico,0,-22,108)+txt(0,36,name,31,ivory,dark,6)
- )+badge(64,-47,left&&true),link)
+function corner(left,ico,name,link='',standalone=false){
+ return part(name,left?91:733,1400,
+   (standalone?rect(-77,-56,154,113,'url(#bottom)','#fff7',2,21):'')+
+   shadow(icon(ico,0,-23,99))+txt(0,35,name,28),link)
 }
 function bottom(kind){
  const city=kind==='city'
- const chat=part('聊天',412,1400,rect(-236,-59,472,123,'#211b25e8','none')+pen('M-232 -58H232','#e4b46b',3)+print(-236,-55,472,117,.045)+
-   txt(-214,-24,'家臣',26,'#8cdbb8','none',0,'start')+txt(-142,-24,'青竹驿已送来木材',26,ivory,'none',0,'start')
-   +txt(-214,23,'军报',26,'#ffbf75','none',0,'start')+txt(-142,23,'白川关发现敌军',26,ivory,'none',0,'start')+badge(208,-47,2))
- return chat+corner(true,'hero',labels.hud_nav_hero)+corner(false,city?'world':'city',city?'世界':kind==='prison'?'主城':'领地',city?'world':'city')
-  +part('监狱经营',602,1279,ring('ronin',88,paper),kind==='prison'?'city':'prison')
+ const bar=rect(0,1336,W,H-1336,'url(#bottom)')+rect(0,1336,W,3,'#b4e6fe')+
+   path('M0 1339H420L0 1458Z','#ffffff0e')
+ const chat=part('聊天',412,1400,rect(-235,-49,470,101,'#1d446ca8','none',0,18)
+    +txt(-211,-22,'家臣',24,'#8af5c7','start')+txt(-139,-22,'青竹驿已送来木材',24,white,'start')
+    +txt(-211,20,'军报',24,'#ffdc8d','start')+txt(-139,20,'白川关发现敌军',24,white,'start'))
+ return bar+chat+corner(true,'hero',labels.hud_nav_hero)+corner(false,city?'world':'city',city?'世界':kind==='prison'?'主城':'领地',city?'world':'city')
+  +part('斗笠',602,1279,disc('ronin',84,'url(#bubble)'),kind==='prison'?'city':'prison')
 }
-function tag(x,y,text,lv=1,color=red){
- const w=text.length*24+63
- return at(x,y,shadow(plate(-w/2,-19,w,38,black,'#eec784',6,2)+
-   rect(-w/2+3,-17,36,34,color,'none',0,4)+num(-w/2+21,0,lv,24,ivory,1)+txt(18,-1,text,23,ivory,dark,2)))
+function tag(x,y,text,lv=1,color='#1f978b'){
+ const w=text.length*23+56
+ return at(x,y,rect(-w/2,-18,w,37,'#243747a8','none',0,11)
+  +rect(-w/2+2,-16,34,33,color,'none',0,9)+num(-w/2+19,0,lv,22)+txt(16,-1,text,22))
 }
 function scene(kind,step){
  const loc=(x,y,...a)=>tag(x*W/941,y*H/1672,...a)
@@ -108,21 +95,20 @@ function scene(kind,step){
     +meter(544,690,111,.68)
  }
  if(kind==='city')return loc(455,765,'天守阁',4)+loc(178,976,'奉行所',3)+loc(693,1045,'稻田',2)+loc(270,1330,'制材所',2)+loc(675,1371,'武家屋敷',1)
-    +meter(523,1071,86,.49)+at(569,1028,shadow(plate(-26,-26,52,52,paper,brass,7)+icon('build',0,0,44)))
- if(kind==='world')return loc(413,590,'白川关',6)+loc(169,784,'鹤见港',5,brass)+loc(799,835,'青竹驿',3,brass)
-    +loc(238,1258,'稻荷村',2,brass)+loc(602,1293,'赤松城',4,jade)
-    +at(459,570,shadow(plate(-73,-21,146,42,jade,ivory,7,2)+txt(-21,0,'行军',23)+num(37,0,'8s',24)))
+   +meter(523,1071,86,.49)+at(569,1028,disc('build',55,'url(#bubble)'))
+ if(kind==='world')return loc(413,590,'白川关',6,'#cc543e')+loc(169,784,'鹤见港',5,'#bf8130')+loc(799,835,'青竹驿',3,'#bf8130')
+    +loc(238,1258,'稻荷村',2,'#bf8130')+loc(602,1293,'赤松城',4)
+    +at(459,570,rect(-64,-20,128,40,'#187d87','none',0,13)+txt(-21,0,'行军',22)+num(33,0,'8s',23))
 }
 export function render(kind,step){
- const data=stages[step]
- const early=!!data
+ const data=stages[step],early=!!data
  for(const k of Object.keys(parts))delete parts[k]
  let body=scene(kind,step)+profile(kind,early)
  if(!early)body+=upper(kind)+lower(kind)+bottom(kind)
- if(early&&data.out)body+=corner(false,'city','主城','city')
+ if(early&&data.out)body+=corner(false,'city','主城','city',true)
  const task=early?(step===0?'押送囚犯入牢':'建造制材所'):
    kind==='city'?'修建武家屋敷':kind==='world'?'攻占白川关':'押送囚犯入牢'
  body+=quest(task,'0/1')
  return {body,parts:{...parts}}
 }
-export const head='<svg class="hud" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round"><defs>'+defs+waves+'</defs>'
+export const head='<svg class="hud" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round"><defs>'+defs+'</defs>'

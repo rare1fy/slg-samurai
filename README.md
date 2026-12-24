@@ -14,4 +14,4 @@
 
 ## 资源
 
-场景与图标仅供本项目使用。预览字库使用思源宋体 Noto Serif SC 子集，授权见 [SIL OFL 1.1](art/preview/OFL.txt)。
+场景与图标仅供本项目使用。预览字库使用资源圆体 Resource Han Rounded CN 子集，授权见 [SIL OFL 1.1](art/preview/OFL.txt)。
