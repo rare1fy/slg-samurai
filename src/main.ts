@@ -1,9 +1,13 @@
 import './game.css'
-import {start, demonstration,task, free, visible, finishPost, advance, order, assign, collect, tick, dispatch, train, targetPost, pickupAt} from './game'
+import './story.css'
+import {scenes} from './story'
+import {paint,nextLine} from './dialog'
+import {floor,walkRoute,slide} from './path'
+import {start, demonstration,task, free, visible, finishPost, advance, order, assign, collect, tick, dispatch, train, targetPost, pickupAt,beginBeat} from './game'
 import type {State} from './game'
 import {posts,keys,patrol,lots,sites,home,distance,story} from './design'
 import type {Point,Lot,Site,Post,Scene} from './design'
-import {View,rotate} from './view'
+import {View} from './view'
 import type {Fight} from './view'
 import {setup,hud,markers} from './hud.js'
 import {panel} from './panels'
@@ -23,7 +27,7 @@ let fight:Fight|null=null,charge=0,destination:Point|null=null,pausedPost=false,
 let lastHud='',lastMarks='',noticeUntil=0,lastStep=0,modalAt=0
 const held=new Set<string>()
 let touch:{x:number,y:number,act:string,id:number}|null=null,drag:Point|null=null
-const slot=()=>demo?'akamatsu-demo-v1':'akamatsu-story-v1'
+const slot=()=>demo?'akamatsu-demo-v2':'akamatsu-story-v2'
 function toast(message:string){
  if(!message)return
  banner.textContent=message;banner.hidden=false;noticeUntil=performance.now()+1750
@@ -40,9 +44,10 @@ function load(){
   if(raw){
    const data=JSON.parse(raw) as State
    if(data.step>=0&&data.step<=story.length&&data.scene in view.root&&data.stock&&data.levels&&data.pos?.length===2){
-    const seconds=clamp((Date.now()-data.saved)/1000,0,7200),before=data.stock.coin
+    const seconds=clamp((Date.now()-data.saved)/1000,0,7200),before=data.stock.coin,prev=data.step
     const msg=tick(data,seconds)
     if(!visible(data).town)data.scene='prison'
+    if(prev!==data.step&&scenes[data.step])beginBeat(data,String(data.step))
     if(msg)offline=msg
     else if(seconds>15&&before<data.stock.coin)offline='轮值入账 · 铜钱 +'+(data.stock.coin-before)
     return data
@@ -68,6 +73,7 @@ function scene(kind:Scene){
   toast('先完成当前奉行令');return
  }
  stopInput();close();s.scene=kind;pausedPost=false
+ if(kind==='city'&&s.step===16)cue('mill')
 }
 function refreshSlot(reset=false){
  stopInput();close();fight=null;pausedPost=false;folded=false
@@ -77,9 +83,28 @@ function refreshSlot(reset=false){
  save()
 }
 function objective(){return targetPost(s)}
+function cue(key:string){
+ if(!scenes[key]||s.seen.includes(key))return
+ stopInput();close();banner.hidden=true
+ beginBeat(s,key);paint(s,0)
+}
+function line(skip=false){
+ const done=nextLine(s,skip)
+ if(done==='0'){complete(advance(s));banner.hidden=true}
+ if(done==='mill')show('l-mill')
+ if(done==='38')show('竣工')
+ if(done==='workers')walk(posts.claim.gate)
+ save()
+}
+let storyDown=false
+byId('story').addEventListener('pointerdown',()=>{storyDown=true})
+byId('story').addEventListener('click',e=>{
+ if(!s.dialogue||!storyDown&&e.detail)return
+ storyDown=false;line(e.target===byId('pass'))
+})
 function walk(p:Point){
  close();pausedPost=false
- destination=[clamp(p[0],-4.42,4.22),clamp(p[1],-4.5,12.52)]
+ destination=floor(...p,s.step>=12)
 }
 function guide(){
  close()
@@ -87,15 +112,18 @@ function guide(){
  if(free(s)&&s.scene==='prison'){walk(posts[patrol[s.duty]].gate);return}
  if(s.march){scene('world');return}
  if(s.scene!==q.scene)scene(q.scene)
+ if(s.dialogue)return
  if(q.scene==='prison')walk(posts[objective()!].gate)
  else show((q.scene==='city'?'l-':'s-')+q.where)
 }
 function complete(msg:string){
  if(!msg)return
  toast(msg)
+ if(s.step===17&&s.progress&&s.leg===0)cue('first')
+ if(s.step===17&&s.leg===2)cue('workers')
  if(lastStep!==s.step){
   if(!visible(s).town&&s.scene!=='prison')scene('prison')
-  if(s.step===story.length)show('竣工')
+  cue(String(s.step))
   lastStep=s.step
  }
  save()
@@ -125,8 +153,7 @@ function act(id:string){
  if(id.startsWith('l-')&&s.scene!=='city')scene('city')
  if(id.startsWith('s-')&&s.scene!=='world')scene('world')
  let msg=''
- if(id==='已阅'&&task(s).action==='report')msg=advance(s)
- else if(id.startsWith('建造-'))msg=order(s,value as Lot)
+ if(id.startsWith('建造-'))msg=order(s,value as Lot)
  else if(id.startsWith('派遣-'))msg=assign(s,value as 'farm'|'mill')
  else if(id.startsWith('collect-'))msg=collect(s,value as 'farm'|'mill')
  else if(id==='换阵'){s.formation=(s.formation+1)%3;show(previous)}
@@ -169,26 +196,25 @@ function updatePlayer(dt:number){
  const dx=+(held.has('d')||held.has('arrowright'))-+(held.has('a')||held.has('arrowleft'))
  const dz=+(held.has('s')||held.has('arrowdown'))-+(held.has('w')||held.has('arrowup'))
  const input:Point=drag||[dx,dz],pos=s.pos
- let [x,z]=rotate(input,-.276)
+ let [x,z]=input
  if(x||z)destination=null
- if(destination){x=destination[0]-pos[0];z=destination[1]-pos[1]}
- const len=Math.hypot(x,z)
- if(len>.001){
-  const step=Math.min(dt*7.65,destination?len:Infinity)/len
-  pos[1]=clamp(pos[1]+z*step,-4.5,12.52)
-  const left=pos[1]<-2?-2.71:pos[1]>5?-2.39:-4.36
-  const right=pos[1]<-2?2.86:pos[1]>6?2.46:4.07
-  pos[0]=clamp(pos[0]+x*step,left,right)
+ const step=dt*10.7
+ if(destination){
+  const node=walkRoute(pos,destination)[1],d=distance(pos,node)
+  if(d<=step+.01){pos[0]=node[0];pos[1]=node[1]}
+  else {pos[0]+=(node[0]-pos[0])*step/d;pos[1]+=(node[1]-pos[1])*step/d}
+  if(distance(pos,destination)<.04)destination=null
+ }else if(x||z){
+  const k=step/Math.hypot(x,z)
+  slide(pos,x*k,z*k,s.step>=12)
  }
- if(destination&&distance(pos,destination)<.11)destination=null
  const p=objective()
- if(!p||distance(pos,posts[p].gate)>1.01){charge=0;pausedPost=false;return}
- if(pausedPost||destination&&distance(destination,posts[p].gate)>1.01)return
+ if(!p||distance(pos,posts[p].gate)>.825){charge=0;pausedPost=false;return}
+ if(pausedPost||destination)return
  const duration=pickupAt(s) ? .45 : s.step===17 ? .79 : 1.13
  charge+=dt/duration
  if(charge<1)return
  charge=0;destination=null;pausedPost=true
- if(task(s).action==='report'){show('禀报');pausedPost=false;return}
  const message=finishPost(s,p)
  pausedPost=p===objective()
  if(s.escorting&&!held.size&&!drag)walk(posts[objective()!].gate)
@@ -200,7 +226,7 @@ function pointer(e:PointerEvent):Point{
 }
 function action(e:Event){return (e.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act||''}
 play.addEventListener('pointerdown',e=>{
- if(page||!e.isPrimary||e.button!==0)return
+ if(s.dialogue||page||!e.isPrimary||e.button!==0)return
  e.preventDefault()
  const [x,y]=pointer(e);touch={x,y,id:e.pointerId,act:action(e)}
  play.setPointerCapture(e.pointerId)
@@ -235,6 +261,7 @@ sheet.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase()
+ if(s.dialogue){e.preventDefault();if(!e.repeat&&[' ','enter','escape'].includes(key))line(key==='escape');return}
  if(key==='escape'){close();return}
  if(page)return
  if(key===' '||key==='enter'){e.preventDefault();if(!e.repeat)act(action(e)||'令');return}
@@ -266,12 +293,13 @@ function frame(now:number){
  const elapsed=Math.max(0,(now-clock)/1000),dt=Math.min(.16,elapsed)
  clock=now
  if(document.hidden){requestAnimationFrame(frame);return}
- const result=tick(s,Math.min(elapsed,10))
+ const result=s.dialogue?'':tick(s,Math.min(elapsed,10))
+ if(s.dialogue)s.clock+=dt
  if(result){
   if(page==='编队'||page.startsWith('l-')||page.startsWith('s-'))close()
   complete(result)
  }
- if(!page&&s.scene==='prison')updatePlayer(dt)
+ if(!s.dialogue&&!page&&s.scene==='prison')updatePlayer(dt)
  if(fight){
   fight.time+=dt;fight.cool=Math.max(0,fight.cool-dt);fight.life-=dt*7
   if(fight.life<=0){fight=null;toast('山贼未退，重整旗鼓再战！')}
@@ -282,7 +310,9 @@ function frame(now:number){
   modalAt=s.clock
  }
  if(!page||s.scene!==view.kind||!lastHud)view.draw(s,dt,charge>0,fight)
- const fixed=hud(s,demo,folded),moving=markers(s,view,charge,fight)
+ paint(s,dt)
+ play.dataset.talk=s.dialogue;play.dataset.leg=String(s.leg)
+ const fixed=s.dialogue?'':hud(s,demo,folded),moving=s.dialogue?'':markers(s,view,charge,fight)
  if(lastHud!==fixed){scratch.innerHTML=fixed;sync(byId('hud'),scratch);lastHud=fixed}
  if(lastMarks!==moving){byId('markers').innerHTML=moving;lastMarks=moving}
  if(now>=noticeUntil)banner.hidden=true

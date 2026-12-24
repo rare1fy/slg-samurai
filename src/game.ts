@@ -6,7 +6,7 @@ export type Cost=Partial<Record<Stock,number>>
 export type Order={lot:Lot,left:number,time:number}
 export type March={site:Site,left:number,time:number,force:number}
 export type State={
- scene:Scene, step:number, progress:number, pos:Point, escorting:boolean, stock:Record<Stock,number>, energy:number,
+ version:2, leg:number, dialogue:string, line:number, seen:string[], scene:Scene, step:number, progress:number, pos:Point, escorting:boolean, stock:Record<Stock,number>, energy:number,
  levels:Record<Lot,number>, assigned:{mill:boolean,farm:boolean}, stockpile:{mill:number,farm:number},
  hero:number, cells:number, guards:number, released:number, artisans:number, idle:number, duty:number, rounds:number,
  order:Order|null, march:March|null, owned:Site[], formation:number, clock:number,
@@ -14,7 +14,7 @@ export type State={
 }
 export const names:Record<Stock,string>={coin:'铜钱',food:'稻米',wood:'木材',herb:'药草',jade:'勾玉'}
 export function start():State{
- return {scene:'prison',step:0,progress:0,pos:[-.95,2.4],escorting:false,stock:{coin:320,wood:0,food:0,herb:0,jade:0},
+ return {version:2,leg:0,dialogue:'0',line:0,seen:[],scene:'prison',step:0,progress:0,pos:[0,21.58],escorting:false,stock:{coin:320,wood:0,food:0,herb:0,jade:0},
  energy:120,levels:{castle:1,prison:1,mill:0,farm:0,house:0},assigned:{mill:false,farm:false},
  stockpile:{mill:0,farm:0},hero:1,cells:0,guards:0,released:0,artisans:0,idle:0,duty:0,rounds:0,
  order:null,march:null,owned:[],formation:0,clock:0,log:['赤松奉行所今日开衙'],gift:false,read:true,festival:0,saved:Date.now()}
@@ -40,13 +40,40 @@ export function task(s:State):Task{
  if(next)return {...t,scene:'world',title:'攻占'+sites[next].name,where:next,action:'march',detail:'整备家臣，攻下据点。'}
  return {...t,scene:'prison',title:jobs[s.duty],where:patrol[s.duty],action:'duty',detail:'亲自巡查，完成一轮可获得勾玉。'}
 }
-// Escort jobs have two stops. Persist the hand-off so reloading never duplicates a prisoner.
-const pickup:Partial<Record<number,Post>>={4:'intake',8:'intake',10:'cell',13:'cell',17:'shop'}
-export function pickupAt(s:State){return s.escorting?undefined:pickup[s.step]}
-export function targetPost(s:State):Post|null{
- if(free(s))return patrol[s.duty]
+// A main task can span multiple physical stops. Each stop is saved independently.
+export function itinerary(s:State):Post[]{
+ if(free(s))return [patrol[s.duty]]
+ switch(s.step){
+  case 4:return ['fetch','record','cell']
+  case 8:return ['fetch','record','cell2']
+  case 10:return ['cell','court']
+  case 12:case 14:return ['court','shop']
+  case 13:return ['cell2','court']
+  case 17:return s.progress===0?['bench','exit']:['bench','exit','claim']
+  case 29:return [s.progress?'court2':'court']
+ }
  const q=story[s.step]
- return q.scene==='prison'?pickupAt(s)??q.where as Post:null
+ return q.scene==='prison'?[q.where as Post]:[]
+}
+export function targetPost(s:State):Post|null{return itinerary(s)[s.leg]??null}
+export function pickupAt(s:State){
+ const route=itinerary(s)
+ return route.length>1&&s.leg===0?route[0]:undefined
+}
+export function orderText(s:State){
+ if(free(s))return jobs[s.duty]
+ const p=targetPost(s)
+ if(p==='fetch')return '从羁押室提人'
+ if(p==='record')return '改衣画押'
+ if(p==='bench')return '去候放席接人'
+ if(p==='claim')return '领两张工札'
+ if(pickupAt(s)==='court')return '接回受审者'
+ if(pickupAt(s))return s.step===10?'提审一号囚犯':'提审二号囚犯'
+ return task(s).title
+}
+export function beginBeat(s:State,key:string){
+ if(s.seen.includes(key)||s.dialogue)return
+ s.dialogue=key;s.line=0
 }
 export function note(s:State,msg:string){s.log.unshift(msg);s.log.length=Math.min(s.log.length,25);s.read=false;return msg}
 export const enough=(s:State,c:Cost)=>keys(c).every(k=>s.stock[k]>=c[k]!)
@@ -61,10 +88,10 @@ export function advance(s:State){
  const q=story[s.step]
  if(!q)return ''
  const i=s.step+1
- s.escorting=false
+ s.leg=0;s.escorting=false
  if([3,7,28,29,30,31,32].includes(i)){s.guards++;s.stock.coin-=30}
  if([4,8,23,24,25,26].includes(i))s.cells++
- if(i===18){s.released++;s.artisans++;s.stock.coin+=60}
+ if(i===18){s.released++;s.stock.coin+=60;if(s.progress===1)s.artisans+=2}
  if(i===35)s.artisans++
  if(i===22)s.stock.wood-=10
  if(i===13||i===15)s.stock.wood+=10
@@ -76,12 +103,17 @@ export function advance(s:State){
  return note(s,q.title+'  ✓  +20')
 }
 export function finishPost(s:State,p:Post){
- if(pickupAt(s)){
-  if(pickupAt(s)!==p)return ''
-  s.escorting=true
-  return '已接到囚犯 · '+task(s).title
+ if(p!==targetPost(s))return ''
+ if(!free(s)){
+  if(s.leg+1<itinerary(s).length){
+   s.leg++
+   s.escorting=p!=='exit'
+   if(p==='exit')return '放免状已签 · 领取工札'
+   if(p==='record')return '画押完毕 · '+task(s).title
+   return '已接到囚犯 · '+orderText(s)
+  }
+  return advance(s)
  }
- if(!free(s))return task(s).where===p?advance(s):''
  if(p!==patrol[s.duty])return ''
  s.duty=(s.duty+1)%patrol.length
  s.stock.coin+=35
@@ -172,7 +204,7 @@ export function demonstration():State{
   else if(q.action==='collect')collect(s,k)
   else {advance(s);tick(s,3)}
  }
- s.scene='city';s.levels.castle=4;s.levels.house=1;s.stock.coin+=1500;s.stock.wood+=120;s.stock.food+=130
+ s.dialogue='';s.pos=[0,3.3];s.scene='city';s.levels.castle=4;s.levels.house=1;s.stock.coin+=1500;s.stock.wood+=120;s.stock.food+=130
  note(s,'奉行所已开始轮值')
  return s
 }

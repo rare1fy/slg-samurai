@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
-import {story, keys,sites} from '../src/design.ts'
-import {start, demonstration, advance, task, order, assign, collect, tick, visible, dispatch, finishPost, free, train, pickupAt} from '../src/game.ts'
+import {walkRoute,floor} from '../src/path.ts'
+import {story,keys,sites,posts,distance,cells} from '../src/design.ts'
+import {start, demonstration, advance, task, order, assign, collect, tick, visible, dispatch, finishPost, free, train, pickupAt,targetPost,itinerary} from '../src/game.ts'
 
 const source='../slg/public/data/x21-compiled.json'
 if(existsSync(source)){
@@ -13,6 +14,7 @@ if(existsSync(source)){
  }
  console.log('Matched quest order, guide ids, target counts and scene locks against local tables')
 }
+assert.equal(new Set(cells.map(k=>posts[k].at.join())).size,6)
 const s=start()
 assert.equal(story.length,38)
 assert.equal(visible(s).town,false)
@@ -38,12 +40,21 @@ for(let i=0;i<38;i++){
  else if(q.action==='collect')collect(s,k)
  else if(q.scene==='prison'){
   for(let n=0;n<q.count;n++){
-   if(pickupAt(s)){
-    assert.equal(finishPost(s,k),'')
-    finishPost(s,pickupAt(s))
-    assert(s.escorting)
+   for(const post of itinerary(s)){
+    assert.equal(targetPost(s),post)
+    const end=posts[post].gate
+    const path=walkRoute(s.pos,end)
+    for(let j=1;j<path.length;j++){
+     const a=path[j-1],b=path[j]
+     for(let w=0;w<=100;w++){
+      const pos=a.map((x,k)=>x+(b[k]-x)*w/100)
+      assert(distance(pos,floor(...pos,s.step>=12))<.01,'blocked '+post+' '+pos)
+     }
+    }
+    if(pickupAt(s))assert.equal(finishPost(s,k),'')
+    s.pos=[...end]
+    finishPost(s,post)
    }
-   finishPost(s,k)
    assert(!s.escorting)
   }
  }else advance(s)
@@ -68,7 +79,7 @@ for(const k of keys(sites)){
  dispatch(s,'port');assert.equal(s.energy,before)
  tick(s,15);assert(s.owned.includes(k))
 }
-for(let i=0;i<6;i++)finishPost(s,task(s).where)
+for(let i=0;i<7;i++)finishPost(s,task(s).where)
 assert.equal(s.rounds,1)
 const demo=demonstration()
 assert(visible(demo).social&&demo.scene==='city')

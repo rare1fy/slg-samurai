@@ -1,12 +1,12 @@
 import * as T from 'three'
 import {pi,ink,gold,rust,teal,cream,dark,cedar,tile,group,bake,box,cyl,puff,torus,shade} from './kit'
-export type Role='lord'|'guard'|'inmate'|'bandit'|'clerk'|'farmer'
+export type Role='lord'|'guard'|'inmate'|'bandit'|'clerk'|'farmer'|'elder'|'carpenter'|'genji'
 const cache=new Map<Role,T.Group>()
 function costume(role:Role){
- const lord=role==='lord',guard=role==='guard',outlaw=role==='bandit',inmate=role==='inmate'
- const skin=0xffbb81,hair=0x342732,black=0x241b28,armor=0x343756
- const cloth=lord?armor:inmate?0xf28232:guard?0x374165:outlaw?0x82323b:role==='farmer'?0x487d81:tile
- const ribbon=lord||outlaw?rust:teal
+ const lord=role==='lord',guard=role==='guard',outlaw=role==='bandit',inmate=role==='inmate'||role==='genji',elder=role==='elder'
+ const skin=0xffbb81,hair=elder?0xd4ceba:0x342732,black=0x241b28,armor=0x343756
+ const cloth=elder?0x567271:role==='carpenter'?0x91613c:lord?armor:inmate?0xf28232:guard?0x374165:outlaw?0x82323b:role==='farmer'?0x487d81:tile
+ const ribbon=lord||outlaw||role==='genji'?rust:teal
  const body=new T.Group()
  box(body,cloth,0,.81,0,.76,.72,.54,.12)
  box(body,cloth,0,.54,0,.88,.27,.62,.09)
@@ -60,10 +60,20 @@ function costume(role:Role){
   box(body,hair,0,2.03,-.05,1.16,.314,.979,.135)
   cyl(body,hair,0,2.187,-.16,.169,.29)
   box(body,hair,0,2.315,-.032,.29,.205,.53,.085)
-  if(guard||outlaw){
+  if(guard||outlaw||role==='genji'){
    box(body,ribbon,0,1.968,-.012,1.231,.2,1.038,.083)
    box(body,ribbon,-.67,1.86,-.44,.38,.161,.16).rotation.z=.53
   }
+  if(elder){
+   for(const sign of [-1,1])box(body,0xf8e9d4,sign*.124,1.412,.526,.31,.109,.099).rotation.z=sign*-.244
+   box(body,hair,0,1.249,.449,.288,.196,.143,.055)
+   box(body,0x7a7366,0,2.158,-.112,.452,.14,.367)
+  }
+  if(role==='carpenter'||outlaw){
+   box(body,0xd8aa65,0,.862,0,.883,.114,.668)
+   box(body,0xf7d58a,0,.987,0,.821,.104,.64)
+  }
+  if(outlaw||role==='genji')box(body,0xbb5241,.375,1.61,.482,.042,.269,.035).rotation.z=-.4
   if(role==='farmer')cyl(body,0xeeb85a,0,2.19,0,.14,.56,.942)
  }
  // Tip the head up so the face reads beneath the visor at gameplay height.
@@ -117,6 +127,6 @@ export class Person{
   l.rotation.x=u*.66;r.rotation.x=-u*.66
   a.rotation.x=-u*.53-work-v*.43
   b.rotation.x=(this.role==='guard'?.14:.59)*u-work-v*.43
-  if(this.role==='inmate'){a.rotation.x-=.35;b.rotation.x-=.35}
+  if(['inmate','genji','carpenter','bandit'].includes(this.role)){a.rotation.x-=.35;b.rotation.x-=.35}
  }
 }

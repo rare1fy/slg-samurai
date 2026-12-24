@@ -17,8 +17,9 @@ function corner(left,ico,name,link=''){
    +icon(ico,0,-25,94)+brush(0,32,name,37)),link)
 }
 
-import {free, task, visible, power, targetPost, pickupAt} from './game.ts'
-import {posts, lots, sites, keys, home, patrol} from './design.ts'
+import {free, task, visible, power, targetPost, pickupAt, orderText} from './game.ts'
+import {walkRoute} from './path.ts'
+import {posts, lots, sites, keys, home, cells, distance} from './design.ts'
 import sprites from '../art/preview/atlas.png?inline'
 
 export function setup(){
@@ -84,9 +85,9 @@ export function hud(s,demo,folded){
   h+=corner(false,city?'clinic':'city',city?'奉行所':'主城',city?'prison':'city')
   if(city&&gates.bag)h+=dock('bag','背包',1250)
  }
- const title=s.march?'出阵'+sites[s.march.site].name:s.order&&!free(s)?'营造中':(prison&&free(s)?['入监净身','登记名册','押送入牢','开庭审讯','工坊服役','放免归乡'][s.duty]:q.title)
- h+=quest(title,s.march?Math.ceil(s.march.left)+'s':s.order&&!free(s)?Math.ceil(s.order.left)+'s':(prison&&free(s)?s.duty+'/6':s.progress+'/'+q.count))
- if(s.step===0)h+=at(280,1361,wash(-243,-28,486,56)+txt(0,0,'拖动行走，或点奉行令自动前往',26))
+ const title=s.march?'出阵'+sites[s.march.site].name:s.order&&!free(s)?'营造中':prison?orderText(s):q.title
+ h+=quest(title,s.march?Math.ceil(s.march.left)+'s':s.order&&!free(s)?Math.ceil(s.order.left)+'s':(prison&&free(s)?s.duty+'/7':s.progress+'/'+q.count))
+ if(s.step===1)h+=at(302,1361,wash(-268,-28,536,56)+txt(0,0,'按住空白处拖动，或点击奉行令前往',26))
  return h
 }
 function pin(x,y,key,body,w=166,h=89){
@@ -99,20 +100,43 @@ export function markers(s,view,charge,fight){
  let out=''
  if(s.scene==='prison'){
   const k=targetPost(s)
-  for(const j of keys(posts)){
-   const t=posts[j],level={cell:s.cells,staff:s.guards,court:s.step>=27?2:s.step>=10?1:0,shop:s.step>=12?1:0,exit:s.step>=17?1:0}[j]??1
-   if(!level&&k!==j||s.step<2&&j==='staff'||j==='wash'&&k!=='wash'&&!free(s))continue
-   const [x,y]=p(t.at)
-   if(x<-10||x>834||y>1230||y<108)continue
-   out+=pin(limit(x,80,744),y+(j==='cell'?97:49),'p-'+j,tag(0,0,t.name,level||'改',level?'#347569':'#b75327'))
+  const route=k?walkRoute(s.pos,posts[k].gate):[]
+  const arrow=path('M-9 6L0 -2L9 6L9 -2L0 -10L-9 -2Z','#ffe389','#97542a',1.2)
+  for(let i=1;i<route.length;i++){
+   const a=route[i-1],b=route[i],len=distance(a,b)
+   const angle=Math.atan2(b[0]-a[0],(a[1]-b[1])*Math.sin(view.pitch))*180/Math.PI
+   for(let d=1.15;d<len-.51;d+=.755){
+    const [x,y]=p([a[0]+(b[0]-a[0])*d/len,a[1]+(b[1]-a[1])*d/len],.127)
+    if(y<1200&&y>127)out+=at(Math.round(x),Math.round(y),g('transform="rotate('+angle+')"',arrow))
+   }
+  }
+  for(const j of ['intake','record','exit','staff',...cells,'court','court2','bench','shop','claim']){
+   const t=posts[j],idx=cells.indexOf(j)
+   const active=j===k||j==='intake'&&k==='fetch'
+   if(j==='claim'&&!active||j==='staff'&&!active||j==='bench'&&s.step<17||j==='record'&&s.step<3||j==='exit'&&s.step<2)continue
+   let [x,y]=p(t.at)
+   if(idx>=0){
+    x+=idx%2?-52:52
+    y+=49
+   }else y+=j==='intake'?5:52
+   if(x<-52||x>876||y>1203||y<121)continue
+   const locked=idx>=0?idx>=s.cells:j==='court'?s.step<10:j==='court2'?s.step<27:j==='shop'&&s.step<12
+   const name=idx>=0?('壹贰叁肆伍陆'[idx]+'号牢'):t.name
+   const color=active?'#a43823':locked?'#4c4143e6':'#22334ad9'
+   const w=name.length*24+39
+   const mark=locked?path('M-7 0V-6A7 7 0 0 1 7 -6V0','none',gold,3)+rect(-10,-2,20,15,gold,'none',0,3):circle(0,0,7,'#76d1a6')
+   const body=wash(-w/2,-19,w,39,color)+at(18-w/2,0,mark)+txt(11,0,name,23,white,'middle','print')
+   out+=pin(limit(x,w/2+6,818-w/2),y,'p-'+j,body,w,54)
   }
   if(k){
    let [x,y]=p(posts[k].gate)
-   const [u,v]=p(s.pos,3.35)
-   if(charge>0)out+=at(u,v,meter(-68,-5,136,charge)+label(0,-32,pickupAt(s)?'接引中':'办理中',23))
-   else if(pickupAt(s))out+=pin(limit(x,106,714),limit(y-79,175,1142),'令',wash(-74,-22,148,45,red)+txt(0,0,'接引囚犯',25)+chevron(0,44),148,140)
-   else if(y>1170||y<147||x<40||x>784)out+=pin(limit(x,106,714),limit(y,205,1142),'令',wash(-88,-22,176,45,red)+txt(0,0,(y>1170?'↓ ':y<147?'↑ ':x<40?'← ':'→ ')+posts[k].name,25))
-   else out+=pin(x,y-56,'令',chevron(0,-8),135,154)
+   const [u,v]=p(s.pos,3.16)
+   const labelText=k==='record'?'改衣画押':k==='exit'?'朱印放免':k==='lever'?'开启工坊':pickupAt(s)?'提人':task(s).title
+   if(charge>0)out+=at(u,v,meter(-68,-5,136,charge)+label(0,-32,labelText,23))
+   else if(y>1170||y<190||x<40||x>784){
+    const name=posts[k].name,w=52+name.length*26
+    out+=pin(limit(x,112,712),limit(y,195,1142),'令',wash(-w/2,-23,w,46,red)+txt(0,0,(y>1170?'↓ ':y<190?'↑ ':x<40?'← ':'→ ')+name,25),w+15,109)
+   }else out+=pin(x,y-48,'令',chevron(0,-15),117,134)
   }
  }else if(s.scene==='city'){
   for(const k of keys(lots)){

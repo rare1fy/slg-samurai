@@ -1,14 +1,27 @@
 export type Scene = 'prison'|'city'|'world'
 export type Point = [number,number]
-export const posts = {
-  wash:   {name:'净身场', at:[4.9,-5.2], gate:[1.8,-2.7]},
-  intake: {name:'收押处', at:[-5.1,8.7], gate:[-1.85,7.2]},
-  staff:  {name:'番所', at:[-.5,15], gate:[0,12.3]},
-  cell:   {name:'牢房', at:[-4.15,-7.8], gate:[-1.9,-4.25]},
-  court:  {name:'审讯间', at:[-7.1,.25], gate:[-4.3,1.6]},
-  shop:   {name:'改造工坊', at:[6.9,2], gate:[3.75,2.8]},
-  exit:   {name:'放免所', at:[5.3,10.2], gate:[2.1,8.2]}
-} satisfies Record<string,{name:string,at:Point,gate:Point}>
+// The entrance is at the bottom of the screen. Both rows face the central aisle.
+const station=(name:string,at:Point,gate:Point)=>({name,at,gate})
+function cell(i:number){
+ const side=i%2?-1:1,z=(1-Math.floor((i-1)/2))*5.24
+ return station('一二三四五六'[i-1]+'号牢房',[side*5.54,z],[side*1.01,z])
+}
+export const posts={
+ gate:station('大手门',[0,24],[0,21.7]),
+ staff:station('番所',[2.56,22.97],[2.25,21.56]),
+ lobby:station('前厅',[0,17.5],[.07,17.7]),
+ intake:station('羁押室',[7.66,20.62],[3.86,19.72]),
+ fetch:station('提人处',[6.41,17.6],[6.23,16.22]),
+ record:station('改衣所',[5.45,10.25],[4.39,13.11]),
+ exit:station('放免所',[-5.05,13.24],[-2.98,11.35]),
+ claim:station('招募工匠',[-5.54,16.81],[-4.18,16.79]),
+ cell:cell(1),cell2:cell(2),cell3:cell(3),cell4:cell(4),cell5:cell(5),cell6:cell(6),
+ court:station('一审间',[-6.49,-17.21],[-6.52,-12.53]),
+ court2:station('二审间',[6.49,-17.21],[6.52,-12.53]),
+ bench:station('候放席',[-2.01,-16.88],[-.57,-16.44]),
+ lever:station('工坊门闩',[2.08,-20.27],[1.24,-19.02]),
+ shop:station('改造工坊',[0,-25.36],[0,-22.26])
+}
 export type Post = keyof typeof posts
 export const lots = {
   castle: {name:'天守阁',at:[0,-5.4]},
@@ -32,33 +45,33 @@ export type Task = {id:number,guide:number,hide:boolean,title:string,scene:Scene
 type Row=[number,string,Post|Lot,string,string?,number?]
 // Local adaptation. Array order is the main quest order, guide numbers are not unlock flags.
 const rows:Row[]=[
- [5000,'入监净身','wash','新囚刚到。带他去水桶边洗净尘土。'],
- [10000,'押送至收押处','intake','带囚犯到书吏桌前登记。'],
+ [5000,'南门验身','gate','搜缴兵刃，登记随身物件。','prologue'],
+ [10000,'押送至羁押室','intake','从南门把弥七带去右手的羁押室。'],
  [10100,'雇用捕吏','staff','番所派来一名捕吏，负责接引新囚。'],
  [10200,'清扫一号牢房','cell','扫净牢房，铺好草席。'],
- [10300,'押送囚犯入牢','cell','将登记在册的囚犯交给牢头。'],
- [10350,'听取捕吏禀报','intake','大人，街上还有一名盗匪落网。再请一名捕吏，往后就能轮班押送了。','report'],
+ [10300,'押送弥七入牢','cell','在羁押室提人，去改衣所画押，再押入一号牢。'],
+ [10350,'与捕吏会合','lobby','捕吏带回了第二个嫌犯，到前厅问话。','report'],
  [10400,'再雇一名捕吏','staff','两班轮值，捕吏开始自动收押。'],
- [10500,'清扫二号牢房','cell','为新送到的囚犯腾出一间牢房。'],
- [10600,'再次收监','cell','接收第二名囚犯。'],
+ [10500,'清扫二号牢房','cell2','为新送到的囚犯腾出一间牢房。'],
+ [10600,'押送玄次入牢','cell2','接收第二名囚犯。'],
  [10700,'清扫审讯间','court','整理卷宗，在庭前设案。'],
  [10800,'审讯囚犯','court','查明案情，判处到工坊服役。'],
- [10900,'启用改造工坊','shop','架起木作台，安排囚犯学习手艺。'],
+ [10900,'启用改造工坊','lever','扳动门闩，打开工坊的铁门。'],
  [11000,'送往工坊服役','shop','让第一名囚犯学做木工。'],
  [11100,'再审一名囚犯','court','核对第二份口供。'],
  [11200,'再次押送服役','shop','把第二名囚犯送到工坊。'],
- [11225,'修好牢房便桶','cell','修缮便桶。城外的制材所传来急报。'],
+ [11225,'抢修一号牢','cell','先堵住断裂的引水竹管。'],
  [11250,'保卫制材所','mill','山贼正掠夺木料，率捕吏赶往城南！','defend'],
  [11300,'放免两名囚犯','exit','服役期满，盖上放免印，招募工匠。','release',2],
  [11750,'建造制材所','mill','利用工坊的木料修建水车。','build'],
  [11800,'派遣工匠','mill','派一名放免的工匠看管水车。','assign'],
  [11900,'收取木材','mill','收取第一批木材，用于修缮。','collect'],
- [12000,'修好漏水牢房','cell','用十份木料修补漏雨的屋顶。'],
- [12200,'清扫三号牢房','cell','扩充牢房容量。'],
- [12300,'清扫四号牢房','cell','整理牢内杂物。'],
- [12325,'清扫五号牢房','cell','清理积灰，铺设草席。'],
- [12350,'清扫六号牢房','cell','完成第一进监舍的扩建。'],
- [12400,'增设审讯间','court','增设第二张书案。'],
+ [12000,'修好漏水牢房','cell','用十份木料换掉泡坏的地板。'],
+ [12200,'清扫三号牢房','cell3','扩充牢房容量。'],
+ [12300,'清扫四号牢房','cell4','整理牢内杂物。'],
+ [12325,'清扫五号牢房','cell5','清理积灰，铺设草席。'],
+ [12350,'清扫六号牢房','cell6','完成第一进监舍的扩建。'],
+ [12400,'增设审讯间','court2','增设第二张书案。'],
  [12500,'雇用牢头','cell','安排牢头看守监舍。'],
  [12600,'增派看守','staff','从番所调一名守卫。'],
  [12700,'雇用审讯官','court','两张书案各需一名审讯官。','hire',2],
@@ -77,8 +90,9 @@ export const story:Task[]=rows.map(([guide,title,where,detail,action='work',coun
  id:14246001+i, guide, title, where, detail, action,count,
  scene:where in lots?'city':'prison', hide:!townGuides.has(guide)
 }))
-export const patrol:Post[]=['wash','intake','cell','court','shop','exit']
-export const jobs=['入监净身','登记名册','押送入牢','开庭审讯','工坊服役','放免归乡']
+export const cells:Post[]=['cell','cell2','cell3','cell4','cell5','cell6']
+export const patrol:Post[]=['intake','record','cell','court','shop','bench','exit']
+export const jobs=['羁押收监','改衣画押','押送入牢','开庭审讯','工坊服役','接回候放者','放免归乡']
 export function route(site:Site):Point[]{return [home,...sites[site].via,sites[site].at]}
 export const distance=(a:Point,b:Point)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 export function along(path:Point[],t:number):Point{

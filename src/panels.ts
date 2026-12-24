@@ -23,9 +23,8 @@ export function panel(s:State,id:string,demo:boolean){
   row('奉行令',q.title)+fine(q.detail))+
   intro('拖动或用方向键行走，站在金圈内办差。<br>点左下角卷轴可自动前往。')+
   button('关','继续','sub')+button('切档',demo?'返回主线存档':'体验三屏 · 独立演示档','','world')+
-  button('重置','重开'+(demo?'演示':'主线')+'存档','alt')+fine('单机版 0.5.0　·　进度自动保存在本机'))
+  button('重置','重开'+(demo?'演示':'主线')+'存档','alt')+fine('单机版 0.6.0　·　进度自动保存在本机'))
  if(id==='重置')return title('quest','重开存档',intro('当前'+(demo?'演示':'主线')+'存档将被清空，另一份存档会保留。')+button('确认重开','确认重开')+button('关','取消','alt'))
- if(id==='禀报')return title('portrait','捕吏禀报',intro(q.detail)+button('已阅','调人增援'))
  if(id==='竣工')return title('city','赤松开城',intro('两处工坊与稻田已开工。幕府拨下军资，命你领兵平定四方。')+card(row('稻米','+ 120','food')+row('木材','+ 90','wood')+row('勾玉','+ 20','gem'))+button('world','前往大地图','','world')+button('关','留在城中','sub'))
  if(id==='背包')return title('bag','行囊',
   card(keys(names).map(k=>row(names[k],s.stock[k],k==='jade'?'gem':k)).join('')+row('体力',Math.floor(s.energy)+' / 120','potion'))+

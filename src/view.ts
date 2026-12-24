@@ -1,19 +1,18 @@
 import * as T from 'three'
 import {pi,bake,group,put,box,cyl,puff,shade,gold,teal,cream,ink} from './engine/kit'
-import {room,empty,coins,desk,logs} from './engine/architecture'
 import {city,plot,wheel,terrain,token} from './engine/outdoors'
 import {Person} from './engine/people'
 import type {Role} from './engine/people'
-import {posts,keys,lots,sites,home,along,route,distance} from './design'
+import {posts,cells,keys,lots,sites,home,along,route,distance} from './design'
 import type {Point,Scene,Lot} from './design'
 import {task,free,targetPost} from './game'
 import type {State} from './game'
 
 export type Fight={lot:Lot,life:number,hits:number,time:number,cool:number}
 const W=824,H=1464
-export function rotate([x,z]:Point,yaw:number):Point{
- return [x*Math.cos(yaw)+z*Math.sin(yaw),z*Math.cos(yaw)-x*Math.sin(yaw)]
-}
+import {jailSet} from './engine/jail'
+import {portraits} from './engine/portraits'
+import {scenes} from './story'
 const angles={castle:.49,farm:.503,house:-.552,prison:.658,mill:.556}
 function batch(p:T.Group,fn:(g:T.Group)=>void,x=0,y=0,z=0,yaw=0){
  const a=group(p,x,y,z,yaw);fn(a);bake(a);return a
@@ -31,104 +30,116 @@ function travel(a:Person,path:Point[],f:number,t:number,y=0){
  a.pose(pos[0],pos[1],heading(pos,next),t,1,0,y)
 }
 function indoor(root:T.Group){
- batch(root,room)
- const extras=[
-  batch(root,empty,-7.12,.05,.13),batch(root,g=>desk(g,0,0),-6.85,.27,.368,.79),
-  batch(root,empty,7.05,.05,1.8),batch(root,g=>{desk(g,0,.614,false);logs(g,1.28,0,-.51)
-    box(g,0xf9bd76,0,1.28,.61,1.862,.22,.424)},6.839,.27,1.611,-.64),
-  batch(root,empty,5.594,.06,10.388),batch(root,g=>{desk(g,0,0,false);coins(g,-.728,1.23,0);coins(g,-.026,1.23,0)},5.432,.263,10.006,-1.7)
- ]
- for(const k of keys(posts)){
-  const [x,z]=posts[k].at;shade(root,x,z,7,5,.286,.36)
- }
- const [lord]=actor(root,'lord',1.178),guards=actor(root,'guard',.855,4),staff=actor(root,'clerk',.834,3)
- const inmates=actor(root,'inmate',.932,8)
+ const set=jailSet(root)
+ const [lord]=actor(root,'lord',1.05),[elder]=actor(root,'elder',.932)
+ const guards=actor(root,'guard',.872,5),clerks=actor(root,'clerk',.877,3)
+ const [yachi]=actor(root,'carpenter',.934),[genji]=actor(root,'bandit',.95)
+ const inmates=actor(root,'inmate',.92,9),[marked]=actor(root,'genji',.947)
+ const [visitor]=actor(root,'farmer',.929)
  const pulse=group(root)
- ring(pulse,1.298,0xfffdda,.098);ring(pulse,1.456,0xffbe1c,.04)
- const disk=put(pulse,new T.Mesh(new T.CircleGeometry(1.269,48),new T.MeshBasicMaterial({transparent:true,color:0xffcd28,opacity:.36,depthWrite:false})))
+ ring(pulse,1.01,0xfff2bd,.083);ring(pulse,1.12,0xffae21,.046)
+ const disk=put(pulse,new T.Mesh(new T.CircleGeometry(.988,36),new T.MeshBasicMaterial({transparent:true,color:0xfaaa31,opacity:.47,depthWrite:false})))
  disk.rotation.x=-pi/2
- const mark=ring(root,.99,0xffed8a,.065)
- const chips=batch(root,g=>{
-  for(let i=-1;i<=1;i++)box(g,0xe8a560,.468*i,0,.147*Math.cos(i*3),.187,.212,.22)
- })
- const drops=Array.from({length:12},(_,j)=>puff(root,j%3?0x79e8fb:cream,0,0,0,.16,.16,.16))
- const bunks=Array.from({length:6},(_,j)=>batch(root,g=>{
-  cyl(g,teal,0,0,0,.153,.076).rotation.x=pi/2
-  cyl(g,gold,0,0,.044,.098,.092).rotation.x=pi/2
- },-5.43+j*.51,3.593,-5.338))
- const saw=batch(root,g=>{
-  box(g,0xcbd1e3,0,0,0,.079,.32,1.334)
-  box(g,ink,0,.111,-.788,.159,.192,.453)
-  for(let i=-3;i<=3;i++)box(g,0x8993a5,0,-.159,.148*i,.078,.14,.107,0)
- },6.543,1.82,2.056,-.64)
- let last:Point=[0,0],yaw=-.623,follower:Point=[1,3.11],prior=-1,following=false
+ const mark=ring(root,.867,0xffda68,.061)
+ const rope=box(root,0x8d5832,0,1,0,.059,.069,1)
+ const chips=batch(root,g=>{for(let j=-1;j<=1;j++)box(g,0xeab573,.45*j,0,.177*Math.cos(j*3),.157,.157,.199)})
+ let last:Point=[0,0],yaw=-.32,prior=-1,followed=false,trail:Point[]=[],arrival=0,age=0
  return (s:State,t:number,dt:number,working:boolean)=>{
+  set(s,dt,working)
   const i=s.step,pt=s.pos
-  for(let j=0;j<6;j++)extras[j].visible=(i>=[10,12,17][Math.floor(j/2)])===(j%2===1)
-  const isMoving=distance(last,pt)>.001&&prior>=0
-  if(isMoving)yaw=heading(last,pt)
-  else if(!working)yaw+=Math.atan2(Math.sin(-.68-yaw),Math.cos(-.68-yaw))*Math.min(1,dt*3)
+  if(prior!==i){arrival=0;if(i===0||i<prior){age=0;yaw=-.32;followed=false}}
+  age+=dt;arrival+=dt
+  const moving=distance(last,pt)>.001&&prior>=0
   const target=targetPost(s)
-  pulse.visible=!!target
+  if(moving)yaw=heading(last,pt)
+  else if(working&&target)yaw=heading(pt,posts[target].at)
+  else yaw+=Math.atan2(Math.sin(-.34-yaw),Math.cos(-.34-yaw))*Math.min(1,dt*2.7)
+  pulse.visible=!!target&&!s.dialogue
   if(target){
-   const [x,z]=posts[target].gate;pulse.position.set(x,.079,z)
-   pulse.scale.setScalar(1+Math.sin(t*4)*.057)
-   if(working)yaw=heading(pt,posts[target].at)
+   const [x,z]=posts[target].gate;pulse.position.set(x,.119,z)
+   pulse.scale.setScalar(.954+Math.sin(t*4)*.069)
   }
-  mark.position.set(pt[0],.084,pt[1])
-  lord.pose(pt[0],pt[1],yaw,t,+isMoving,+working)
-  last=[...pt]
-  staff[0].pose(-6.323,9.134,1.888,t,0,.4,.253)
-  staff[1].root.visible=i>=17
-  staff[1].pose(6.361,10.016,-1.541,t,0,.4,.263)
-  staff[2].root.visible=i>=10
-  staff[2].pose(-7.328,-.41,.631,t,0,.36,.263)
-  guards[0].pose(1.677,15.286,-2.71,t,0,0,.265)
-  guards[1].root.visible=i>=3;guards[1].pose(-3.871,-4.53,.43,t)
-  guards[2].root.visible=i>=7;guards[3].root.visible=i>=28
-  guards[3].pose(3.59,5.042,-.769,t)
-  const loop:Point[]=[[-2.782,4.966],[-.1,-2.882],[2.196,-2.094],[-.494,5.849],[-2.782,4.966]]
-  const u=s.idle/(s.step>=32?8:16)
-  travel(guards[2],loop,u,t)
-  for(const a of inmates)a.root.visible=false
-  function prisoner(j:number,x:number,z:number,a:number,h=0,w=0,m=0){
-   inmates[j].root.visible=true;inmates[j].pose(x,z,a,t,m,w,h)
+  mark.position.set(...[pt[0],.129,pt[1]] as [number,number,number])
+  lord.pose(pt[0],pt[1],yaw,t,+moving,+working,.067)
+  for(const a of [...inmates,...guards,...clerks,yachi,genji,marked,visitor])a.root.visible=false
+  function show(a:Person,x:number,z:number,face=.16,work=0,walk=0,y=.09){
+   a.root.visible=true;a.pose(x,z,face,t,walk,work,y)
   }
-  const escort=i<2||s.escorting||i===11||i===12||i===14||free(s)&&s.duty!==0
-  if(escort){
-   if(!following||prior>i)follower=[pt[0]+(pt[0]<0?-1.48:1.48),pt[1]+.86]
-   if(prior===-1||prior>i)follower=[pt[0]+1.894,pt[1]+.85]
-   const d=distance(follower,pt)
-   if(d>1.89){
-    const a=Math.min(d-1.88,dt*9.6)/d
-    follower[0]+=(pt[0]-follower[0])*a;follower[1]+=(pt[1]-follower[1])*a
-   }
-   prisoner(0,...follower,d>1.91?heading(follower,pt):-.97,0,0,+(d>1.91))
+  function walk(a:Person,r:Point[],u:number){
+   a.root.visible=true;travel(a,r,u,t,.06)
   }
-  following=escort
-  if(i>=5&&i<11&&!s.escorting||i>=18)prisoner(1,-5.494,-6.53,.137,.266)
-  if(i>=9&&i<14&&!(i===13&&s.escorting)||i>=23)prisoner(2,-2.561,-6.511,-.18,.266)
-  if(i>=13&&i<17||i===17&&!s.progress&&!s.escorting||i>=18)prisoner(3,7.44,.975,-.65,.269,1)
-  if(i>=15&&i<17||i===17&&(!s.progress||!s.escorting)||i>=30)prisoner(4,8.523,2.038,-.38,.259,.8)
+  // The senior jailer approaches from the gate and takes his seat after the hand-over.
+  if(i===0&&age<1.21)walk(elder,[[-1.36,24.47],[-1.693,20.719]],age/1.21)
+  else if(i===0)show(elder,-1.694,20.722,1.148)
+  else if(i===1&&arrival<1.61)walk(elder,[[-1.69,20.72],[-6.09,16.45],[-6.207,13.143]],arrival/1.61)
+  else show(elder,-6.207,13.143,1.377,working&&target==='exit'?1:.15)
+  if(i===2)show(guards[0],2.61,22.44,-.71)
+  if(i===3&&arrival<1.71)walk(guards[0],[[2.54,22.38],[.8,23.56],[.77,28.44]],arrival/1.71)
+  if(i===5){
+   const u=Math.min(1,arrival/1.49)
+   if(u<1){
+    walk(guards[0],[[1.24,24.81],[1.12,18.55]],u)
+    walk(genji,[[-.19,25.79],[-.89,19.06]],u)
+   }else{show(guards[0],1.132,18.553,-.59);show(genji,-.892,19.053,.57)}
+  }
+  if(i>=6)show(guards[0],2.48,22.47,-.82)
+  if(i===16||i===32)show(i===16?guards[2]:visitor,-1.66,18.72,.732)
   if(i>=7){
-   inmates[5].root.visible=true;travel(inmates[5],loop,(u+.926)%1,t)
+   const way:Point[]=[[1.42,24.6],[1.42,19.39],[4.153,19.39],[.344,19.39],[.344,24.6]]
+   const u=s.idle/(i>=32?8:16)
+   walk(guards[1],way,u);walk(inmates[7],way,(u+.875)%1)
   }
-  if(i>=2&&i<=4&&!s.escorting||i>=6&&i<=8&&!s.escorting||i>=9)prisoner(6,-3.687,8.626,-1.628,.264)
-  if(i>=17)prisoner(7,3.678,9.834,1.706,.248)
-  bunks.forEach((a,j)=>a.visible=j<s.cells)
-  saw.visible=i>=13
-  saw.position.z=2.056+Math.sin(t*9)*.238
-  saw.position.x=6.543-Math.sin(t*9)*.18
-  drops.forEach((a,j)=>{
-   const f=(t*1.6+j/12)%1
-   a.visible=working&&target==='wash'
-   const end=escort?follower:pt
-   a.position.set(4.42*(1-f)+end[0]*f+.59*Math.sin(j*5)*f,1.58*(1-f)+9.3*f*(1-f)+.4*f,
-    -5.99*(1-f)+end[1]*f+.48*Math.cos(j)*f)
-  })
-  chips.visible=working&&target!=='wash'
+  if(i>=28)show(guards[3],-1.143,-7.957,.319)
+  if(i>=29)show(guards[4],2.455,11.237,-.6)
+  if(i>=30||i===29&&s.progress)show(clerks[0],-6.529,-18.327,.22,.476)
+  if(i>=30)show(clerks[1],6.529,-18.327,-.22,.411)
+  if(i>=31)show(clerks[2],2.678,-22.947,-.557)
+  if(i>=2&&i<=4&&!s.escorting)show(yachi,6.697,20.653,-.53)
+  if(i===6&&s.dialogue==='6')show(genji,-1.2,18.853,.74)
+  else if(i>=6&&i<=8&&!s.escorting)show(genji,6.697,20.653,-.53)
+  const aInCell=i>=5&&i<=10&&!(i===10&&s.escorting),bInCell=i>=9&&i<=13&&!(i===13&&s.escorting)
+  if(aInCell)show(inmates[0],-3.38,5.39,.849)
+  if(bInCell)show(marked,3.38,5.397,-.85)
+  if(i===11||i===12&&!s.escorting)show(inmates[0],-6.469,-15.872,2.83)
+  if(i===14&&!s.escorting)show(marked,-6.469,-15.872,2.83)
+  if(i>=13&&i<17||i>=19)show(inmates[0],-3.655,-25.643,.17,1)
+  if(i>=15&&i<17||i>=24)show(marked,3.63,-25.648,-.213,1)
+  if(i===17){
+   if(!s.progress&&!s.escorting)show(inmates[0],-1.72,-15.748,1.417)
+   if(!s.progress||!s.leg)show(marked,-1.72,-17.756,1.361)
+   if(s.progress)show(yachi,-5.465,16.194,.61)
+   if(s.leg===2)show(genji,-6.741,16.423,.464)
+  }
+  if(i>=18&&i<21)show(yachi,-5.533,16.362,.28)
+  if(i>=22){
+   for(let j=0;j<s.cells;j++){
+    const [x,z]=posts[cells[j]].at
+    show(inmates[j+1],Math.sign(x)*3.331,z+.38,x>0?-.89:.819)
+   }
+   show(inmates[8],6.789,20.391,-.667)
+  }
+  const escort=i<2||s.escorting||free(s)&&s.duty>0
+  rope.visible=escort
+  if(escort){
+   if(!followed||distance(pt,last)>4)trail=[[pt[0]+(i<2?1.192:0),pt[1]+1.627],[...pt]]
+   if(moving)trail.push([...pt])
+   let remain=1.785,back=trail[0]
+   for(let j=trail.length-1;j>0;j--){
+    const a=trail[j],b=trail[j-1],d=distance(a,b)
+    if(d>=remain){
+     back=[a[0]+(b[0]-a[0])*remain/d,a[1]+(b[1]-a[1])*remain/d]
+     trail=trail.slice(j-1);break
+    }
+    remain-=d
+   }
+   const escortActor=i<2||i===4&&s.leg===1?yachi:i===8&&s.leg===1?genji:i===8||i===13||i===14||i===17&&s.progress?marked:inmates[0]
+   show(escortActor,...back,moving?heading(back,pt):-.465,0,+moving)
+   rope.position.set((pt[0]+back[0])*.5,.95,(pt[1]+back[1])*.5)
+   rope.rotation.y=heading(back,pt);rope.scale.z=distance(pt,back)
+  }
+  chips.visible=working
   chips.position.set(pt[0],.36+(t*3%1)*1.14,pt[1]-.66);chips.rotation.y=t*7
-  prior=i
+  followed=escort;prior=i;last=[...pt]
  }
 }
 function town(root:T.Group){
@@ -207,7 +218,9 @@ export class View{
  renderer:T.WebGLRenderer
  scene=new T.Scene()
  camera=new T.OrthographicCamera(-8,8,14,-14,.1,140)
- focus:Point=[0,0]
+ focus:Point=[0,19]
+ faces=portraits()
+ sun!:T.DirectionalLight
  software=false
  width=16;pitch=.717
  kind:Scene='prison'
@@ -222,7 +235,7 @@ export class View{
   this.software=!!info&&/SwiftShader|llvmpipe|Microsoft Basic/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
   r.setClearColor(0xedd193)
   r.shadowMap.enabled=true;r.shadowMap.type=this.software?T.PCFSoftShadowMap:T.PCFShadowMap
-  const sun=put(this.scene,new T.DirectionalLight(0xffeed9,2.24),-12,18,-4)
+  const sun=this.sun=put(this.scene,new T.DirectionalLight(0xffeed9,2.24),-12,18,-4)
   sun.castShadow=true;const res=this.software?1024:1536
   sun.shadow.mapSize.set(res,res);sun.shadow.radius=3.15
   Object.assign(sun.shadow.camera,{left:-20,right:20,top:23,bottom:-23,near:.2,far:56})
@@ -231,7 +244,7 @@ export class View{
   this.scene.add(new T.HemisphereLight(0xfffced,0xffd6bb,1.41))
   put(this.scene,new T.DirectionalLight(0xe0e1ff,1.21),-3,4,10)
   this.scene.add(...Object.values(this.root))
-  this.root.prison.rotation.y=.276
+  this.scene.add(sun.target)
   this.jail=indoor(this.root.prison)
   this.resize()
  }
@@ -240,19 +253,23 @@ export class View{
   this.renderer.setSize(w,w*H/W,false)
  }
  project(pt:Point,y=0):Point{
-  if(this.kind==='prison')pt=rotate(pt,.276)
   return [W/2+(pt[0]-this.focus[0])*W/this.width,H/2+((pt[1]-this.focus[1])*Math.sin(this.pitch)-y*Math.cos(this.pitch))*W/this.width]
  }
  unproject(x:number,y:number):Point{
-  return rotate([this.focus[0]+(x-W/2)*this.width/W,this.focus[1]+(y-H/2)*this.width/W/Math.sin(this.pitch)],this.kind==='prison'?-.276:0)
+  return [this.focus[0]+(x-W/2)*this.width/W,this.focus[1]+(y-H/2)*this.width/W/Math.sin(this.pitch)]
  }
  draw(s:State,dt:number,work:boolean,f:Fight|null){
   const kind=s.scene,t=s.clock,prison=kind==='prison',k=kind!==this.kind?1:1-Math.exp(-dt*6)
   this.kind=kind
   for(const id of keys(this.root))this.root[id].visible=kind===id
-  this.width=prison?14.46:kind==='city'?19.46:20.43
-  this.pitch=prison?.644:.771
-  const goal:Point=prison?rotate([s.pos[0]*.752,s.pos[1]*.675],.276):kind==='city'?[0,.51]:[0,-.631]
+  const beat=scenes[s.dialogue],line=beat?.lines[s.line]
+  const aim=line?.[2]??beat?.look
+  const wTarget=prison?(aim?13.338:15.28):kind==='city'?19.46:20.43
+  this.width+=(wTarget-this.width)*k
+  this.pitch=prison?.864:.771
+  const goal:Point=prison?(aim?[aim[0]*.74,aim[1]+2.057]:[s.pos[0]*.712,s.pos[1]-1.916]):
+     kind==='city'?[0,.51]:[0,-.631]
+  if(aim&&kind==='city'){goal[0]=aim[0]*.423;goal[1]=aim[1]*.58+1.5}
   this.focus[0]+=(goal[0]-this.focus[0])*k;this.focus[1]+=(goal[1]-this.focus[1])*k
   const cam=this.camera,w=this.width/2,h=w*H/W
   Object.assign(cam,{left:-w,right:w,top:h,bottom:-h})
@@ -261,6 +278,9 @@ export class View{
   if(prison)this.jail(s,t,dt,work)
   if(kind==='city')(this.town??=town(this.root.city))(s,t,f)
   if(kind==='world')(this.map??=map(this.root.world))(s,t)
+  this.sun.position.z=this.focus[1]-4
+  this.sun.target.position.z=this.focus[1]
   this.renderer.render(this.scene,cam)
+  if(line)this.faces(this.renderer,line[0],t,s.step>=9&&s.step<18&&s.dialogue!=='first')
  }
 }

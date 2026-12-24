@@ -1,0 +1,17 @@
+#story{position:absolute;inset:0;z-index:6;cursor:pointer;background:linear-gradient(#151828b0,transparent 16%,transparent 60%,#24172423 80%,#211c27b5);color:#fff6dd}
+#episode{position:absolute;top:5cqw;left:4.5cqw;display:flex;align-items:center;gap:2.6cqw;font:700 5.1cqw KaiTi,STKaiti,serif;text-shadow:0 2px 4px #392521}
+#episode:before{content:"卷";display:grid;place-items:center;background:#bf3525;transform:rotate(-7deg);box-shadow:inset 0 0 0 1px #fff2c3,0 0 0 2px #bf3525;font-size:4.6cqw;width:6.6cqw;height:6.6cqw}
+#pass{position:absolute;right:3cqw;top:3cqw;display:block;width:auto;font:700 3.2cqw/1.45 "Microsoft YaHei",sans-serif;color:#ffe8af;background:#1f263ddd;border:1px solid #cd9f6b;border-radius:5cqw;padding:1.29cqw 3.2cqw;box-shadow:0 .45cqw 1cqw #311c2452;margin:0}
+#speech{position:absolute;left:4.3%;right:4.3%;bottom:4.71%;height:38cqw;background:linear-gradient(#fff5d7,#f4dbab);
+ border-block:.64cqw solid #895336;color:#35242a;box-shadow:inset 0 0 0 1cqw #e7bd7d,inset 0 0 0 1.28cqw #b68248,0 1cqw 3cqw #100f1dcc}
+#speech:before,#speech:after{position:absolute;content:"";width:2.4cqw;top:-2.6cqw;bottom:-2.6cqw;background:linear-gradient(#79462d 0 6%,#febd58 6% 8%,#ae612a 8% 92%,#febd58 92% 94%,#79462d 94%);border:.25cqw solid #562c1e;border-radius:1cqw}
+#speech:before{left:-1cqw}#speech:after{right:-1cqw}
+#speaker{position:absolute;top:-6.8cqw;right:2.96cqw;display:flex;gap:2.39cqw;align-items:center;color:#fff2cf;
+ line-height:1;background:linear-gradient(160deg,#3b475e,#242741);padding:2.1cqw 5cqw;
+ border:.5cqw solid #c48c49;border-radius:1cqw;box-shadow:0 .6cqw 1cqw #44261c5c}
+.left #speaker{left:2cqw;right:auto;background:linear-gradient(#d34b31,#a73126)}
+#who{font:700 5.55cqw/1 KaiTi,STKaiti,serif;letter-spacing:.14cqw}#office{font-weight:bold;font-size:3.4cqw;color:#f9cb80}
+#say{font:700 4.36cqw/1.53 KaiTi,STKaiti,"Microsoft YaHei",sans-serif;padding:5.79cqw 5.03cqw 1.5cqw}
+#counter,#more{position:absolute;bottom:2.52cqw;color:#994120;font-weight:700;font-size:3.25cqw}
+#counter{left:5cqw}#more{right:5cqw}#more:after{content:"▼";display:inline-block;animation:lift .85s ease-in-out infinite alternate;font-size:2.9cqw;margin-left:1.5cqw}
+#play[data-talk]:not([data-talk=""]) .layer,#play[data-talk]:not([data-talk=""]) #toast{display:none}
