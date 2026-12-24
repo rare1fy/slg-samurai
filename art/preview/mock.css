@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#16151b;color:#fff2d5;font:14px 'Microsoft YaHei',sans-serif}
+body{display:flex;flex-direction:column}
+header,nav,footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+header{gap:14px;padding:12px}
+strong{font-size:18px;letter-spacing:2px}
+button{background:#302e37;border:1px solid #64594c;border-radius:6px;font:inherit;color:#fbe7bd;padding:7px 12px;cursor:pointer}
+button.active,button:hover{color:#fff;background:#af3926;border-color:#ffbf73}
+footer{padding:10px 12px 14px;font-size:13px;line-height:1.65;color:#d5c8b4;text-align:center}
+main{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;gap:8px;container-type:size;--n:3}
+figure{margin:0;position:relative;width:min(calc(100cqh * 824 / 1464),calc((100cqw - (var(--n) - 1) * 8px) / var(--n)));aspect-ratio:824/1464;container-type:inline-size;overflow:hidden}
+figure[hidden],aside{display:none}
+img,svg.hud,aside{position:absolute;inset:0;width:100%;height:100%;user-select:none}
+svg{display:block}
+svg .title{font-family:Mincho,'Microsoft YaHei',serif;font-weight:900}
+svg .number{font-family:Cambria,Georgia,Mincho,serif;font-weight:900}
+svg .shadow{filter:drop-shadow(0 3px 1.5px rgb(55 28 19 / .45))}
+svg [data-page]{cursor:pointer}
+body:not(.export) svg [data-page]:hover{filter:brightness(1.16)}
+.compare aside{display:block;background:#07142455;pointer-events:none}
+.old{position:absolute;display:grid;place-items:center;background:#0c2c46cc;text-align:center;font-size:4cqw;line-height:1.98;color:white;border:1px dashed #8cfffc}
+.export header,.export footer{display:none}
+.export main{height:100%;width:100%}
+@media(max-width:660px){
+ body:not(.export) main{overflow:auto;justify-content:flex-start;scroll-snap-type:x mandatory}
+ body:not(.export) figure{width:min(calc(100cqh * 824 / 1464),100cqw);flex-shrink:0;scroll-snap-align:center}
+ body:not(.export) main[style*="--n: 1;"]{justify-content:center}
+ header{gap:6px;padding:7px}
+ button{font-size:13px;padding:6px 9px}
+ strong{display:none}
+ footer{font-size:12px;padding:6px}
+}

@@ -1,0 +1,24 @@
+{
+  "name": "samurai-warden",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5259",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run preview:art && tsc --noEmit && vite build",
+    "preview:art": "node art/preview/build.mjs --preview-only",
+    "test": "node art/preview/build.mjs",
+    "predev": "npm run preview:art"
+  },
+  "dependencies": {
+    "three": "0.162.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.162.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "5.6.3",
+    "vite": "5.4.21",
+    "vite-plugin-singlefile": "2.0.3"
+  }
+}
