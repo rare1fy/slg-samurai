@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.cache/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Private source and intermediate comparisons stay in the local workspace.
+*.local.*
+.local/
+art/**/positions.json
+art/**/preview.html
+art/**/verify.mjs
+art/**/plates/*.tmp
+art/**/audit.html
+art/**/audit.md
+src/engine/
+src/sim.ts
