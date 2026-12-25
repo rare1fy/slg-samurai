@@ -1,0 +1,37 @@
+#wipe{position:absolute;inset:0;z-index:15;font-size:5.35cqw}
+#sheet.context{background:linear-gradient(transparent 38%,#0c1927a1 78%);align-items:end;padding-bottom:4cqw}
+.context section{width:91%;max-height:76%;padding-bottom:2.5cqw}
+.context h1{margin-bottom:1.7cqw;font-size:4.8cqw;padding-block:1.4cqw}
+.context article{padding:1.4cqw .7cqw;margin-bottom:1.6cqw}
+.context p{margin:1.2cqw 0}
+.context button{padding-block:2cqw;margin-top:1.5cqw}
+.context .close{padding:0;margin:0}
+.context .actions button:only-child{flex-direction:row;font-size:4.2cqw;gap:2.5cqw}
+.context .actions button:only-child .pict{width:8cqw;height:8cqw}
+.context .actions{display:flex;gap:2cqw}
+.context .actions button{flex:1;font-size:3.55cqw;flex-direction:column}
+.context .actions button .pict{width:10cqw;height:10cqw}
+.staff-head{font:700 4.5cqw/1.9 var(--script);color:var(--indigo);border-bottom:1px solid var(--gilt);margin-top:1.6cqw}
+.staff-row{display:grid;grid-template-columns:1fr 1fr 1.28fr .74fr;align-items:center;text-align:left;color:var(--ink);
+ width:100%;font:500 3.45cqw/1.45 var(--reading);gap:.5cqw;min-height:10.3cqw;padding:1cqw .6cqw;margin:0;
+ border:0;border-bottom:1px solid #61452930;background:transparent;box-shadow:none}
+.staff-row span:last-child{text-align:right;color:#705038;font-size:3.1cqw}
+button.staff-row{background:#3a74680b}
+button.staff-row span:first-child{color:var(--jade);font-weight:700;text-decoration:underline;text-underline-offset:.6cqw}
+button.staff-row:active{background:#3a746822}
+@keyframes tapHand{from{transform:translate(7px,7px)}to{transform:translate(-5px,-5px)}}
+@keyframes breathe{0%,100%{opacity:.62}50%{opacity:1}}
+.guide-hand{animation:tapHand .55s ease-in-out alternate infinite}
+.light{animation:breathe 1.2s infinite}
+#markers .tap,.tap{touch-action:none}
+#markers text{pointer-events:none}
+.evidence{height:27cqw;position:relative;overflow:hidden;background:repeating-linear-gradient(0deg,#64432d,#725035 6cqw,#513522 6.4cqw);border:.6cqw solid #493128;margin:3cqw 0;box-shadow:inset 0 0 4cqw #1b1015aa}
+.evidence i{display:block;position:absolute;z-index:1;width:43cqw;height:3.8cqw;background:linear-gradient(#7a8798,#f8ffff,#8e9ea9);transform:rotate(-12deg);left:8cqw;top:12cqw;border-radius:.8cqw .6cqw 100% .8cqw;box-shadow:0 1cqw 1cqw #351a1b}
+.evidence i:before{content:"";position:absolute;width:16cqw;height:4cqw;background:repeating-linear-gradient(45deg,#2e2c3d,#2e2c3d 1.3cqw,#bc8140 1.5cqw,#bc8140 2cqw);left:-1cqw;border-right:1.6cqw solid #dfb553;border-radius:1cqw}
+.evidence strong{position:absolute;width:14cqw;padding:3cqw 1cqw;top:2cqw;right:8cqw;background:var(--paper);outline:1px solid var(--gilt);outline-offset:-.7cqw;transform:rotate(7deg);font:700 5cqw/1.2 KaiTi,serif;writing-mode:vertical-rl;color:#8b2115}
+section:has([data-act=缴刀]) .close{display:none}
+#markers .tap[data-act=发令] rect,#markers .tap[data-act=跳过事件] rect{rx:2px;stroke:var(--gilt);stroke-width:2px}
+#markers .tap[data-act=发令] rect{fill:var(--seal)}
+#markers .tap[data-act=跳过事件] rect{fill:#122533de}
+#markers .tap text{font-family:var(--script);font-weight:700}
+@media(prefers-reduced-motion:reduce){.guide-hand,.light{animation:none}}

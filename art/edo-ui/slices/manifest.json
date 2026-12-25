@@ -1,0 +1,2320 @@
+{
+  "version": 1,
+  "atlas": "sheet.png",
+  "width": 2048,
+  "height": 3516,
+  "margin": 4,
+  "extrude": 1,
+  "design": [
+    886,
+    1920
+  ],
+  "runtime": [
+    824,
+    1464
+  ],
+  "order": "top right bottom left",
+  "entries": [
+    {
+      "key": "icon-food",
+      "title": "稻米",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        28,
+        26,
+        315,
+        308
+      ],
+      "alphaClear": 0.5929,
+      "frame": {
+        "x": 1608,
+        "y": 4,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-wood",
+      "title": "木材",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        23,
+        55,
+        320,
+        296
+      ],
+      "alphaClear": 0.5655,
+      "frame": {
+        "x": 928,
+        "y": 428,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-herb",
+      "title": "药草",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        27,
+        28,
+        312,
+        310
+      ],
+      "alphaClear": 0.592,
+      "frame": {
+        "x": 1272,
+        "y": 428,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-gem",
+      "title": "勾玉",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        70,
+        39,
+        275,
+        302
+      ],
+      "alphaClear": 0.6672,
+      "frame": {
+        "x": 1616,
+        "y": 428,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-coin",
+      "title": "铜钱",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        26,
+        41,
+        309,
+        296
+      ],
+      "alphaClear": 0.5194,
+      "frame": {
+        "x": 4,
+        "y": 816,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-iron",
+      "title": "铁砂",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        20,
+        43,
+        316,
+        293
+      ],
+      "alphaClear": 0.571,
+      "frame": {
+        "x": 348,
+        "y": 816,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-quest",
+      "title": "奉行令",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        16,
+        31,
+        311,
+        299
+      ],
+      "alphaClear": 0.5346,
+      "frame": {
+        "x": 692,
+        "y": 816,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-gift",
+      "title": "宝箱",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        25,
+        44,
+        309,
+        294
+      ],
+      "alphaClear": 0.5041,
+      "frame": {
+        "x": 1036,
+        "y": 816,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-hero",
+      "title": "武将",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        23,
+        14,
+        316,
+        317
+      ],
+      "alphaClear": 0.5227,
+      "frame": {
+        "x": 1380,
+        "y": 816,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-city",
+      "title": "天守阁",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        19,
+        14,
+        321,
+        298
+      ],
+      "alphaClear": 0.5151,
+      "frame": {
+        "x": 4,
+        "y": 1160,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-world",
+      "title": "舆图",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        17,
+        41,
+        323,
+        283
+      ],
+      "alphaClear": 0.4794,
+      "frame": {
+        "x": 348,
+        "y": 1160,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-bag",
+      "title": "行囊",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        30,
+        17,
+        305,
+        302
+      ],
+      "alphaClear": 0.4884,
+      "frame": {
+        "x": 692,
+        "y": 1160,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-sword",
+      "title": "合战",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        26,
+        24,
+        309,
+        309
+      ],
+      "alphaClear": 0.7783,
+      "frame": {
+        "x": 1036,
+        "y": 1160,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-mail",
+      "title": "家书",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        21,
+        44,
+        325,
+        277
+      ],
+      "alphaClear": 0.5516,
+      "frame": {
+        "x": 1380,
+        "y": 1160,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-lantern",
+      "title": "祭灯",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        19,
+        13,
+        280,
+        322
+      ],
+      "alphaClear": 0.6677,
+      "frame": {
+        "x": 4,
+        "y": 1504,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-fan",
+      "title": "军扇",
+      "group": "资源与入口",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        8,
+        48,
+        328,
+        276
+      ],
+      "alphaClear": 0.6334,
+      "frame": {
+        "x": 348,
+        "y": 1504,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-build",
+      "title": "营造",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        41,
+        21,
+        310,
+        320
+      ],
+      "alphaClear": 0.6814,
+      "frame": {
+        "x": 692,
+        "y": 1504,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-clinic",
+      "title": "医馆",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        18,
+        21,
+        320,
+        308
+      ],
+      "alphaClear": 0.4647,
+      "frame": {
+        "x": 1036,
+        "y": 1504,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-star",
+      "title": "功绩",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        43,
+        35,
+        296,
+        317
+      ],
+      "alphaClear": 0.5377,
+      "frame": {
+        "x": 1380,
+        "y": 1504,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-alliance",
+      "title": "家臣",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        19,
+        25,
+        318,
+        313
+      ],
+      "alphaClear": 0.6283,
+      "frame": {
+        "x": 4,
+        "y": 1848,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-ronin",
+      "title": "雇用",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        18,
+        37,
+        321,
+        314
+      ],
+      "alphaClear": 0.6457,
+      "frame": {
+        "x": 348,
+        "y": 1848,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-horse",
+      "title": "军马",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        28,
+        15,
+        320,
+        318
+      ],
+      "alphaClear": 0.4783,
+      "frame": {
+        "x": 692,
+        "y": 1848,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-search",
+      "title": "斥候",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        28,
+        31,
+        308,
+        311
+      ],
+      "alphaClear": 0.7429,
+      "frame": {
+        "x": 1036,
+        "y": 1848,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-potion",
+      "title": "药瓶",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        65,
+        19,
+        277,
+        319
+      ],
+      "alphaClear": 0.6114,
+      "frame": {
+        "x": 1380,
+        "y": 1848,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-stamp",
+      "title": "朱印",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        40,
+        21,
+        298,
+        319
+      ],
+      "alphaClear": 0.4773,
+      "frame": {
+        "x": 4,
+        "y": 2192,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-bow",
+      "title": "弓矢",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        21,
+        16,
+        319,
+        320
+      ],
+      "alphaClear": 0.8869,
+      "frame": {
+        "x": 348,
+        "y": 2192,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-blade",
+      "title": "太刀",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        15,
+        20,
+        321,
+        315
+      ],
+      "alphaClear": 0.8767,
+      "frame": {
+        "x": 692,
+        "y": 2192,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-armor",
+      "title": "甲胄",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        27,
+        21,
+        310,
+        313
+      ],
+      "alphaClear": 0.4697,
+      "frame": {
+        "x": 1036,
+        "y": 2192,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-drum",
+      "title": "战鼓",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        34,
+        23,
+        305,
+        318
+      ],
+      "alphaClear": 0.4264,
+      "frame": {
+        "x": 1380,
+        "y": 2192,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-lock",
+      "title": "锁",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        24,
+        24,
+        306,
+        310
+      ],
+      "alphaClear": 0.5323,
+      "frame": {
+        "x": 4,
+        "y": 2536,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-slips",
+      "title": "工札",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        33,
+        19,
+        280,
+        310
+      ],
+      "alphaClear": 0.6085,
+      "frame": {
+        "x": 348,
+        "y": 2536,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "icon-time",
+      "title": "沙漏",
+      "group": "工位与战技",
+      "width": 336,
+      "height": 336,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        71,
+        14,
+        258,
+        315
+      ],
+      "alphaClear": 0.6494,
+      "frame": {
+        "x": 692,
+        "y": 2536,
+        "w": 336,
+        "h": 336
+      }
+    },
+    {
+      "key": "btn-red",
+      "title": "朱漆操作牌",
+      "group": "按钮",
+      "width": 344,
+      "height": 128,
+      "border": [
+        34,
+        40,
+        34,
+        40
+      ],
+      "inset": [
+        5,
+        10,
+        15,
+        10
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        5,
+        4,
+        339,
+        123
+      ],
+      "alphaClear": 0.0789,
+      "frame": {
+        "x": 1044,
+        "y": 2880,
+        "w": 344,
+        "h": 128
+      }
+    },
+    {
+      "key": "btn-blue",
+      "title": "墨蓝操作牌",
+      "group": "按钮",
+      "width": 344,
+      "height": 128,
+      "border": [
+        34,
+        40,
+        34,
+        40
+      ],
+      "inset": [
+        5,
+        10,
+        15,
+        10
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        5,
+        4,
+        339,
+        123
+      ],
+      "alphaClear": 0.0789,
+      "frame": {
+        "x": 1396,
+        "y": 2880,
+        "w": 344,
+        "h": 128
+      }
+    },
+    {
+      "key": "btn-blue-small",
+      "title": "墨蓝小牌",
+      "group": "按钮",
+      "width": 204,
+      "height": 88,
+      "border": [
+        26,
+        34,
+        26,
+        34
+      ],
+      "inset": [
+        5,
+        10,
+        15,
+        10
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        5,
+        4,
+        199,
+        83
+      ],
+      "alphaClear": 0.1148,
+      "frame": {
+        "x": 216,
+        "y": 3338,
+        "w": 204,
+        "h": 88
+      }
+    },
+    {
+      "key": "btn-teal",
+      "title": "青绿操作牌",
+      "group": "按钮",
+      "width": 344,
+      "height": 128,
+      "border": [
+        34,
+        40,
+        34,
+        40
+      ],
+      "inset": [
+        5,
+        10,
+        15,
+        10
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        5,
+        4,
+        339,
+        123
+      ],
+      "alphaClear": 0.0789,
+      "frame": {
+        "x": 4,
+        "y": 3068,
+        "w": 344,
+        "h": 128
+      }
+    },
+    {
+      "key": "btn-honey",
+      "title": "旧金操作牌",
+      "group": "按钮",
+      "width": 344,
+      "height": 128,
+      "border": [
+        34,
+        40,
+        34,
+        40
+      ],
+      "inset": [
+        5,
+        10,
+        15,
+        10
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        5,
+        4,
+        339,
+        123
+      ],
+      "alphaClear": 0.0789,
+      "frame": {
+        "x": 356,
+        "y": 3068,
+        "w": 344,
+        "h": 128
+      }
+    },
+    {
+      "key": "btn-mute",
+      "title": "禁用操作牌",
+      "group": "按钮",
+      "width": 344,
+      "height": 128,
+      "border": [
+        34,
+        40,
+        34,
+        40
+      ],
+      "inset": [
+        5,
+        10,
+        15,
+        10
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        5,
+        4,
+        339,
+        123
+      ],
+      "alphaClear": 0.0789,
+      "frame": {
+        "x": 708,
+        "y": 3068,
+        "w": 344,
+        "h": 128
+      }
+    },
+    {
+      "key": "paper",
+      "title": "米纸底板",
+      "group": "卷轴与面板",
+      "width": 416,
+      "height": 416,
+      "border": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "inset": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        0,
+        1,
+        416,
+        416
+      ],
+      "alphaClear": 0,
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 416,
+        "h": 416
+      }
+    },
+    {
+      "key": "paper-dialog",
+      "title": "对白米纸",
+      "group": "卷轴与面板",
+      "width": 916,
+      "height": 380,
+      "border": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        0,
+        0,
+        916,
+        380
+      ],
+      "alphaClear": 0,
+      "frame": {
+        "x": 4,
+        "y": 428,
+        "w": 916,
+        "h": 380
+      }
+    },
+    {
+      "key": "header",
+      "title": "题签底板",
+      "group": "卷轴与面板",
+      "width": 850,
+      "height": 126,
+      "border": [
+        34,
+        46,
+        34,
+        46
+      ],
+      "inset": [
+        7,
+        9,
+        13,
+        9
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        4,
+        6,
+        846,
+        123
+      ],
+      "alphaClear": 0.0638,
+      "frame": {
+        "x": 4,
+        "y": 3204,
+        "w": 850,
+        "h": 126
+      }
+    },
+    {
+      "key": "pole",
+      "title": "卷轴横杆",
+      "group": "卷轴与面板",
+      "width": 464,
+      "height": 32,
+      "border": [
+        0,
+        40,
+        0,
+        40
+      ],
+      "inset": [
+        5,
+        1,
+        5,
+        1
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        0,
+        1,
+        464,
+        31
+      ],
+      "alphaClear": 0.2338,
+      "frame": {
+        "x": 384,
+        "y": 3434,
+        "w": 464,
+        "h": 32
+      }
+    },
+    {
+      "key": "speaker",
+      "title": "姓名牌",
+      "group": "卷轴与面板",
+      "width": 479,
+      "height": 102,
+      "border": [
+        26,
+        40,
+        26,
+        40
+      ],
+      "inset": [
+        7,
+        10,
+        13,
+        10
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        5,
+        6,
+        474,
+        99
+      ],
+      "alphaClear": 0.0881,
+      "frame": {
+        "x": 1144,
+        "y": 3204,
+        "w": 479,
+        "h": 102
+      }
+    },
+    {
+      "key": "close",
+      "title": "关闭",
+      "group": "卷轴与面板",
+      "width": 80,
+      "height": 80,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        2,
+        2,
+        78,
+        78
+      ],
+      "alphaClear": 0.2902,
+      "frame": {
+        "x": 1276,
+        "y": 3338,
+        "w": 80,
+        "h": 80
+      }
+    },
+    {
+      "key": "mon",
+      "title": "赤松家纹",
+      "group": "卷轴与面板",
+      "width": 100,
+      "height": 100,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        1,
+        1,
+        99,
+        99
+      ],
+      "alphaClear": 0.6614,
+      "frame": {
+        "x": 1631,
+        "y": 3204,
+        "w": 100,
+        "h": 100
+      }
+    },
+    {
+      "key": "ornament",
+      "title": "金线分隔",
+      "group": "卷轴与面板",
+      "width": 320,
+      "height": 14,
+      "border": [
+        0,
+        16,
+        0,
+        16
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        2,
+        2,
+        318,
+        12
+      ],
+      "alphaClear": 0.8411,
+      "frame": {
+        "x": 4,
+        "y": 3498,
+        "w": 320,
+        "h": 14
+      }
+    },
+    {
+      "key": "speech",
+      "title": "场景对白气泡",
+      "group": "卷轴与面板",
+      "width": 440,
+      "height": 128,
+      "border": [
+        24,
+        24,
+        34,
+        24
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        0,
+        0,
+        440,
+        126
+      ],
+      "alphaClear": 0.0723,
+      "frame": {
+        "x": 596,
+        "y": 2880,
+        "w": 440,
+        "h": 128
+      }
+    },
+    {
+      "key": "note",
+      "title": "提示条",
+      "group": "卷轴与面板",
+      "width": 324,
+      "height": 72,
+      "border": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        1,
+        1,
+        323,
+        71
+      ],
+      "alphaClear": 0.0377,
+      "frame": {
+        "x": 1364,
+        "y": 3338,
+        "w": 324,
+        "h": 72
+      }
+    },
+    {
+      "key": "seal",
+      "title": "空白印面",
+      "group": "卷轴与面板",
+      "width": 92,
+      "height": 92,
+      "border": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        5,
+        5,
+        87,
+        87
+      ],
+      "alphaClear": 0.206,
+      "frame": {
+        "x": 1952,
+        "y": 4,
+        "w": 92,
+        "h": 92
+      }
+    },
+    {
+      "key": "seal-order",
+      "title": "奉行令朱印",
+      "group": "城内常驻",
+      "width": 84,
+      "height": 84,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        5,
+        5,
+        79,
+        79
+      ],
+      "alphaClear": 0.324,
+      "frame": {
+        "x": 1960,
+        "y": 428,
+        "w": 84,
+        "h": 84
+      }
+    },
+    {
+      "key": "quest-scroll",
+      "title": "任务卷轴",
+      "group": "城内常驻",
+      "width": 592,
+      "height": 124,
+      "border": [
+        24,
+        45,
+        24,
+        45
+      ],
+      "inset": [
+        15,
+        20,
+        15,
+        20
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        7,
+        6,
+        587,
+        123
+      ],
+      "alphaClear": 0.0077,
+      "frame": {
+        "x": 1412,
+        "y": 3068,
+        "w": 592,
+        "h": 124
+      }
+    },
+    {
+      "key": "corner-red",
+      "title": "底栏左侧",
+      "group": "城内常驻",
+      "width": 204,
+      "height": 172,
+      "border": [
+        22,
+        22,
+        22,
+        22
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        3,
+        2,
+        201,
+        171
+      ],
+      "alphaClear": 0.0489,
+      "frame": {
+        "x": 172,
+        "y": 2880,
+        "w": 204,
+        "h": 172
+      }
+    },
+    {
+      "key": "corner-blue",
+      "title": "底栏右侧",
+      "group": "城内常驻",
+      "width": 204,
+      "height": 172,
+      "border": [
+        22,
+        22,
+        22,
+        22
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        3,
+        2,
+        201,
+        171
+      ],
+      "alphaClear": 0.0489,
+      "frame": {
+        "x": 384,
+        "y": 2880,
+        "w": 204,
+        "h": 172
+      }
+    },
+    {
+      "key": "resource",
+      "title": "资源栏",
+      "group": "城内常驻",
+      "width": 184,
+      "height": 56,
+      "border": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        1,
+        1,
+        183,
+        55
+      ],
+      "alphaClear": 0.0494,
+      "frame": {
+        "x": 4,
+        "y": 3434,
+        "w": 184,
+        "h": 56
+      }
+    },
+    {
+      "key": "tag",
+      "title": "建筑名牌",
+      "group": "城内常驻",
+      "width": 180,
+      "height": 56,
+      "border": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        1,
+        1,
+        179,
+        55
+      ],
+      "alphaClear": 0.0495,
+      "frame": {
+        "x": 196,
+        "y": 3434,
+        "w": 180,
+        "h": 56
+      }
+    },
+    {
+      "key": "level",
+      "title": "建筑等级",
+      "group": "城内常驻",
+      "width": 60,
+      "height": 60,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        2,
+        2,
+        58,
+        58
+      ],
+      "alphaClear": 0.2933,
+      "frame": {
+        "x": 1800,
+        "y": 3338,
+        "w": 60,
+        "h": 60
+      }
+    },
+    {
+      "key": "badge",
+      "title": "红点",
+      "group": "城内常驻",
+      "width": 30,
+      "height": 30,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        1,
+        1,
+        29,
+        29
+      ],
+      "alphaClear": 0.2667,
+      "frame": {
+        "x": 1998,
+        "y": 2880,
+        "w": 30,
+        "h": 30
+      }
+    },
+    {
+      "key": "dock",
+      "title": "侧栏底影",
+      "group": "城内常驻",
+      "width": 86,
+      "height": 86,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        2,
+        2,
+        84,
+        84
+      ],
+      "alphaClear": 0.2704,
+      "frame": {
+        "x": 1952,
+        "y": 1160,
+        "w": 86,
+        "h": 86
+      }
+    },
+    {
+      "key": "bubble",
+      "title": "可操作",
+      "group": "城内常驻",
+      "width": 110,
+      "height": 127,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        0,
+        2,
+        110,
+        120
+      ],
+      "alphaClear": 0.188,
+      "frame": {
+        "x": 1930,
+        "y": 2536,
+        "w": 110,
+        "h": 127
+      }
+    },
+    {
+      "key": "bubble-ready",
+      "title": "可收取",
+      "group": "城内常驻",
+      "width": 110,
+      "height": 127,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        0,
+        2,
+        110,
+        120
+      ],
+      "alphaClear": 0.188,
+      "frame": {
+        "x": 1748,
+        "y": 2880,
+        "w": 110,
+        "h": 127
+      }
+    },
+    {
+      "key": "price-dual",
+      "title": "双项底垫",
+      "group": "计价与指引",
+      "width": 408,
+      "height": 408,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        4,
+        4,
+        404,
+        404
+      ],
+      "alphaClear": 0.0576,
+      "frame": {
+        "x": 428,
+        "y": 4,
+        "w": 408,
+        "h": 408
+      }
+    },
+    {
+      "key": "price-single",
+      "title": "单项窄垫",
+      "group": "计价与指引",
+      "width": 340,
+      "height": 408,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        4,
+        4,
+        336,
+        404
+      ],
+      "alphaClear": 0.066,
+      "frame": {
+        "x": 1260,
+        "y": 4,
+        "w": 340,
+        "h": 408
+      }
+    },
+    {
+      "key": "price-bubble",
+      "title": "物资扣费气泡",
+      "group": "计价与指引",
+      "width": 154,
+      "height": 114,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        1,
+        1,
+        152,
+        113
+      ],
+      "alphaClear": 0.1332,
+      "frame": {
+        "x": 862,
+        "y": 3204,
+        "w": 154,
+        "h": 114
+      }
+    },
+    {
+      "key": "price-check",
+      "title": "价圈付清",
+      "group": "计价与指引",
+      "width": 96,
+      "height": 72,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        3,
+        2,
+        93,
+        70
+      ],
+      "alphaClear": 0.6497,
+      "frame": {
+        "x": 1696,
+        "y": 3338,
+        "w": 96,
+        "h": 72
+      }
+    },
+    {
+      "key": "paid",
+      "title": "气泡付清",
+      "group": "计价与指引",
+      "width": 36,
+      "height": 27,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        3,
+        1,
+        33,
+        24
+      ],
+      "alphaClear": 0.7449,
+      "frame": {
+        "x": 2007,
+        "y": 3204,
+        "w": 36,
+        "h": 27
+      }
+    },
+    {
+      "key": "upgrade",
+      "title": "升级箭头",
+      "group": "计价与指引",
+      "width": 64,
+      "height": 64,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        3,
+        3,
+        61,
+        60
+      ],
+      "alphaClear": 0.5376,
+      "frame": {
+        "x": 1976,
+        "y": 816,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "key": "action",
+      "title": "交接标记",
+      "group": "计价与指引",
+      "width": 408,
+      "height": 408,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        9,
+        9,
+        399,
+        399
+      ],
+      "alphaClear": 0.2789,
+      "frame": {
+        "x": 844,
+        "y": 4,
+        "w": 408,
+        "h": 408
+      }
+    },
+    {
+      "key": "dot",
+      "title": "导航点",
+      "group": "计价与指引",
+      "width": 28,
+      "height": 24,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        2,
+        2,
+        26,
+        22
+      ],
+      "alphaClear": 0.4003,
+      "frame": {
+        "x": 2012,
+        "y": 3068,
+        "w": 28,
+        "h": 24
+      }
+    },
+    {
+      "key": "hand",
+      "title": "引导手",
+      "group": "计价与指引",
+      "width": 244,
+      "height": 240,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        53,
+        52,
+        211,
+        203
+      ],
+      "alphaClear": 0.7078,
+      "frame": {
+        "x": 1724,
+        "y": 816,
+        "w": 244,
+        "h": 240
+      }
+    },
+    {
+      "key": "stick",
+      "title": "摇杆底",
+      "group": "计价与指引",
+      "width": 220,
+      "height": 220,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        3,
+        3,
+        217,
+        217
+      ],
+      "alphaClear": 0.251,
+      "frame": {
+        "x": 1724,
+        "y": 1160,
+        "w": 220,
+        "h": 220
+      }
+    },
+    {
+      "key": "stick-head",
+      "title": "摇杆芯",
+      "group": "计价与指引",
+      "width": 112,
+      "height": 112,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        1,
+        1,
+        111,
+        111
+      ],
+      "alphaClear": 0.2407,
+      "frame": {
+        "x": 1024,
+        "y": 3204,
+        "w": 112,
+        "h": 112
+      }
+    },
+    {
+      "key": "card-front-selected",
+      "title": "前排选中",
+      "group": "状态与战斗",
+      "width": 160,
+      "height": 180,
+      "border": [
+        19,
+        19,
+        19,
+        19
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        2,
+        2,
+        158,
+        178
+      ],
+      "alphaClear": 0.8065,
+      "frame": {
+        "x": 1724,
+        "y": 1504,
+        "w": 160,
+        "h": 180
+      }
+    },
+    {
+      "key": "card-front",
+      "title": "前排常规",
+      "group": "状态与战斗",
+      "width": 160,
+      "height": 180,
+      "border": [
+        19,
+        19,
+        19,
+        19
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        3,
+        3,
+        157,
+        177
+      ],
+      "alphaClear": 0.8299,
+      "frame": {
+        "x": 1724,
+        "y": 1848,
+        "w": 160,
+        "h": 180
+      }
+    },
+    {
+      "key": "card-rear-selected",
+      "title": "后排选中",
+      "group": "状态与战斗",
+      "width": 160,
+      "height": 180,
+      "border": [
+        19,
+        19,
+        19,
+        19
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        2,
+        2,
+        158,
+        178
+      ],
+      "alphaClear": 0.8065,
+      "frame": {
+        "x": 1724,
+        "y": 2192,
+        "w": 160,
+        "h": 180
+      }
+    },
+    {
+      "key": "card-rear",
+      "title": "后排常规",
+      "group": "状态与战斗",
+      "width": 160,
+      "height": 180,
+      "border": [
+        19,
+        19,
+        19,
+        19
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        3,
+        3,
+        157,
+        177
+      ],
+      "alphaClear": 0.8299,
+      "frame": {
+        "x": 4,
+        "y": 2880,
+        "w": 160,
+        "h": 180
+      }
+    },
+    {
+      "key": "prize-brown",
+      "title": "金色物资格",
+      "group": "状态与战斗",
+      "width": 132,
+      "height": 132,
+      "border": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        1,
+        1,
+        131,
+        131
+      ],
+      "alphaClear": 0.0409,
+      "frame": {
+        "x": 1892,
+        "y": 1504,
+        "w": 132,
+        "h": 132
+      }
+    },
+    {
+      "key": "prize-green",
+      "title": "青色物资格",
+      "group": "状态与战斗",
+      "width": 132,
+      "height": 132,
+      "border": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        1,
+        1,
+        131,
+        131
+      ],
+      "alphaClear": 0.0409,
+      "frame": {
+        "x": 1892,
+        "y": 1848,
+        "w": 132,
+        "h": 132
+      }
+    },
+    {
+      "key": "prize-purple",
+      "title": "紫色物资格",
+      "group": "状态与战斗",
+      "width": 132,
+      "height": 132,
+      "border": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        1,
+        1,
+        131,
+        131
+      ],
+      "alphaClear": 0.0409,
+      "frame": {
+        "x": 1892,
+        "y": 2192,
+        "w": 132,
+        "h": 132
+      }
+    },
+    {
+      "key": "banner",
+      "title": "结算横幅",
+      "group": "状态与战斗",
+      "width": 886,
+      "height": 184,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        30,
+        1,
+        856,
+        182
+      ],
+      "alphaClear": 0.04,
+      "frame": {
+        "x": 1036,
+        "y": 2536,
+        "w": 886,
+        "h": 184
+      }
+    },
+    {
+      "key": "avatar",
+      "title": "头像框",
+      "group": "状态与战斗",
+      "width": 124,
+      "height": 124,
+      "border": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        3,
+        3,
+        121,
+        121
+      ],
+      "alphaClear": 0.8812,
+      "frame": {
+        "x": 1866,
+        "y": 2880,
+        "w": 124,
+        "h": 124
+      }
+    },
+    {
+      "key": "arrow",
+      "title": "翻页箭头",
+      "group": "状态与战斗",
+      "width": 52,
+      "height": 52,
+      "border": null,
+      "inset": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "ink": [
+        15,
+        8,
+        34,
+        40
+      ],
+      "alphaClear": 0.9024,
+      "frame": {
+        "x": 1868,
+        "y": 3338,
+        "w": 52,
+        "h": 52
+      }
+    }
+  ]
+}

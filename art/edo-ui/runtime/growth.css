@@ -1,0 +1,73 @@
+/* Five sockets, warm gold first, vermilion second. A partially lit next
+   socket and five ticks share the same saved step. */
+#play .h21 .x-stars, #play .h21 .x-portrait .x-stars {display:inline-flex;gap:.1em;align-items:center;font-size:5.7cqw}
+#play .h21 .x-portrait .x-stars {font-size:3.25cqw}
+#play .h21 .x-stars i {position:relative;display:block;width:1em;height:1em}
+#play .h21 .x-stars i i {position:absolute;inset:0}
+#play .h21 .x-stars i::before {content:"";display:block;position:absolute;inset:0;clip-path:polygon(50% 0,64% 34%,100% 38%,72% 61%,80% 99%,50% 79%,19% 99%,27% 61%,0 38%,36% 34%)}
+#play .h21 .x-stars .empty::before {background:#5c6263}
+#play .h21 .x-stars .gold::before {background:linear-gradient(#fff4be,#efba53 65%,#ca812d)}
+#play .h21 .x-stars .red::before {background:linear-gradient(#ffb480,#ff473d 61%,#b5261e)}
+#play .h21 .x-ranks {height:7.5cqw}
+#play .h21 .x-ranks b {font-size:3.8cqw}
+#play .h21 .x-steps {display:flex;gap:.5cqw;margin-left:3cqw}
+#play .h21 .x-steps i {width:3.75cqw;height:1.75cqw;background:#65706f;transform:skew(-20deg)}
+#play .h21 .x-steps .lit {background:#f7c260}
+#play .h21 .x-source>div {grid-template-columns:repeat(5,1fr);font-size:3.55cqw}
+#play .h21 .x-grade {position:absolute;top:15%;left:5%;font:italic 900 5.6cqw/1.2 Georgia,serif;text-decoration:none;text-shadow:0 .45cqw .65cqw #100d13;color:#9ccbea}
+#play .h21 .x-grade.UR {color:#ffcb69}
+#play .h21 .x-grade.SSR {color:#d6b1ef}
+#play .h21 .x-office {position:absolute;top:22%;left:5%;font:700 3.7cqw var(--paper-brush);text-shadow:var(--paper-shadow)}
+#play .h21 .x-portrait .x-grade {left:4%;top:3%;font-size:3.1cqw;padding-right:.9cqw;background:linear-gradient(90deg,#10171ede,transparent)}
+#play .h21 .x-grid .x-portrait {position:relative}
+#play .h21.page-1 .x-body {padding:0 5cqw .6cqw}
+#play .h21.page-1 .x-lines > div {height:5.9cqw}
+#play .h21 .x-inline {display:flex;justify-content:space-evenly;align-items:center}
+#play :is(#battle,#sheet) .h21 button.x-slot {
+ position:relative;isolation:isolate;width:12cqw;height:12cqw;background:linear-gradient(#413c32,#211d1c);
+ border:.3cqw solid #b18b55;box-shadow:0 .45cqw .7cqw #0c121591;
+}
+#play .h21 .x-slot .x-icon {width:83%;height:83%}
+#play .h21 .x-slot.sealed .x-icon:first-child {filter:grayscale(.8) brightness(.5)}
+#play .h21 .x-slot .x-icon+.x-icon {width:55%;height:55%;position:absolute}
+#play .h21 .x-slot small {position:absolute;inset:auto 0 0;background:#13171add;font:700 2.7cqw/1.35 var(--reading);color:#ffecc4}
+#play .h21 .x-inline .sealed small {display:none}
+#play .h21 .x-slot.ready::after {content:"";position:absolute;right:-.9cqw;top:-.9cqw;width:2cqw;height:2cqw;border-radius:50%;background:#cf4223;border:.25cqw solid #ffc177}
+#play :is(#battle,#sheet) .h21 .x-flanks button.x-slot {position:absolute;width:14cqw;height:14cqw;top:24%;left:5%}
+#play :is(#battle,#sheet) .h21 .x-flanks button.x-slot:is(.slot-2,.slot-3,.slot-4) {right:5%;left:auto}
+#play :is(#battle,#sheet) .h21 .x-flanks button.slot-3 {top:47%}
+#play :is(#battle,#sheet) .h21 .x-flanks button:is(.slot-1,.slot-4) {top:70%}
+#play :is(#battle,#sheet) .h21 .x-flanks button.chosen {outline:.6cqw solid #ffe591;outline-offset:.45cqw}
+#play :is(#battle,#sheet) .h21.page-2 button.x-arrow {top:86%;height:13%;width:14%}
+#play .h21.page-2 .x-grade {top:15%}
+#play .h21 .x-effect {font:500 3.88cqw/1.52 var(--reading);text-align:left;min-height:12.3cqw;color:#e6dccc}
+#play .h21 .x-effect b {color:#f5cd7d}
+#play .h21 .x-effect strong {color:var(--rank-jade)}
+#play .h21 .x-bonuses {display:flex;justify-content:space-between}
+#play :is(#battle,#sheet) .h21 button.x-bonus {width:28cqw;height:9cqw;background:#121f29a1;border-block:1px solid #84725269;color:#aca89b;font-size:3.75cqw}
+#play :is(#battle,#sheet) .h21 button.x-bonus.lit {color:#ffda8e;background:#67503880;border-color:#d8ae6f}
+#play :is(#battle,#sheet) .h21 button.x-honey {border-image-source:var(--edo-btn-honey);color:#362312;text-shadow:0 .18cqw #ffedc18c}
+#play :is(#battle,#sheet) .h21 button.x-paid {flex-direction:column;height:13.9cqw;gap:.14cqw;padding:.9cqw .3cqw}
+#play :is(#battle,#sheet) .h21 .x-slot small {margin:0;line-height:1.28;font-size:2.72cqw;color:#ffecc4}
+#play :is(#battle,#sheet) .h21 .x-paid small {font:600 2.95cqw/1.2 var(--reading);white-space:nowrap;letter-spacing:-.04cqw;margin:0;color:inherit}
+#play :is(#battle,#sheet) .h21 .x-honey .x-short {color:#8a1d14}
+#play :is(#battle,#sheet) .h21 .x-blue .x-short {color:#ffc3a2}
+#play .h21 .x-orders:has(> button:only-child) {justify-content:center}
+#play .h21 .x-body:has(.x-lines>div:nth-child(4)) .x-lines > div {height:6.95cqw}
+#play :is(#battle,#sheet) .h21 button.x-record {width:95%;justify-content:space-between;font-size:4.25cqw;padding:1cqw;border-bottom:1px solid var(--rank-line)}
+#play #sheet section:has(.pack-grid) .pack-tabs .pack-tab:not(.close) {flex:1;min-width:0}
+#play #sheet .pack-cell.x-token img,#play #sheet .pack-cell.x-token i {position:absolute;inset:5%;width:90%;height:90%;object-fit:cover;pointer-events:none;background:center/contain no-repeat}
+#play #sheet .pack-cell.x-token em {position:absolute;left:5%;top:5%;font:600 2.8cqw/1.3 var(--reading);padding:.2cqw .65cqw;color:#ffdc8e;background:#14202ad9}
+#play #battle .x-deck-rank {font:inherit;color:#fed178}
+#play #battle .x-loot {font:600 3cqw/1.3 var(--reading);color:#d7c49d}
+#play .h21 .x-feedback {
+ position:absolute;inset:auto 12% 15%;pointer-events:none;color:#ffdb8e;
+ font:700 5cqw/1.9 var(--paper-brush);text-shadow:var(--paper-shadow);
+ background:linear-gradient(90deg,transparent,#111e29e0 25% 75%,transparent);
+ animation:x-rank-announce 1s both;
+}
+@keyframes x-rank-announce {
+ from {transform:translateY(1.8cqw);opacity:0} 18%,75% {opacity:1} to {transform:translateY(-2.2cqw);opacity:0}
+}
+@media (prefers-reduced-motion:reduce){#play .h21 .x-feedback{animation:none}}
+

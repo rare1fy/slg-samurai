@@ -1,17 +1,102 @@
-#story{position:absolute;inset:0;z-index:6;cursor:pointer;background:linear-gradient(#151828b0,transparent 16%,transparent 60%,#24172423 80%,#211c27b5);color:#fff6dd}
-#episode{position:absolute;top:5cqw;left:4.5cqw;display:flex;align-items:center;gap:2.6cqw;font:700 5.1cqw KaiTi,STKaiti,serif;text-shadow:0 2px 4px #392521}
-#episode:before{content:"卷";display:grid;place-items:center;background:#bf3525;transform:rotate(-7deg);box-shadow:inset 0 0 0 1px #fff2c3,0 0 0 2px #bf3525;font-size:4.6cqw;width:6.6cqw;height:6.6cqw}
-#pass{position:absolute;right:3cqw;top:3cqw;display:block;width:auto;font:700 3.2cqw/1.45 "Microsoft YaHei",sans-serif;color:#ffe8af;background:#1f263ddd;border:1px solid #cd9f6b;border-radius:5cqw;padding:1.29cqw 3.2cqw;box-shadow:0 .45cqw 1cqw #311c2452;margin:0}
-#speech{position:absolute;left:4.3%;right:4.3%;bottom:4.71%;height:38cqw;background:linear-gradient(#fff5d7,#f4dbab);
- border-block:.64cqw solid #895336;color:#35242a;box-shadow:inset 0 0 0 1cqw #e7bd7d,inset 0 0 0 1.28cqw #b68248,0 1cqw 3cqw #100f1dcc}
-#speech:before,#speech:after{position:absolute;content:"";width:2.4cqw;top:-2.6cqw;bottom:-2.6cqw;background:linear-gradient(#79462d 0 6%,#febd58 6% 8%,#ae612a 8% 92%,#febd58 92% 94%,#79462d 94%);border:.25cqw solid #562c1e;border-radius:1cqw}
-#speech:before{left:-1cqw}#speech:after{right:-1cqw}
-#speaker{position:absolute;top:-6.8cqw;right:2.96cqw;display:flex;gap:2.39cqw;align-items:center;color:#fff2cf;
- line-height:1;background:linear-gradient(160deg,#3b475e,#242741);padding:2.1cqw 5cqw;
- border:.5cqw solid #c48c49;border-radius:1cqw;box-shadow:0 .6cqw 1cqw #44261c5c}
-.left #speaker{left:2cqw;right:auto;background:linear-gradient(#d34b31,#a73126)}
-#who{font:700 5.55cqw/1 KaiTi,STKaiti,serif;letter-spacing:.14cqw}#office{font-weight:bold;font-size:3.4cqw;color:#f9cb80}
-#say{font:700 4.36cqw/1.53 KaiTi,STKaiti,"Microsoft YaHei",sans-serif;padding:5.79cqw 5.03cqw 1.5cqw}
-#counter,#more{position:absolute;bottom:2.52cqw;color:#994120;font-weight:700;font-size:3.25cqw}
-#counter{left:5cqw}#more{right:5cqw}#more:after{content:"▼";display:inline-block;animation:lift .85s ease-in-out infinite alternate;font-size:2.9cqw;margin-left:1.5cqw}
+#story{
+ --ink:#182f40;--paper:#faf3df;--gold:#ceb17a;--seal:#94372a;
+ position:absolute;inset:0;z-index:6;cursor:pointer;color:var(--paper);
+ background:linear-gradient(#0b18299e,transparent 14%,transparent 65%,#0b172238 76%,#0915218a);
+ font-family:"Microsoft YaHei",sans-serif
+}
+#episode{
+ position:absolute;top:4.3cqw;left:4.2cqw;display:flex;align-items:center;gap:2.3cqw;
+ max-width:69cqw;font:700 4.95cqw/1.2 KaiTi,STKaiti,serif;letter-spacing:.24cqw;
+ text-shadow:0 .25cqw 1.1cqw #0d1c28
+}
+#episode:before{
+ content:"卷";display:grid;place-items:center;width:5.9cqw;height:6.1cqw;flex:none;
+ color:#fff2d6;background:var(--seal);font-size:4.3cqw;transform:rotate(-4deg);
+ box-shadow:inset 0 0 0 .2cqw #fff2d6,0 0 0 .32cqw var(--seal)
+}
+#pass{
+ position:absolute;right:3.8cqw;top:3.25cqw;margin:0;width:auto;padding:1.8cqw 2.6cqw;
+ border:1px solid #d8be90a1;border-radius:.4cqw;box-shadow:none;
+ background:#14283bdb;color:#fff1d3;font:500 3.3cqw/1.35 "Microsoft YaHei",sans-serif
+}
+#pass:before{content:"";position:absolute;inset:-2cqw}
+#pass:after{content:"»";font:500 4.4cqw/1 Arial;color:#e8c894}
+#speech{
+ position:absolute;left:3.6%;right:3.6%;bottom:4.3cqw;display:flex;flex-direction:column;
+ min-height:37.8cqw;padding:1.1cqw 3.65cqw;
+ color:var(--ink);border:.29cqw solid #e0c693;
+ background:linear-gradient(115deg,#f3e8cc,var(--paper) 42%,#f4ebd6);
+ box-shadow:0 0 0 .55cqw #142535,0 1.1cqw 4.3cqw #09142180;
+ animation:story-enter .2s ease-out
+}
+.story-card{
+ position:absolute;right:0;bottom:calc(100% - 3.6cqw);width:46cqw;pointer-events:none;
+ --facing:1;--expression:1;
+ filter:drop-shadow(.3cqw -.15cqw .2cqw #19233533) drop-shadow(0 .4cqw 1.5cqw #0c172575)
+}
+.left .story-card{left:0;right:auto}
+/* Keep the seated speaker and the prisoner visible above the dialogue. */
+#play:is([data-talk="11"],[data-talk="14"]) #story :is(#edo-bust,.story-card){
+ width:40cqw;height:48cqw
+}
+.story-card img{
+ display:block;width:100%;height:auto;
+ transform:scaleX(var(--facing)) scale(var(--expression));transform-origin:50% 100%;
+ transition:transform .33s ease-out;animation:portrait-enter .18s ease-out
+}
+.story-card:is([data-speaker="guard"],[data-speaker="elder"],[data-speaker="carpenter"].detained){--facing:-1}
+#story[data-tone="urgent"] .story-card{--expression:1.025}
+#story[data-tone="question"] .story-card{--expression:1.012}
+.story-card.talking img{animation:portrait-enter .18s ease-out,portrait-breath 1.85s ease-in-out infinite}
+/* The torso extends behind the name rail. Neither hair nor shoulders are boxed. */
+#speaker{
+ position:relative;display:flex;flex-direction:row;justify-content:flex-end;align-items:center;
+ height:8.3cqw;gap:2.7cqw;letter-spacing:.13cqw;color:#fff4d7;
+ white-space:nowrap;isolation:isolate
+}
+#speaker:before{
+ content:"";position:absolute;inset:-1.1cqw -3.65cqw;z-index:-1;
+ background:var(--ink);border-bottom:.31cqw solid #b89b61;
+ box-shadow:0 -.29cqw #e0c693,0 -.78cqw #142535
+}
+.left #speaker{flex-direction:row-reverse}
+#who{font:700 5.24cqw/1 KaiTi,STKaiti,serif}
+#office{
+ border-right:1px solid #e1ca976e;padding-right:2.55cqw;color:#e3cb9e;
+ font:500 3.36cqw/1.1 "Microsoft YaHei",sans-serif;letter-spacing:.17cqw
+}
+.left #office{border-right:0;padding-right:0;border-left:1px solid #e1ca976e;padding-left:2.55cqw}
+#story.resident{--seal:#2d635e;--ink:#203e39}
+#story.resident #speaker:before{background:linear-gradient(100deg,#173634,#305b50)}
+#story.resident .story-card{right:1cqw;bottom:calc(100% - 3.2cqw)}
+#say{
+ flex:1;padding:3.5cqw 0 .95cqw;
+ font:600 4.18cqw/1.48 KaiTi,STKaiti,"Microsoft YaHei",sans-serif;
+ line-break:strict;overflow-wrap:anywhere
+}
+#story-footer{
+ display:flex;align-items:center;gap:2.1cqw;margin-bottom:1.06cqw;
+ font:500 3cqw/1.4 "Microsoft YaHei",sans-serif;color:#695942;
+ font-variant-numeric:tabular-nums
+}
+#story-footer:before{content:"";flex:1;height:1px;background:#b99c653f}
+#counter{order:-1;font-family:Georgia,serif;font-size:3.4cqw;letter-spacing:.12cqw}
+#more:after{
+ content:"";display:inline-block;vertical-align:middle;width:0;height:0;
+ border-inline:1.03cqw solid transparent;border-top:1.55cqw solid currentColor;
+ margin-left:1.6cqw;opacity:.36
+}
+.ready #more{color:var(--seal)}
+.ready #more:after{opacity:1;animation:story-nod .63s ease-in-out alternate infinite}
+#battle :is(.bt-card,.bt-row) img{
+ object-fit:contain;object-position:center bottom;
+ background:radial-gradient(ellipse at 50% 76%,#a69c81,#5a6365)
+}
+@keyframes portrait-enter{from{opacity:.35}to{opacity:1}}
+@keyframes portrait-breath{50%{scale:1.006 1.011}}
+@keyframes story-enter{from{opacity:0;transform:translateY(1.3cqw)}}
+@keyframes story-nod{to{transform:translateY(-.56cqw)}}
+@media(prefers-reduced-motion:reduce){
+ #speech,.story-card img,.story-card.talking img,.ready #more:after{animation:none;transition:none}
+}
 #play[data-talk]:not([data-talk=""]) .layer,#play[data-talk]:not([data-talk=""]) #toast{display:none}

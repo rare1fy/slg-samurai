@@ -1,0 +1,252 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createRequire} from 'node:module'
+import {build} from 'esbuild'
+import {deck,lip,road,surface,transfer} from '../src/engine/custody.ts'
+import {floor,slide,walkRoute,EscortTrail} from '../src/path.ts'
+import {distance,posts} from '../src/design.ts'
+
+// Exercise the scene factories directly, with the GPU and canvas drawing
+// stubbed out. No game build, saves, Chrome or preview server are needed.
+const require=createRequire(import.meta.url)
+const T=require('three')
+const canvas=new Proxy({},{get:()=>()=>canvas})
+globalThis.document={createElement:()=>({getContext:()=>canvas}),addEventListener(){}}
+globalThis.window={addEventListener(){}}
+globalThis.requestAnimationFrame=()=>0
+globalThis.devicePixelRatio=1
+Object.defineProperty(globalThis,'localStorage',{value:{getItem(){return null}},configurable:true})
+globalThis.SceneProbe=class {
+ shadowMap={}
+ setPixelRatio(){}
+ setSize(){}
+ render(scene){globalThis.shot=scene}
+ dispose(){}
+ forceContextLoss(){}
+}
+const files=await build({
+ stdin:{resolveDir:process.cwd(),contents:`
+  export {Person} from './src/engine/people'
+  export {escort} from './src/engine/edo-scenes/postroad'
+  export {arrival} from './src/engine/edo-scenes/street'
+  export {landStage} from './src/engine/land-stage'
+  export {rescue} from './src/engine/rescue'
+  export {indoor} from './src/view'
+  export {start} from './src/game'
+ `},
+ write:false,bundle:true,format:'cjs',platform:'node',external:['three'],
+ plugins:[{name:'headless',setup(build){
+  build.onLoad({filter:/[\\/]land-stage\.ts$/},({path})=>({
+   loader:'ts',contents:readFileSync(path,'utf8').replace('new T.WebGLRenderer','new globalThis.SceneProbe')
+  }))
+  build.onLoad({filter:/[\\/]view\.ts$/},({path})=>({
+   loader:'ts',contents:readFileSync(path,'utf8').replace('function indoor(','export function indoor(')
+  }))
+  build.onLoad({filter:/\.(?:css|png|mp3|webp)$/},()=>({loader:'empty',contents:''}))
+ }}],logLevel:'silent'
+})
+const api={exports:{}}
+new Function('module','require',files.outputFiles[0].text)(api,require)
+const {Person,escort,arrival,landStage,indoor,start,rescue}=api.exports
+
+let lowest=Infinity,highest=-Infinity,overhang=0
+for(const role of ['149-held','133-held','166-held']){
+ const root=new T.Group(),man=new Person(root,role)
+ assert.equal(man.root.userData.castActor,true)
+ const model=man.root.children[0]
+ for(const enter of [true,false])for(let i=0;i<=120;i++){
+  const u=i/120,f=transfer(u,enter)
+  man.pose(0,f.z,f.yaw,u,0,0,f.y,'hurt')
+  man.passage(f)
+  root.updateMatrixWorld(true)
+  const box=new T.Box3().setFromObject(model,true)
+  if(box.max.z>=-1.89){
+   highest=Math.max(highest,box.max.y)
+   overhang=Math.max(overhang,box.max.x,-box.min.x)
+  }
+  if(box.min.z<=-1.63&&box.max.z>=-1.63)assert.equal(f.open,1)
+  if(f.z>=-3.405&&f.z<=-1.785)assert.equal(f.ramp,1)
+  for(const side of ['L','R']){
+   const shoe=man.nodes['Foot_'+side],v=new T.Vector3()
+   const vertices=shoe.geometry.attributes.position
+   for(let j=0;j<vertices.count;j++){
+    v.fromBufferAttribute(vertices,j).applyMatrix4(shoe.matrixWorld)
+    lowest=Math.min(lowest,v.y-surface(v.z))
+   }
+  }
+ }
+}
+console.log('Cart clearance in metres', {lowest,highest,overhang})
+assert(Number.isFinite(highest)&&highest<2.517,'head through roof')
+assert(overhang<.79,'body through side rails')
+assert(lowest>-.004,'foot through ramp')
+
+for(const [factory,a,b] of [[escort,4.5,19.5],[arrival,15,47.63]]){
+ const root=new T.Group()
+ const actor=(parent,role,x,y,z,yaw=0)=>{
+  const g=new T.Group()
+  parent.add(g);g.position.set(x,y,z);g.rotation.y=yaw;g.name=role
+  return g
+ }
+ const stage=factory(root,actor)
+ const body=root.getObjectByName('竹笼押车').parent
+ const person=root.getObjectByName('prisoner')
+ const lens=new T.PerspectiveCamera(38,360/780,.08,850)
+ let last
+ for(let frame=0;frame<=Math.floor((b-a)*60);frame++){
+  const t=a+frame/60
+  const shot=stage.frame(t)
+  const p=body.worldToLocal(person.position.clone())
+  const step=person.userData.passage
+  if((factory===escort&&t>=6.7&&t<8.76)||(factory===arrival&&t>41.46&&t<43.11)){
+   const hero=root.getObjectByName('hero')
+   const dir=person.position.clone().sub(hero.position).setY(0).normalize()
+   assert(Math.sin(hero.rotation.y)*dir.x+Math.cos(hero.rotation.y)*dir.z>.98,'escort faces away at '+t)
+  }
+  assert(!person.userData.hide)
+  if(step){
+   assert(Math.abs(p.x)<.001)
+   assert(Math.abs(p.y-step.y)<.001)
+   assert(Math.abs(p.z-step.z)<.001)
+   if(Math.abs(p.z+1.63)<.55)assert(body.getObjectByName('押车后扉').parent.rotation.y>1.8)
+  }else assert(Math.abs(p.x)>1.44||Math.abs(p.z)>2.16,'rail at '+t+' '+p.toArray())
+  if(factory===escort&&t>5.9&&t<8.55||factory===arrival&&t>40.61&&t<47.6){
+   lens.fov=shot.fov
+   lens.updateProjectionMatrix()
+   lens.rotation.set(-shot.pitch*Math.PI/180,shot.yaw*Math.PI/180,0,'YXZ')
+   lens.position.set(0,0,shot.distance).applyQuaternion(lens.quaternion).add(new T.Vector3(...shot.at))
+   lens.updateMatrixWorld()
+   const focus=person.position.clone().add(new T.Vector3(0,.81,0)).project(lens)
+   assert(Math.abs(focus.x)<.89&&Math.abs(focus.y)<.72,'out of frame at '+t+' '+focus.toArray())
+  }
+  if(last)assert(last.distanceTo(person.position)<.17,'teleport at '+t)
+  last=person.position.clone()
+ }
+}
+{
+ const root=new T.Group(),sample=rescue(root)
+ const actor=root.getObjectByName('Actor_151').parent
+ let last
+ for(let frame=0;frame<=120;frame++){
+  sample(frame/60,true)
+  const p=actor.position
+  if(p.z>.56&&p.z<1.64){
+   assert(p.x>.54&&p.x<.81,'side door or wheel')
+   if(p.z<1.12)assert(p.y>.96,'dropped through side sill')
+  }
+  if(last)assert(last.distanceTo(p)<.2)
+  last=p.clone()
+ }
+}
+for(const id of ['escort','return']){
+ const scene=landStage({clientWidth:390,clientHeight:844},id)
+ let last
+ for(const [part,n] of [['warrant',1],['board',120],['depart',1],['inbound',210],['arrive',120]]){
+  for(let i=0;i<=n;i++){
+   scene.draw(part,i/n,i/50,0,'',1/50,{hidden:true})
+   const van=shot.getObjectByName('竹笼押车').parent
+   const person=shot.getObjectByName('Actor_'+(id==='escort'?'133':'166')+'-held').parent
+   const p=van.worldToLocal(person.position.clone())
+   assert(Math.abs(p.x)<.001)
+   assert.equal(van.getObjectByName('伸缩踏板').parent.visible,false)
+   const u=i/n
+   if(part==='warrant'||part==='board'&&u<.45||part==='arrive'&&u>=.70)
+    assert(Math.abs(p.y-road)<.001,'not grounded at '+part+' '+u)
+   else if(part==='board'&&u>=.64||part==='depart'||part==='inbound'||part==='arrive'&&u<.52)
+    assert(Math.abs(p.y-deck)<.001,'not on wagon at '+part+' '+u)
+   else assert(p.y>=road-.001&&p.y<=deck+.14)
+   if(part==='board'){
+    if(p.z>=-lip)assert(p.y>=deck-.001,'clipped sill')
+    if(u>.54&&u<.58)assert(p.y>deck,'missing lift')
+   }
+   if(Math.abs(p.z+1.63)<.55)assert(van.getObjectByName('押车后扉').parent.rotation.y>1.8)
+   if(last)assert(last.distanceTo(person.position)<.14,id+' '+part+' '+i)
+   last=person.position.clone()
+  }
+ }
+ scene.dispose()
+}
+
+const leader=[...posts.gate.gate],trail=new EscortTrail()
+trail.reset([1.43,22.18],leader)
+let samples=0
+let previous=trail.follow(leader)
+for(const key of ['intake','fetch','record','cell','court','shop','court2','bench','exit','claim','cell2','gate']){
+ const route=walkRoute(leader,posts[key].gate)
+ for(let i=1;i<route.length;i++){
+  const a=[...leader],b=route[i],n=Math.max(1,Math.ceil(distance(a,b)/.06))
+  for(let j=0;j<n;j++){
+   slide(leader,(b[0]-a[0])/n,(b[1]-a[1])/n,true)
+   const tail=trail.follow(leader)
+   assert(distance(leader,floor(...leader))<1e-5)
+   assert(distance(tail,floor(...tail))<1e-5)
+   assert(distance(tail,leader)>.9,'overlap at '+tail)
+   assert(distance(previous,tail)<.12,'follower jumped at '+tail)
+   previous=tail
+   samples++
+  }
+ }
+ assert(distance(leader,posts[key].gate)<.01,'blocked '+key)
+}
+const edge=[7,16]
+slide(edge,0,7,true);assert(edge[1]<17.38)
+slide(edge,0,-39,true);assert(edge[1]>11.91)
+const locked=[0,-12]
+slide(locked,0,-40,false);assert.equal(locked[1],-19.54)
+const room=new T.Group(),draw=indoor(room),s=start()
+function people(step,leg=0,escorting=false){
+ Object.assign(s,{step,leg,escorting,dialogue:'',idle:1,beatTime:1})
+ draw(s,1,1/60,false)
+ const cast=[]
+ room.traverseVisible(o=>{if(o.name.startsWith('Actor_'))cast.push(o.name.slice(6))})
+ return cast
+}
+assert(people(1).includes('149-held'))
+const first=people(2)
+assert(first.includes('147')&&!first.includes('132'))
+assert(people(4,1,true).includes('149-held'))
+assert(people(4,2,true).includes('145'))
+assert(people(5).includes('147'))
+assert(people(7).includes('132'))
+assert.equal(people(29).filter(id=>id==='147').length,1)
+// Exercise the handoff itself, after the follower trail reaches the holding pen.
+const lord=room.getObjectByName('Actor_141').parent,held=room.getObjectByName('Actor_149-held').parent
+const gate=room.getObjectByName('羁押室侧门')
+const pose=obj=>[obj.position.x,obj.position.z]
+for(const [sx,sz,x,z] of [[0,19.72,3.86,19.72],[0,21.58,3.2,20.05],[0,21.58,4,19.37],[3.7,16.5,3.7,19.02],[3.96,21.95,4,20.42],[1,17,3.3,19.42],[1,22,3.95,19.72],[0,21.58,3.08,19.7]]){
+ Object.assign(s,{step:0,leg:0,escorting:false,dialogue:'',idle:1,beatTime:1,workTime:0,pos:[sx,sz]})
+ draw(s,0,1/60,false)
+ s.step=1
+ for(let j=1;j<=70;j++){s.pos=[sx+(x-sx)*j/70,sz+(z-sz)*j/70];draw(s,j/60,1/60,false)}
+ const startPosition=pose(held)
+ let min=Infinity,door=Infinity,frame=0,peak=0,last=pose(held)
+ for(let i=0;i<=48;i++){
+  s.workTime=i/60
+  draw(s,2+s.workTime,1/60,true)
+  const a=pose(lord),b=pose(held),d=distance(a,b)
+  if(d<min){min=d;frame=i}
+  peak=Math.max(peak,distance(last,b));last=b
+  if(Math.abs(b[0]-5.015)<.46)door=Math.min(door,b[1]-19.205,20.336-b[1],gate.position.z-.823-b[1])
+ }
+ assert(min>1.1,'officer overlap at '+[x,z]+' frame '+frame+' from '+startPosition)
+ assert(Number.isFinite(door)&&door>.49,'gate did not clear the entrance at '+[x,z])
+ assert(peak<.16,'handoff jumped at '+[x,z])
+ assert.deepEqual(s.pos,[x,z],'moving aside changed the player controls')
+ assert(distance(pose(lord),s.pos)<.001)
+ console.log('Intake',x,z,'minimum separation',min.toFixed(3))
+}
+const guard=room.getObjectByName('Actor_147').parent,crook=room.getObjectByName('Actor_142-held').parent
+Object.assign(s,{step:5,dialogue:'5',pos:[.07,17.7],idle:1,beatTime:4,workTime:0})
+draw(s,0,1/60,false)
+s.step=6;s.dialogue='6';draw(s,0,1/60,false);s.dialogue=''
+const min=[20,20,20]
+for(let j=0;j<125;j++){
+ draw(s,j/60,1/60,false)
+ for(const [idx,[a,b]] of [[guard,crook],[guard,lord],[crook,lord]].entries()){
+  const d=distance(pose(a),pose(b))
+  if(min[idx]>d)min[idx]=d
+ }
+}
+assert(min.every(x=>x>1.1),'Soji and Genji overlapped during handoff '+min)
+console.log('Second arrest clearance',min)
+console.log('Passed both prologue transfers, both land convoys, first two shifts and',samples,'escort samples.')

@@ -1,6 +1,6 @@
 {
   "name": "samurai-warden",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,10 +8,16 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview:art": "node art/preview/build.mjs --preview-only",
-    "test": "npm run build && node tests/flow.mjs && node tests/browser.mjs",
+    "test": "npm run build && npm run test:logic && node tests/browser.mjs",
+    "test:ui": "npm run build && node tests/research.mjs && node tests/building-interaction.mjs && node tests/story-panels.mjs && node tests/quest-book.mjs && node tests/daily-ui.mjs && node tests/field-actions.mjs && node tests/retainers.mjs && node tests/daily-ui-browser.mjs && node tests/shogun-browser.mjs --layout && node tests/shogun-browser.mjs --layout --ready",
+    "test:save": "npm run build && node tests/saves.mjs && node tests/manual-save.mjs",
+    "test:buildings": "npm run build && node tests/building-menu.mjs && node tests/building-browser.mjs",
+    "test:logic": "node tests/building-menu.mjs && node tests/flow.mjs && node tests/timeline.mjs && node tests/wings.mjs && node tests/battle.mjs && node tests/judgment.mjs && node tests/districts.mjs && node tests/guided-battle.mjs && node tests/land.mjs",
+    "test:land": "npm run build && node tests/land-scenes.mjs && node tests/guided-battle.mjs --ui && node tests/land-browser.mjs",
+    "test:events": "npm run build && node tests/incident.mjs && node tests/case-browser.mjs",
     "test:art": "node art/preview/build.mjs",
     "test:story": "npm run build && node tests/story.mjs",
-    "capture": "npm run build && node tests/browser.mjs --capture"
+    "capture": "npm run build && node tests/browser.mjs --capture && node tests/incident.mjs --capture && node tests/case-browser.mjs --capture"
   },
   "dependencies": {
     "three": "0.162.0"

@@ -1,0 +1,52 @@
+/* X21 1.1 Daily work drawer and 2.1 search. Both dismiss on backdrop tap. */
+#play #sheet:has(.camp-scroll) {align-items:end;justify-items:start;padding:0 0 15.5cqw}
+#play #sheet:has(.scout-choices){align-items:end;padding:0 0 15.5cqw}
+#play #sheet section[data-edo-panel="日常待办"] {
+ display:flex;flex-direction:column;width:72%;height:75%;max-height:75%;
+ padding:0;overflow:visible;border-left:0
+}
+#play #sheet section[data-edo-panel="日常待办"] #heading {
+ margin:0;min-height:9.6cqw;flex:none;font-size:4.8cqw;letter-spacing:.6cqw;
+ border-image:none;background:linear-gradient(90deg,#733121,#401d19);border-bottom:1px solid #b88252
+}
+#play #sheet section[data-edo-panel="日常待办"] #heading .close {
+ top:65cqw;right:-7cqw;width:7cqw;height:14cqw;transform:none;
+ background:#242527;color:#edc389;font:normal 8cqw/1 Georgia,serif;border:1px solid #987244;border-left:none
+}
+#play #sheet .camp-scroll {overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:1cqw 1.7cqw 2cqw}
+#play #sheet .camp-scroll h2{
+ font:700 4.15cqw/1.5 var(--paper-brush);
+ margin:1.1cqw 0 .4cqw;
+ background:linear-gradient(90deg,#73523673,#6f4c2822);
+ color:#f4ce8c;text-align:left;padding:.65cqw 2cqw;letter-spacing:.2cqw
+}
+#play #sheet .camp-scroll button.camp-line:not(.close){
+ display:flex;align-items:center;padding:1.1cqw 2cqw;min-height:14.8cqw;
+ margin:0;gap:2.2cqw;border-image:none;background:none;border-bottom:1px solid var(--paper-line);
+ text-align:left;font-size:4.1cqw;justify-content:start
+}
+#play #sheet .camp-line span {flex:1;display:grid;gap:.62cqw}
+#play #sheet .camp-line em {font:500 3.23cqw/1.36 var(--reading);color:var(--camp-silver)}
+#play #sheet .camp-line i {height:.68cqw;background:linear-gradient(to right,#72aa98 var(--done),#0006 var(--done))}
+#play #sheet .camp-line strong {color:#d5ae69;font:700 6.1cqw/1 Georgia,serif}
+#play #sheet .camp-paid strong {padding:2.2cqw;font:700 3.65cqw/1 var(--paper-brush);color:#442809;text-shadow:none;border-image:var(--edo-btn-honey) 30 40 fill / 2cqw}
+#play #sheet section:has(.scout-choices) {padding:2.5cqw 3.3cqw 3.8cqw}
+#play #sheet section:has(.scout-choices) #heading {
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none;min-height:0;margin:0;padding:0
+}
+#play #sheet .scout-choices {display:flex;gap:1.65cqw}
+#play #sheet .scout-choices button.scout-point:not(.close){
+ display:flex;flex-direction:column;
+ border:1px solid #947d5b8c;border-image:none;background:#0b111957;
+ margin:1.45cqw 0;gap:2cqw;font-size:3.9cqw;padding:3.6cqw 0 2.1cqw
+}
+#play #sheet .scout-choices .scout-point[aria-pressed=true]:not(.close){background:linear-gradient(#94532d57,#92643e38);border-color:#ecc47d;box-shadow:inset 0 0 0 .25cqw #ba904a}
+#play #sheet .scout-choices .scout-point .pict{width:11cqw;height:11cqw}
+#play #sheet .scout-level{display:flex;gap:2cqw;align-items:center;padding:0 2cqw;min-height:10cqw}
+#play #sheet .scout-level input{accent-color:#d7b46e;flex:1;height:9cqw;touch-action:none}
+#play #sheet .scout-level output{width:16cqw;text-align:center;color:#f1ce89}
+#play #sheet section:has(.scout-choices) button.scout-go:not(.close){width:40cqw}
+#play #sheet section[data-edo-panel="主城建造"] button[data-act="职人名册"]:not(.close){max-width:none;font-size:4cqw}
+#play #sheet .pack-tabs .pack-tab:first-child{margin-left:1px}
+#play #sheet .pack-grid+.pack-foot {background:linear-gradient(180deg,transparent,#131a20aa)}
+

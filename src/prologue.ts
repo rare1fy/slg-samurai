@@ -1,0 +1,494 @@
+import {daylight} from './engine/edo-scenes/daylight'
+import * as T from 'three'
+import {chase,escort,mountAt,arrestAt} from './engine/edo-scenes/postroad'
+import {bindings,escortActing} from './engine/edo-scenes/escort-acting'
+import {receive,stepDown} from './engine/edo-scenes/disembark'
+import {fx} from './foley.ts'
+import {partyOrigin,returningParty,bridgeLift} from './engine/edo-scenes/street'
+import {roadside} from './engine/roadside'
+import {tour} from './engine/edo-scenes/town'
+import {cityAt,cityUnit} from './city-plan'
+import type {View} from './view'
+import {weather} from './engine/edo-scenes/weather'
+import type {Actor,Builder,Cast,Shot} from './engine/edo-scenes/stage'
+import {box,cyl,group,shade} from './engine/kit'
+import {ease} from './engine/edo-scenes/joinery'
+import {prepareVoice,speak,stopVoice,voicePending} from './voice'
+import {dialogue} from './lines'
+import {pursuit,farewell,openingCaption,gateTalk,type OpeningLine} from './prologue-lines'
+import {busts} from './cast-art.ts'
+const magistrate=busts[141],keeper=busts[144],jailer=busts[139]
+import {roster} from '../art/edo-cast/roster.js'
+import {Person} from './engine/people'
+import {createCharacter} from '../art/edo-cast/character.js'
+import {durations,pose} from '../art/kagehisa-block/motion/motion.js'
+import './prologue.css'
+
+type Part='chase'|'escort'|'panorama'|'arrival'
+type Wait='horse'|'capture'|'talk'
+const cast:Record<Cast,string[]>={
+ hero:['141'],bandit:['149'],prisoner:['149'],elder:['139'],
+ guard:['152'],worker:['102','109','135','151'],archer:['158'],captain:['138']
+}
+function company(part:Part){
+ const performers:{body:T.Group,update:(t:number,speaker?:Cast,ambient?:number)=>void}[]=[]
+ const actor:Actor=(parent,role,x,y,z,yaw=0)=>{
+  const body=new T.Group(),ids=cast[role]
+  const id=role==='elder'&&(part==='chase'||part==='escort')?'144':ids[performers.filter(p=>p.body.name===role).length%ids.length]
+  body.name=role;body.position.set(x,y,z);body.rotation.y=yaw
+  if(role==='prisoner'||role==='bandit'){
+   const man=new Person(body,role==='prisoner'?'149-held':'149')
+   const act=part==='escort'?escortActing.prisoner(body,man):undefined
+   const knots=act?undefined:bindings(man)
+   const knife=group(body)
+   if(role==='bandit'){
+    cyl(knife,0x693c29,0,0,0,.049,.251)
+    box(knife,0xd5ac62,0,.137,0,.19,.044,.111)
+    box(knife,0xeaf9ff,0,.361,0,.107,.427,.055,.021)
+    box(knife,0x8693a4,-.038,.343,0,.043,.387,.061,.01)
+   }
+   parent.add(body)
+   body.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=true})
+   performers.push({body,update(t,speaker,ambient=t){
+    const d=body.userData
+    body.visible=!d.hide
+    const detained=role==='prisoner'||d.detained
+    if(knots)knots.visible=detained
+    man.pose(0,0,0,speaker===role?ambient:t,d.motion==='run'?1:d.motion==='walk'?.62:0,0,0,speaker===role?'talk':detained||d.fall?'hurt':'battle',d.travel)
+    if(d.passage)man.passage(d.passage)
+    else if(detained)man.bound()
+    if(d.descent!==undefined)stepDown(man,d.descent)
+    act?.(t)
+    if(role==='prisoner')return
+    const n=man.nodes
+    n.Hips.position.y-=.47*d.fall
+    n.Torso.rotation.x+=.83*d.fall
+    n.Head.rotation.y-=.67*ease(13.21,13.52,t)
+    if(t<13.66){
+     const block=ease(12,12.51,t)
+     n.Arm_R.rotation.x=-.59-.77*block-.59*ease(13.21,13.46,t)
+     n.Forearm_R.rotation.x=-.49
+     n.Arm_L.rotation.x=-.46
+     n.Forearm_L.rotation.x=-.94
+    }
+    d.flinch?.(n,t)
+    if(t<13.23){
+     knife.position.copy(body.worldToLocal(man.grip.R.getWorldPosition(new T.Vector3())))
+     knife.rotation.z=-.25;knife.rotation.x=.67
+    }else{
+     const f=ease(13.23,13.84,t)
+     knife.position.set(-.443-1.55*f,.91*(1-f)+f*(1-f)*3.17-.018,-.39+.18*f)
+     knife.rotation.set(.67+f*(Math.PI*2.5-.67),f*5,0)
+    }
+   }})
+   return body
+  }
+  const {root,nodes,face}=createCharacter(id)
+  root.traverse((o:T.Object3D)=>{if(o instanceof T.Mesh)o.castShadow=true})
+  parent.add(body);body.add(root)
+  const shadow=shade(body,0,0,1.27,.87,.028,.51),phase=performers.length*.333
+  const n=nodes as Record<string,T.Object3D>
+  const escortPose=part==='escort'&&(role==='hero'||role==='guard')?escortActing[role](body,n):undefined
+  let receivePose:ReturnType<typeof receive>|undefined
+  const truncheon=group(n.Hand_R,0,-.083,0)
+  if(part==='chase'&&role==='hero'){
+   // An iron jitte, with a short side prong for catching the knife.
+   cyl(truncheon,0x753223,0,0,0,.045,.31)
+   cyl(truncheon,0xced0cb,0,.432,0,.038,.697,.049)
+   for(const y of [.148,-.144])cyl(truncheon,0xd4aa61,0,y,0,.056,.073)
+   box(truncheon,0x838f9e,-.075,.224,0,.182,.068,.06)
+   cyl(truncheon,0xabbeca,-.133,.309,0,.028,.178)
+  }
+  performers.push({body,update(t,speaker,ambient=t){
+   const d=body.userData
+   body.visible=!d.hide
+   if(!body.visible)return
+   const motion=d.motion
+   const clip:keyof typeof durations=motion==='cast'||motion==='run'||motion==='walk'?motion:'idle'
+   const time=d.clock??((clip==='idle'?ambient:t)*(d.rate||1)+(clip==='idle'?phase:0))
+   pose(n,clip,(time%durations[clip])/durations[clip])
+   const acting=part==='chase'
+   face(speaker===role?'talk':acting&&role==='hero'?'battle':'idle',ambient)
+   shadow.visible=motion!=='ride'
+   if(motion==='ride'){
+    n.Hips.position.y=.76
+    for(const side of ['L','R']){
+     n['Leg_'+side].rotation.set(-.84,0,side==='L'?.53:-.53)
+     n['Shin_'+side].rotation.x=1.09
+     n['Arm_'+side].rotation.x=-.64
+     n['Forearm_'+side].rotation.x=-.55
+    }
+   }
+   if(acting&&role==='elder'&&t<2.71){
+    n.Arm_L.rotation.x=-1.43
+    n.Arm_L.rotation.z=.44
+    n.Forearm_L.rotation.x=-.45+.18*Math.sin(t*12)
+   }
+   escortPose?.(t)
+   if(d.receiving)(receivePose??=receive(body,n))(t)
+   if(role==='hero'&&part==='arrival'){
+    const direct=ease(41.44,42.02,t)-ease(42.46,43.11,t)
+    n.Arm_L.rotation.x-=1.17*direct
+    n.Forearm_L.rotation.x-=.33*direct
+    n.Arm_L.rotation.z+=.24*direct
+    n.Head.rotation.x+=.15*direct
+    n.Torso.rotation.y+=.14*direct
+   }
+   if(acting&&role==='hero'){
+    d.drawBow?.(n,t)
+    truncheon.visible=t>12.36
+    if(truncheon.visible){
+     const parry=ease(12.87,13.15,t),strike=ease(13.15,13.37,t),hold=ease(13.37,13.7,t)
+     n.Arm_R.rotation.x=-1.04-1.47*parry+1.98*strike+.19*hold
+     n.Arm_R.rotation.z=-.51+.68*strike-.42*hold
+     n.Forearm_R.rotation.x=-.51+.35*strike
+     truncheon.rotation.x=-1.49+.31*strike
+     n.Torso.rotation.x+=.32*strike-.16*hold
+     n.Arm_L.rotation.x=-.57-.67*hold
+     n.Arm_L.rotation.z=.21-.32*hold
+    }
+   }
+  }})
+  return body
+ }
+ return {actor,performers}
+}
+
+// Character and scenery factories share meshes with the live game. Isolate the
+// material hooks used by weather and only free resources owned by this pass.
+function isolate(root:T.Group){
+ const materials=new Map<T.Material,T.Material>(),geometry=new Map<T.BufferGeometry,T.BufferGeometry>()
+ const textures=new Set<T.Texture>()
+ const own=(m:T.Material)=>{
+  let copy=materials.get(m)
+  if(copy)return copy
+  copy=m.name==='FaceInk'?m:m.clone()
+  if(copy instanceof T.MeshBasicMaterial&&copy.map){
+   if(copy!==m)copy.map=copy.map.clone()
+   textures.add(copy.map)
+  }
+  materials.set(m,copy)
+  return copy
+ }
+ root.traverse(o=>{
+  if(!(o instanceof T.Mesh))return
+  o.material=Array.isArray(o.material)?o.material.map(own):own(o.material)
+  const g=o.geometry
+  if(!geometry.has(g))geometry.set(g,new T.BufferGeometry().copy(g))
+  o.geometry=geometry.get(g)!
+ })
+ return ()=>{
+  root.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
+  for(const m of materials.values())m.dispose()
+  for(const g of geometry.values())g.dispose()
+  for(const t of textures)t.dispose()
+  root.clear()
+ }
+}
+
+const rad=Math.PI/180
+type LiveTown=ReturnType<View['cityForOpening']>
+function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:LiveTown){
+ const scene=new T.Scene(),root=new T.Group(),{actor,performers}=company(part)
+ const stage=builder(root,actor)
+ const crowd=part==='arrival'&&city?roadside(root,renderer.domElement,part,z=>.068+bridgeLift(z)):undefined
+ const release=isolate(root)
+ // The transient cast and camera use metres. The town stays in its live
+ // coordinate space, outside the material isolation and disposal pass.
+ const k=city?cityUnit:1,parent=city?.root.parent,visible=city?.root.visible
+ const wind=city?city.draw:weather(root,part)
+ const {sun}=daylight(scene,2048)
+ scene.add(root)
+ if(city){
+  const [x,z]=cityAt(...(part==='arrival'?partyOrigin:[0,0] as [number,number]))
+  root.position.set(x,0,z);root.scale.setScalar(k)
+  scene.add(city.root);city.root.visible=true
+ }
+ scene.background=new T.Color(stage.sky??0xc5dbcf)
+ scene.fog=new T.Fog(scene.background,1,100)
+ const light=new T.Vector3(...(stage.light??[-.62,1,.45])).normalize()
+ const ortho=new T.OrthographicCamera(),perspective=new T.PerspectiveCamera()
+ const haze=stage.fog??[5,87]
+ let camera:T.Camera
+ function draw(t:number,speaker?:Cast,ambient=t){
+  const shot:Shot=stage.frame?.(t)||stage.shots[0]
+  const {clientWidth:w,clientHeight:h}=renderer.domElement,aspect=w/h
+  const width=shot.width*k,dist=(shot.distance??250)*k
+  if(shot.fov){
+   camera=perspective
+   perspective.aspect=aspect
+   perspective.fov=shot.lockWidth?2*Math.atan(width/(2*dist*aspect))/rad:shot.fov
+  }else{
+   camera=ortho
+   ortho.left=-width/2;ortho.right=width/2;ortho.top=width/(2*aspect);ortho.bottom=-ortho.top
+  }
+  const lens=camera as T.PerspectiveCamera|T.OrthographicCamera
+  lens.near=.08*k;lens.far=850;lens.updateProjectionMatrix()
+  lens.rotation.set(-shot.pitch*rad,shot.yaw*rad,(shot.roll||0)*rad,'YXZ')
+  const at=new T.Vector3(...shot.at).multiplyScalar(k).add(root.position)
+  lens.position.set(0,0,dist).applyQuaternion(lens.quaternion).add(at)
+  const radius=Math.max(9*k,Math.min(136*k,Math.max((stage.shadow||0)*k,width*1.21)))
+  sun.target.position.copy(at);sun.position.copy(at).addScaledVector(light,240*k)
+  const c=sun.shadow.camera
+  c.near=1;c.far=540*k;c.left=c.bottom=-radius;c.right=c.top=radius;c.updateProjectionMatrix()
+  sun.shadow.bias=-.000028;sun.shadow.normalBias=radius*.0013
+  const fog=scene.fog as T.Fog
+  fog.near=dist+haze[0]*k;fog.far=dist+haze[1]*k
+  wind(ambient,shot)
+  const taunt=crowd?.pose(t)
+  for(const actor of performers)actor.update(t,speaker,ambient)
+  renderer.render(scene,camera)
+  crowd?.project(camera)
+  return {name:shot.name,taunt}
+ }
+ function anchor(node:HTMLElement,role:string,height:number,dx=0){
+  const target=role==='horse'?root.getObjectByName('驿马'):root.getObjectByName(role)
+  if(!target)throw Error('Missing prologue target '+role)
+  const p=target.localToWorld(new T.Vector3(0,height,0)).project(camera)
+  node.style.left=((1+p.x)*50+dx)+'%'
+  node.style.top=((1-p.y)*50)+'%'
+ }
+ return {draw,anchor,duration:stage.duration!,dispose(){
+  if(city){
+   city.slide(0)
+   city.root.visible=!!visible
+   parent?.add(city.root)
+  }
+  crowd?.dispose()
+  release();sun.shadow.dispose();scene.clear();renderer.renderLists.dispose()
+ }}
+}
+
+// Keep the original action clock for footsteps and effects. Dialogue holds
+// replace the two fixed pauses before remounting and rolling up the warrant.
+type Cut=[from:number,to:number,rate:number]
+const cuts:Partial<Record<Part,Cut[]>>={
+ escort:[[0,5.35,1.25],[5.35,12.55,1],[15,19.7,1.25]],
+ panorama:[[0,7.02,1.25]],
+ arrival:[[6.15,8.15,1],[8.15,12.7,.6],[12.7,14.45,.38],[14.45,21.67,4.21/3.45],[39.74,47+19/30,1.14]]
+}
+function reelClock(part:Part,length:number){
+ let duration=0
+ const spans=(cuts[part]??[[0,length,1]]).map(([from,to,rate])=>{
+  const start=duration
+  duration+=(to-from)/rate
+  return {start,end:duration,from,rate}
+ })
+ return {duration,frame(t:number){
+  const span=spans.find(s=>t<s.end)!
+  return span.from+(t-span.start)*span.rate
+ }}
+}
+const pursuitAt=[.16,2.34,2.90,3.71,13.77]
+const exchanges:Partial<Record<Part,{start:number,hold:number,lines:OpeningLine[]}>>={
+ escort:{start:11.03,hold:12.55,lines:farewell},
+ arrival:{start:19.53,hold:21.67,lines:gateTalk}
+}
+const portraits:Record<number,string>={141:magistrate,144:keeper,139:jailer}
+function speaker(line?:OpeningLine):Cast|undefined{
+ if(line)return line.actor===141?'hero':line.actor===149?'bandit':'elder'
+}
+const nextFrame=()=>new Promise<number>(resolve=>requestAnimationFrame(resolve))
+
+export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<void>{
+ const layer=document.createElement('div')
+ layer.id='prologue'
+ layer.tabIndex=-1
+ layer.setAttribute('role','dialog')
+ layer.setAttribute('aria-label','序章 · 米铺追缉')
+ layer.innerHTML=`<div class="pg-film">
+  <canvas aria-hidden="true"></canvas><strong class="pg-title"></strong>
+  <span class="pg-bubble" aria-live="polite" hidden></span>
+  <div class="pg-narration" hidden></div>
+  <button type="button" class="pg-talk" data-action="continue" hidden>
+   <img alt="" draggable="false"><b><strong></strong><em></em></b>
+   <span aria-live="polite"></span><small><i></i>点击任意处继续 ▾</small>
+  </button>
+  <button type="button" class="pg-target" hidden>
+   <i></i><span></span>
+   <svg viewBox="0 0 48 60" aria-hidden="true">
+    <path fill="#ffe3af" stroke="#2b2524" stroke-width="2.6" stroke-linejoin="round"
+     d="M14 35V7C14 1 22 1 22 7V24C23 20 29 20 30 25C32 22 37 24 37 28C42 27 45 30 44 37L42 44L38 52H18L5 37C1 32 5 27 10 31Z"/>
+    <path fill="#963527" stroke="#2b2524" stroke-width="2.2" d="M16 50H40V58H16Z"/>
+   </svg>
+  </button>
+ </div><button type="button" data-action="skip">跳过序章　»</button>`
+ const film=layer.querySelector<HTMLElement>('.pg-film')!
+ const title=layer.querySelector('strong')!,bubble=layer.querySelector<HTMLElement>('.pg-bubble')!
+ const target=layer.querySelector<HTMLButtonElement>('.pg-target')!
+ const talk=layer.querySelector<HTMLButtonElement>('.pg-talk')!
+ const caption=layer.querySelector<HTMLElement>('.pg-narration')!
+ caption.textContent=openingCaption
+ const skip=layer.querySelector<HTMLButtonElement>('[data-action=skip]')!
+ const canvas=layer.querySelector('canvas')!
+ let renderer:T.WebGLRenderer|undefined
+ let skipped=false,wait:Wait|''='',queued=false,reset=true
+ let pressed:HTMLButtonElement|null=null
+ function buttonFor(event:Event){
+  return (event.target as Element).closest('button')??(wait==='talk'?talk:null)
+ }
+ const key=(e:KeyboardEvent)=>{
+  e.stopPropagation()
+  if(e.key==='Escape'){e.preventDefault();skipped=true}
+  if((e.key===' '||e.key==='Enter')&&e.target===layer&&wait){
+   e.preventDefault()
+   if(!e.repeat)(wait==='talk'?talk:target).click()
+  }
+ }
+ // A press on the film cannot activate a target that appeared under it.
+ // Keyboard activation has no pointer press and carries detail === 0.
+ layer.onpointerdown=e=>{
+  e.stopPropagation()
+  pressed=e.isPrimary&&e.button===0?buttonFor(e):null
+ }
+ layer.onpointerup=e=>e.stopPropagation()
+ layer.onpointercancel=e=>{e.stopPropagation();pressed=null}
+ layer.onclick=e=>{
+  e.stopPropagation()
+  const button=buttonFor(e),down=pressed
+  pressed=null
+  if(skipped||!button||e.button!==0||e.detail&&button!==down)return
+  if(button===skip)skipped=true
+  if(wait&&button===(wait==='talk'?talk:target)&&!queued){
+   fx('uiTap')
+   queued=true;target.hidden=true;layer.focus({preventScroll:true})
+  }
+ }
+ const vis=()=>{reset=true;pressed=null}
+ window.addEventListener('keydown',key,true)
+ document.addEventListener('visibilitychange',vis)
+ host.append(layer)
+ prepareVoice('opening',pursuit[0].id)
+ layer.focus({preventScroll:true})
+ try{
+  await nextFrame()
+  if(skipped)return
+  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=T.PCFSoftShadowMap
+  let town:LiveTown|undefined
+  const reels:[Part,string,Builder][]=[
+   ['chase','城外米铺',chase],['escort','押送归城',escort],
+   ['panorama','赤松城下',()=>tour()],['arrival','奉行到任',(root,actor)=>returningParty(root,actor,town!.slide)]
+  ]
+  for(const [part,name,build] of reels){
+   if(skipped)break
+   title.textContent=name
+   layer.dataset.time='0'
+   layer.dataset.stage=part
+   layer.dataset.wait=''
+   if(part==='panorama')town=getTown()
+   const view=stageView(renderer,part,build,town)
+   try{
+    let t=0,last=0,gate=0,width=0,height=0,held=0
+    let cue:OpeningLine|undefined,next=0,age=0
+    const exchange=exchanges[part]
+    const showLine=(line?:OpeningLine)=>{
+     if(line?.id===cue?.id)return
+     cue=line;age=0
+     if(!line){stopVoice('opening');delete layer.dataset.line;return}
+     const {actor,zh,id}=line,person=roster.get(String(actor))!
+     layer.dataset.line=id
+     speak('opening',id)
+     const text=dialogue(id,zh)
+     if(exchange&&line===exchange.lines[next]){
+      talk.hidden=false
+      talk.classList.toggle('right',actor!==141)
+      talk.querySelector('img')!.src=portraits[actor]
+      talk.querySelector('strong')!.textContent=person.fullName
+      talk.querySelector('em')!.textContent=person.job
+      talk.querySelector('span')!.textContent=text
+      talk.querySelector('i')!.textContent=(next+1)+' / '+exchange.lines.length
+      const after=exchange.lines[next+1]
+      if(after)prepareVoice('opening',after.id)
+     }else if(part==='chase'){
+      bubble.dataset.speaker=person.job+' · '+person.fullName
+      bubble.textContent=text
+      if(pursuit[next])prepareVoice('opening',pursuit[next].id)
+     }
+    }
+    reset=true
+    bubble.hidden=true
+    caption.hidden=part!=='panorama'
+    const clock=reelClock(part,view.duration),duration=clock.duration
+    while(!skipped){
+     const now=await nextFrame()
+     if(skipped)break
+     const w=canvas.clientWidth,h=canvas.clientHeight
+     if(document.hidden||!w||!h){reset=true;continue}
+     let dt=reset?0:Math.min(.25,Math.max(0,(now-last)*.001))
+     last=now;reset=false
+     const resized=w!==width||h!==height
+     if(resized){width=w;height=h;renderer.setSize(w,h,false)}
+     if(queued){
+      if(wait==='talk'){
+       showLine(undefined)
+       talk.hidden=true
+       next++
+      }
+      queued=false;wait='';layer.dataset.wait='';dt=0
+     }
+     if(wait&&wait!=='talk'&&!resized)continue
+     const old=t
+     // Allow time to read the directions while the pair face each other.
+     if(!wait||wait==='talk'&&exchange&&clock.frame(t)<exchange.hold){
+      t+=dt*(part==='chase'&&t>=2.34&&t<mountAt?.3:1)
+     }
+     if(part==='chase'&&gate<2&&!wait){
+      const mark=gate===0?mountAt:arrestAt
+      t=Math.min(t,mark)
+      age+=dt
+      if(cue&&age>=Math.max(1.6,cue.zh.length/7)&&!voicePending('opening',cue.id))showLine(undefined)
+      if(!cue&&next<pursuit.length&&t>=pursuitAt[next])showLine(pursuit[next++])
+      if(t===mark&&!cue){
+       wait=gate++===0?'horse':'capture'
+       layer.dataset.wait=target.dataset.action=wait
+       target.querySelector('span')!.textContent=wait==='horse'?'点击上马':'点击擒拿'
+       target.hidden=false
+      }
+     }
+     if(t>=duration)break
+     held+=dt-(t-old)
+     let frame=clock.frame(t)
+     if(exchange&&next<exchange.lines.length&&frame>=exchange.start){
+      frame=Math.min(frame,exchange.hold)
+      wait='talk'
+      layer.dataset.wait=wait
+      showLine(exchange.lines[next])
+     }
+     const shot=view.draw(frame,wait==='talk'||part==='chase'?speaker(cue):undefined,frame+held)
+     if(part==='arrival'&&wait!=='talk')showLine(shot.taunt)
+     layer.dataset.shot=shot.name
+     layer.dataset.time=frame.toFixed(3)
+     film.style.opacity=String(Math.min(1,3*t,3*(duration-t)))
+     if(wait==='horse'||wait==='capture')view.anchor(target,wait==='horse'?'horse':'bandit',1)
+     bubble.hidden=part!=='chase'||!cue
+     if(!bubble.hidden){
+      view.anchor(bubble,speaker(cue)!,2.13)
+      const x=parseFloat(bubble.style.left),pad=50*bubble.offsetWidth/w+2.5
+      bubble.style.setProperty('--off',Math.round((Math.max(pad,Math.min(100-pad,x))-x)*w/100)+'px')
+      bubble.style.opacity=String(Math.min(1,age*10))
+     }
+    }
+    film.style.opacity='0'
+    if(!skipped)await nextFrame()
+   }finally{
+    // A playing final syllable can cross the cut into the escort. A
+    // blocked autoplay request must not replay on a later interaction.
+    if(!voicePending('opening'))stopVoice('opening')
+    delete layer.dataset.line
+    view.dispose()
+   }
+  }
+ }finally{
+  stopVoice('opening')
+  document.removeEventListener('visibilitychange',vis)
+  window.removeEventListener('keydown',key,true)
+  renderer?.dispose()
+  renderer?.forceContextLoss()
+  layer.remove()
+ }
+}
+
+

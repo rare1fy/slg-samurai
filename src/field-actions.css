@@ -1,0 +1,200 @@
+/* The map, mission board and merchant share the same three touch sizes.
+   Keep these rules above the generic packaged button and heading skins. */
+#play #sheet:has(>section>.field-view){padding:0}
+#play #sheet>section:has(>.field-view){
+ width:100%;height:100%;max-height:100%;padding:0;border:0;overflow:hidden;box-shadow:none
+}
+#play #sheet .field-view{
+ --sea:#1b3855;--pale:#fff7dc;--navy:#1b2e42;--gold:#efbd6b;--brown:#775938;
+ position:relative;display:flex;flex-direction:column;width:100%;height:100%;
+ font:600 3.72cqw/1.35 var(--reading);text-shadow:none;text-align:left;color:var(--navy);
+ background:linear-gradient(105deg,#efdbb5,#fbefd5 41%,#f1e1be)
+}
+#play #sheet .field-view>*{flex:none}
+#play #sheet .field-view .field-scroll{
+ flex:1 1 0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
+ scrollbar-width:none;touch-action:pan-y;min-height:0;margin:0;padding:0 3.4cqw
+}
+.field-scroll>*{flex:none}
+#play #sheet .field-view button[class]{
+ width:auto;border:0;border-image:none;border-radius:0;box-shadow:none;min-height:0;
+ margin:0;padding:0;gap:1.2cqw;color:inherit;letter-spacing:0;background:none;
+ text-shadow:inherit;font:inherit;text-wrap:nowrap;transition:filter .12s
+}
+#play #sheet .field-view button[class]:active:not(:disabled){filter:brightness(1.18);scale:.98}
+#play #sheet .field-view header{
+ display:flex;align-items:center;gap:1cqw;min-height:12cqw;color:var(--pale);
+ border-bottom:.46cqw solid #e8b36c;background:linear-gradient(#32587f,#183656 84%,#142e48);
+ text-shadow:0 .4cqw #0b192b;box-shadow:inset 0 .35cqw #6e9aad77
+}
+#play #sheet .field-view header #heading{
+ position:static;display:block;min-height:0;border:0;border-image:none;letter-spacing:.22cqw;
+ background:none;margin:0;padding:0;color:var(--pale);text-shadow:inherit;
+ font:800 4.94cqw/1.3 var(--reading);box-shadow:none
+}
+#play #sheet .field-view #heading::before,#play #sheet .field-view #heading::after{content:none}
+#play #sheet .field-view header .field-back{width:15cqw;height:11.5cqw}
+.field-back svg{width:9.6cqw;filter:drop-shadow(0 .55cqw .2cqw #071425)}
+#play #sheet .field-view header .field-supply{
+ margin-left:auto;font-size:3.36cqw;margin-right:2cqw;min-height:9.5cqw;padding:0 2.6cqw;
+ background:#0f2743be;border-radius:5cqw;box-shadow:inset 0 .35cqw .4cqw #06172d89
+}
+#play #sheet .field-view .field-supply .pict{width:6cqw;height:6cqw}
+.field-tabs{display:flex;background:#152e48;padding:1.9cqw 2cqw 0;gap:1.33cqw}
+#play #sheet .field-view .field-tabs .field-tab{
+ flex:1;min-height:10cqw;color:#f4eddb;border-radius:1.45cqw 1.45cqw 0 0;
+ font-size:4.1cqw;font-weight:800;background:linear-gradient(#385979,#284664);
+ box-shadow:inset 0 .3cqw #6d91ad;text-shadow:0 .37cqw #132b43
+}
+#play #sheet .field-view .field-tabs .field-tab[aria-pressed=true]{
+ background:linear-gradient(#fff7e0,#f3e0b9);color:#2c3f50;box-shadow:0 -.49cqw #e2aa55;
+ text-shadow:0 .3cqw #fff8e8
+}
+.field-count{
+ position:absolute;top:-.7cqw;right:.25cqw;border-radius:50%;min-width:4.85cqw;height:4.85cqw;
+ color:white;font:800 3.15cqw/4.2cqw Arial;border:.35cqw solid #ffdc8c;background:#da3423;text-shadow:0 .24cqw #841e0c
+}
+#play #sheet .field-view button.field-action,#play #sheet .field-view button.field-minor,
+#play #sheet .field-view .field-counts .field-adjust{
+ flex:none;min-width:22.6cqw;min-height:10.55cqw;padding:.75cqw 2.7cqw;
+ border-radius:1.7cqw;border:.35cqw solid #366131;background:linear-gradient(#90d84b,#5fb13d 52%,#4b9d35);
+ box-shadow:inset 0 .5cqw #e5ffa77a,inset 0 -.6cqw #275f2f8a,inset 0 0 0 .45cqw #b5e66e,0 .4cqw .3cqw #3b270950;
+ font:800 4.05cqw/1.15 var(--reading);color:#fffdf0;text-shadow:0 .39cqw .27cqw #1a4e24;
+ -webkit-text-stroke:.58cqw #2b5928;paint-order:stroke fill
+}
+#play #sheet .field-view .field-action.foot{
+ align-self:center;min-width:60cqw;min-height:12cqw;padding-inline:7cqw;
+ font-size:4.66cqw;margin:2.05cqw 0 3.65cqw
+}
+#play #sheet .field-view button.field-minor,#play #sheet .field-view .field-action.muted,
+#play #sheet .field-view .field-counts .field-adjust{
+ background:linear-gradient(#4e8fba,#30669b);border-color:#244974;
+ box-shadow:inset 0 .4cqw #9bdbff94,inset 0 -.6cqw #13376678,inset 0 0 0 .35cqw #75adc8,0 .4cqw .3cqw #3b270950;
+ text-shadow:0 .3cqw #173455;-webkit-text-stroke-color:#1c4567
+}
+#play #sheet .field-view .field-counts .field-adjust{min-height:9.4cqw;min-width:9.65cqw;font-size:5cqw;padding:0}
+#play #sheet .field-view button.field-action:disabled{opacity:.8;filter:saturate(.25)}
+.field-good,.field-goods{display:inline-flex;align-items:center;gap:1cqw;white-space:nowrap}
+.field-good{font-size:3.44cqw;line-height:1.28;color:#665136}
+.field-good b{color:#223951;font:800 4.04cqw/1.1 var(--reading)}
+.field-goods{gap:3cqw;flex-wrap:wrap}
+#play #sheet .field-view .field-good .pict{width:6.1cqw;height:6.1cqw;margin:0;filter:drop-shadow(0 .3cqw .19cqw #45271555)}
+.field-road,.field-intro,.field-locked{
+ position:relative;overflow:hidden;color:var(--pale);text-shadow:0 .48cqw .37cqw #0a1b2f;
+ background:linear-gradient(90deg,#15395ee0,#2c558c8c 61%,#5278a035),
+ var(--edo-hero-bg,linear-gradient(#3b6785,#a59669)) center/cover;
+ border-bottom:.47cqw solid #ba8e4a
+}
+.field-road{
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:57cqw;
+ padding:2.2cqw 0;
+ background:linear-gradient(#22466670,#e7be6131 53%,#122d49dc),
+ var(--edo-hero-bg,linear-gradient(#3b6785,#a59669)) center 52%/cover
+}
+.field-road>div{
+ display:flex;align-items:center;justify-content:center;gap:4cqw;
+ min-height:6.1cqw;padding:.71cqw 7cqw;font-size:4.13cqw;font-weight:800;
+ background:linear-gradient(90deg,transparent,#122a46e5 20% 80%,transparent)
+}
+.field-road i{color:#ffcf76;font-style:normal;font-size:4cqw}
+.field-wagon{display:block;width:35cqw;height:35cqw;background-position:100% 100%}
+.field-road .field-status{min-width:54cqw;font-size:3.68cqw}
+.field-meter,.field-progress{
+ display:block;text-align:center;width:47cqw;line-height:5.5cqw;color:white;
+ font-variant-numeric:tabular-nums;border-radius:3cqw;box-shadow:inset 0 .36cqw .35cqw #071724aa,0 .29cqw #e8d9a063;
+ background:linear-gradient(#9dd957,#479a3d) left/var(--progress) 100% no-repeat,#102431;
+ text-shadow:0 .25cqw .25cqw #173257;-webkit-text-stroke:.5cqw #233b40;paint-order:stroke fill
+}
+.field-counts,.field-locations{display:flex;align-items:center;justify-content:center;gap:2cqw}
+.field-manifest{margin:2.8cqw 0}
+.field-manifest>div{
+ display:flex;align-items:center;justify-content:space-between;gap:2cqw;
+ min-height:16.1cqw;border-bottom:1px solid #a8885459;padding:.9cqw 1cqw
+}
+.field-manifest>div:first-child{min-height:17cqw}
+.field-manifest>div:first-child b{font-size:4.51cqw;color:#893723}
+.field-counts strong{min-width:13cqw;text-align:center;font-size:4.07cqw}
+.field-record{padding:4cqw 1cqw;border-bottom:1px solid #b89b61;line-height:1.75}
+.field-record>span,.field-done{color:#a53e25;float:right}
+.field-empty,.field-locked,.field-detail{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.2cqw;text-align:center
+}
+#play #sheet .field-view .field-empty,#play #sheet .field-view .field-locked{flex:1}
+.field-empty .pict{width:20cqw;height:20cqw}
+.field-intro{height:30.5cqw;display:flex;align-items:center;padding-left:6cqw}
+.field-intro img{position:absolute;width:33cqw;right:7cqw;top:-1.55cqw;filter:drop-shadow(-.8cqw .5cqw 1.7cqw #0f283cb0)}
+.field-intro>div{display:grid;gap:1.45cqw}
+.field-intro b{font:800 6.3cqw/1.3 var(--script);letter-spacing:.38cqw}
+#play #sheet .field-view :is(.field-intro,.field-locked,.field-pin,.field-origin) b{color:var(--pale)}
+.field-progress{overflow:hidden;width:44cqw;height:1.82cqw}
+.field-progress i{display:block;height:100%;background:linear-gradient(#d5ff8d,#73be36)}
+.field-row,.field-next{
+ display:flex;align-items:center;justify-content:space-between;gap:2.2cqw;
+ padding:2.3cqw .5cqw;min-height:24.2cqw;border-bottom:.28cqw solid #b6975f70
+}
+.field-next{color:#726145;min-height:18cqw}
+.field-row>div{display:grid;flex:1;gap:.64cqw;min-width:0}
+.field-row>div>b{font-size:4.38cqw;letter-spacing:.15cqw}
+.field-row>div>span{color:#755934;font-size:3.28cqw;white-space:nowrap}
+.field-mark{
+ flex:none;display:grid;place-items:center;border-radius:50%;width:12.6cqw;height:12.6cqw;
+ background:linear-gradient(#4d7795,#283f5f);box-shadow:inset 0 0 0 .35cqw #765228,inset 0 0 0 .81cqw #ffd47c,0 .35cqw #955d2b94
+}
+.field-mark .pict{filter:drop-shadow(0 .42cqw .28cqw #10213ca6)}
+.field-row .field-goods{gap:1.63cqw}
+.field-row .field-good{font-size:0;gap:.45cqw}
+.field-row .field-good b{font-size:3.36cqw}
+.field-row .field-good .pict{max-width:5.55cqw;max-height:5.55cqw}
+.field-done{border:.46cqw solid #a0442b;padding:.76cqw 1.36cqw;font:800 4.1cqw var(--script);transform:rotate(-5deg)}
+.field-detail{padding-block:5cqw;gap:2.5cqw}
+.field-detail>.field-mark{width:23cqw;height:23cqw}
+.field-detail>.field-mark .pict{width:17cqw;height:17cqw}
+.field-detail>strong{font-size:5.25cqw}
+.field-detail>b{width:100%;background:linear-gradient(90deg,transparent,#e0c38e99,transparent);line-height:9.3cqw;margin-top:2.3cqw;color:#77402a}
+.field-staff{display:flex;justify-content:center;gap:1.8cqw;flex-wrap:wrap;padding:1.2cqw 0}
+#play #sheet .field-view .field-staff .field-face{
+ flex-direction:column;gap:0;position:relative;width:26.5cqw;height:33.7cqw;overflow:hidden;
+ border-radius:1.16cqw;border:.52cqw solid #8f7044;background:linear-gradient(#668395,#1d3b5a);
+ box-shadow:0 .41cqw .31cqw #5d341868
+}
+#play #sheet .field-view .field-face[aria-pressed=true]{border-color:#ffc342;outline:.51cqw solid #9c5520;filter:none;opacity:1}
+.field-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.field-face span,.field-face i{position:absolute;bottom:0;width:100%;line-height:7.2cqw;color:#fff8de;background:#122c47ed;text-align:center;font-size:3.35cqw}
+.field-face i{top:25%;bottom:auto;font-style:normal;background:#631e16cf}
+.field-face[aria-pressed=true] span{background:#a04a1ef2}
+#play #sheet .field-view.field-radar{background:#122b44}
+.field-scan{display:flex;justify-content:space-between;background:#173550;color:#f8e6b9;padding:2cqw 5cqw}
+.field-map{
+ position:relative;width:91cqw;aspect-ratio:1;margin:1.5cqw auto 2.7cqw;isolation:isolate;overflow:hidden;
+ background:radial-gradient(circle at center,#219d9d48,#102d44c9),
+ repeating-radial-gradient(circle,#72e3cc70 0 .34cqw,transparent .4cqw 12cqw),#184756;
+ border-radius:3cqw;border:.35cqw solid #749890;
+ box-shadow:inset 0 0 9cqw #06182b9c,0 .45cqw .35cqw #08182ba8
+}
+.field-map::before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,transparent 49.86%,#8fe9ce55 50%,transparent 50.35%),linear-gradient(0deg,transparent 49.86%,#8fe9ce55 50%,transparent 50.35%)
+}
+.field-roads{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#b5e4d1a8;stroke-width:.67;stroke-dasharray:1.35 1.85}
+#play #sheet .field-map button:is(.field-pin,.field-origin){
+ position:absolute;transform:translate(-50%,-50%);flex-direction:column;gap:0;
+ color:white;text-shadow:0 .32cqw #0b2935
+}
+.field-pin b,.field-origin b{
+ display:block;font-size:3.55cqw;padding:.53cqw 1.47cqw;background:#0c243aec;border-radius:.81cqw;box-shadow:0 .31cqw #43727a
+}
+#play #sheet .field-map button.field-pin .pict{
+ width:13.35cqw;height:13.35cqw;margin:0 0 .41cqw;padding:1.64cqw;
+ background-color:#375a7a;border:.42cqw solid #94b9b8;border-radius:50%;box-shadow:0 .57cqw .7cqw #0c182c9c;background-size:75%
+}
+#play #sheet .field-map .field-pin.taken .pict{background-color:#299365;border-color:#a3e296}
+#play #sheet .field-map .field-pin[aria-pressed=true] .pict{
+ border-color:#fff394;background-color:#b7792b;box-shadow:0 0 0 .64cqw #cb832c,0 0 4cqw #ffdb72
+}
+#play #sheet .field-view .field-pin[aria-pressed=true] b{color:#ffe49e}
+.field-tower{width:17cqw;filter:drop-shadow(0 .8cqw .36cqw #031924)}
+.field-locked .field-tower{width:28cqw}
+.field-locked b{font-size:5.45cqw}
+.field-target{background:#f5e5c6;padding:2.2cqw 4cqw;min-height:20cqw}
+.field-locations{padding:2.6cqw 2cqw 0;gap:2.3cqw}
+#play #sheet .field-view .field-locations .field-minor{font-size:3.62cqw;min-height:9.95cqw;min-width:26cqw}

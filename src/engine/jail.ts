@@ -1,51 +1,41 @@
 import * as T from 'three'
-import {pi,oak,cedar,dark,cream,tile,ink,rust,gold,teal,group,box,cyl,puff,torus,shade,bake} from './kit'
-import {lamp,desk,flag,logs,coins} from './architecture'
+import {pi,group,box,cyl,puff,torus,shade,bake} from './kit'
+import {logs,coins} from './architecture'
+import {examinationDesk} from './interrogation'
+import {interiorKit as f,office,officeEntrance,grounds} from './edo-scenes/interior'
+import {lamp,counter as desk,banner as flag,partition} from './indoor-craft'
 import {cells,posts,keys} from '../design'
 import type {State} from '../game'
+import type {Person} from './people'
 import {targetPost} from '../game'
 import type {Point} from '../design'
-const iron=0x383344,brass=0xe6a654,stone=0x939192,plaster=0xf5d6a6,plank=0xc8854e,grille=0x57352b
+const {iron,brass,oak,cedar,charcoal:dark,ivory:cream,ink,red:rust,gold,teal,amber:plank}=f
+const tile=0x354459
 type G=T.Group
+// Shared post centres. Each wing is wider than the cell block, so its end
+// wall needs to turn all the way out to the next wing's side wall.
+const pitch=5.24,rowEnd=pitch*1.5,aisle=2.01,cellWall=9.213
+const hallWall=10.866,south=24.18,holdingX=5.013,holdingZ=17.955
+const courtWall=10.226,courtAisle=2.661,courtZ=-13.874,shopZ=-20.793,northZ=-30.752
+const track=.17 // separate the sliding leaves from the .162-deep fixed frames
 
 function baked(p:G,create:(a:G)=>void,x=0,y=0,z=0,yaw=0){
  const a=group(p,x,y,z,yaw)
  create(a);bake(a);return a
 }
-function wood(p:G,x:number,z:number,w:number,d:number,y=.05,tint=plank){
- box(p,dark,x,y-.113,z,w,.148,d,0)
- const n=Math.ceil(d/.72)
- for(let i=0;i<n;i++)box(p,i%3?tint:new T.Color(tint).multiplyScalar(.909).getHex(),x,y-.056,z+(i-(n-1)/2)*d/n,w-.03,.114,d/n-.015,.012)
-}
-function upright(a:G,x:number,z:number,h=2.56){
- box(a,cedar,x,h*.5,z,.428,h,.444)
- for(const y of [.241,h-.202]){
-  box(a,iron,x,y,z,.484,.36,.499)
-  box(a,brass,x,y,z,.487,.064,.508,.012)
- }
-}
-function wall(p:G,x:number,z:number,len:number,h=2.22,angle=0){
- const a=group(p,x,0,z,angle)
- box(a,plaster,0,h*.5,0,len,h,.376)
- box(a,0x805043,0,.416,0,len,.83,.456)
- for(const y of [.135,.842,h])box(a,dark,0,y,0,len,.162,.481)
- box(a,cedar,0,h+.157,0,len+.097,.184,.593)
- for(const s of [-1,1])upright(a,s*(len/2-.133),0,h+.296)
+function upright(p:G,x:number,z:number,h=2.56){
+ f.post(p,x,z,h,cedar,.264)
 }
 function bars(p:G,x:number,z:number,len:number,h:number,angle=0,lock=false){
- const a=group(p,x,.062,z,angle)
- const n=Math.ceil(len/.394)
- for(let i=0;i<=n;i++)box(a,grille,(i/n-.5)*len,h/2,0,.136,h,.153,.022)
- for(const y of [.143,h*.41,h-.118])box(a,y===h-.118?cedar:dark,0,y,0,len+.17,.19,.26)
- for(const s of [-1,1]){
-  box(a,iron,len*.5*s,h/2,0,.144,h,.217)
-  for(const y of [.21,h-.22])box(a,brass,len*.5*s,y,0,.22,.115,.28)
- }
- if(lock){
-  torus(a,brass,0,h*.535,.153,.173,.048)
-  box(a,gold,0,h*.455,.179,.463,.358,.193)
-  box(a,dark,0,h*.454,.284,.087,.148,.024,.01)
- }
+ const frame=group(p,x,.057,z,angle)
+ f.screen(frame,0,0,len,h)
+ if(lock)f.heavyLock(frame,0,h*.55,.015,.62)
+}
+function span(p:G,[x,z]:Point,[endX,endZ]:Point,h:number,style:'paper'|'wood'|'bars'='paper'){
+ const width=Math.hypot(endX-x,endZ-z),yaw=Math.atan2(z-endZ,endX-x)
+ const cx=(x+endX)/2,cz=(z+endZ)/2
+ if(style==='bars')bars(p,cx,cz,width,h,yaw)
+ else f.wall(p,cx,cz,width,h,yaw,style==='paper')
 }
 function crate(p:G,x:number,z:number,s=1){
  const a=group(p,x,0,z,.193*x);a.scale.setScalar(s)
@@ -74,109 +64,116 @@ function clutter(a:G){
  seal(a,.63,.047)
 }
 function cot(a:G){
- box(a,cedar,-1.55,.257,.07,1.973,.372,3.862)
- box(a,0xe3b77f,-1.55,.531,.07,1.932,.207,3.752,.092)
- box(a,cream,-1.55,.74,-1.262,1.27,.305,.644,.149)
- box(a,0x536985,-1.55,.744,.88,2.016,.318,1.991,.073)
- box(a,0x9ba7ad,-1.55,.907,.235,1.959,.064,.194)
- // Box latrine with a wooden lid and water pipe.
- box(a,oak,1.98,.429,-1.408,.897,.827,.899)
- box(a,dark,1.98,.869,-1.408,.976,.114,.972)
- cyl(a,0x8b8541,2.45,.774,-1.864,.093,1.493)
+ // Keep the mat at the outer rail and the escort path at the aisle clear.
+ f.tatami(a,-1.66,0,1.38,2.94,.218)
+ f.b(a,cream,-1.66,.344,-1.012,1.073,.199,.486)
+ f.b(a,f.blue,-1.66,.338,.56,1.38,.198,1.56)
+ f.b(a,f.linen,-1.66,.445,.046,1.36,.019,.105)
+ f.pail(a,-2.51,1.825,.89)
+ f.stocks(a,.19,-1.775,.11)
 }
 function corridor(p:G){
  box(p,0x292535,0,-.611,0,61,1,96)
- // Blue-grey flagstones in the aisle, separated from the wood-floored entry hall.
- for(let row=-15;row<=7;row++)for(let k=-1;k<=1;k++){
-  const x=k*1.343
-  box(p,[0x858994,0x99979a,0x88898b][(row+k+33)%3],x,-.083,row*1.236,1.333,.18,1.223,.024)
- }
+ // Carry the same floorboard pitch and stitched runner through all six cells.
+ f.boards(p,0,0,2*aisle,2*rowEnd,.021,true)
+ f.rug(p,0,0,1.818,15.84,.024,0x533b34,0xbb905e)
  for(const s of [-1,1]){
-  wall(p,s*5.57,-7.86,7.45,1.892)
+  span(p,[s*aisle,-rowEnd],[s*courtWall,-rowEnd],1.872)
+  span(p,[s*cellWall,-rowEnd],[s*cellWall,rowEnd],2.28)
   for(let i=1;i<4;i++){
-   const z=-7.86+i*5.24
-   const height=i===3?2.64:1.661
-   wall(p,s*7.958,z,2.54,height-.228)
-   bars(p,s*4.402,z,4.495,height)
-   box(p,iron,s*4.379,height+.057,z,4.806,.135,.307)
-   for(const x of [2.12,6.721])upright(p,s*x,z,height+.232)
+   const z=-rowEnd+i*pitch
+   const height=i===3?1.99:1.26
+   span(p,[s*6.721,z],[s*(i===3?hallWall:cellWall),z],height-.107,'wood')
+   span(p,[s*aisle,z],[s*6.721,z],height,'bars')
+   upright(p,s*aisle,z,2.161)
   }
-  wall(p,s*9.213,0,15.89,3.018,pi/2)
   for(let i=0;i<3;i++){
-   const z=5.24*(i-1)
-   wood(p,s*5.547,z,6.979,4.875,.067,0x99623e)
+   const z=pitch*(i-1)
+   f.boards(p,s*(aisle+cellWall)/2,z,cellWall-aisle,pitch,.067)
    for(const d of [-1,1]){
-    bars(p,s*2.013,z+1.804*d,1.277,2.656,pi/2)
-    upright(p,s*2.006,z+1.077*d,2.791)
+    const jamb=z+1.077*d
+    span(p,[s*aisle,jamb],[s*aisle,z+pitch*d/2],2.008,'bars')
+    upright(p,s*aisle,jamb,2.161)
    }
-   box(p,dark,s*2,2.793,z,.295,.209,5.195)
-   if(i!==2)lamp(p,s*1.73,2.288,z+2.512,.698)
-   // High barred window and stone sill.
-   const w=group(p,s*8.921,1.942,z,-s*pi/2)
-   box(w,ink,0,0,0,2.416,1.346,.158)
-   for(let j=-2;j<=2;j++)box(w,cedar,j*.431,0,.104,.1,1.416,.133,.02)
+   f.b(p,cedar,s*aisle,.044,z,.283,.078,2.166)
+   lamp(group(p,s*(aisle-.24),0,z-1.893,-s*pi/2),0,2.04,0,.936)
+   for(let j=-1;j<=1;j++)f.b(p,brass,s*.666,.061,z+j*.182,.092,.007,.092).rotation.y=pi/4
+   const tally=(2-i)*2+Number(s>0)+1
+   f.b(p,f.indigo,s*2,2.106,z-.695,.268,.079,.783)
+   for(let k=0;k<tally;k++)f.b(p,gold,s*2+(k%2-.5)*.126,2.156,z-.902+Math.floor(k/2)*.205,.082,.022,.129)
   }
-  box(p,0xe2b064,s*1.664,.032,0,.071,.058,15.435,.017)
  }
 }
 function hall(p:G){
- wood(p,0,16.281,22.221,16.539,.026,0xb97445)
- for(let i=0;i<3;i++){
-  const z=10.53+i*5.06
-  box(p,0x613c30,0,.046,z,22,.11,.14)
- }
+ f.boards(p,0,(rowEnd+24.55)/2,22.221,24.55-rowEnd,.026,true)
+ const lacquer=0x873d30
+ f.rug(p,0,16.249,2.717,16.19,.027,lacquer,0xd0b084)
+ for(const z of [9.14,15.5,20.23,23.36])f.crest(group(p,0,.064,z).rotateX(-pi/2),0,0,0,.332,0xdbba80,lacquer)
+ // A low evidence desk, weapon rack and posted cases flank the entrance.
+ f.arrestRack(p,-3.328,23.48,0,.871)
+ f.notice(p,-5.621,23.406)
+ f.swordRack(p,3.72,23.592)
+ f.bamboo(p,9.827,23.385,1.094)
  for(const s of [-1,1]){
-  wall(p,s*10.866,16.22,16.23,3.089,pi/2)
-  wall(p,s*6.672,24.18,8.938,1.55)
-  upright(p,2.354*s,24.18,3.598)
-  lamp(p,2.225*s,2.856,23.695,.89)
-  const frame=group(p,2.182*s,2.986,8.466)
+  if(s<0)span(p,[-hallWall,rowEnd],[-hallWall,south],2.51)
+  else{
+   span(p,[hallWall,rowEnd],[hallWall,14.725],2.51)
+   span(p,[hallWall,17.465],[hallWall,south],2.51)
+  }
+  span(p,[s*2.354,south],[s*hallWall,south],.895,'wood')
+  f.b(p,cedar,s*(aisle+6.721)/2,2.119,rowEnd,6.721-aisle,.133,.257)
+  const frame=group(p,2.803*s,2.138,rowEnd+.149)
   flag(frame,0,0,0,s<0?teal:rust)
-  lamp(p,3.311*s,2.24,8.404,.81)
+  lamp(p,3.676*s,1.724,rowEnd+.343,.88)
  }
  // Two gates on different faces of the holding cage.
- for(const z of [18.63,22.017])bars(p,5.013,z,z>20?3.362:1.15,2.677,pi/2)
- bars(p,8.903,17.95,3.362,2.68)
- for(const x of [5.01,7.17,10.38])upright(p,x,17.98,2.8)
- bars(p,6.106,17.955,1.88,2.67,0,true)
- box(p,cedar,7.677,2.849,17.963,5.76,.225,.414)
- wood(p,7.796,21.035,5.31,5.848,.122,0x946140)
- box(p,cedar,8.05,.434,22.84,3.812,.739,.793)
- lamp(p,5.042,2.197,17.681,.812)
+ span(p,[holdingX,holdingZ],[holdingX,18.88],2.175,'bars')
+ span(p,[holdingX,20.67],[holdingX,south],2.175,'bars')
+ for(const z of [18.88,20.67,south])upright(p,holdingX,z,2.38)
+ f.boards(p,(holdingX+hallWall)/2,(holdingZ+south)/2,hallWall-holdingX,south-holdingZ,.073)
+ f.tatami(p,8.51,23.171,2.263,1.182,.133)
+ for(const s of [-1,1])f.cushion(p,8.52+s*.509,.149,23.264,s>0?teal:f.indigo)
+ f.stocks(p,5.915,23.219,-.252)
  // Record counter, folding screen and change of clothes.
  desk(p,4.351,10.86)
- for(let j=0;j<2;j++){
-  box(p,0xc54c29,6.699+j*1.274,1.663,9.447,1.217,2.707,.156)
-  box(p,0xf9cf87,6.699+j*1.274,.553,9.549,1.159,.077,.048)
+ f.tatami(p,7.421,10.44,4.176,2.135,.073)
+ f.wall(p,7.31,9.118,3.651,1.742,0,false)
+ const shelf=f.desk(p,7.56,10.669,2.19,1.117,cedar,0,.691)
+ for(let j=0;j<2;j++)for(let i=0;i<3+j;i++){
+  f.b(shelf,[f.blue,f.teal,f.ivory,f.red][i],j*.864-.432,.081+i*.161,0,.775,.157,.726)
+  f.b(shelf,plank,j*.864-.432,.081+i*.161,0,.089,.159,.731)
  }
- box(p,dark,7.282,3.161,9.445,3.142,.194,.179)
- for(const x of [5.854,8.781])upright(p,x,9.445,3.3)
- for(let i=0;i<3;i++)box(p,0xea782d,6.529,.235+i*.196,10.904,1.315,.197,.875,.069)
+ f.archive(p,9.85,10.19,-pi/2)
+ f.crest(p,7.32,1.411,9.248,.236,f.ivory,f.red)
  // Discharge window and ledger on the left.
  const d=group(p,-4.911,0,13.374,1.123)
- desk(d,0,0)
- box(d,rust,.667,1.349,.258,.276,.381,.285)
- coins(d,-.69,1.223,.28)
- for(const i of [-1,1])upright(d,i*1.64,0,2.873)
- for(const j of [-1,1])lamp(d,j*1.641,2.371,.31,.58)
- box(p,cedar,-7.63,.703,9.414,3.25,1.443,1.252)
- for(let i=0;i<3;i++)box(p,i%2?teal:cream,-7.93+i*.68,1.546,9.41,.591,.213,.911)
+ const ledger=f.desk(d,0,0,2.61,1.247,cedar,0,.883)
+ f.writing(group(ledger,0,0,-.324),2.61)
+ coins(d,-.674,.892,.38)
+ box(d,cedar,0,.181,-.991,.568,.324,.49)
+ box(d,teal,0,.36,-.991,.598,.071,.523)
+ for(const i of [-1,1])upright(d,i*1.64,0,2.03)
+ for(const j of [-1,1])lamp(d,j*1.641,1.663,.31,.87)
+ f.archive(p,-7.63,9.414)
+ f.scrolls(p,-8.027,1.612,9.41)
+ f.bamboo(p,-9.965,12.569)
  for(const i of [-1,1])crate(p,-7.31+i*.831,21.856)
- // South entrance and the covered walk beyond the gate.
+ // The lintel sits beyond the hand-over so both prisoners are visible on approach.
+ const lintel=group(p,0,0,2.35)
  for(let i=0;i<10;i++)box(p,i%2?0x716b72:0x7e7678,0,-.143,24.847+i*1.131,23,.253,1.129)
  for(const s of [-1,1]){
-  upright(p,s*2.898,26.461,3.887)
-  lamp(p,s*2.401,2.801,26.755,.912)
+  upright(lintel,s*2.898,26.461,3.887)
+  lamp(lintel,s*2.898,2.801,26.793,.912)
   for(let j=0;j<4;j++)box(p,0x926344,s*5.954,.063,27.2+j*1.242,3.71,.146,1.162)
   box(p,cedar,2.138*s,.044,25.693,.218,.109,3.133)
   for(let j=0;j<4;j++){upright(p,s*4.705,25.497+j*2.657,1.021)}
   box(p,rust,s*4.705,.853,29.345,.167,.187,8.694)
  }
- box(p,dark,0,3.849,26.461,7.234,.568,.619)
- box(p,tile,0,4.188,26.461,7.833,.265,1.124)
- for(let j=-9;j<=9;j++)cyl(p,0x58516c,j*.414,4.324,26.466,.107,1.222).rotation.x=pi/2
- box(p,brass,0,3.746,26.727,3.589,1.215,.296)
- box(p,ink,0,3.751,26.812,3.41,1.038,.203)
+ box(lintel,dark,0,3.849,26.461,7.234,.568,.619)
+ box(lintel,tile,0,4.188,26.461,7.833,.265,1.124)
+ for(let j=-9;j<=9;j++)cyl(lintel,0x58516c,j*.414,4.324,26.466,.107,1.222).rotation.x=pi/2
+ box(lintel,brass,0,3.746,26.727,3.589,1.215,.296)
+ box(lintel,ink,0,3.751,26.812,3.41,1.038,.203)
 }
 function prisonSign(p:G){
  const canvas=document.createElement('canvas')
@@ -186,88 +183,178 @@ function prisonSign(p:G){
  ctx.fillStyle='#ffda8c';ctx.fillText('赤松大牢',256,123)
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
  const plate=new T.Mesh(new T.PlaneGeometry(3.367,.988),new T.MeshBasicMaterial({map,transparent:true}))
- plate.position.set(0,3.735,26.939)
+ plate.position.set(0,3.735,26.939+2.35)
  p.add(plate)
 }
 function north(p:G){
- for(let r=0;r<4;r++)for(let j=-5;j<=5;j++){
-  box(p,(j+r)%2?0x9c9491:0x989192,j*1.832,-.078,-8.883-r*1.44,1.821,.165,1.423,.019)
- }
+ f.stoneFloor(p,0,(courtZ-rowEnd)/2,2*courtWall,-rowEnd-courtZ,.019)
+ const center=(courtZ+shopZ)/2,depth=courtZ-shopZ
+ f.boards(p,0,center,2*courtAisle,depth,.028)
+ f.rug(p,0,-17.3,1.58,6.644,.029,teal,gold)
  for(const s of [-1,1]){
   const x=s*6.501
-  wood(p,x,-17.108,7.81,6.475,.06,0x9c6144)
-  wall(p,s*10.226,-18.861,22.527,2.711,pi/2)
-  wall(p,s*2.661,-17.12,6.497,2.086,pi/2)
-  for(const d of [-1,1]){
-   bars(p,x+2.311*d,-13.874,2.367,2.245)
-   upright(p,x+1.134*d,-13.874,2.549)
-  }
-  lamp(p,x+1.378*s,2.061,-13.57,.752)
-  wall(p,s*6.041,-20.786,8.379,2.562)
-  flag(p,x,2.775,-20.415,rust)
+  f.boards(p,s*(courtWall+courtAisle)/2,center,courtWall-courtAisle,depth,.06)
+  span(p,[s*courtWall,northZ],[s*courtWall,-rowEnd],2.711)
+  span(p,[s*courtAisle,shopZ],[s*courtAisle,courtZ],2.086)
+  f.tatami(p,x,-17.232,6.789,5.703,.081)
+  span(p,[s*1.77,shopZ],[s*courtWall,shopZ],1.256,'wood')
+  f.archive(p,x+2.299*s,-19.842)
+  f.bamboo(p,x-2.212*s,-19.842)
  }
- box(p,oak,-1.795,.479,-16.924,.949,.84,4.652)
- wood(p,0,-25.872,20.15,9.774,.027,0x996343)
- wall(p,0,-30.752,20.661,3.073)
+ for(const z of [-18.951,-16.924,-14.897])box(p,cedar,-1.795,.237,z,.644,.395,.169)
+ box(p,oak,-1.795,.417,-16.924,.949,.102,4.652)
+ f.boards(p,0,(shopZ+northZ)/2,2*courtWall,shopZ-northZ,.027)
+ span(p,[-courtWall,northZ],[courtWall,northZ],3.073)
+ f.b(p,cedar,0,.035,shopZ,3.54,.069,.271)
  for(const x of [-7,-3.6,3.6,7]){
-  desk(p,x,-24.733,false)
-  box(p,0xffca78,x,1.285,-24.755,1.922,.282,.515)
-  logs(p,x,.05,-28.677)
+  if(Math.abs(x)===7){
+   desk(p,x,-24.733,false)
+   f.b(p,plank,x,1.285,-24.755,1.922,.282,.515)
+  }
+  f.notice(p,x,-30.29)
+  logs(p,x,.05,-29.18)
  }
  for(const s of [-1,1]){
-  lamp(p,s*2.156,2.097,-20.315,.85);upright(p,s*1.77,-20.81,3.091)
-  flag(p,s*3.452,3.12,-30.269)
+  upright(p,s*1.77,shopZ,3.091)
+  lamp(p,s*1.77,2.097,shopZ+.348,.85)
+  flag(p,s*3.452,3.094,northZ+.137)
  }
- box(p,ink,2.011,1,-20.386,.574,.966,.383)
+ box(p,ink,2.12,1,-20.386,.574,.966,.383)
+}
+// The lever unlocks the workshop for good. The sliding leaf itself is
+// spring-returned, and must wait for the *last* body through the opening.
+function workshopDoor(p:G){
+ const z=shopZ
+ partition(p,'工坊门楣',g=>{
+  f.b(g,cedar,0,2.923,0,4.06,.266,.365)
+  f.b(g,iron,0,3.098,0,4.18,.11,.566)
+ },0,z)
+ const entrance=partition(p,'工坊格扉',g=>{
+  bars(g,0,0,3.235,2.087)
+  box(g,iron,1.404,1.204,.106,.235,.243,.09)
+  box(g,brass,1.404,1.204,.169,.126,.182,.058)
+ },0,z)
+ const lock=baked(p,g=>f.heavyLock(g,0,0,0,.91),1.676,1.091,z+.252)
+ const bolt=group(p,1.676,1.204,z+.218)
+ box(bolt,brass,.12,0,0,.44,.105,.094)
+ bolt.name='工坊回闩'
+ const previous=new Map<G,number>()
+ let open=0,hold=0
+ return (s:State,dt:number,age:number,crew:Person[])=>{
+  const locked=s.step<12
+  lock.visible=locked
+  // Show the first opening during the reveal, even if the player never
+  // steps forward. Pausing on the dialogue cannot leave the gate ajar.
+  let request=s.step===12&&age<1.38,clearance=0,inside=false,outside=false
+  for(const {root,role} of crew){
+   if(!root.visible||Math.abs(root.position.x)>1.86){
+    previous.delete(root)
+    continue
+   }
+   const dz=root.position.z-z,d=Math.abs(dz),last=previous.get(root)
+   // The officer steps aside during a handoff, then returns to the pad.
+   // Only walking under player control indicates an intent to cross again.
+   const approach=role==='lord'?Math.abs(s.pos[1]-z):d
+   previous.set(root,approach)
+   if(d>1.94)continue
+   if(dz<0)inside=true
+   else outside=true
+   // The shop drop-off can be just 0.64 units beyond the sill. Approach
+   // opens the leaf early; simply standing on that pad must not prop it up.
+   const approaching=last!==undefined&&last>approach+.0001
+   if(d<.615||approaching){
+    request=true
+    // A loaded save, a reversal or a long frame can start mid-crossing.
+    clearance=Math.max(clearance,T.MathUtils.clamp((1.55-d)/.935,0,1))
+   }
+  }
+  if(inside&&outside){request=true;clearance=1}
+  hold=locked?0:request?.125:Math.max(0,hold-dt)
+  open=locked?0:T.MathUtils.clamp(Math.max(clearance,open+(hold?dt/.31:-dt/.426)),0,1)
+  // Withdraw the bolt before the leaf slides, return it after the stop.
+  bolt.position.x=1.676+.409*T.MathUtils.smoothstep(open,0,.14)
+  entrance.position.x=-3.52*T.MathUtils.smoothstep(open,.14,1)
+ }
 }
 export function jailSet(p:G){
  baked(p,hall);baked(p,corridor);baked(p,north)
+ grounds(p,true)
+ baked(p,g=>office(g,true))
+ partition(p,'奉行间门楣',officeEntrance)
  prisonSign(p)
- const holding=baked(p,a=>bars(a,0,0,1.646,2.647,0,true),5.015,0,19.776,pi/2)
- const entrance=baked(p,a=>bars(a,0,0,3.235,2.769,0,true),0,0,-20.793)
- const lever=baked(p,a=>{
-  cyl(a,brass,0,.431,0,.079,.966)
-  box(a,rust,0,.915,0,.534,.208,.221)
- },2.041,1.016,-20.116)
+ // Doors retain their own moving origins. Keep masonry and the ceiling beam
+ // separate so the foreground system can fade one structural piece at a time.
+ for(const s of [-1,1]){
+  partition(p,'南门灯柱',g=>{
+   f.post(g,0,0,2.494,rust,.29)
+   lamp(g,0,2.042,-.277)
+  },s*2.354,south)
+  partition(p,'审讯间格扇',g=>{
+   for(const d of [-1,1]){
+    const edge=(s===d?courtWall:courtAisle)-6.501
+    span(g,[1.134*d,0],[s*edge,0],1.892,'bars')
+    upright(g,1.134*d,0,2.135)
+   }
+   lamp(g,1.134*s,2.04,.361,.918)
+  },s*6.501,courtZ)
+ }
+ partition(p,'羁押室北格扇',g=>{
+  span(g,[0,0],[hallWall-7.164,0],2.173,'bars')
+  upright(g,0,0,2.38)
+ },7.164,holdingZ)
+ partition(p,'羁押室门楣',g=>{
+  upright(g,0,0,2.38)
+  f.b(g,cedar,(hallWall-holdingX)/2,2.379,0,hallWall-holdingX+.314,.172,.289)
+  lamp(group(g,0,0,0,pi),0,2.08,.381)
+ },holdingX,holdingZ)
+ // The sliding leaves travel on the outside of the stationary screens.
+ const holding=partition(p,'羁押室侧门',a=>bars(a,0,0,1.646,2.178,0,true),holdingX-track,19.776,-pi/2)
+ const fetch=partition(p,'提人格扇',a=>bars(a,0,0,1.88,2.178,0,true),6.106,holdingZ-track,pi)
+ const workshop=workshopDoor(p)
  const rooms=cells.map((key,j)=>{
   const [x,z]=posts[key].at
   const dirty=baked(p,clutter,x,.069,z,[0,2.81,-.37,.56,2.93,-.56][j]),clean=baked(p,cot,x,.067,z,x>0?pi:0)
-  const door=baked(p,g=>bars(g,0,0,1.937,2.65,0,true),x<0?-2:2,0,z,pi/2)
+  const door=partition(p,key,g=>bars(g,0,0,1.937,2.008,0,true),Math.sign(x)*(aisle-track),z,x<0?pi/2:-pi/2)
   shade(p,x,z,7,5,.084,.4)
-  return (s:State,work:boolean,dt:number)=>{
+  return (s:State,work:boolean,dt:number,age:number)=>{
    dirty.visible=j>=s.cells;clean.visible=!dirty.visible
-   const open=targetPost(s)===key&&work
-   door.position.z+=((open?-1.9:0)+z-door.position.z)*(1-Math.exp(-dt*9))
+   const cleaning=targetPost(s)===key&&work&&dirty.visible
+   dirty.scale.setScalar(cleaning?Math.max(.01,1-(s.workTime/1.5)**2):1)
+   const kick=age<.52&&((s.step===5&&j===0)||(s.step===9&&j===1))
+   const open=targetPost(s)===key&&work||kick
+      ||(s.step===16&&j===0&&age<.58)
+      ||s.escorting&&Math.abs(s.pos[1]-z)<1.16&&s.step===(j===0?10:13)
+   const targetZ=(open?-1.9:0)+z
+   if(kick&&age<.06)door.position.z=targetZ
+   else door.position.z+=(targetZ-door.position.z)*(1-Math.exp(-dt*(open?16:9)))
   }
  })
  const courts=[-6.52,6.52].map(x=>{
-  const before=baked(p,clutter,x,.086,-17),after=baked(p,a=>{
-   desk(a,0,0);box(a,teal,0,.147,1.27,1.18,.205,1.12)
-  },x,.068,-17.248)
-  return (unlocked:boolean)=>{before.visible=!unlocked;after.visible=unlocked}
+  const before=baked(p,clutter,x,.086,-17)
+  const table=examinationDesk(p,x)
+  return (unlocked:boolean)=>{
+   before.visible=!unlocked;table.visible=unlocked
+  }
  })
- const damage=baked(p,g=>{
-  for(let i=0;i<5;i++)puff(g,i%2?0x579899:0x4e9fb3,-3.429-.396*i,.137,5.072+Math.sin(i*3.71)*1.066,.983,.043,.738)
+ const lights=baked(p,g=>{
+  for(const x of [-7,-3.6,3.6,7]){
+   f.b(g,iron,x,3.064,northZ+.399,.078,.086,.799)
+   lamp(g,x,2.71,northZ+1.04,.771)
+  }
  })
- const drops=Array.from({length:8},()=>puff(p,0x6ce3f1,0,0,0,.103,.152,.103))
- const saws=[-3.6,3.6].map(x=>baked(p,g=>{
-  box(g,0xbac6d2,0,0,0,.079,.32,1.334)
-  box(g,ink,0,.111,-.788,.159,.192,.453)
-  for(let i=-3;i<=3;i++)box(g,0x8993a5,0,-.159,.148*i,.078,.14,.107,0)
- },x,1.55,-24.72))
- return (s:State,dt:number,work:boolean)=>{
-  rooms.forEach(a=>a(s,work,dt))
+ let holdTime=0,fetchTime=0
+ function animate(s:State,dt:number,work:boolean,age:number,handover:boolean){
+  rooms.forEach(a=>a(s,work,dt,age))
   courts[0](s.step>=10);courts[1](s.step>=27)
-  const t=s.clock
-  damage.visible=s.step>=15&&s.step<22
-  drops.forEach((a,j)=>{
-   a.visible=s.step===15
-   const u=(t*1.81+j/8)%1
-   a.position.set(-3.233-.646*u,1.152+u*3.4-u*u*4.406,3.678+u*1.753)
-  })
-  entrance.position.x+=((s.step>=12?-3.52:0)-entrance.position.x)*Math.min(1,dt*4.8)
-  lever.rotation.x=s.step>=12?2.52:.57
-  holding.position.z+=((targetPost(s)==='intake'&&work?21.38:19.776)-holding.position.z)*Math.min(1,dt*7)
-  saws.forEach((a,j)=>{a.visible=s.step>=(j?15:13);a.position.z=-24.89+Math.sin(t*9+j)*.226})
+  const target=targetPost(s)
+  lights.visible=s.step>=12
+  // Let a trailing prisoner clear the threshold before the bar slides back.
+  const transfer=target==='intake'&&work||handover
+  const taking=target==='fetch'&&work||s.escorting&&(s.step===4||s.step===8)&&s.pos[1]>14
+  holdTime=transfer?.36:Math.max(0,holdTime-dt)
+  fetchTime=taking?.25:Math.max(0,fetchTime-dt)
+  holding.position.z+=((holdTime?21.38:19.776)-holding.position.z)*(1-Math.exp(-dt*10))
+  fetch.position.x+=((fetchTime?8.21:6.106)-fetch.position.x)*(1-Math.exp(-dt*10))
  }
+ return Object.assign(animate,{workshop})
 }

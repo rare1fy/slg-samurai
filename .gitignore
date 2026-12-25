@@ -12,6 +12,9 @@ Thumbs.db
 # Private source and intermediate comparisons stay in the local workspace.
 *.local.*
 .local/
+art/play/
+art/edo-ui/play/
+art/edo-ui/runtime/preview/
 art/**/positions.json
 art/**/preview.html
 art/**/plates/*.tmp

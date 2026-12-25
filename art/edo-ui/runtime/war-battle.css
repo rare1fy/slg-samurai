@@ -1,0 +1,106 @@
+/* The battlefield, troop projections and hit regions stay in game coordinates. */
+#play #battle {
+  --camp-light:#faebcd;
+  --camp-brass:#deb573;
+  --camp-line:#b38e595e;
+  --camp-teal:#a0d6cc;
+}
+#play #battle .bt-top {
+  color:var(--camp-light);
+  background:linear-gradient(#090f16fa,#0d1b25cb 37%,#10192170 72%,transparent);
+}
+#play #battle .bt-head small { color:var(--camp-brass) }
+#play #battle .bt-total {
+  background:
+    linear-gradient(90deg,#172e3f,#255061 32%,#122736 50%,#411e1b 50%,#80372c 68%,#4c231d);
+  border-color:#ba9156;
+  border-radius:.24cqw;
+  box-shadow:inset 0 .26cqw #ffdb941f,inset 0 -.4cqw #1109097f,0 .55cqw .8cqw #190f0a66;
+}
+#play #battle .bt-total em {
+  border-color:#bf965e;
+  background:var(--edo-icon-sword) center/88% no-repeat,radial-gradient(circle at 52% 24%,#614239,#1d1719 77%);
+}
+#play #battle .bt-total > div::after,
+#play #battle .bt-total > div > i,
+#play #battle .bt-hp > div,
+#play #battle .bt-deck .bt-card i { border-radius:.24cqw }
+#play #battle .bt-total > div > i,
+#play #battle .bt-hp i,
+#play #battle .bt-deck .bt-card i {
+  background:linear-gradient(#a6debc,#529f84);
+}
+#play #battle .bt-total > div:last-child > i,
+#play #battle .bt-hp .bt-enemy i {
+  background:linear-gradient(#f2936f,#be4536);
+}
+#play #battle .bt-deck .bt-card i:last-child {
+  background:linear-gradient(#96cfe2,#568fb8);
+}
+#play #battle[data-phase=formation] .bt-deck {
+  border-color:#ad844e;
+  background:radial-gradient(ellipse at 45% -30%,#2a424c,#13222d 61%,#0b131b);
+  box-shadow:0 -1.35cqw 3.6cqw #130e0863,inset 0 .3cqw #0a131d;
+}
+#play #battle .bt-tip { color:#ecd8b1 }
+#play #battle .bt-cell:not(.bt-selected):has(i:empty) {
+  background:#134a5c42;
+  border-color:#ade1e3;
+  box-shadow:0 0 0 .26cqw #14384aa8;
+}
+#play #battle .bt-cell.bt-selected span { background:#842e20 }
+#play #battle[data-phase=fighting] .bt-deck {
+  background:linear-gradient(transparent,#0d1b26e6 42%,#080f17 97%);
+  color:var(--camp-light);
+}
+
+/* The profile and post-battle reports share the same dark lacquer surround.
+   Use the existing paper only for its subtle fibre and edge patina. */
+#play #battle .bt-mask { background:#07101bc2 }
+#play #battle .bt-window {
+  color:var(--camp-light);
+  border-image:none;
+  background:
+    var(--edo-paper) center/100% 100% no-repeat,
+    radial-gradient(ellipse at 87% 0%,#5d4a3a 0%,transparent 43%),
+    linear-gradient(162deg,#273f4f,#162936 56%,#131b25);
+  background-blend-mode:multiply,normal,normal;
+  box-shadow:inset 0 0 0 .33cqw #402d20,inset 0 0 0 .53cqw #b78e59,
+    inset 0 0 3cqw #04090fab,0 1.2cqw 4.4cqw #060a0f94;
+}
+#play #battle .bt-window .bt-ribbon { color:var(--camp-light) }
+#play #battle .bt-gallery .bt-earn { color:#f1d69f }
+#play #battle .bt-gallery .bt-scroll { border-color:#b18b56 }
+#play #battle .bt-gallery .bt-scroll::before {
+  background:
+    linear-gradient(#091520ea,transparent 26%),
+    radial-gradient(ellipse at 49% 55%,transparent 24%,#0d213156 83%),
+    var(--edo-hero-bg) 50% 38% / cover;
+  mask-image:linear-gradient(#000 0 71%,#000b 85%,transparent 100%);
+}
+#play #battle .bt-gallery .bt-numbers {
+  color:#e1d7c1;
+  border-color:var(--camp-line);
+}
+#play #battle .bt-gallery .bt-numbers > div+div { border-color:var(--camp-line) }
+#play #battle .bt-gallery .bt-numbers b { color:var(--camp-teal); font-variant-numeric:tabular-nums }
+#play #battle .bt-gallery .bt-ability { color:#e6decf }
+#play #battle .bt-gallery .bt-ability strong { color:#f2bf79 }
+
+/* Result rows follow the current sort order when the player changes stats. */
+#play #battle .bt-window:not(.bt-gallery) .bt-earn { color:#f3c77e }
+#play #battle[data-phase=lost] .bt-window:not(.bt-gallery) .bt-earn { color:#ffb19b }
+#play #battle .bt-sub { border-color:var(--camp-line) }
+#play #battle .bt-sub span { color:#c9cbc3; font-variant-numeric:tabular-nums }
+#play #battle .bt-row > div {
+  background:#08131b;
+  box-shadow:0 .12cqw #c2aa7e4d;
+  border-radius:.2cqw;
+}
+#play #battle .bt-row > div i {
+  border-radius:.2cqw;
+  background:linear-gradient(90deg,#96683d,#dcb578);
+}
+#play #battle .bt-row span { color:#f4d59a }
+#play #battle .bt-row:first-child > div i { background:linear-gradient(90deg,#bd7b41,#f4d695) }
+#play #battle .bt-row:first-child span { color:#ffe3a9 }

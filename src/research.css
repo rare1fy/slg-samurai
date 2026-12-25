@@ -1,0 +1,126 @@
+/* Portrait UI. 720 design units wide. The category panel scrolls independently
+   of the pinned queue rows, including when a node inspector is open. */
+#play #sheet .study-view{
+ --ink:#1c3047;--shade:#10243b;--stone:#bdcfe2;--bright:#fff2ca;
+ --letter:0 .38cqw #17233f,-.18cqw 0 #17233f,.18cqw 0 #17233f,0 -.16cqw #17233f;
+ display:flex;position:relative;flex-direction:column;isolation:isolate;
+ width:100%;height:100%;overflow:hidden;text-align:left;text-shadow:none;color:white;
+ font:700 3.68cqw/1.32 var(--reading);font-variant-numeric:tabular-nums;
+ background:linear-gradient(#152d46e6,#264c68be 48%,#0d243bad),var(--edo-hero-bg) center/cover,#223d59
+}
+#play #sheet .study-view button[data-act]{
+ display:flex;align-items:center;justify-content:center;position:relative;gap:0;
+ margin:0;padding:0;border:0;min-height:0;min-width:0;width:auto;height:auto;border-radius:0;
+ color:inherit;background:none;border-image:none;box-shadow:none;font:inherit;
+ text-shadow:inherit;transition:filter .1s,scale .1s;touch-action:manipulation
+}
+#play #sheet .study-view button[data-act]:active:enabled{scale:.97;filter:brightness(1.11)}
+#play #sheet .study-view button[data-act]:focus-visible{outline:.52cqw solid #ffe588}
+#play #sheet .study-view button[data-act]:disabled{opacity:1;cursor:default}
+.study-head,.study-caption{
+ display:flex;flex:none;align-items:center;height:11.85cqw;color:#fffffa;
+ background:linear-gradient(105deg,#3b5c7d,#2f4f6c 68%,#2f4961);box-shadow:inset 0 -.65cqw #182c44,inset 0 .26cqw #557792;
+ font:800 4.95cqw/1.2 var(--reading);text-shadow:var(--letter)
+}
+#play #sheet .study-view .study-head button.study-back{width:15.4cqw;height:100%}
+.study-back svg{width:10.2cqw;filter:drop-shadow(0 .55cqw #152b44)}
+#play #sheet .study-head #heading{font:inherit;text-shadow:inherit;display:inline;margin:0;position:static}
+.study-scroll,.study-under{display:flex;flex:1;flex-direction:column;min-height:0}
+.study-scroll{overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.study-scroll::-webkit-scrollbar{display:none}
+.study-grid{
+ display:grid;grid-template-columns:repeat(3,33.05556cqw);grid-auto-rows:43.88889cqw;
+ justify-content:center;align-items:center;justify-items:center;padding:3cqw 0
+}
+#play #sheet .study-view button.study-card{
+ width:28.6cqw;height:41cqw;border-radius:2cqw;overflow:hidden;flex-direction:column;
+ background:radial-gradient(ellipse 76% 63% at 51% 37%,#a1daed 1%,#679bc3 55%,#456891 90%);
+ box-shadow:inset 0 .48cqw .1cqw #c5edff,inset 0 -.7cqw .2cqw #1f3f63,0 0 0 .42cqw #172d44;
+ font-size:4cqw;text-shadow:var(--letter)
+}
+.study-art{width:26cqw;height:26cqw;flex:none;margin-top:1cqw}
+.study-card b{width:100%;line-height:6.5cqw;text-align:center;background:#1c365cc7}
+.study-card span{color:#ffeb9e;line-height:6.5cqw;z-index:1;font-size:3.8cqw}
+.study-card .study-padlock{width:6cqw;position:absolute;top:10cqw;left:11.3cqw;filter:drop-shadow(0 .3cqw .33cqw #10223f)}
+#play #sheet .study-view button.study-card:disabled{background:#42536a;box-shadow:inset 0 .4cqw #879cb3,inset 0 -.56cqw #203047,0 0 0 .4cqw #192c42}
+.study-card:disabled .study-art{filter:grayscale(.94) brightness(.67);opacity:.72}
+.study-card:disabled span{font-size:3.15cqw;color:#ffe1aa}
+.study-card:disabled b{color:#d5dfeb;background:#23374f}
+.study-queues{flex:none;display:grid;gap:1.3cqw;padding:1.5cqw 2cqw 2cqw;background:#16273af7;border-top:.4cqw solid #4b6c8d}
+.study-row{display:flex;align-items:center;gap:2cqw;min-height:15.8cqw;padding:.8cqw 2cqw .8cqw 1.6cqw;background:linear-gradient(#3a5775,#2e4762);border-radius:1.25cqw;box-shadow:inset 0 .26cqw #5f7894;position:relative;color:white;text-shadow:var(--letter)}
+.study-row+.study-row{background:#293e56;color:#9caec2}
+.study-port{position:relative;display:flex;justify-content:center;align-items:center;width:13.2cqw;height:13.2cqw;flex:none;background:#172e48;border-radius:1.35cqw;box-shadow:inset 0 0 0 .34cqw #8bb0cc}
+.study-port svg{width:88%}.study-row+.study-row .study-icon{filter:grayscale(.95);opacity:.58}
+.study-port i,.study-card em,.study-node em{position:absolute;left:-.6cqw;top:-.3cqw;min-width:4.3cqw;border-radius:.65cqw;background:#4f93ce;text-align:center;font:800 3.05cqw/4.6cqw Arial;color:white;text-shadow:var(--letter)}
+.study-card em{left:.8cqw;top:.7cqw;background:#5c982a}
+.study-row-info{flex:1;min-width:0;font-size:3.7cqw}
+.study-row-info span{margin-left:2cqw;color:#acf476}
+.study-locked{display:flex;align-items:center;gap:1.5cqw;color:#cfdaea;font-size:3.35cqw}
+.study-locked svg{width:4cqw;opacity:.74}
+.study-graph{position:relative;flex:none;width:100%}
+.study-links{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 .47cqw #172e4d)}
+#play #sheet .study-view button.study-node{
+ position:absolute;translate:-50% -50%;width:22.222cqw;height:24.72cqw;border-radius:2.4cqw;
+ background:linear-gradient(#89d9fa 5%,#4688bb 41%,#224f84 80%);border:.44cqw solid #c2edff;
+ box-shadow:0 0 0 .44cqw #132e48,inset 0 -.72cqw #1d4978;flex-direction:column
+}
+.study-node .study-icon{position:absolute;width:18cqw;height:18cqw;top:.65cqw}
+.study-node b{position:absolute;inset:auto 0 0;font-size:3.88cqw;color:white;line-height:6cqw;background:#163450ed;border-radius:0 0 2cqw 2cqw;text-shadow:var(--letter)}
+#play #sheet .study-view button.study-node.locked{background:linear-gradient(#667f9b,#475b70);border-color:#8fa1b5;box-shadow:0 0 0 .45cqw #172c42}
+.study-node.locked .study-icon{filter:grayscale(.98) brightness(.8)}
+.study-node .study-padlock{position:absolute;width:5.1cqw;top:-1cqw;right:-.8cqw;filter:drop-shadow(0 .42cqw .15cqw #1e364d)}
+#play #sheet .study-view button.working,#play #sheet .study-view button.study-node.full{outline:.62cqw solid #ffcf54;outline-offset:.08cqw}
+.study-node.working b{font-size:3.42cqw;color:#c8ff78}
+.study-meter{margin-top:.6cqw;background:#152839;position:relative;min-height:4.4cqw;line-height:4.4cqw;text-align:center;font-size:3.18cqw;overflow:hidden;border-radius:1cqw}
+.study-meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#89d549,#50a12a)}
+.study-meter time{position:relative;color:white;font-weight:800;text-shadow:var(--letter)}
+#play #sheet .study-view button.study-take{
+ background:linear-gradient(#88c638,#64a82b);min-width:36cqw;height:11.5cqw;margin:3.6cqw auto 4cqw;
+ border:.4cqw solid #427320;border-radius:1.85cqw;box-shadow:inset 0 .55cqw #c1eb76,inset 0 -.76cqw #52891e;
+ color:white;text-shadow:0 .4cqw #31561f;font-size:4.2cqw;font-weight:800
+}
+#play #sheet .study-view .study-row button.study-take{min-width:19cqw;height:9cqw;margin:0;font-size:3.62cqw}
+#play #sheet .study-view button.study-take:disabled{filter:saturate(.08)}
+#play #sheet>section:has(>.study-float),#play #sheet .study-view.study-float,#play #sheet:has(.study-float){background:transparent}
+.study-cover{position:absolute;inset:0;background:#07101fc4;z-index:3}
+.study-pop{
+ position:absolute;z-index:4;left:4cqw;top:50%;translate:0 -50%;width:92cqw;overflow:auto;max-height:94%;
+ background:#d7e0e9;color:#20364c;border-radius:2cqw;border:.45cqw solid #1a314b;
+ box-shadow:0 .8cqw #0b1f3866;touch-action:pan-y
+}
+.study-caption{position:relative;justify-content:center;font-size:4.75cqw;height:11.5cqw}
+#play #sheet .study-view button.study-dismiss{position:absolute;right:.8cqw;top:0;width:11cqw;height:11cqw;color:white;font:700 8cqw/1 Arial}
+.study-pop .study-queues{gap:2.2cqw;padding:3cqw 2.5cqw;background:#bfccda}
+.study-pop .study-row{min-height:18cqw}
+.study-effect{display:flex;align-items:center;padding:3.6cqw 6cqw;gap:4.5cqw;font-size:4cqw}
+.study-effect .study-icon{width:20cqw;height:20cqw;background:linear-gradient(#a1e0ff,#4884bc);padding:1.35cqw;border-radius:2cqw;box-shadow:0 0 0 .48cqw #375677}
+.study-effect b{display:block;font-size:4.55cqw;margin-bottom:1cqw}
+.study-compare,.study-busy,.study-needs{background:#b1c4d6;border-radius:1.4cqw;margin:0 3.2cqw 2cqw;text-align:center}
+.study-compare{display:flex;justify-content:space-evenly;align-items:center;font-size:5.4cqw;padding:1.3cqw 0;background:#314c67;color:white;text-shadow:var(--letter)}
+.study-compare i,.study-compare b{color:#97eb56;font-style:normal}
+.study-cost,.study-time{display:flex;align-items:center;gap:1.8cqw;border-bottom:.28cqw solid #d6e3ec;min-height:10.3cqw;padding:0 3cqw}
+.study-cost:last-child{border-bottom:0}
+.study-cost .study-icon{width:7.6cqw;height:7.6cqw}
+.study-cost span{margin-left:auto;color:#25572d}
+.study-cost span.study-short{color:#ac301e}
+.study-time{justify-content:center;border:0;gap:3cqw}
+.study-time s{font-size:3.48cqw;opacity:.72}
+.study-busy{padding:3cqw 4cqw;margin-bottom:4cqw}
+.study-busy .study-meter{margin-top:2cqw;line-height:6cqw;font-size:4cqw}
+.study-guide,.study-note{text-align:center;margin:4cqw auto;max-width:85%}
+.study-guide .study-icon{display:block;margin:12cqw auto 4cqw;width:27cqw}
+.study-guide b{display:block;margin:3cqw;font-size:5cqw}
+
+/* The packaged generic panel skin colors bold values as prices. */
+#play #sheet .study-view .study-card b,#play #sheet .study-view .study-row-info b{color:#fff}
+#play #sheet .study-view .study-card:disabled b,#play #sheet .study-view .study-row+.study-row b{color:#c2d3e8}
+#play #sheet .study-view :is(.study-effect,.study-busy,.study-time) b{color:#1c4059}
+#play #sheet .study-view .study-compare b{color:#a2ef52}
+#play #sheet>section:has(>.study-view.study-float){background:transparent}
+#play #sheet .study-float .study-cover{background:#0616299c}
+
+/* At eight visible classes all three lines still fit the 824 × 1464 frame.
+   Shorter safe areas keep the scroll view, without moving the queue. */
+.study-grid:has(>:nth-child(7)){padding:.2cqw 0}
+.study-scroll:has(.study-card:nth-child(7))+.study-queues{gap:1cqw;padding:1cqw 2cqw}
+.study-scroll:has(.study-card:nth-child(7))+.study-queues .study-row{min-height:15cqw}

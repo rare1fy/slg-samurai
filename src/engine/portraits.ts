@@ -1,35 +1,67 @@
-import * as T from 'three'
-import {Person} from './people'
-import type {Role} from './people'
-import {put} from './kit'
+/// <reference types="vite/client" />
+import type {WebGLRenderer} from 'three'
 import type {Speaker} from '../story'
+import {avatars as castAvatars,busts} from '../cast-art.ts'
+
+const avatars={
+ spokesman:castAvatars[130],
+ lord:castAvatars[141],soji:castAvatars[147],guard:castAvatars[132],elder:castAvatars[139],
+ carpenter:castAvatars[149],farmer:castAvatars[135],gang:castAvatars[142],ronin:castAvatars[138]
+}
+
+const faces:Record<Speaker,string>={
+ spokesman:busts[130],hostess:busts[136],joiner:busts[108],
+ shop:busts[144],veteran:busts[138],ronin:busts[137],scar:busts[171],aya:busts[170],heir:busts[173],
+ deputy:busts[176],warden:busts[150],envoy:busts[140],innkeeper:busts[148],wolf:busts[166],
+ hunter:busts[153],bull:busts[126],engineer:busts[151],shino:busts[158],otter:busts[156],
+ thug:busts[165],villager:busts[164],
+ lord:busts[141],soji:busts[147],guard:busts[132],elder:busts[139],carpenter:busts[149],farmer:busts[135],gang:busts[142]
+}
+
+function costume(speaker:Speaker,detained:boolean){
+ if(detained&&speaker==='gang')return busts[143]
+ if(detained&&speaker==='carpenter')return busts[145]
+ return faces[speaker]
+}
+
+// Battle cards use the same civilian costumes, including both released men.
+// Vite embeds these images in offline builds. Keep the repeated deck HTML small.
+const urls=new Map<string,string>()
+export function battlePortrait(role:string){
+ const speaker=role==='genji'?'gang':role
+ if(!Object.hasOwnProperty.call(avatars,speaker))throw new Error('缺少战斗立绘 '+role)
+ const src=avatars[speaker as keyof typeof avatars]
+ if(!src.startsWith('data:image/'))return src
+ if(!urls.has(src)){
+  const comma=src.indexOf(','),semi=src.indexOf(';')
+  const bytes=Uint8Array.from(atob(src.slice(comma+1)),c=>c.charCodeAt(0))
+  urls.set(src,URL.createObjectURL(new Blob([bytes],{type:src.slice(5,semi)})))
+ }
+ return urls.get(src)!
+}
 
 export function portraits(){
- const scene=new T.Scene(),cam=new T.OrthographicCamera(-1.531,1.531,1.531,-1.531,.1,25)
- const group=new T.Group()
- scene.add(group,new T.HemisphereLight(0xffefd0,0xffd5c0,1.82))
- put(scene,new T.DirectionalLight(0xfff4e0,1.954),-4,6,5)
- put(scene,new T.DirectionalLight(0xc0d3ff,.761),4,2,3)
- cam.position.set(0,2.512,8);cam.lookAt(0,1.489,0)
- const roles:Record<Speaker,Role>={lord:'lord',elder:'elder',carpenter:'carpenter',guard:'guard',gang:'bandit',farmer:'farmer'}
- const cache=new Map<Role,Person>()
- const medallion=new T.Group();scene.add(medallion)
- medallion.position.set(0,1.326,-1.486)
- for(const [r,c,z] of [[1.358,0x462d29,0],[1.32,0xf4c577,.04],[1.268,0x28314b,.08],[1.18,0xb3422d,.12]]){
-  put(medallion,new T.Mesh(new T.CircleGeometry(r,52),new T.MeshBasicMaterial({color:c})),0,0,z)
- }
- return (r:T.WebGLRenderer,speaker:Speaker,t:number,prisonClothes:boolean)=>{
-  const role=prisonClothes&&speaker==='gang'?'genji':prisonClothes&&speaker==='carpenter'?'inmate':roles[speaker]
-  if(!cache.has(role))cache.set(role,new Person(group,role,role==='lord'?1.067:1.133))
-  for(const [id,p] of cache)p.root.visible=role===id
-  const actor=cache.get(role)!,left=speaker==='lord'
-  actor.pose(0,0,left?.415:-.4,t,0,0,.043)
-  actor.rig.children[2].rotation.x=-.58+.125*Math.sin(t*6.1)
-  actor.rig.children[0].rotation.x=.087+.014*Math.sin(t*7)
-  const size=r.getSize(new T.Vector2()),dim=size.x*.441
-  r.autoClear=false
-  r.setViewport(left?-.012*size.x:size.x*1.012-dim,size.y*.174,dim,dim)
-  r.clearDepth();r.render(scene,cam)
-  r.setViewport(0,0,size.x,size.y);r.autoClear=true
+ const frame=document.createElement('div')
+ frame.className='story-card'
+ frame.setAttribute('aria-hidden','true')
+ document.getElementById('speech')!.prepend(frame)
+ let active=''
+ const cache=new Map<string,HTMLImageElement>()
+ // The story layer also owns the portrait, so suspending a cutscene hides both.
+ // Leave the in-world actor's speaking animation to the scene renderer.
+ return (_renderer:WebGLRenderer,speaker:Speaker,_time:number,detained:boolean,voice=-1)=>{
+  const src=costume(speaker,detained)
+  if(active!==src){
+   active=src
+   if(!cache.has(src)){
+    const image=new Image()
+    image.alt='';image.draggable=false;image.src=src
+    cache.set(src,image)
+   }
+   frame.dataset.speaker=speaker
+   frame.classList.toggle('detained',detained)
+   frame.replaceChildren(cache.get(src)!)
+  }
+  frame.classList.toggle('talking',voice>=0)
  }
 }

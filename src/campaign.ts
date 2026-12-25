@@ -1,0 +1,201 @@
+import {axis,cityAt,siteAt,siteYaw} from './city-plan.ts'
+import {distance, type Point} from './design.ts'
+import type {State} from './game.ts'
+import {worker,appointment,type Worker} from './workers.ts'
+import {current} from './landRoute.ts'
+
+// One local unit is about three town paces. North is negative Z in this scene.
+export const zones:{name:string,at:Point,gate:number}[]=[
+ {name:'宿场街',at:[-5,31],gate:3},{name:'烽火台',at:[-5,43],gate:4},
+ {name:'刀锻冶坊',at:[-18,43],gate:5},{name:'盟约堂',at:[-18,31],gate:5},
+ {name:'足轻营',at:[-32,29],gate:6},{name:'大练兵场',at:[-32,38],gate:6},
+ {name:'药师谷',at:[-32,47],gate:7},{name:'牧马原',at:[-32,57],gate:7},
+ {name:'河畔草场',at:[-32,66],gate:8},{name:'学问所',at:[-18,65],gate:8},
+ {name:'银川总坛',at:[-5,66],gate:8}
+]
+// Keep this order stable for saves. Inner sites use a plan ID, wards use campaign coordinates.
+type Place=[string,string,number,Worker]|[string,string,number,number,Worker,number]
+const places:Place[]=[
+ ['铁山','iron',300,worker('117')],
+ ['铁砂场','iron',301,worker('118')],
+ ['铁匠铺','iron',302,worker('109','炉工')],
+ ['米仓','warehouse',1800,worker('125')],
+ ['木仓','warehouse',900,worker('122')],
+ ['铁仓','warehouse',1700,worker('124')],
+ ['西门','defense',600,worker('158')],
+ ['旅笼','boarding',500,worker('136')],
+ ['勘定所','archive',1200,worker('167','勘定役')],
+ ['商人町','merchant',2200,worker('144')],
+ ['祭场','carnival',2102,worker('101')],
+ ['史料馆','museum',2003,worker('134','管事')],
+ ['前哨','outpost',2101,worker('140')],
+ ['本阵','squad',1900,worker('168')],
+ ['二番队','squad',1904,worker('152')],
+ ['东制材所','lumber',401,worker('107')],
+ ['南制材所','lumber',403,worker('105')],
+ ['东林场','lumber',402,worker('103','林工')],
+ ['西田','farm',201,worker('111')],
+ ['梯田','farm',202,worker('112')],
+ ['北田','farm',203,worker('116')],
+ ['赤松酒屋','camp',1,36,worker('148','掌柜'),1],
+ ['烽火楼','radar',-2,47,worker('157'),2],
+ ['刀锻冶','equip',-22,41,worker('175','刀匠'),3],
+ ['盟约堂','alliance',-21,27,worker('170'),4],
+ ['足轻长屋','barracks',-30,27,worker('169'),5],
+ ['大练兵场','training',-27,41,worker('154','教头'),6],
+ ['药师寮','clinic',-27,47,worker('114','药草师'),7],
+ ['御马牧','ranch',-32,56,worker('121'),8],
+ ['河畔牧场','ranch',-36,66,worker('121','牧人'),9],
+ ['学问所','institute',-15,64,worker('130','塾师'),10],
+ ['情报署','archive',-2,64,worker('158','哨长'),11]
+]
+export const buildings=places.map(place=>{
+ if(place.length===4){
+  const [name,style,id,staff]=place
+  return {name,style,siteId:id,at:siteAt(id),yaw:siteYaw(id),staff,area:0}
+ }
+ const [name,style,x,z,staff,area]=place
+ return {name,style,at:[x,z] as Point,yaw:0,staff,area}
+})
+export const assistants:Partial<Record<number,Worker>>={0:worker('119'),4:worker('123')}
+type Kind='battle'|'boss'|'chest'|'loss'
+export type Checkpoint={area:number,at:Point,kind:Kind,label:string,gridId:number,adventure?:number}
+type Mark=[number,number,Kind?]
+// Order within each district matters. A cache can be collected later.
+const paths:Mark[][]=[
+ [[-7,30],[1,30],[-1,34,'chest'],[-4,33],[-8,34,'boss']],
+ [[-5,42],[-9,39],[-2,39],[-8,42,'chest'],[-9,46,'boss'],[-4,39,'boss']],
+ [[-17,47,'loss'],[-21,46],[-15,44],[-16,40,'boss'],[-13,39,'chest']],
+ [[-14,33],[-14,29],[-18,31,'chest'],[-21,34,'boss']],
+ [[-27,31],[-30,31],[-33,31],[-33,29,'chest'],[-36,29,'boss']],
+ [[-29,36],[-37,36],[-33,38],[-34,41,'chest'],[-36,39,'boss']],
+ [[-37,46],[-30,45],[-31,49],[-34,48,'chest'],[-37,48,'boss']],
+ [[-37,54],[-34,58],[-33,54],[-37,58,'chest'],[-30,58,'boss']],
+ [[-39.2,68.2],[-33,69],[-30,67],[-33,65,'chest'],[-28,65,'boss']],
+ [[-21,67],[-17,67],[-22,64],[-21,65,'chest'],[-19,64,'boss']],
+ [[-9,67],[-6,69],[-7,64],[0,69,'chest'],[-3,67,'boss']]
+]
+// Leave the saved array positions alone. The walk grid also counts entrances,
+// exits and non-interactive stops, including the trial between 304 and its chest.
+const firstGrid=[2,8,16,22,28,33,38,43,49,54,60]
+export const points:Checkpoint[]=paths.flatMap((rows,n)=>{
+ let number=0
+ return rows.map(([x,z,kind='battle'],i)=>({area:n+1,at:[x,z] as Point,kind,
+  gridId:28330000+firstGrid[n]+i+(n===2&&kind==='chest'?1:0),
+  adventure:n<3&&kind!=='chest'?(n+1)*100+i+1:undefined,
+  label:kind==='chest'?'宝箱':(n+1)+'-'+(kind==='loss'?0:++number)}))
+})
+export function newCampaign(){
+ return {cleared:0,opened:0,won:[] as number[],fixed:[] as number[],levels:{} as Record<number,number>,
+  workers:[] as number[],stored:{} as Record<number,number>,party:cityAt(axis,84.5),
+  moving:null as {from:Point,to:Point,time:number,left:number,index:number}|null}
+}
+export type Campaign=ReturnType<typeof newCampaign>&{waitingWave?:'206'|'302',arrival?:number,ready?:number[]}
+export const nextPoint=(c:Campaign)=>points.findIndex((p,i)=>p.area===c.opened&&p.kind!=='chest'&&!c.won.includes(i))
+export const isChestOpen=(c:Campaign,i:number)=>points[i]?.kind==='chest'&&points[i].area<=c.opened&&!c.won.includes(i)
+  &&points.slice(0,i).every((p,j)=>p.kind==='chest'||p.area!==points[i].area||c.won.includes(j))
+export function reveal(s:State){
+ const c=s.campaign,zone=zones[c.cleared]
+ if(!zone||c.opened>c.cleared||s.levels.castle<zone.gate||s.step<38)return ''
+ const b=current(s)
+ if(s.land?.active&&(s.scene!=='city'||b?.kind!=='explore'||b.index!==c.cleared+1||c.waitingWave||c.moving))return ''
+ c.opened++
+ return '迷雾已散 · '+zone.name
+}
+export function mayMarch(s:State,i:number){
+ if(!s.land?.active)return true
+ const b=current(s),c=s.campaign
+ if(!b||c.waitingWave||s.scene!=='city')return false
+ return isChestOpen(c,i)||b.kind==='battle'&&b.index===i&&i===nextPoint(c)
+}
+export function moveParty(s:State,i:number){
+ const c=s.campaign
+ if(c.moving||!points[i]||!mayMarch(s,i)||i!==nextPoint(c)&&!isChestOpen(c,i))return false
+ const to=points[i].at,time=Math.max(.65,Math.min(3.6,distance(c.party,to)/6))
+ delete c.arrival
+ c.moving={from:[...c.party],to,time,left:time,index:i}
+ return true
+}
+export function arrive(c:Campaign,dt:number){
+ const m=c.moving
+ if(!m)return -1
+ m.left=Math.max(0,m.left-dt)
+ const t=1-m.left/m.time
+ c.party=[m.from[0]+(m.to[0]-m.from[0])*t,m.from[1]+(m.to[1]-m.from[1])*t]
+ if(m.left>0)return -1
+ c.moving=null
+ c.arrival=m.index
+ return m.index
+}
+export function resolvePoint(s:State,i:number,won:boolean){
+ const c=s.campaign,p=points[i]
+ if(!p||c.won.includes(i)||!mayMarch(s,i))return ''
+ // The party position alone is insufficient. After a defeat it is still
+ // standing on this tile, but a new attempt must march again.
+ if(s.land?.active&&(c.moving||c.arrival!==i||distance(c.party,p.at)>.001))return ''
+ delete c.arrival
+ if(isChestOpen(c,i)){
+  c.won.push(i);s.stock.jade+=25;s.stock.coin+=250
+  return '秘藏 · 勾玉 +25　铜钱 +250'
+ }
+ if(i!==nextPoint(c))return ''
+ if(!won&&p.kind!=='loss')return '整备家臣后可再战'
+ c.won.push(i)
+ if(p.kind==='loss')return '伏兵断后，绕道西侧'
+ const last=nextPoint(c)<0
+ s.stock.wood+=last?380:70;s.stock.food+=last?380:70;s.stock.coin+=last?980:180
+ if(last){c.cleared=c.opened;s.artisans+=3;s.stock.iron+=300}
+ return last?zones[p.area-1].name+'收复 · 工匠 +3':p.label+' 突破 · 木材、稻米 +70'
+}
+export function production(i:number){
+ const b=buildings[i]
+ return b.style==='iron'?'iron':b.style==='farm'?'food':b.style==='lumber'?'wood':'coin'
+}
+export function produce(s:State,dt:number,bonusPercent?:(s:State,material:ReturnType<typeof production>)=>number){
+ const c=s.campaign
+ for(const i of c.workers){
+  const lv=c.levels[i]||1
+  const workers=assistants[i]&&s.land?.seconds?.includes(String(i))?2:1
+  const bonus=bonusPercent?.(s,production(i))??0
+  c.stored[i]=Math.min(180*lv,(c.stored[i]||0)+dt*lv*2*workers*(1+bonus/100))
+ }
+}
+export function develop(s:State,i:number,op:string){
+ const b=buildings[i],c=s.campaign
+ if(!b||s.step<38||b.area>c.cleared||c.ready?.includes(i))return ''
+ const lv=c.levels[i]||0
+ if(op==='修建'){
+  if(i===0&&s.trial&&!s.trial.done&&!lv)return '先抓住铁山的朝仓义胤'
+  if(lv>=s.levels.castle)return '请先升级天守阁'
+  if(s.stock.wood<20+lv*20||s.stock.coin<50+lv*50)return '请先收取木材和铜钱'
+  s.stock.wood-=20+lv*20;s.stock.coin-=50+lv*50
+  c.ready??=[]
+  c.ready.push(i)
+  return b.name+' · 待确认'
+ }
+ if(!lv)return ''
+ if(op==='入驻'&&!c.workers.includes(i)){
+  if(s.artisans<1)return '收复下一片街区可招募工匠'
+  c.workers.push(i);s.artisans--;c.stored[i]=10
+  return b.name+' · '+appointment(b.staff)+'入驻'
+ }
+ if(op==='召回'&&c.workers.includes(i)){
+  c.workers=c.workers.filter(k=>k!==i);s.artisans++
+  return '已召回'+appointment(b.staff)
+ }
+ if(op==='入库'){
+  const a=Math.floor(c.stored[i]||0)
+  if(!a)return '尚无产出'
+  c.stored[i]-=a;s.stock[production(i)]+=a
+  return b.name+' · 入库 +'+a
+ }
+ return ''
+}
+export function confirmDistrictBuild(s:State,i:number){
+ const c=s.campaign,b=buildings[i]
+ if(!b||s.step<38||b.area>c.cleared||!c.ready?.includes(i))return ''
+ c.ready=c.ready.filter(id=>id!==i)
+ if(!c.fixed.includes(i))c.fixed.push(i)
+ c.levels[i]=(c.levels[i]||0)+1
+ return b.name+' · 升至 '+c.levels[i]+' 级'
+}

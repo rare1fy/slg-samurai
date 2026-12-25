@@ -1,0 +1,178 @@
+/* Lacquered field chest. Keep the paper colour on scrolls and evidence only. */
+#play {
+ --camp-iron:#16242b;
+ --camp-brass:#d9b574;
+ --camp-blade:#e1d9ca;
+ --camp-ink:#10181d;
+ --camp-silver:#a7bebd;
+ --camp-vermillion:#f29c7d;
+ --camp-surface:linear-gradient(171deg,#222d30c9,#111f26f0 49%,#141a1dfc 85%),var(--edo-hero-bg) 55% 33%/cover;
+}
+#play #sheet, #play #story, #play #prologue, #play .judgment {
+ --paper-ink:#f4ead3;
+ --paper-line:#d0af7642;
+ --paper-green:#a9dac9;
+ --paper-faint:#c5c1b1;
+ --paper-seal:#ffaf8f;
+}
+#play #sheet { background:#081014aa }
+#play #sheet > section {
+ width:92%;
+ background:var(--camp-surface);
+ border-image:none;
+ border:1px solid #af895c;
+ box-shadow:inset 0 0 0 .8cqw #080d11,inset 0 0 0 1cqw #e2bb7738,0 1.4cqw 4cqw #090805a0;
+ text-shadow:0 .25cqw .35cqw #0d0f12;
+ padding-bottom:5cqw
+}
+#play #sheet #heading {
+ margin:-.55cqw -5.25cqw 2.2cqw;
+ background:linear-gradient(90deg,#1e262800,#75341f99 45%,#75341f99 55%,#1e262800);
+ min-height:14cqw;
+ border-image:var(--edo-header) 34 46 fill / 3.8cqw 5.2cqw / .55cqw .21cqw .45cqw;
+}
+#play #sheet section:not(:has(.staff-head))::after {display:none}
+#play #sheet h2.staff-head {color:var(--camp-brass)}
+#play #sheet .staff-row span:last-child {color:#c7b99d}
+#play #sheet .staff-row:not(button) {color:var(--camp-blade)}
+#play #sheet button.staff-row {background:linear-gradient(90deg,#5ba18e17,transparent)}
+#play #sheet .evidence strong {color:#8d3224;text-shadow:none}
+#play #sheet .evidence {box-shadow:inset 0 1cqw 6cqw #1109018f}
+#play #sheet section>button:not(.sub,.alt,.staff-row,.close,.pack-back,.pack-stat,.pack-cell,.pack-tab):not(:disabled) {
+ max-width:73cqw;margin-inline:auto
+}
+#play #sheet .lot-menu p {color:var(--camp-brass);text-align:center;font-size:3.55cqw}
+#play #sheet .lot-resources,#play #sheet .lot-order,#play #sheet .duty-bill,#play #sheet .duty-route {
+ background:#0003;border-color:var(--paper-line);color:var(--camp-brass)
+}
+#play #sheet :is(.lot-resources,.duty-bill)>span,#play #sheet .duty-bill b,
+#play #sheet .lot-order b {color:var(--camp-blade)}
+#play #sheet :is(.lot-resources,.duty-bill) .short,#play #sheet .duty-bill .short b {color:#ff9178}
+#play #sheet .row b {font-variant-numeric:tabular-nums}
+#play #sheet .row .pict,#play #sheet .staff-row .pict { filter:drop-shadow(0 .35cqw .35cqw #05090cb0) }
+/* Navigation entries are painted directly on the board. Reserve the red
+   seal for commitment, rather than making every destination a raised key. */
+#play #sheet section:is([data-edo-panel="主城建造"],[data-edo-panel="城下营造"],[data-edo-panel="周边据点"])>button:is([data-act^="s-"],[data-act^="l-"]):not(.close),
+#play #sheet section[data-edo-panel="赤松奉行所"]>button:not([data-act="关"],[data-act="切档"],.close){
+ border-image:none;
+ background:linear-gradient(90deg,#efe0c20e,#ab936c09);
+ border-bottom:1px solid var(--paper-line);
+ box-shadow:none;
+ padding-block:1.3cqw;
+ color:#f6e6c5
+}
+#play #sheet section:is([data-edo-panel="主城建造"],[data-edo-panel="城下营造"],[data-edo-panel="周边据点"])>button:is([data-act^="s-"],[data-act^="l-"]):not(.close) {
+ margin:.6cqw 0;
+ padding-left:16.4cqw;
+ padding-right:8cqw;
+ justify-content:flex-start;
+ flex-direction:row;
+ min-height:13.7cqw;
+ font-size:4.2cqw;text-align:left
+}
+#play #sheet section[data-edo-panel="主城建造"]>button[data-act^="l-"] .pict { position:absolute;left:3.65cqw;width:9.4cqw;height:9.4cqw }
+#play #sheet section[data-edo-panel="主城建造"]>button[data-act^="l-"]::after {content:"";position:absolute;right:4cqw;width:3cqw;height:4.2cqw;background:var(--edo-arrow) center/contain no-repeat}
+#play #sheet .profile-stats {display:grid;grid-template-columns:repeat(3,1fr)}
+#play #sheet .profile-stats .row {flex-direction:column;gap:0;border:0;padding:0;font-size:3.3cqw}
+#play #sheet .profile-stats .row+.row {border-left:1px solid var(--paper-line)}
+#play #sheet .profile-save {
+ padding:0 1.8cqw 2.5cqw;
+ background:linear-gradient(90deg,#b0864010,#b086401e,#b0864010);
+ border-block:1px solid var(--paper-line)
+}
+#play #sheet .profile-save .row {border:0;padding-inline:0;color:var(--camp-brass)}
+#play #sheet .profile-save .row b {font-size:3.35cqw;font-weight:500;color:var(--paper-ink)}
+#play #sheet .profile-save .actions {margin-top:.75cqw;gap:2.3cqw}
+#play #sheet .profile-save .actions button {margin:0}
+#play #sheet .profile-save .actions button[data-act="重置"] {flex:1.16}
+#play #sheet section[data-edo-panel="赤松奉行所"]>button[data-act="切档"]:not(.close) {--lacquer:var(--edo-btn-teal)}
+#play #sheet section[data-edo-panel="赤松奉行所"]>small {color:#afa794}
+#play #sheet .row:has(b:only-child) {color:var(--camp-blade)}
+/* Dialogue stays joined to the painted bust. A single brass edge separates it
+   from the room. */
+#play #story #speech,#play #prologue button[data-action="continue"],#play .judgment .jc-page{
+ background:linear-gradient(112deg,#1a2730fa,#16232bed 42%,#101b23fa),var(--edo-paper-dialog) center/cover;
+ border-image:none;
+ border-top:.45cqw solid #b59058;
+ color:var(--paper-ink);
+ text-shadow:var(--paper-shadow);
+ box-shadow:inset 0 1cqw 3.3cqw #0708085e,0 -.75cqw 3.2cqw #0908064a
+}
+#play #story #speech::before,#play #prologue button[data-action="continue"]::before,#play .jc-page::before {
+ height:.32cqw;inset:.72cqw 0 auto;border:0;border-image:none;
+ background:linear-gradient(90deg,transparent,#bd9854b0,transparent)
+}
+#play #say,#play #prologue [data-action="continue"] span,#play .judgment .jc-page p{color:var(--paper-ivory)}
+#play #counter {color:var(--camp-silver)}
+#play #story #more,#play #prologue [data-action=continue] small,#play .judgment .jc-note {color:var(--camp-brass)}
+#play #story-footer::before,#play #prologue [data-action=continue] small::before { opacity:.6 }
+#play .judgment .jc-line strong {color:#f2c989}
+#play .judgment .jc-bench {filter:saturate(.78) brightness(.91)}
+#play .judgment .jc-prop::after {color:#ffe8c5;text-shadow:var(--paper-shadow)}
+/* Task book has its own scroller and index. */
+#play #sheet section:has(.duty-book){width:93%;height:86%;max-height:86%;padding:0;display:flex;flex-direction:column;overflow:hidden}
+#play #sheet section:has(.duty-book) #heading{margin:0;flex:none}
+#play #sheet .duty-book {background:none;color:var(--camp-blade)}
+#play #sheet .duty-book :is(.duty-list-head,.duty-list-head b,.duty-num,.duty-task em,.duty-task>span,.duty-pay,.duty-lock,.duty-index-link span) {color:#c5bca6}
+#play #sheet .duty-book .duty-task b,#play #sheet .duty-book .duty-pay span {color:var(--paper-ink)}
+#play #sheet .duty-book .duty-row.present,#play #sheet .duty-book .duty-index-link.current {background:#9d572b38;box-shadow:inset .6cqw 0 #de9f57}
+#play #sheet .duty-book .present b,#play #sheet .duty-book .current span,#play #sheet .duty-book .duty-list-head b {color:#ffda91}
+#play #sheet .duty-book .duty-check {color:var(--paper-green)}
+#play #sheet .duty-book button:is(.duty-link,.duty-back,.duty-index-link):not(.close){
+ background:none;color:#efd298;box-shadow:none;border-image:none;min-height:7.4cqw;font-size:3.8cqw;margin:0;padding:1cqw
+}
+#play #sheet .duty-book .duty-rows button.duty-index-link:not(.close){min-height:11.5cqw;border-bottom:1px solid var(--paper-line)}
+#play #sheet .duty-book button.duty-act:not(.close){font-size:3.62cqw;min-height:9cqw;flex:0 0 17.5cqw;padding:.85cqw}
+#play #sheet .duty-book nav button:not(.close){font-size:3.6cqw; padding-inline:.7cqw}
+#play #sheet .duty-book .duty-now p{color:#e2d5bf;font-size:3.3cqw}
+#play #sheet .duty-book .duty-cover {background:linear-gradient(98deg,#0e171f 7%,#233a3ccf),var(--edo-hero-bg) center/cover}
+/* Four cells per row, 4.1 inline expansion. */
+#play #sheet:has(.pack-grid) {padding:0;background:var(--camp-ink)}
+#play #sheet section:has(.pack-grid) {
+ display:flex;flex-direction:column;padding:0 4.8cqw 4.5cqw;
+ width:100%;height:100%;max-height:100%;border:0;box-shadow:none;
+ background:linear-gradient(#101b24fc 0%,#19272df7 36%,#17232cec 64%,#1a1c1dd1),var(--edo-hero-bg) 67% 86%/cover
+}
+#play #sheet section:has(.pack-grid) #heading {
+ display:flex;justify-content:space-between;gap:1.6cqw;min-height:13.25cqw;
+ margin:0 -4.8cqw;padding:0 2.4cqw;background:#0a141cc7;border-image:none;
+ border-bottom:1px solid #bf9056;font-size:5cqw
+}
+#play #sheet section:has(.pack-grid) #heading::before,#play #sheet section:has(.pack-grid) #heading::after{display:none}
+#play #sheet section:has(.pack-grid) button:is(.pack-tab,.pack-cell,.pack-back,.pack-stat):not(.close) {
+ border:0;border-image:none;text-shadow:var(--paper-shadow);
+ min-height:0;padding:0;margin:0;background:none;box-shadow:none
+}
+#play #sheet section:has(.pack-grid) #heading .pack-back:not(.close) {width:8.4cqw;height:11.4cqw;color:var(--camp-brass);font:normal 9cqw/1 Georgia,serif;padding-bottom:1.2cqw}
+#play #sheet section:has(.pack-grid) #heading .pack-stat:not(.close) {width:12cqw;height:10cqw;font-size:4cqw;color:#edcb8e;border-left:1px solid var(--paper-line)}
+#play #sheet .pack-wallet {display:flex;justify-content:space-evenly;flex:1;font:600 3.15cqw/1.2 var(--reading);color:#eddbba}
+#play #sheet .pack-wallet span {display:flex;align-items:center;gap:.5cqw}
+#play #sheet #heading .pack-wallet .pict {position:static;transform:none;width:5.75cqw;height:5.75cqw}
+#play #sheet .pack-tabs {display:flex;border-bottom:1px solid var(--paper-line);margin:0 -4.8cqw 3.3cqw}
+#play #sheet section:has(.pack-grid) .pack-tabs .pack-tab:not(.close) {padding:3.4cqw 1cqw;color:#b8b5a5;font-size:4.48cqw}
+#play #sheet section:has(.pack-grid) .pack-tabs .pack-tab[aria-pressed=true]:not(.close) {
+ background:linear-gradient(transparent,#ae693d52);color:#ffda91;box-shadow:inset 0 -.61cqw #daa462
+}
+#play #sheet .pack-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.4cqw}
+#play #sheet section:has(.pack-grid) .pack-grid .pack-cell:not(.close) {
+ aspect-ratio:1;position:relative;border-radius:.85cqw;
+ border:1px solid #a58958;box-shadow:inset 0 0 0 .55cqw #1a1a1bc7,0 .8cqw 1cqw #02040650;
+ background:radial-gradient(ellipse at 50% 31%,#ffffff08 4%,#0002 65%,#080e1bf2),#43565d
+}
+#play #sheet section:has(.pack-grid) .pack-grid .pack-cell:is(.jade,.herb):not(.close) {background-color:#315a50}
+#play #sheet section:has(.pack-grid) .pack-grid .pack-cell:is(.food,.coin):not(.close) {background-color:#775334}
+#play #sheet section:has(.pack-grid) .pack-grid .pack-cell[aria-expanded=true]:not(.close) {outline:.6cqw solid #ffd27b;outline-offset:.3cqw}
+#play #sheet .pack-grid .pack-cell .pict {width:78%;height:78%;margin:0 0 12%;filter:drop-shadow(.2cqw .6cqw .4cqw #0007)}
+#play #sheet .pack-cell b {position:absolute;bottom:3%;right:8%;color:#fff1cf;text-shadow:0 .3cqw .5cqw #0b0d10;font:700 3.67cqw/1.1 var(--reading)}
+#play #sheet .pack-info {grid-column:1/-1;padding:3.5cqw 2.5cqw;background:linear-gradient(90deg,transparent,#594c406e,transparent);border-block:1px solid var(--paper-line)}
+#play #sheet .pack-info strong {color:#f3d596;font:700 5.1cqw/1.2 var(--paper-brush)}
+#play #sheet .pack-info p {margin:1.7cqw 0 2.45cqw;color:var(--paper-faint)}
+#play #sheet .pack-info button:not(.close),#play #sheet .pack-foot button:not(.close) {width:53cqw;margin:1cqw auto;min-height:10.8cqw;font-size:4.18cqw}
+#play #sheet .pack-foot {margin-top:auto;display:flex;gap:1cqw;justify-content:center;align-items:center;color:var(--paper-ivory);border-top:1px solid var(--paper-line);padding-top:2.4cqw}
+#play #sheet .pack-foot button:not(.close){margin:0 0 0 auto;width:44cqw}
+#play #sheet .pack-foot .pict {width:6.3cqw;height:6.3cqw}
+#play #sheet .pack-mute {display:flex;align-items:center;justify-content:center;gap:1.5cqw;min-height:10cqw;color:#ddc8a6}
+#play #sheet .pack-mute input {width:4.2cqw;height:4.2cqw;accent-color:#a94432}
+#play #sheet .pack-prize,#play #sheet .pack-summary {display:flex;align-items:center;justify-content:center;gap:6cqw;margin:5cqw auto;color:var(--camp-brass);font-size:5.4cqw}
+#play #sheet .pack-prize span {display:grid;justify-items:center;font-size:4.3cqw}
+#play #sheet .pack-prize .pict,#play #sheet .pack-summary .pict {width:17cqw;height:17cqw}

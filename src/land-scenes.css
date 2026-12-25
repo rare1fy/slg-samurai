@@ -1,0 +1,117 @@
+#land-scene{
+ position:absolute;inset:0;width:100%;height:100%;max-height:100%;overflow:hidden;isolation:isolate;
+ border:0;margin:0;padding:0;outline:0;z-index:85;user-select:none;touch-action:manipulation;
+ font-family:var(--reading);color:#fff1d2;background:#1b2b38;animation:ld-reveal .4s ease-out both
+}
+#land-scene canvas{position:absolute;inset:0;width:100%;height:100%;cursor:default;filter:saturate(.89) contrast(1.04)}
+#land-scene header{
+ position:absolute;inset:0 0 auto;text-align:left;display:flex;align-items:center;
+ gap:2.7cqw;padding:4.1cqw 4.7cqw 14cqw;letter-spacing:.37cqw;
+ font:700 5.1cqw/1.2 var(--script);background:linear-gradient(#0b1924dd,transparent);text-shadow:0 .3cqw .8cqw #111e28
+}
+#land-scene header b,#land-scene .ld-page em{
+ display:grid;place-items:center;width:6.1cqw;height:6.3cqw;color:#fff0cd;background:#982f27;
+ font:700 4.65cqw/1 var(--script);letter-spacing:0;transform:rotate(-5deg);outline:.24cqw solid #f0d29a;outline-offset:-.43cqw
+}
+#land-scene button{width:auto;min-width:0;margin:0;cursor:pointer}
+#land-scene [data-land-action=next]{
+ position:absolute;right:4cqw;top:3.42cqw;
+ width:19cqw;min-height:8.2cqw;padding:1.4cqw 2.3cqw;box-shadow:none;
+ border:1px solid #e4c58fbd;background:#1a3040d9;color:#fbe8c7;font:500 3.57cqw var(--reading)
+}
+#land-scene [data-land-action=next]:after{content:"";position:absolute;inset:-2.5cqw}
+#land-scene button.ld-hit{
+ position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);
+ width:31cqw;height:31cqw;border:0;padding:0;background:none;box-shadow:none;overflow:visible
+}
+.ld-hit i,.ld-hit i:before{
+ position:absolute;content:"";width:17.4cqw;height:17.4cqw;border-radius:50%;
+ box-shadow:0 0 0 .34cqw #151f28cc,inset 0 0 1.6cqw #ffecaa99;border:.61cqw solid #ffdfa2
+}
+.ld-hit i:before{inset:-.6cqw;box-shadow:none;animation:ld-show 1.37s ease-out infinite}
+.ld-hit strong{
+ position:absolute;bottom:calc(50% + 11.4cqw);width:max-content;padding:1.85cqw 3.18cqw;
+ font:700 4.73cqw/1.2 var(--script);background:#183140fa;color:#fff1cf;letter-spacing:.2cqw;
+ border:.28cqw solid #e6c087;box-shadow:0 0 0 .53cqw #152634,0 .77cqw 2cqw #14212cc4
+}
+.ld-hit strong:after{
+ content:"";position:absolute;left:50%;bottom:0;transform:translate(-50%,100%);
+ border:1.6cqw solid transparent;border-top-color:#edd098
+}
+.ld-page{
+ position:absolute;left:4.3cqw;right:4.3cqw;bottom:5.8cqw;
+ background:var(--ledger);border:.31cqw solid #dabe8a;color:#1b2b39;box-shadow:0 0 0 .61cqw #162431,0 1cqw 4.5cqw #1324348f;
+ padding:3.4cqw 3.68cqw;text-align:left;animation:ld-reveal .17s ease both
+}
+.ld-page em{position:absolute;left:3.67cqw;top:3.52cqw}
+.ld-page p{padding-left:8.85cqw;min-height:7.3cqw;font:700 4.55cqw/1.52 var(--script)}
+.ld-page .ld-verdict{display:flex;gap:2.6cqw;padding-top:3.7cqw}
+#land-scene .ld-verdict button,#land-scene .ld-swing button,#land-scene [data-land-action=retry]{
+ flex:1;min-height:12cqw;font-size:4.21cqw
+}
+#land-scene .ld-verdict [data-land-action=track]{background:#234354;border-color:#162836;box-shadow:inset 0 0 0 .37cqw #274552,inset 0 0 0 .61cqw #d6b67c}
+.ld-swing>div{position:relative;margin:4.1cqw 1.1cqw 4.5cqw;height:3.3cqw;background:#283d46;outline:.28cqw solid #876341}
+.ld-swing i{position:absolute;inset:0 24% 0 47%;background:#ecb35b}
+.ld-swing b{position:absolute;top:-1.23cqw;bottom:-1.23cqw;width:1.13cqw;transform:translateX(-50%);background:#fff6e0;box-shadow:0 0 0 .3cqw #362728}
+#land-scene .ld-swing button,#land-scene [data-land-action=retry]{width:100%}
+#land-scene [data-land-action=retry]{margin-top:3.5cqw}
+#land-scene[data-ready=true] .ld-swing button{background:#ffe095;color:#532505;box-shadow:inset 0 0 0 .57cqw #f4b76369,0 0 3.4cqw #ce832b9e}
+@keyframes ld-show{from{opacity:.9;scale:1}to{opacity:0;scale:1.45}}
+@keyframes ld-reveal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#land-scene,.ld-page,.ld-hit i:before{animation:none}}
+
+
+/* The stage and the single-file rehearsal share the same Kai face.
+   Embed a small WenKai webfont for phones without a system Kai font. */
+@font-face{
+ font-family:"West Gate Kai";font-style:normal;font-weight:400;
+ src:url("./fonts/land.woff") format("woff");font-display:swap
+}
+#land-scene,#play:has(#land-scene[data-scene=heir]) #enable-audio{
+ --script:KaiTi,STKaiti,"Kaiti SC","West Gate Kai","Songti SC",SimSun,serif
+}
+#land-scene[data-scene=heir] [data-land-action=next],#play:has(#land-scene[data-scene=heir]) #enable-audio{
+ font:700 3.85cqw/1.22 var(--script);background:#12232fdf;
+ color:#f6e5c1;border:.25cqw solid #b69562;border-radius:.36cqw;
+ box-shadow:0 .3cqw .65cqw #090e16a6
+}
+#land-scene[data-scene=heir] [data-land-action=next]{
+ padding:1.2cqw 0;letter-spacing:.08cqw
+}
+#play:has(#land-scene[data-scene=heir]) #enable-audio{
+ right:4cqw;width:19cqw;top:13.4cqw;min-height:7.4cqw;
+ padding:1.1cqw 0;font-size:3.48cqw;letter-spacing:.06cqw
+}
+#land-scene[data-scene=heir] header b{
+ outline:none;box-shadow:inset 0 0 0 .24cqw #ffedba,0 0 0 .34cqw #842b22,0 .28cqw 1cqw #100f0eb8;
+ background:linear-gradient(155deg,#b54a2d,#80251c)
+}
+#land-scene[data-scene=heir] .ld-hit strong{
+ background:linear-gradient(#284553,#122632);border-color:#e0ba76;
+ box-shadow:0 0 0 .42cqw #201912,0 0 0 .6cqw #ac753c,0 .72cqw 1.4cqw #10192296
+}
+/* Carry the town colour through the handoff to the escort. */
+#land-scene .street-talk{
+ background:linear-gradient(#294653,#162a37);color:#fff1cd;border:.32cqw solid #e2bc7a;
+ border-radius:.88cqw;box-shadow:0 0 0 .38cqw #201813,0 .69cqw 1cqw #0a0d14a8;
+ text-shadow:0 .23cqw .36cqw #0b101aca
+}
+#land-scene .street-talk:after{
+ background:#162a37;border-color:#e2bc7a;border-width:0 .32cqw .32cqw 0;
+ box-shadow:.29cqw .29cqw 0 #201813
+}
+.siege-words{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.siege-bubble{
+ position:absolute;left:0;top:0;width:max-content;max-width:47cqw;
+ padding:1.17cqw 2.49cqw 1.21cqw 2.84cqw;
+ font:700 4.54cqw/1.21 var(--script);letter-spacing:.07cqw;text-align:center;
+ color:#fff1cd;text-shadow:0 .23cqw .36cqw #0b101aca;
+}
+.siege-bubble span{display:block;position:relative;margin-right:-.35em}
+.siege-bubble svg{
+ position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+ stroke-linejoin:round;filter:drop-shadow(0 .5cqw .55cqw #0a0d14a8)
+}
+.siege-bubble path:first-child{fill:#211b17;stroke:#201813;stroke-width:1.14}
+.siege-bubble path:last-child{fill:url(#gate-indigo);stroke:#e2bc7a;stroke-width:.34}
+.siege-bubble[data-side=raiders] path:last-child{fill:url(#gate-red);stroke:#e2ae6f}

@@ -1,0 +1,75 @@
+#building-menu{position:absolute;inset:0;touch-action:none;isolation:isolate}
+#building-menu>.city-plates{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#building-menu>div{
+ position:absolute;isolation:isolate;width:0;height:0;--bow:58cqw;
+ font:800 3cqw/1.12 var(--reading);color:#fff;white-space:nowrap;text-align:center;
+ paint-order:stroke fill;-webkit-text-stroke:.61cqw #20252e;text-shadow:0 .37cqw .42cqw #101722ac
+}
+#building-menu [data-count="1"]{--bow:27cqw}
+#building-menu [data-count="2"]{--bow:41cqw}
+#building-menu [data-count="4"]{--bow:70cqw}
+#building-menu [data-count="5"]{--bow:78cqw}
+/* Feather just the lower arc. No modal dimmer, frame or opaque fan. */
+#building-menu>div:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ width:var(--bow);height:39cqw;left:0;top:0;transform:translateX(-50%);
+ background:radial-gradient(ellipse 56% 99% at 50% 0,transparent 46%,#09152429 78%,transparent 100%);
+ mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);
+ animation:city-fade .22s both
+}
+#building-menu .city-title{
+ position:absolute;left:0;top:-2.8cqw;transform:translate(-50%,-50%);pointer-events:none;
+ font-size:3.25cqw;line-height:1.22;animation:city-name .23s ease-out both
+}
+#building-menu [data-hq] .city-title{top:-10.4cqw}
+#building-menu .city-title b{
+ display:block;color:#ffdb6e;font:900 3.16cqw/1.23 Arial,var(--reading);
+ -webkit-text-stroke-color:#472516
+}
+#building-menu .city-timer{
+ position:absolute;top:13.2cqw;left:0;width:16.5cqw;transform:translate(-50%,-50%);pointer-events:none;
+ -webkit-text-stroke:0;text-shadow:none
+}
+#building-menu button{
+ position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:0;align-items:center;
+ width:13.6cqw;height:14.6cqw;min-height:0;padding:0;margin:0;
+ font:inherit;line-height:1;color:inherit;background:none;border:0;box-shadow:none;outline-offset:.28cqw;
+ transform:translate(calc(-50% + var(--dx)),calc(-40% + var(--dy)));
+ animation:city-open .3s var(--open-delay) both
+}
+#building-menu [data-count="4"] button{width:12.3cqw}
+#building-menu [data-count="5"] button{width:10.6cqw}
+#building-menu button svg{
+ display:block;pointer-events:none;flex:none;overflow:visible;box-sizing:border-box;
+ width:10.75cqw;height:10.75cqw;padding:1.96cqw;border-radius:50%;margin:0 auto -.63cqw;
+ background:linear-gradient(165deg,#64b8ee 0%,#4b91d2 46%,#4289cd 100%);color:#e1f4fa;
+ box-shadow:inset 0 .42cqw .09cqw #87d1f3,inset 0 -.53cqw .12cqw #3475bc,
+  0 .28cqw 0 .17cqw #255287,0 .55cqw .63cqw #0d23396b;
+ transition:transform .1s ease-out
+}
+#building-menu button path{stroke:#3169a9;stroke-width:4;stroke-linejoin:round;paint-order:stroke fill}
+#building-menu button strong{
+ z-index:1;font:inherit;pointer-events:none;line-height:1.16;
+ -webkit-text-stroke:.61cqw #152638;text-shadow:0 .28cqw .24cqw #10203099
+}
+#building-menu button:active svg{transform:translateY(.29cqw) scale(.92)}
+#building-menu button:focus-visible{outline:0}
+#building-menu button:focus-visible svg{outline:.48cqw solid #ffe09b;outline-offset:.63cqw}
+#building-menu.closing button{pointer-events:none;animation:city-close .2s ease-in both}
+#building-menu.closing>div:before,#building-menu.closing .city-title,#building-menu.closing>svg,
+#building-menu.closing .city-timer{animation:city-fade .17s reverse both}
+@keyframes city-fade{from{opacity:0}to{opacity:1}}
+@keyframes city-name{from{opacity:0;transform:translate(-50%,-5%) scale(.76)}}
+@keyframes city-open{
+ 0%{transform:translate(-50%,-40%) scale(0);animation-timing-function:cubic-bezier(.19,.67,.45,1)}
+ 65%{transform:translate(calc(-50% + var(--dx) * 1.045),calc(-40% + var(--dy) * 1.045)) scale(1.045);animation-timing-function:ease-in-out}
+}
+@keyframes city-close{to{transform:translate(-50%,-40%) scale(0);opacity:0}}
+.build-harvest,.production-bubble,.site-name,.site-level,.jail-number,.construction-clock,.work-progress,.post-direction{
+ filter:drop-shadow(0 3px 2px #10172580)
+}
+.hammer-swing{transform-origin:-18px 17px;animation:build-ready 2s 1s ease-in-out infinite}
+@keyframes build-ready{0%,45%,100%{transform:rotate(0)}9%{transform:rotate(-12deg)}18%{transform:rotate(12deg)}27%{transform:rotate(-4.8deg)}36%{transform:rotate(2.59deg)}}
+@media(prefers-reduced-motion:reduce){
+ #building-menu *,#building-menu>div:before,.hammer-swing{animation:none!important;transition:none!important}
+}

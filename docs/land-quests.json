@@ -1,0 +1,2707 @@
+{
+  "scope": {
+    "after": 38,
+    "through": 123,
+    "next": 308,
+    "base": 14246000,
+    "questPredecessorStateMin": 4
+  },
+  "sources": {
+    "full": "../slg/public/data/x21-compiled.json",
+    "sample": "E:/REA/sheriffwars/unity_project/ExportedProject/Assets/Gameplay/Config/Gen/game/bytes/",
+    "samurai": "src/campaign.ts"
+  },
+  "counts": {
+    "fullTable": 407,
+    "sampleTable": 353,
+    "active": 86,
+    "main": 84,
+    "parallel": 1,
+    "conditional": 1,
+    "grids": 21,
+    "visible": 16,
+    "combat": 13,
+    "chests": 3
+  },
+  "excluded": [
+    {
+      "short": 63,
+      "reason": "absent"
+    },
+    {
+      "short": 116,
+      "reason": "disabled",
+      "showType": 0
+    }
+  ],
+  "areas": [
+    {
+      "fort": 1,
+      "name": "宿场街",
+      "area": 62440001,
+      "fogId": 1001,
+      "fogName": "区域1",
+      "hqLevel": 3,
+      "lastGrid": 28330007,
+      "lock": "guide 17190",
+      "reclaimBuildings": [],
+      "unlockQuest": 99,
+      "checkpoints": [
+        {
+          "grid": 28330001,
+          "point": null,
+          "type": 0,
+          "kind": "start",
+          "battle": 0,
+          "boss": false
+        },
+        {
+          "grid": 28330002,
+          "point": 101,
+          "type": 1,
+          "kind": "battle",
+          "battle": 62200101,
+          "boss": false
+        },
+        {
+          "grid": 28330003,
+          "point": 102,
+          "type": 1,
+          "kind": "battle",
+          "battle": 62200102,
+          "boss": false
+        },
+        {
+          "grid": 28330004,
+          "point": 103,
+          "type": 2,
+          "kind": "chest",
+          "battle": 0,
+          "boss": false
+        },
+        {
+          "grid": 28330005,
+          "point": 104,
+          "type": 1,
+          "kind": "battle",
+          "battle": 62200104,
+          "boss": false
+        },
+        {
+          "grid": 28330006,
+          "point": 105,
+          "type": 1,
+          "kind": "boss",
+          "battle": 62200105,
+          "boss": true
+        },
+        {
+          "grid": 28330007,
+          "point": null,
+          "type": 0,
+          "kind": "empty",
+          "battle": 0,
+          "boss": false
+        }
+      ]
+    },
+    {
+      "fort": 2,
+      "name": "望火台",
+      "area": 62440002,
+      "fogId": 1002,
+      "fogName": "区域2",
+      "hqLevel": 4,
+      "lastGrid": 28330015,
+      "lock": "guide 18550",
+      "reclaimBuildings": [],
+      "unlockQuest": 109,
+      "checkpoints": [
+        {
+          "grid": 28330008,
+          "point": 201,
+          "type": 1,
+          "kind": "battle",
+          "battle": 62200201,
+          "boss": false
+        },
+        {
+          "grid": 28330009,
+          "point": 202,
+          "type": 1,
+          "kind": "battle",
+          "battle": 62200202,
+          "boss": false
+        },
+        {
+          "grid": 28330010,
+          "point": 203,
+          "type": 1,
+          "kind": "battle",
+          "battle": 62200203,
+          "boss": false
+        },
+        {
+          "grid": 28330011,
+          "point": 204,
+          "type": 2,
+          "kind": "chest",
+          "battle": 0,
+          "boss": false
+        },
+        {
+          "grid": 28330012,
+          "point": 205,
+          "type": 1,
+          "kind": "boss",
+          "battle": 62200205,
+          "boss": true
+        },
+        {
+          "grid": 28330013,
+          "point": 206,
+          "type": 1,
+          "kind": "boss",
+          "battle": 62200206,
+          "boss": true
+        },
+        {
+          "grid": 28330014,
+          "point": null,
+          "type": 0,
+          "kind": "empty",
+          "battle": 0,
+          "boss": false
+        },
+        {
+          "grid": 28330015,
+          "point": null,
+          "type": 0,
+          "kind": "empty",
+          "battle": 0,
+          "boss": false
+        }
+      ]
+    },
+    {
+      "fort": 3,
+      "name": "刀匠町",
+      "area": 62440003,
+      "fogId": 1003,
+      "fogName": "区域3",
+      "hqLevel": 5,
+      "lastGrid": 28330021,
+      "lock": "guide 29800",
+      "reclaimBuildings": [
+        11250236
+      ],
+      "unlockQuest": 123,
+      "checkpoints": [
+        {
+          "grid": 28330016,
+          "point": 301,
+          "type": 3,
+          "kind": "story",
+          "battle": 62200301,
+          "boss": true
+        },
+        {
+          "grid": 28330017,
+          "point": 302,
+          "type": 1,
+          "kind": "battle",
+          "battle": 62200302,
+          "boss": false
+        },
+        {
+          "grid": 28330018,
+          "point": 303,
+          "type": 1,
+          "kind": "battle",
+          "battle": 62200303,
+          "boss": false
+        },
+        {
+          "grid": 28330019,
+          "point": 304,
+          "type": 1,
+          "kind": "boss",
+          "battle": 62200304,
+          "boss": true
+        },
+        {
+          "grid": 28330020,
+          "point": null,
+          "type": 0,
+          "kind": "empty",
+          "battle": 0,
+          "boss": false
+        },
+        {
+          "grid": 28330021,
+          "point": 305,
+          "type": 2,
+          "kind": "chest",
+          "battle": 0,
+          "boss": false
+        }
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "short": 39,
+      "id": 14246039,
+      "track": 13775,
+      "goal": "保住铁山，等引导 9440 结束",
+      "route": "main",
+      "after": [
+        38
+      ],
+      "guide": [
+        {
+          "id": 8500,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426305,
+        "ids": [
+          9440
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 39,
+        "param": 3,
+        "value": 1
+      },
+      "displayOrder": 390,
+      "reaTrack": 13775
+    },
+    {
+      "short": 40,
+      "id": 14246040,
+      "track": 13800,
+      "goal": "修复铁山",
+      "route": "main",
+      "after": [
+        39
+      ],
+      "guide": [
+        {
+          "id": 9700,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426310,
+        "ids": [
+          1118304
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 27,
+        "param": 11250204,
+        "value": 1
+      },
+      "displayOrder": 400,
+      "reaTrack": 13800
+    },
+    {
+      "short": 41,
+      "id": 14246041,
+      "track": 13850,
+      "goal": "召集矿工",
+      "route": "main",
+      "after": [
+        40
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426315,
+        "ids": [
+          62080003
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 35,
+        "param": null,
+        "value": 1
+      },
+      "displayOrder": 410,
+      "reaTrack": 13850
+    },
+    {
+      "short": 42,
+      "id": 14246042,
+      "track": 13900,
+      "goal": "派矿工到铁山",
+      "route": "main",
+      "after": [
+        41
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118304
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 20,
+        "param": 11250204,
+        "value": 1
+      },
+      "displayOrder": 420,
+      "reaTrack": 13900
+    },
+    {
+      "short": 43,
+      "id": 14246043,
+      "track": 14000,
+      "goal": "收一次铁砂",
+      "route": "main",
+      "after": [
+        42
+      ],
+      "guide": [],
+      "finish": {
+        "category": 10141012,
+        "ids": [
+          11141012
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 21,
+        "param": 3,
+        "value": 1
+      },
+      "displayOrder": 430,
+      "reaTrack": 14000
+    },
+    {
+      "short": 44,
+      "id": 14246044,
+      "track": 14200,
+      "goal": "开放东监区",
+      "route": "main",
+      "after": [
+        43
+      ],
+      "guide": [
+        {
+          "id": 11280,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426312,
+        "ids": [
+          62070010
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 26,
+        "param": 1,
+        "value": 1
+      },
+      "displayOrder": 440,
+      "reaTrack": 14200
+    },
+    {
+      "short": 45,
+      "id": 14246045,
+      "track": 14300,
+      "goal": "启用东监区三间独立牢房",
+      "route": "main",
+      "after": [
+        44
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426312,
+        "ids": [
+          62070007,
+          62070008,
+          62070009
+        ],
+        "op": "ge",
+        "value": 3
+      },
+      "target": {
+        "type": 9,
+        "param": 2007,
+        "value": 3
+      },
+      "displayOrder": 450,
+      "reaTrack": 14300
+    },
+    {
+      "short": 46,
+      "id": 14246046,
+      "track": 14400,
+      "goal": "启用东监区审讯室",
+      "route": "main",
+      "after": [
+        45
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426312,
+        "ids": [
+          62070019
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 10,
+        "param": 302,
+        "value": 1
+      },
+      "displayOrder": 460,
+      "reaTrack": 14400
+    },
+    {
+      "short": 47,
+      "id": 14246047,
+      "track": 14500,
+      "goal": "雇东区看守",
+      "route": "main",
+      "after": [
+        46
+      ],
+      "guide": [
+        {
+          "id": 11300,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426314,
+        "ids": [
+          62070109
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 12,
+        "param": 502,
+        "value": 1
+      },
+      "displayOrder": 470,
+      "reaTrack": 14500
+    },
+    {
+      "short": 48,
+      "id": 14246048,
+      "track": 14600,
+      "goal": "雇东区审讯官",
+      "route": "main",
+      "after": [
+        47
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426314,
+        "ids": [
+          62070108
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 13,
+        "param": 1,
+        "value": 1
+      },
+      "displayOrder": 480,
+      "reaTrack": 14600
+    },
+    {
+      "short": 49,
+      "id": 14246049,
+      "track": 15000,
+      "goal": "建木仓",
+      "route": "main",
+      "after": [
+        48
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118314
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 2,
+        "param": 11250214,
+        "value": 1
+      },
+      "displayOrder": 490,
+      "reaTrack": 15000
+    },
+    {
+      "short": 50,
+      "id": 14246050,
+      "track": 15002,
+      "goal": "建铁仓",
+      "route": "main",
+      "after": [
+        49
+      ],
+      "guide": [
+        {
+          "id": 12851,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118321
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 2,
+        "param": 11250229,
+        "value": 1
+      },
+      "displayOrder": 500,
+      "reaTrack": 15002
+    },
+    {
+      "short": 51,
+      "id": 14246051,
+      "track": 15004,
+      "goal": "建米仓",
+      "route": "main",
+      "after": [
+        50
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118320
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 2,
+        "param": 11250228,
+        "value": 1
+      },
+      "displayOrder": 510,
+      "reaTrack": 15004
+    },
+    {
+      "short": 52,
+      "id": 14246052,
+      "track": 15010,
+      "goal": "召集仓吏",
+      "route": "main",
+      "after": [
+        51
+      ],
+      "guide": [
+        {
+          "id": 12860,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426315,
+        "ids": [
+          62080004
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 35,
+        "param": null,
+        "value": 1
+      },
+      "displayOrder": 520,
+      "reaTrack": 15010
+    },
+    {
+      "short": 53,
+      "id": 14246053,
+      "track": 15050,
+      "goal": "派一人至木仓",
+      "route": "main",
+      "after": [
+        52
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118314
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 20,
+        "param": 11250214,
+        "value": 1
+      },
+      "displayOrder": 530,
+      "reaTrack": 15050
+    },
+    {
+      "short": 54,
+      "id": 14246054,
+      "track": 15052,
+      "goal": "派一人至铁仓",
+      "route": "main",
+      "after": [
+        53
+      ],
+      "guide": [
+        {
+          "id": 12941,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118321
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 20,
+        "param": 11250229,
+        "value": 1
+      },
+      "displayOrder": 540,
+      "reaTrack": 15052
+    },
+    {
+      "short": 55,
+      "id": 14246055,
+      "track": 15054,
+      "goal": "派一人至米仓",
+      "route": "main",
+      "after": [
+        54
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118320
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 20,
+        "param": 11250228,
+        "value": 1
+      },
+      "displayOrder": 550,
+      "reaTrack": 15054
+    },
+    {
+      "short": 56,
+      "id": 14246056,
+      "track": 14950,
+      "goal": "城防升到 2 级",
+      "route": "main",
+      "after": [
+        55
+      ],
+      "guide": [
+        {
+          "id": 12950,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118311
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 1,
+        "param": 1118311,
+        "value": 2
+      },
+      "displayOrder": 560,
+      "reaTrack": 14950
+    },
+    {
+      "short": 57,
+      "id": 14246057,
+      "track": 14100,
+      "goal": "天守阁升到 3 级",
+      "route": "main",
+      "after": [
+        56
+      ],
+      "guide": [
+        {
+          "id": 12960,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          111811
+        ],
+        "op": "ge",
+        "value": 3
+      },
+      "target": {
+        "type": 1,
+        "param": 111811,
+        "value": 3
+      },
+      "displayOrder": 570,
+      "reaTrack": 14100
+    },
+    {
+      "short": 58,
+      "id": 14246058,
+      "track": 15075,
+      "goal": "接居民报案，等引导 13300 结束",
+      "route": "main",
+      "after": [
+        57
+      ],
+      "guide": [
+        {
+          "id": 13000,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426305,
+        "ids": [
+          13300
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 38,
+        "param": 49,
+        "value": 1
+      },
+      "displayOrder": 580,
+      "reaTrack": 15075
+    },
+    {
+      "short": 59,
+      "id": 14246059,
+      "track": 15100,
+      "goal": "启用政务区",
+      "route": "main",
+      "after": [
+        58
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426312,
+        "ids": [
+          62070005
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 25,
+        "param": 600,
+        "value": 1
+      },
+      "displayOrder": 590,
+      "reaTrack": 15100
+    },
+    {
+      "short": 60,
+      "id": 14246060,
+      "track": 15200,
+      "goal": "登记一件报案",
+      "route": "main",
+      "after": [
+        59
+      ],
+      "guide": [
+        {
+          "id": 13350,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426322,
+        "ids": [
+          1
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 24,
+        "param": 1,
+        "value": 1
+      },
+      "displayOrder": 600,
+      "reaTrack": 15200
+    },
+    {
+      "short": 61,
+      "id": 14246061,
+      "track": 15300,
+      "goal": "雇第一政务员",
+      "route": "main",
+      "after": [
+        60
+      ],
+      "guide": [
+        {
+          "id": 13700,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426314,
+        "ids": [
+          62070113
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 23,
+        "param": 1,
+        "value": 1
+      },
+      "displayOrder": 610,
+      "reaTrack": 15300
+    },
+    {
+      "short": 62,
+      "id": 14246062,
+      "track": 15400,
+      "goal": "雇第二政务员",
+      "route": "main",
+      "after": [
+        61
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426314,
+        "ids": [
+          62070114
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 23,
+        "param": 2,
+        "value": 1
+      },
+      "displayOrder": 620,
+      "reaTrack": 15400
+    },
+    {
+      "short": 64,
+      "id": 14246064,
+      "track": 16021,
+      "goal": "羁押目标 178",
+      "route": "main",
+      "after": [
+        62
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426317,
+        "ids": [
+          178
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 6,
+        "param": 178,
+        "value": 1
+      },
+      "displayOrder": 640,
+      "reaTrack": 16021
+    },
+    {
+      "short": 102,
+      "id": 14246102,
+      "track": 16750,
+      "goal": "启用医馆",
+      "route": "main",
+      "after": [
+        64
+      ],
+      "guide": [
+        {
+          "id": 15286,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426312,
+        "ids": [
+          62070021
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 37,
+        "param": 2100,
+        "value": 1
+      },
+      "displayOrder": 645,
+      "reaTrack": 16750
+    },
+    {
+      "short": 65,
+      "id": 14246065,
+      "track": 16755,
+      "goal": "救治两名轻伤员",
+      "route": "main",
+      "after": [
+        102
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426324,
+        "ids": [
+          2100
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 42,
+        "param": 2100,
+        "value": 2
+      },
+      "displayOrder": 650,
+      "reaTrack": 16755
+    },
+    {
+      "short": 66,
+      "id": 14246066,
+      "track": 16756,
+      "goal": "聘请医师",
+      "route": "main",
+      "after": [
+        65
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426314,
+        "ids": [
+          62070117
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 53,
+        "param": null,
+        "value": 1
+      },
+      "displayOrder": 660,
+      "reaTrack": 16756
+    },
+    {
+      "short": 67,
+      "id": 14246067,
+      "track": 16757,
+      "goal": "启用中伤区并治疗一人",
+      "route": "main",
+      "after": [
+        66
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426324,
+        "ids": [
+          2101
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 42,
+        "param": 2101,
+        "value": 1
+      },
+      "displayOrder": 670,
+      "reaTrack": null
+    },
+    {
+      "short": 68,
+      "id": 14246068,
+      "track": 16758,
+      "goal": "启用重伤区并治疗一人",
+      "route": "main",
+      "after": [
+        67
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426324,
+        "ids": [
+          2102
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 42,
+        "param": 2102,
+        "value": 1
+      },
+      "displayOrder": 680,
+      "reaTrack": null
+    },
+    {
+      "short": 69,
+      "id": 14246069,
+      "track": 16001,
+      "goal": "制材所升到 2 级",
+      "route": "main",
+      "after": [
+        68
+      ],
+      "guide": [
+        {
+          "id": 15310,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118307
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 1,
+        "param": 1118307,
+        "value": 2
+      },
+      "displayOrder": 690,
+      "reaTrack": 16001
+    },
+    {
+      "short": 70,
+      "id": 14246070,
+      "track": 16002,
+      "goal": "田地升到 2 级",
+      "route": "main",
+      "after": [
+        69
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118301
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 1,
+        "param": 1118301,
+        "value": 2
+      },
+      "displayOrder": 700,
+      "reaTrack": 16002
+    },
+    {
+      "short": 71,
+      "id": 14246071,
+      "track": 16003,
+      "goal": "铁山升到 2 级",
+      "route": "main",
+      "after": [
+        70
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118304
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 1,
+        "param": 1118304,
+        "value": 2
+      },
+      "displayOrder": 710,
+      "reaTrack": 16003
+    },
+    {
+      "short": 72,
+      "id": 14246072,
+      "track": 16004,
+      "goal": "木仓升到 2 级",
+      "route": "main",
+      "after": [
+        71
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118314
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 1,
+        "param": 1118314,
+        "value": 2
+      },
+      "displayOrder": 720,
+      "reaTrack": 16004
+    },
+    {
+      "short": 73,
+      "id": 14246073,
+      "track": 16005,
+      "goal": "城防升到 3 级",
+      "route": "main",
+      "after": [
+        72
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118311
+        ],
+        "op": "ge",
+        "value": 3
+      },
+      "target": {
+        "type": 1,
+        "param": 1118311,
+        "value": 3
+      },
+      "displayOrder": 730,
+      "reaTrack": 16005
+    },
+    {
+      "short": 74,
+      "id": 14246074,
+      "track": 16006,
+      "goal": "召集一批工人",
+      "route": "main",
+      "after": [
+        73
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426315,
+        "ids": [
+          62080005
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 35,
+        "param": null,
+        "value": 1
+      },
+      "displayOrder": 740,
+      "reaTrack": 16006
+    },
+    {
+      "short": 75,
+      "id": 14246075,
+      "track": 16007,
+      "goal": "制材所派满两人",
+      "route": "main",
+      "after": [
+        74
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118307
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 20,
+        "param": 11250207,
+        "value": 2
+      },
+      "displayOrder": 750,
+      "reaTrack": 16007
+    },
+    {
+      "short": 76,
+      "id": 14246076,
+      "track": 16008,
+      "goal": "田地派满两人",
+      "route": "main",
+      "after": [
+        75
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118301
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 20,
+        "param": 11250201,
+        "value": 2
+      },
+      "displayOrder": 760,
+      "reaTrack": 16008
+    },
+    {
+      "short": 77,
+      "id": 14246077,
+      "track": 16009,
+      "goal": "铁山派满两人",
+      "route": "main",
+      "after": [
+        76
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118304
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 20,
+        "param": 11250204,
+        "value": 2
+      },
+      "displayOrder": 770,
+      "reaTrack": 16009
+    },
+    {
+      "short": 78,
+      "id": 14246078,
+      "track": 16010,
+      "goal": "木仓派满两人",
+      "route": "main",
+      "after": [
+        77
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118314
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 20,
+        "param": 11250214,
+        "value": 2
+      },
+      "displayOrder": 780,
+      "reaTrack": 16010
+    },
+    {
+      "short": 79,
+      "id": 14246079,
+      "track": 16025,
+      "goal": "建祭场",
+      "route": "main",
+      "after": [
+        78
+      ],
+      "guide": [
+        {
+          "id": 15805,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118317
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 2,
+        "param": 11250217,
+        "value": 1
+      },
+      "displayOrder": 790,
+      "reaTrack": 16025
+    },
+    {
+      "short": 80,
+      "id": 14246080,
+      "track": 16050,
+      "goal": "宿场街累计第 1 战，101",
+      "route": "main",
+      "after": [
+        79
+      ],
+      "guide": [
+        {
+          "id": 15875,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330002,
+          28330003,
+          28330005,
+          28330006
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 46,
+        "param": 1,
+        "value": 1
+      },
+      "displayOrder": 800,
+      "reaTrack": 16050
+    },
+    {
+      "short": 81,
+      "id": 14246081,
+      "track": 16100,
+      "goal": "宿场街累计第 2 战，102",
+      "route": "main",
+      "after": [
+        80
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330002,
+          28330003,
+          28330005,
+          28330006
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 46,
+        "param": 1,
+        "value": 2
+      },
+      "displayOrder": 810,
+      "reaTrack": 16100
+    },
+    {
+      "short": 82,
+      "id": 14246082,
+      "track": 16300,
+      "goal": "宿场街累计第 3 战，104",
+      "route": "main",
+      "after": [
+        81
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330002,
+          28330003,
+          28330005,
+          28330006
+        ],
+        "op": "ge",
+        "value": 3
+      },
+      "target": {
+        "type": 46,
+        "param": 1,
+        "value": 3
+      },
+      "displayOrder": 820,
+      "reaTrack": 16300
+    },
+    {
+      "short": 83,
+      "id": 14246083,
+      "track": 16400,
+      "goal": "宿场街累计第 4 战，105",
+      "route": "main",
+      "after": [
+        82
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330002,
+          28330003,
+          28330005,
+          28330006
+        ],
+        "op": "ge",
+        "value": 4
+      },
+      "target": {
+        "type": 46,
+        "param": 1,
+        "value": 4
+      },
+      "displayOrder": 830,
+      "reaTrack": 16400
+    },
+    {
+      "short": 84,
+      "id": 14246084,
+      "track": 16110,
+      "goal": "修复旅笼",
+      "route": "main",
+      "after": [
+        83
+      ],
+      "guide": [
+        {
+          "id": 17101,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426310,
+        "ids": [
+          1118310
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 27,
+        "param": 11250210,
+        "value": 1
+      },
+      "displayOrder": 840,
+      "reaTrack": 16110
+    },
+    {
+      "short": 85,
+      "id": 14246085,
+      "track": 16120,
+      "goal": "招募一名英雄",
+      "route": "main",
+      "after": [
+        84
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101411001,
+        "ids": [],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 36,
+        "param": null,
+        "value": 1
+      },
+      "displayOrder": 850,
+      "reaTrack": 16120
+    },
+    {
+      "short": 86,
+      "id": 14246086,
+      "track": 16130,
+      "goal": "增建第二制材所",
+      "route": "main",
+      "after": [
+        85
+      ],
+      "guide": [
+        {
+          "id": 17113,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118308
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 2,
+        "param": 11250208,
+        "value": 1
+      },
+      "displayOrder": 860,
+      "reaTrack": 16130
+    },
+    {
+      "short": 87,
+      "id": 14246087,
+      "track": 16140,
+      "goal": "增建第二田地",
+      "route": "main",
+      "after": [
+        86
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118302
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 2,
+        "param": 11250202,
+        "value": 1
+      },
+      "displayOrder": 870,
+      "reaTrack": 16140
+    },
+    {
+      "short": 88,
+      "id": 14246088,
+      "track": 16150,
+      "goal": "增建第二矿场",
+      "route": "main",
+      "after": [
+        87
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118305
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 2,
+        "param": 11250205,
+        "value": 1
+      },
+      "displayOrder": 880,
+      "reaTrack": 16150
+    },
+    {
+      "short": 89,
+      "id": 14246089,
+      "track": 16160,
+      "goal": "再召集一批工人",
+      "route": "main",
+      "after": [
+        88
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426315,
+        "ids": [
+          62080007
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 35,
+        "param": null,
+        "value": 1
+      },
+      "displayOrder": 890,
+      "reaTrack": 16160
+    },
+    {
+      "short": 90,
+      "id": 14246090,
+      "track": 16170,
+      "goal": "第二制材所派一人",
+      "route": "main",
+      "after": [
+        89
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118308
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 20,
+        "param": 11250208,
+        "value": 1
+      },
+      "displayOrder": 900,
+      "reaTrack": 16170
+    },
+    {
+      "short": 91,
+      "id": 14246091,
+      "track": 16180,
+      "goal": "第二田地派一人",
+      "route": "main",
+      "after": [
+        90
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118302
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 20,
+        "param": 11250202,
+        "value": 1
+      },
+      "displayOrder": 910,
+      "reaTrack": 16180
+    },
+    {
+      "short": 92,
+      "id": 14246092,
+      "track": 16190,
+      "goal": "第二矿场派一人",
+      "route": "main",
+      "after": [
+        91
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118305
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 20,
+        "param": 11250205,
+        "value": 1
+      },
+      "displayOrder": 920,
+      "reaTrack": 16190
+    },
+    {
+      "short": 93,
+      "id": 14246093,
+      "track": 16191,
+      "goal": "开放西监区",
+      "route": "main",
+      "after": [
+        92
+      ],
+      "guide": [
+        {
+          "id": 17132,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426312,
+        "ids": [
+          62070022
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 26,
+        "param": 2,
+        "value": 1
+      },
+      "displayOrder": 930,
+      "reaTrack": 16191
+    },
+    {
+      "short": 94,
+      "id": 14246094,
+      "track": 16192,
+      "goal": "启用西监区三间独立牢房",
+      "route": "main",
+      "after": [
+        93
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426312,
+        "ids": [
+          62070023,
+          62070024,
+          62070025
+        ],
+        "op": "ge",
+        "value": 3
+      },
+      "target": {
+        "type": 9,
+        "param": 208,
+        "value": 3
+      },
+      "displayOrder": 940,
+      "reaTrack": 16192
+    },
+    {
+      "short": 95,
+      "id": 14246095,
+      "track": 16193,
+      "goal": "启用西监区审讯室",
+      "route": "main",
+      "after": [
+        94
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426312,
+        "ids": [
+          62070026
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 10,
+        "param": 303,
+        "value": 1
+      },
+      "displayOrder": 950,
+      "reaTrack": 16193
+    },
+    {
+      "short": 96,
+      "id": 14246096,
+      "track": 16194,
+      "goal": "雇西区看守",
+      "route": "main",
+      "after": [
+        95
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426314,
+        "ids": [
+          62070111
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 12,
+        "param": 503,
+        "value": 1
+      },
+      "displayOrder": 960,
+      "reaTrack": 16194
+    },
+    {
+      "short": 97,
+      "id": 14246097,
+      "track": 16195,
+      "goal": "雇西区审讯官",
+      "route": "main",
+      "after": [
+        96
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426314,
+        "ids": [
+          62070110
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 13,
+        "param": 2,
+        "value": 1
+      },
+      "displayOrder": 970,
+      "reaTrack": 16195
+    },
+    {
+      "short": 98,
+      "id": 14246098,
+      "track": 16450,
+      "goal": "天守阁升到 4 级",
+      "route": "main",
+      "after": [
+        97
+      ],
+      "guide": [
+        {
+          "id": 17135,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          111811
+        ],
+        "op": "ge",
+        "value": 4
+      },
+      "target": {
+        "type": 1,
+        "param": 111811,
+        "value": 4
+      },
+      "displayOrder": 980,
+      "reaTrack": 16450
+    },
+    {
+      "short": 99,
+      "id": 14246099,
+      "track": 16500,
+      "goal": "解锁地块 1",
+      "route": "main",
+      "after": [
+        98
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426311,
+        "ids": [
+          62440001
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 40,
+        "param": 1,
+        "value": 1
+      },
+      "displayOrder": 990,
+      "reaTrack": 16500
+    },
+    {
+      "short": 100,
+      "id": 14246100,
+      "track": 16600,
+      "goal": "望火台累计第 1 战，201",
+      "route": "main",
+      "after": [
+        99
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330008,
+          28330009,
+          28330010,
+          28330012,
+          28330013
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 46,
+        "param": 2,
+        "value": 1
+      },
+      "displayOrder": 1000,
+      "reaTrack": 16600
+    },
+    {
+      "short": 101,
+      "id": 14246101,
+      "track": 16700,
+      "goal": "望火台累计第 2 战，202",
+      "route": "main",
+      "after": [
+        100
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330008,
+          28330009,
+          28330010,
+          28330012,
+          28330013
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 46,
+        "param": 2,
+        "value": 2
+      },
+      "displayOrder": 1010,
+      "reaTrack": 16700
+    },
+    {
+      "short": 104,
+      "id": 14246104,
+      "track": 16800,
+      "goal": "望火台累计第 3 战，203",
+      "route": "main",
+      "after": [
+        101
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330008,
+          28330009,
+          28330010,
+          28330012,
+          28330013
+        ],
+        "op": "ge",
+        "value": 3
+      },
+      "target": {
+        "type": 46,
+        "param": 2,
+        "value": 3
+      },
+      "displayOrder": 1040,
+      "reaTrack": 16800
+    },
+    {
+      "short": 105,
+      "id": 14246105,
+      "track": 17000,
+      "goal": "望火台累计第 4 战，205",
+      "route": "main",
+      "after": [
+        104
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330008,
+          28330009,
+          28330010,
+          28330012,
+          28330013
+        ],
+        "op": "ge",
+        "value": 4
+      },
+      "target": {
+        "type": 46,
+        "param": 2,
+        "value": 4
+      },
+      "displayOrder": 1050,
+      "reaTrack": 17000
+    },
+    {
+      "short": 103,
+      "id": 14246103,
+      "track": 16760,
+      "goal": "并行救治一人，不限伤别",
+      "route": "parallel",
+      "after": [
+        105
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426324,
+        "ids": [],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 42,
+        "param": 2100,
+        "value": 1
+      },
+      "displayOrder": 1030,
+      "reaTrack": 16760
+    },
+    {
+      "short": 356,
+      "id": 14246356,
+      "track": 16810,
+      "goal": "救援英雄，以获得 19201082 为准",
+      "route": "conditional",
+      "after": [
+        105
+      ],
+      "guide": [
+        {
+          "id": 18200,
+          "op": "lt",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101411005,
+        "ids": [
+          19201082
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 42,
+        "param": 2100,
+        "value": 1
+      },
+      "displayOrder": 1055,
+      "reaTrack": 16810
+    },
+    {
+      "short": 106,
+      "id": 14246106,
+      "track": 18000,
+      "goal": "望火台累计第 5 战，206",
+      "route": "main",
+      "after": [
+        105
+      ],
+      "guide": [
+        {
+          "id": 18200,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330008,
+          28330009,
+          28330010,
+          28330012,
+          28330013
+        ],
+        "op": "ge",
+        "value": 5
+      },
+      "target": {
+        "type": 46,
+        "param": 2,
+        "value": 5
+      },
+      "displayOrder": 1060,
+      "reaTrack": 18000
+    },
+    {
+      "short": 107,
+      "id": 14246107,
+      "track": 18190,
+      "goal": "占领烽火楼",
+      "route": "main",
+      "after": [
+        106
+      ],
+      "guide": [
+        {
+          "id": 18490,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          1118316
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 52,
+        "param": 11250216,
+        "value": 1
+      },
+      "displayOrder": 1070,
+      "reaTrack": 18190
+    },
+    {
+      "short": 108,
+      "id": 14246108,
+      "track": 18195,
+      "goal": "羁押目标 180",
+      "route": "main",
+      "after": [
+        107
+      ],
+      "guide": [
+        {
+          "id": 18505,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426317,
+        "ids": [
+          180
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 6,
+        "param": 180,
+        "value": 1
+      },
+      "displayOrder": 1080,
+      "reaTrack": 18195
+    },
+    {
+      "short": 109,
+      "id": 14246109,
+      "track": 18100,
+      "goal": "解锁地块 2",
+      "route": "main",
+      "after": [
+        108
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426311,
+        "ids": [
+          62440002
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 40,
+        "param": 2,
+        "value": 1
+      },
+      "displayOrder": 1090,
+      "reaTrack": 18100
+    },
+    {
+      "short": 110,
+      "id": 14246110,
+      "track": 18160,
+      "goal": "召集浪人",
+      "route": "main",
+      "after": [
+        109
+      ],
+      "guide": [
+        {
+          "id": 18615,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426315,
+        "ids": [
+          62080008
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 35,
+        "param": null,
+        "value": 1
+      },
+      "displayOrder": 1100,
+      "reaTrack": 18160
+    },
+    {
+      "short": 111,
+      "id": 14246111,
+      "track": 18170,
+      "goal": "浪人营派满两人",
+      "route": "main",
+      "after": [
+        110
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101425108,
+        "ids": [
+          1118318
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 20,
+        "param": 11250218,
+        "value": 2
+      },
+      "displayOrder": 1110,
+      "reaTrack": 18170
+    },
+    {
+      "short": 112,
+      "id": 14246112,
+      "track": 18175,
+      "goal": "启用道场一室",
+      "route": "main",
+      "after": [
+        111
+      ],
+      "guide": [
+        {
+          "id": 18800,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426312,
+        "ids": [
+          62070027
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 43,
+        "param": 2700,
+        "value": 1
+      },
+      "displayOrder": 1120,
+      "reaTrack": 18175
+    },
+    {
+      "short": 113,
+      "id": 14246113,
+      "track": 18178,
+      "goal": "一室训练两人",
+      "route": "main",
+      "after": [
+        112
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426325,
+        "ids": [
+          1
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 44,
+        "param": 1,
+        "value": 2
+      },
+      "displayOrder": 1130,
+      "reaTrack": 18178
+    },
+    {
+      "short": 114,
+      "id": 14246114,
+      "track": 18176,
+      "goal": "启用道场二室",
+      "route": "main",
+      "after": [
+        113
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426312,
+        "ids": [
+          62070045
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 43,
+        "param": 2801,
+        "value": 1
+      },
+      "displayOrder": 1140,
+      "reaTrack": 18176
+    },
+    {
+      "short": 306,
+      "id": 14246306,
+      "track": 18181,
+      "goal": "二室训练一人",
+      "route": "main",
+      "after": [
+        114
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426325,
+        "ids": [
+          2
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 44,
+        "param": 2,
+        "value": 1
+      },
+      "displayOrder": 1145,
+      "reaTrack": 18181
+    },
+    {
+      "short": 115,
+      "id": 14246115,
+      "track": 18177,
+      "goal": "启用道场三室",
+      "route": "main",
+      "after": [
+        306
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426312,
+        "ids": [
+          62070046
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 43,
+        "param": 2802,
+        "value": 1
+      },
+      "displayOrder": 1150,
+      "reaTrack": 18177
+    },
+    {
+      "short": 307,
+      "id": 14246307,
+      "track": 18182,
+      "goal": "三室训练一人",
+      "route": "main",
+      "after": [
+        115
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426325,
+        "ids": [
+          3
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 44,
+        "param": 3,
+        "value": 1
+      },
+      "displayOrder": 1155,
+      "reaTrack": 18182
+    },
+    {
+      "short": 117,
+      "id": 14246117,
+      "track": 18180,
+      "goal": "天守阁升到 5 级",
+      "route": "main",
+      "after": [
+        307
+      ],
+      "guide": [
+        {
+          "id": 18999,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          111811
+        ],
+        "op": "ge",
+        "value": 5
+      },
+      "target": {
+        "type": 1,
+        "param": 111811,
+        "value": 5
+      },
+      "displayOrder": 1170,
+      "reaTrack": 18180
+    },
+    {
+      "short": 118,
+      "id": 14246118,
+      "track": 18200,
+      "goal": "刀匠町累计第 1 战，301 剧情反转",
+      "route": "main",
+      "after": [
+        117
+      ],
+      "guide": [
+        {
+          "id": 19090,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330016,
+          28330017,
+          28330018,
+          28330019
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 46,
+        "param": 3,
+        "value": 1
+      },
+      "displayOrder": 1180,
+      "reaTrack": 18200
+    },
+    {
+      "short": 119,
+      "id": 14246119,
+      "track": 18220,
+      "goal": "刀匠町累计第 2 战，302",
+      "route": "main",
+      "after": [
+        118
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330016,
+          28330017,
+          28330018,
+          28330019
+        ],
+        "op": "ge",
+        "value": 2
+      },
+      "target": {
+        "type": 46,
+        "param": 3,
+        "value": 2
+      },
+      "displayOrder": 1190,
+      "reaTrack": 18220
+    },
+    {
+      "short": 120,
+      "id": 14246120,
+      "track": 18230,
+      "goal": "刀匠町累计第 3 战，303",
+      "route": "main",
+      "after": [
+        119
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330016,
+          28330017,
+          28330018,
+          28330019
+        ],
+        "op": "ge",
+        "value": 3
+      },
+      "target": {
+        "type": 46,
+        "param": 3,
+        "value": 3
+      },
+      "displayOrder": 1200,
+      "reaTrack": 18230
+    },
+    {
+      "short": 121,
+      "id": 14246121,
+      "track": 18240,
+      "goal": "刀匠町累计第 4 战，304",
+      "route": "main",
+      "after": [
+        120
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426159,
+        "ids": [
+          28330016,
+          28330017,
+          28330018,
+          28330019
+        ],
+        "op": "ge",
+        "value": 4
+      },
+      "target": {
+        "type": 46,
+        "param": 3,
+        "value": 4
+      },
+      "displayOrder": 1210,
+      "reaTrack": 18240
+    },
+    {
+      "short": 122,
+      "id": 14246122,
+      "track": 18280,
+      "goal": "收复刀锻冶",
+      "route": "main",
+      "after": [
+        121
+      ],
+      "guide": [
+        {
+          "id": 29000,
+          "op": "ge",
+          "val": 1
+        }
+      ],
+      "finish": {
+        "category": 101426120,
+        "ids": [
+          111885
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 52,
+        "param": 11250236,
+        "value": 1
+      },
+      "displayOrder": 1220,
+      "reaTrack": 18280
+    },
+    {
+      "short": 123,
+      "id": 14246123,
+      "track": 18290,
+      "goal": "解锁地块 3",
+      "route": "main",
+      "after": [
+        122
+      ],
+      "guide": [],
+      "finish": {
+        "category": 101426311,
+        "ids": [
+          62440003
+        ],
+        "op": "ge",
+        "value": 1
+      },
+      "target": {
+        "type": 40,
+        "param": 3,
+        "value": 1
+      },
+      "displayOrder": 1230,
+      "reaTrack": 18290
+    }
+  ]
+}

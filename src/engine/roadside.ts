@@ -1,0 +1,104 @@
+import * as T from 'three'
+import {dialogue,subtitleLanguage} from '../lines'
+import {taunts,type OpeningLine} from '../prologue-lines'
+import {roster} from '../../art/edo-cast/roster.js'
+import {Person,type Role} from './people'
+import {ease} from './edo-scenes/joinery'
+import './roadside.css'
+
+type Stop=[cast:Role,side:-1|1,z:number,start:number,zh?:string,ja?:string,neighbour?:Role]
+// Positions are in the road's coordinates. Each speaker keeps their spot as
+// the wagon passes. Timing uses the same source clock as the camera.
+const street:Stop[]=[
+ ['127',-1,44.6,8.75,,,'112'],
+ ['136', 1,40.7,9.68,,,'105'],
+ ['108',-1,35.6,10.42,,,'119'],
+ ['130', 1,30.4,10.85],
+ ['106',-1,24.7,11.94],
+ ['142', 1,18.2,12.7,,,'113'],
+ ['164',-1,11.8,13.55,,,'104']
+]
+const heir:Stop[]=[
+ ['130',-1,-1.04,.12,'真是赤鬼众的少主！','赤鬼衆の若様だ！'],
+ ['108', 1,-3.35,1.24,'押他去黑壁狱！','黒壁獄に送れ！'],
+ ['136',-1,-5.35,2.39,'大人，一路当心！','道中お気をつけて！']
+]
+const wolf:Stop[]=[
+ ['136',-1,-1.04,.12,'黑狼落网了！','黒狼を捕えたぞ！'],
+ ['106', 1,-3.35,1.24,'黑壁狱等着他呢！','黒壁獄がお待ちだ！'],
+ ['130',-1,-5.35,2.39,'等你们平安回来！','無事に戻ってくれ！']
+]
+
+export function roadside(root:T.Group,canvas:HTMLCanvasElement,scene:'arrival'|'escort'|'return',ground=(z:number)=>.061){
+ const town=scene==='arrival',lines=town?street:scene==='escort'?heir:wolf
+ const van=root.getObjectByName('竹笼押车')!.parent!
+ const point=new T.Vector3()
+ const crowd=lines.map(([id,side,z,from,zh,ja,friend],i)=>{
+  const x=town?.87+side*(i===6?3.92:2.93):.35+side*2.56
+  const line=town?taunts.find(entry=>entry.actor===Number(id)):undefined
+  const caption=line?dialogue(line.id,line.zh):subtitleLanguage==='ja'?ja:zh
+  const bubble=caption?document.createElement('span'):null
+  if(bubble&&caption){
+   bubble.className='street-talk'
+   bubble.dataset.side=side<0?'left':'right'
+   bubble.dataset.resident=id
+   if(line)bubble.dataset.speaker=id==='127'?'赤鬼众地痞':roster.get(id)!.fullName
+   bubble.textContent=caption
+   bubble.hidden=true
+   canvas.parentElement?.append(bubble)
+  }
+  function resident(role:Role,offset:number){
+   const person=new Person(root,role,1,.63*i+offset)
+   person.root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=true})
+   const depth=z+offset,y=ground(depth)
+   return {person,act(t:number,weight:number){
+    // Look up the street, follow the prisoner, then turn to the neighbour.
+    const turn=Math.atan((van.position.z-depth)*.24)
+    const glance=side*turn
+    person.pose(x+offset*side*.16,depth,-side*Math.PI/2+glance*.5,t,0,0,y)
+    if(bubble&&weight>0&&!offset)person.reply(t-from)
+    const n=person.nodes
+    n.Head.rotation.y+=glance*.55+(offset?-.66:friend?.38:0)*side*weight
+    n.Torso.rotation.y+=glance*.16
+    if(!offset&&weight>0){
+     const accent=Math.sin((t-from)*6)*weight
+     if(town&&i<2)n.Head.rotation.y+=accent*.33
+     else n.Arm_R.rotation.x-=(.61+.14*accent)*weight
+    }
+   }}
+  }
+  const speaker=resident(id,0),listener=friend?resident(friend,1.23):undefined
+  return {bubble,line,side,from,to:from+(town&&line?(id==='130'?1.85:2.1):1.83),speaker,listener}
+ })
+ return {
+  pose(t:number,active=true){
+   let cue:OpeningLine|undefined
+   for(const c of crowd){
+    const weight=active?ease(c.from,c.from+.14,t)-ease(c.to-.19,c.to,t):0
+    c.speaker.act(t,weight)
+    c.listener?.act(t,weight)
+    if(!c.bubble)continue
+    if(weight>0)cue=c.line
+    const opacity=weight*ease(c.from+.11,c.from+.30,t)
+    c.bubble.hidden=opacity<=0
+    if(opacity>0)c.bubble.style.opacity=String(opacity)
+   }
+   return cue
+  },
+  project(camera:T.Camera){
+   // Keep a clear strip over the rider. Only the paper slides at the edge,
+   // the tip of the tail stays on the world-space head joint.
+   for(const {bubble,speaker,side} of crowd){
+    if(!bubble||bubble.hidden)continue
+    speaker.person.head.localToWorld(point.set(0,.56,0)).project(camera)
+    const x=50*(1+point.x),y=50*(1-point.y)
+    if(!town&&(y<17||y>79||x<2||x>98||point.z>1)){bubble.hidden=true;continue}
+    const center=town?(side<0?30:70):side<0?Math.max(22,Math.min(23,x)):Math.min(78,Math.max(77,x))
+    bubble.style.left=center+'%'
+    bubble.style.top=(town?Math.max(41,Math.min(87,y)):y)+'%'
+    bubble.style.setProperty('--tip',(x-center)+'cqw')
+   }
+  },
+  dispose(){for(const c of crowd)c.bubble?.remove()}
+ }
+}

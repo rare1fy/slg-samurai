@@ -1,0 +1,114 @@
+// Standalone rehearsal, no main entry, game state or save slots.
+import {inspectObject} from './inspection-input.mjs'
+import {build} from 'esbuild'
+import {audioSource} from '../audio-source.mjs'
+import {chromium} from 'playwright-core'
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+const order=['heir','escort','receipt','rescue','wolf','return','receiptWolf','ranch','cart']
+const entry=`
+import {openLandScene} from './src/land-scenes'
+import {score} from './src/mix'
+const host=document.querySelector('main')
+function run(id){
+ document.body.dataset.result=''
+ openLandScene(host,id,result=>{score('');document.body.dataset.result=result})
+}
+const titles=['赤松保卫战','押解朝仓义胤','少主收押 · 返衙','火场救出猎户','二审 · 黑狼','押解水野源太','黑狼收押 · 返衙','牢中暴动 · 追逃','空甲疑阵 · 追车']
+const actions=['鸣锣','验押','交接','破锁','判决','验押','交接','抛绳','查验']
+for(const [i,id] of ${JSON.stringify(order)}.entries()){
+ const b=document.createElement('button')
+ b.innerHTML='<em>0'+(i+1)+'</em><strong>'+titles[i]+'</strong><small>'+actions[i]+'　›</small>'
+ b.dataset.open=id
+ b.onclick=()=>run(id);host.querySelector('nav').append(b)
+}
+const id=location.hash.slice(1)||${process.argv.includes('--siege')?"'heir'":"''"}
+if(document.querySelector('[data-open="'+id+'"]'))run(id)
+`
+const script=(await build({stdin:{contents:entry,resolveDir:process.cwd()},bundle:true,minify:true,write:false,plugins:[{name:'replay-audio',setup(build){build.onLoad({filter:/audio-bank\.ts$/},()=>({contents:audioSource(true),loader:'js'}))}}],loader:{'.css':'empty','.png':'dataurl'}})).outputFiles[0].text
+const font=readFileSync('src/fonts/land.woff').toString('base64')
+const license=readFileSync('src/fonts/OFL.txt','utf8').replaceAll('--','—')
+const css=['game','land-scenes','engine/roadside','inspection/inspection'].map(k=>readFileSync('src/'+k+'.css','utf8')).join('\n').replace('./fonts/land.woff','data:font/woff;base64,'+font)
+const file=process.argv.includes('--siege')?'dist/赤松保卫战.html':'.local/land-scenes.html'
+mkdirSync('.local/ui-review',{recursive:true})
+writeFileSync(file,`<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>赤松奉行所 · 演出回看</title>
+<!-- ${license} -->
+<style>${css}
+#play{background:radial-gradient(ellipse at top right,#4b6867,#1c3540 54%,#152833);border:.6cqw double #ad8453}
+#play>header{margin:8cqw 6cqw 4cqw;display:flex;justify-content:space-between;align-items:center;color:#e5c598;letter-spacing:.5cqw;font-size:3cqw}
+#play>header b{border:1px solid #ebbf8a;padding:1.2cqw 2cqw;background:#913827;color:#ffecd3;font:700 4cqw var(--script)}
+#play>h1{margin:0 6cqw 4cqw;font:700 8.3cqw var(--script);letter-spacing:1cqw}
+#play>nav{margin:0 6cqw;display:grid;background:var(--ledger);border:1px solid #ad8453;padding:0 3cqw;box-shadow:0 2cqw 4cqw #0d1b2380}
+#play>nav button{display:grid;grid-template-columns:10cqw 1fr auto;align-items:center;color:#1f363e;background:none;border:0;border-bottom:1px solid #96673859;box-shadow:none;margin:0;padding:0;height:13.2cqw;text-align:left;border-radius:0}
+#play>nav button:last-child{border:0}
+#play>nav button:hover,#play>nav button:focus-visible{background:#b9996828}
+#play>nav em{font:600 4.4cqw Georgia;color:#983524}
+#play>nav strong{font:700 4.8cqw var(--script)}
+#play>nav small{font-size:3cqw;letter-spacing:.18cqw;color:#766047}
+#play>footer{margin-top:5cqw;color:#ddceb6;font-size:3.1cqw;text-align:center}
+</style>
+<main id="play"><header><b>赤松奉行所</b>地块壹至叁</header><h1>演出回看</h1><nav></nav><footer>选择片段亲自操作　·　不写入主线存档</footer></main><script>${script}</script>`)
+console.log(pathToFileURL(file).href)
+if(process.argv.includes('--preview'))process.exit(0)
+const capture=process.argv.includes('--capture')
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+try{
+ const p=await browser.newPage({viewport:{width:360,height:640},reducedMotion:'reduce',hasTouch:true})
+ p.setDefaultTimeout(50000)
+ const errors=[]
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+ await p.goto(pathToFileURL(file).href)
+ const act=token=>p.locator('[data-land-action="'+token+'"]')
+ const snap=async name=>{
+  if(capture)await p.screenshot({path:'.local/ui-review/ld-'+name+'.png'})
+ }
+ await snap('menu')
+ assert(await p.locator('main>footer').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+ const required={heir:['intercept','bind'],escort:['warrant','depart'],rescue:['beam','shackle'],wolf:['inspect','verdict'],
+  return:['warrant','depart'],receipt:['dispatch','handoff'],receiptWolf:['dispatch','handoff'],ranch:['prepare','swing','miss','swing'],cart:['inspect']}
+ for(const [index,id] of [...order,'wolf'].entries()){
+  const expected=id==='wolf'?index<order.length?'confess':'track':'done'
+  await p.locator('[data-open="'+id+'"]').tap()
+  const seen=[]
+  for(let guard=0;guard<20;guard++){
+   const status=await p.evaluate(()=>{
+    const layer=document.getElementById('land-scene')
+    if(!layer)return {result:document.body.dataset.result}
+    const current=layer.dataset.step
+    const next=layer.querySelector('[data-land-action=next]')
+    if(!next.hidden){next.click();return {fast:true}}
+    return {current}
+   })
+   if(status.fast)continue
+   if(status.result){assert.equal(status.result,expected);break}
+   const step=status.current
+   seen.push(step)
+   if(step==='swing'){
+    if(seen.includes('miss')){
+     await p.waitForFunction(()=>{
+      const el=document.querySelector('#land-scene[data-ready=true]')
+      if(!el)return false
+      el.querySelector('[data-land-action=throw]').click()
+      return true
+     })
+    }else await act('throw').evaluate(el=>el.click())
+   }else{
+    const token=step==='verdict'?expected:step==='miss'?'retry':step
+    const btn=act(token)
+    const box=await btn.boundingBox()
+    assert.ok(box&&box.x+box.width/2>1&&box.x+box.width/2<359&&box.y+box.height/2>1&&box.y+box.height/2<639,id+' '+step)
+    if(!seen.slice(0,-1).length||step==='verdict'||step==='miss'||step==='bind')await snap(id+'-'+step)
+    await btn.tap()
+    if(id==='wolf'&&step==='inspect'){
+     await inspectObject(p,'wolf')
+     await inspectObject(p,'prints')
+    }
+   }
+  }
+  assert.deepEqual(seen,required[id])
+  assert.equal(await p.locator('#land-scene').count(),0)
+  console.log(id,seen.join(' / '),expected)
+ }
+ assert.deepEqual(errors,[])
+}finally{await browser.close()}

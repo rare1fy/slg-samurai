@@ -13,15 +13,20 @@
  <svg class="layer" id="hud" viewBox="0 0 824 1464"></svg>
  <div id="stick" hidden><i></i></div>
  <div id="toast" role="status" hidden></div>
+ <div id="building-menu" hidden><div role="group"></div></div>
  <div id="sheet" hidden><section role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
- <div id="story" role="dialog" aria-label="剧情对话" hidden>
-  <div id="episode"></div><button id="pass">跳过本段</button>
+ <div id="story" role="dialog" aria-labelledby="episode" aria-describedby="speaker say" hidden>
+  <div id="episode"></div><button type="button" id="pass">跳过本段</button>
   <div id="speech">
    <div id="speaker"><span id="office"></span><strong id="who"></strong></div>
-   <div id="say"></div><span id="counter"></span><span id="more">点击继续</span>
+   <div id="say" aria-live="polite" aria-atomic="true"></div>
+   <div id="story-footer"><span id="counter"></span><span id="more">点击继续</span></div>
   </div>
  </div>
- <div id="loading">赤 松 奉 行 所</div>
+ <div id="loading" role="status">
+   <div class="docket"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><path d="M40 14Q56 29 40 45Q24 29 40 14M18 33Q37 34 38 58Q19 54 18 33M62 33Q43 34 42 58Q61 54 62 33"/></g></svg><strong>赤松奉行所</strong><em>幕府狱中记</em></div>
+   <span>正在入城</span>
+  </div>
 </main>
 <script type="module" src="/src/main.ts"></script>
 </body></html>

@@ -1,0 +1,40 @@
+#inspection{
+ position:absolute;inset:0;z-index:120;overflow:hidden;background:#182736;outline:0;
+ touch-action:none;user-select:none;isolation:isolate;animation:inspect-in .22s ease-out both;
+ color:#fff1cf;font:600 4cqw/1.4 var(--reading)
+}
+#inspection canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#inspection canvas:active{cursor:grabbing}
+#inspection header,#inspection footer{
+ position:absolute;inset:0 0 auto;pointer-events:none;display:flex;align-items:center;justify-content:center;
+ text-shadow:0 .35cqw .8cqw #121925;gap:2.3cqw
+}
+#inspection header{
+ padding:5.4cqw 0 12cqw;font:700 5.3cqw/1.16 var(--script);letter-spacing:.37cqw;
+ background:linear-gradient(#081826ef,#1025369e 47%,transparent)
+}
+#inspection header i{
+ display:grid;place-items:center;width:6.3cqw;height:6.3cqw;color:#ffedc5;background:#a63221;
+ font:700 4.5cqw/1 var(--script);letter-spacing:0;transform:rotate(-5deg);outline:.22cqw solid #f0d29a;outline-offset:-.43cqw
+}
+#inspection header span{font:700 4cqw/1.1 var(--reading);letter-spacing:0;color:#ffdc8b;min-width:9cqw}
+#inspection header div{
+ position:absolute;top:14.7cqw;width:47cqw;height:1.35cqw;background:#081927c9;
+ box-shadow:0 0 0 .24cqw #d5ab6d8c;transform:skew(-25deg)
+}
+#inspection header b{display:block;height:100%;background:linear-gradient(90deg,#f0a340,#ffeab0)}
+#inspection footer{
+ inset:auto 0 0;padding:11cqw 0 8.4cqw;background:linear-gradient(transparent,#0c192c99 55%,#081827de)
+}
+#inspection p{
+ color:#fff2d3;max-width:95%;font-size:4.1cqw;line-height:1.4;margin:0;padding:2.7cqw 4.2cqw;text-align:center;
+ background:linear-gradient(95deg,#162c40df,#182b39fa,#11273ddd);
+ border-block:.23cqw solid #d5af74;box-shadow:0 1cqw 2cqw #0f17213d
+}
+#inspection[data-done] p{background:#286057ed;color:#ffebbb;animation:inspect-in .2s ease-out}
+#inspection button{position:absolute;top:3.7cqw;right:3.7cqw;width:9cqw;height:9cqw;margin:0;background:#142635aa;
+ border:1px solid #eacc9180;box-shadow:none;font:5.4cqw/1 Arial;padding:0}
+#inspection .inspect-cursor{position:absolute;width:5cqw;height:5cqw;border-radius:50%;border:.5cqw solid #ffe395;
+ box-shadow:0 0 0 .5cqw #1c2633;transform:translate(-50%,-50%);pointer-events:none}
+@keyframes inspect-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#inspection,#inspection p{animation:none}}

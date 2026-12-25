@@ -1,0 +1,24 @@
+.price-ground,.price-bubble{
+ pointer-events:none;
+ user-select:none;
+}
+.price-ground .number,.price-bubble .number{
+ font-family:Arial,"Microsoft YaHei",sans-serif;
+ font-weight:800;
+ font-variant-numeric:tabular-nums;
+ letter-spacing:0;
+}
+.price-ground .number{
+ paint-order:stroke fill;
+ stroke:#1c1412;
+ stroke-width:5px;
+ stroke-linejoin:round;
+}
+.price-corners path{stroke-linecap:butt}
+.price-check path{stroke-linecap:round;stroke-linejoin:round}
+.price-bubble{filter:drop-shadow(0 4px 4px #21161260)}
+.price-bubble [data-short] .number{fill:#bf3829}
+
+.cargo-flight,.cargo-land{pointer-events:none;user-select:none}
+.cargo-flight use{filter:drop-shadow(1px 3px 2px #28170980)}
+.cargo-debit .number{paint-order:stroke fill;stroke:#422312;stroke-width:6px;stroke-linejoin:round;font-weight:800;letter-spacing:0}

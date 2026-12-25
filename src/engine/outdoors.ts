@@ -1,157 +1,173 @@
+import {axis,cityUnit,originX} from '../city-plan'
+import {firebox,residue} from './edo-scenes/haze'
 import type {Group} from 'three'
-import {pi,oak,cedar,dark,cream,tile,mid,ink,rust,gold,teal,stone,group,box,cyl,puff,torus,rng} from './kit'
-import {flag,lamp,logs} from './architecture'
+import {group} from './kit'
 import {keys,lots,sites,route,home,distance} from '../design'
 import type {Point,Lot,Site} from '../design'
+import {Carpenter,pi,sides,beam,ink,wood,cedar,red,blue,pine,gold,paper} from './edo-scenes/joinery'
+import {keep,gate,meadow,avenue,cross,river} from './edo-scenes/landscape'
+import {paddy,mill,waterWheel,streets} from './edo-scenes/town'
+import {district,shed} from './edo-scenes/trades'
+import {inn,storehouse,freight,ruin} from './edo-scenes/street'
+import {scaffold} from './edo-scenes/siege'
 
-function roof(p:Group,y:number,w:number,d:number,color=tile){
- const a=group(p,0,y,0)
- const h=d*.294,depth=Math.hypot(d*.54,h)
- for(const i of [-1,1]){
-  const side=group(a,0,h/2,d*.256*i)
-  side.rotation.x=i*.52
-  box(side,color,0,0,0,w,.216,depth,.084)
-  const count=Math.round(w/.558)
-  for(let j=0;j<=count;j++){
-   const x=w*(j/count-.5)
-   cyl(side,color===tile?mid:oak,x,.103,0,.088,depth+.068,.088,10).rotation.x=pi/2
-  }
-  box(side,color,0,-.125,depth*.477*i,w+.242,.287,.277,.104)
-  for(const s of [-1,1])box(side,color,s*w/2,.133,0,.23,.26,depth+.281,.096)
- }
- box(a,color,0,h+.132,0,w+.542,.343,.441,.132)
- for(const j of [-1,1])box(a,color,j*(w/2+.22),h+.218,0,.549,.345,.445,.127).rotation.z=.37*j
-}
-function house(p:Group,w:number,d:number,h:number,bars=false,color=tile){
- box(p,stone,0,.241,0,w+.812,.481,d+.86,.132)
- box(p,cream,0,h/2+.288,0,w,h,d)
- for(const i of [-1,1])for(const j of [-1,1])box(p,dark,w*.482*i,h/2+.37,d*.482*j,.294,h,.293)
- for(const y of [.54,h-.17])box(p,cedar,0,y,0,w+.237,.231,d+.244)
- box(p,ink,0,h/2+.33,d/2+.022,w*.69,h-.2,.12)
- for(let j=-3;j<=3;j++)box(p,bars?cedar:oak,w*.096*j,h/2+.34,d/2+.139,w*(bars?.038:.089),h-.05,.183)
- roof(p,h+.18,w+.842,d+.852,color)
- for(const s of [-1,1])lamp(p,s*w*.421,h-.16,d/2+.348,.729)
-}
-export function keep(p:Group,level:number){
- cyl(p,0xb09283,0,.563,0,3.45,1.12,4.03,4).rotation.y=pi/4
- for(let i=0;i<4;i++)box(p,stone,0,.143+i*.253,3.729-.31*i,2.81,.272,.652)
- const n=level>=4?3:level>=2?2:1
- for(let i=0;i<n;i++){
-  const y=1+i*2.027,w=4.37-.926*i,d=3.65-.804*i
-  box(p,cream,0,y+.663,0,w,1.33,d)
-  for(const s of [-1,1]){
-   box(p,cedar,w*.474*s,y+.749,0,.184,1.52,d+.085)
-   for(let j=-1;j<=1;j++)box(p,ink,s*w*.504,y+.675,j*d*.236,.073,.519,.27)
-  }
-  for(let j=-2;j<=2;j++)box(p,ink,j*w*.172,y+.77,d*.509,.277,.467,.104)
-  if(i===0){
-   box(p,dark,0,y+.689,d*.54,1.574,1.38,.32)
-   for(const j of [-1,1])box(p,rust,j*.835,y+.695,d*.596,.234,1.45,.259)
-   box(p,rust,0,y+1.39,d*.631,2.301,.246,.386)
-  }
-  roof(p,y+1.272,w+.765,d+.781)
-  if(i===n-1) for(const s of [-1,1])torus(p,gold,s*(w/2+.47),y+1.963+(d+.781)*.294,0,.301,.105,pi*.81).rotation.z=s===1?-pi*.56:pi*.76
- }
- for(const s of [-1,1]){
-  cyl(p,dark,2.606*s,1.851,2.322,.086,3.702)
-  flag(p,2.606*s,3.595,2.45)
- }
+// The campaign grid is in map units. Convert the same set pieces as the
+// prologue at the boundary, leaving work stations and touch anchors intact.
+function unit(p:Group,b:Carpenter,name:string,front=false){
+ const g=b.flush(p,name)
+ if(front)g.userData.foreground=true
+ return g
 }
 export function wheel(p:Group){
- torus(p,cedar,0,0,0,1.099,.146)
- cyl(p,dark,0,0,0,.214,.907).rotation.x=pi/2
- for(let i=0;i<10;i++){
-  const r=group(p);r.rotation.z=pi*i/5
-  box(r,oak,0,.535,0,.159,1.088,.25)
-  box(r,0xdd9050,0,1.143,0,.237,.25,.691)
- }
+ p.userData.prepared=true
+ // The animated spindle in the mill is on local Z; the scene wheel turns on X.
+ const a=waterWheel(p,0,0)
+ a.position.setScalar(0)
+ a.rotation.y=pi/2
+ a.scale.setScalar(.493)
 }
-function crop(p:Group){
- box(p,stone,0,.114,0,5,.354,4.21)
- box(p,0x9aab50,0,.315,0,4.747,.171,3.914)
- for(let i=-4;i<=4;i++)for(let j=-2;j<=2;j++){
-  const x=i*.492,z=j*.69
-  box(p,0xa9ae32,x,.713,z,.379,.671,.448,.094)
-  puff(p,(j+i)%3?0xffc631:0xffdc48,x,.975,z,.274,.493,.281)
+export function plot(p:Group,k:Exclude<Lot,'prison'>,level:number){
+ p.userData.prepared=true
+ const b=new Carpenter(475)
+ const name=lots[k].name
+ if(!level&&k==='farm'){
+  b.at(0,.041,-.38,pi,()=>paddy(b,0),.294)
+  unit(p,b,name+' · 荒田')
+  return
  }
-}
-export function plot(p:Group,k:Lot,level:number){
  if(!level){
-  box(p,0xdba567,0,.07,0,4.81,.204,4)
-  for(const s of [-1,1])for(const t of [-1,1]){
-   cyl(p,oak,2.25*s,.56,1.83*t,.133,1.136)
-   box(p,cream,s*2.25,.864,0,.054,.071,3.66)
-   box(p,cream,0,.864,t*1.83,4.5,.071,.054)
+  b.box(0x978269,0,.025,0,4.81,.079,4)
+  for(const s of sides){
+   b.fence([s*2.22,0,-1.84],[s*2.22,0,1.84],3,.61)
+   for(let j=0;j<4;j++)b.box(j%2?cedar:wood,.97*s,.13+j*.16,.28,1.36,.151,2.12)
   }
-  logs(p,0,.16,0);return
+  if(k==='mill')b.at(.18,0,-.41,0,()=>ruin(b,8.2),cityUnit)
+  b.at(0,0,0,0,()=>scaffold(b,0,0,-3.4,8.36,3.21,0,false),.49)
+  unit(p,b,name+' · 待建')
+  return
  }
- if(k==='castle')keep(p,level)
- if(k==='prison')house(p,3.547,2.792,2.38,true)
- if(k==='house'){house(p,3.724,3.036,2.358,false,oak);flag(p,1.356,2.05,1.883,rust)}
- if(k==='mill'){
-  house(p,3.683,2.536,2.346)
-  box(p,0x36bbce,-.664,.272,2.095,2.121,.361,1.543)
-  logs(p,1.326,.029,2.039)
+ if(k==='castle'){
+  // Keep the stair toe clear of the first patrol waypoint.
+  b.at(0,0,0,0,()=>{
+   keep(b,level>=4?3:2)
+   if(level===1)scaffold(b,-9.35,0,-.26,9.4,7.77,-pi/2)
+  },.333)
+ }else if(k==='house'){
+  b.at(0,0,-.28,0,()=>{
+   inn(b,7.31,5.51,blue)
+   b.banner(3.69,3.71,-.34,red,1.12)
+   b.tub(-3.48,0,3.79,.45)
+  },.505)
+ }else if(k==='mill'){
+  // Match the wet race to the rotating wheel and leave the front for the sawyers.
+  b.at(0,0,-.41,0,()=>mill(b),.32)
+  b.box(0x3b5359,-.744,.217,1.97,2.87,.42,1.35)
+  for(const s of sides)b.box(0x797268,-.744,.27,1.97+s*.71,2.99,.58,.138)
+ }else{
+  // Give the workers a dry berm at z=1.99. The drying rack sits on the far bank.
+  b.at(0,.041,-.38,pi,()=>paddy(b,1),.294)
+  b.box(0x807351,0,.186,1.98,4.52,.409,.657)
  }
- if(k==='farm')crop(p)
+ unit(p,b,name,k!=='farm').userData.site=true
 }
-function tree(p:Group,x:number,z:number,s:number,blossom=false){
- const a=group(p,x,0,z)
- a.scale.setScalar(s);cyl(a,cedar,0,1.12,0,.127,2.24,.31,9)
- for(let i=0;i<7;i++){
-  const angle=i*2.53,r=i===0?0:.966
-  puff(a,blossom?[0xff91a3,0xffb3b7,0xf67588][i%3]:[0x508345,0x93bb41,0x709a31][i%3],Math.sin(angle)*r,i===0?3.19:2.243+.342*(i%2),Math.cos(angle)*r,.894,.721,.83)
+
+// Group only the distant foliage. Every tree within the playable strip
+// gets a separate root so fading one crown cannot affect its neighbours.
+function tree(p:Group,x:number,z:number,size:number,kind:number){
+ const b=new Carpenter(311+Math.round(9*x+27*z))
+ b.tree(0,0,size,kind)
+ const g=unit(p,b,'街树',true)
+ g.position.set(x,0,z)
+}
+function flank(p:Group,x:number,z:number,yaw:number,n:number,seed:number){
+ const b=new Carpenter(seed)
+ for(let j=0;j<n;j++){
+  const x=(j+b.rnd())*1.79
+  b.tree(x,-b.rnd()*2,.59+b.rnd()*.54,b.pick([4,0,4,0,2,4]))
+  b.scrub(x,.17,.68,.47)
+  if(j%2)b.ball(0x77736a,x,.02,-.45,.69,.47,.63,true)
  }
+ const g=b.flush(p,'林缘')
+ g.position.set(x,0,z);g.rotation.y=yaw
 }
-function pine(p:Group,x:number,z:number,s:number){
- const a=group(p,x,0,z);a.scale.setScalar(s)
- cyl(a,cedar,0,.51,0,.161,1.01)
- for(let i=0;i<3;i++)cyl(a,[0x447849,0x548d4f,0x74a948][i],0,1.24+i*.712,0,.122,1.625,.972-.158*i,8)
-}
-function path(p:Group,a:Point,b:Point,w:number,c:number,y=.026){
- const ang=Math.atan2(b[0]-a[0],b[1]-a[1])
- box(p,c,(a[0]+b[0])/2,y,(a[1]+b[1])/2,w,.042,distance(a,b)+.018,0).rotation.y=ang
+function embankment(b:Carpenter,x:number,z:number,w:number,bridges:number[]){
+ b.at(x,.076,z,0,()=>river(b,w/.385,8.19),.385)
+ for(const u of bridges)b.at(u,.09,z,0,()=>cross(b,7.41,11.76,.88),.385)
 }
 export function city(p:Group){
- const rand=rng(155)
- box(p,0xf5c88a,0,-.27,0,45,.536,53)
- for(const x of [-2,2])path(p,[x*6,-9],[x*-5,16],1.622,0xffe1a2)
- path(p,[-13,3.25],[11,7.464],1.6,0xffe1a2,.04)
- box(p,0x27bfc5,0,.01,-14.324,43,.096,5.547)
- for(let i=0;i<60;i++)box(p,0x87eadc,rand()*25-12,.069,-11.76-rand()*5,.291+rand(),.024,.062,0)
- for(const z of [-11.63,-17.06]){
-  for(let i=-23;i<=23;i++){
-   if(i>=-14&&i<=-9)continue
-   box(p,oak,i*.5,.859,z,.484,1.681,.21,.021)
-   if(i%5===0){
-    box(p,0x987363,i*.5,1.156,z,.417,2.301,.58)
-    box(p,cream,i*.5,2.286,z,.53,.451,.659)
-   }
-  }
-  box(p,cedar,2,1.378,z,12.616,.144,.34)
+ p.userData.prepared=true
+ const b=new Carpenter(155)
+ meadow(p,-10,23,155,163,451)
+ const inner=group(p,originX,0,0)
+ inner.scale.setScalar(cityUnit)
+ b.box(0xa08a6e,-4.915,-.113,2.31,138.38,.218,136.66)
+ b.box(0x877b57,-48,.001,-40,34,.013,34)
+ b.box(0x938372,32,.001,-36,49,.013,34)
+ b.box(0x8b835a,25,.001,24,33,.013,28)
+ streets(b,inner,true)
+ // Keep the outer campaign and all of its saved waypoints in map units.
+ embankment(b,-9,24.9,86,[-4.9,-18,-32])
+ embankment(b,-9,74.4,86,[-15])
+ unit(p,b,'外堀')
+ const embers:((t:number)=>void)[]=[]
+ // Unoccupied parcels only. Functional buildings and their workers are
+ // attached separately so a change of level never leaves a second roof.
+ for(const [x,z,turn,style] of [
+  [-57,-11,0,5],[-23,-12,0,-1],[-23,-32,1,1],[-23,-47,1,4],
+  [16,-28,-1,-1],[51,-10,0,7],[16,-10,-1,5],[51,18,-1,4],[51,31,-1,-1],
+  [-42,18,1,-1],[-58,50,0,-1],[-58,62,0,0],[11.3,50.92,-1,1],
+  [52,-47,-1,5],[33,-49,0,3],[16,-53,0,-1],[-10,-33,1,3],[1,-33,-1,5],
+  [-56,33,0,2],[-26,33,0,7],[32,-12,0,4],
+  [50,51,-1,-1],[50,62,-1,7],[-16,63,0,2]
+ ]){
+  const parcel=group(inner,x,.06,z,turn*pi/2)
+  if(style<0){
+   ruin(b,7.88)
+   b.tree(-3.73,-2.23,.91,3)
+   embers.push(residue(inner,[x,.73,z,1.13],embers.length),firebox(inner,x,z,.72,embers.length+1))
+  }else district(b,0,0,0,style)
+  unit(parcel,b,style<0?'火烧町家':'町家',true)
  }
- for(let i=-6;i<=6;i++){
-  const y=.73-.018*i*i,z=-14.33+i*.497
-  box(p,oak,-5.757,y,z,2.425,.252,.511)
-  for(const x of [-6.86,-4.65]){
-   box(p,rust,x,y+.44,z,.143,.982,.146)
-   box(p,rust,x,y+1,z,.191,.168,.599).rotation.x=.075*i
-  }
+ for(const [x,z,k] of [[-18,-15,0],[9,-13,1],[-32,18,4],[-39,24,1],[-34,-12,0],
+  [36,-7,0],[52,1,1],[53,-32,0],[-19,33,1],[8,33,0],[-62,31,4],[37,57,1],[-19,51,1],
+  [-10,-18,1],[1,-18,0],[2,-25,0],[-21,-21,1],[13,-19,4],[20,-16,0],[14,-36,4],
+  [39,-46,0],[49,-41,3],[46,-15,1],[-33,-47,4],[-65,-23,0],[-51,-18,1],[-39,-4,0],
+  [-29,-5,0],[-39,13,1],[-23,11,0],[37,10,1],[44,24,4],[-20,57,1],[37,47,0]])
+  tree(inner,x,z,1.4+b.rnd()*.45,k)
+ // The wooded approach is also visible behind the gate in the low tracking shot.
+ for(let i=0;i<320;i++){
+  const z=-130+200*b.rnd(),x=-124+240*b.rnd()
+  if(Math.abs(x-axis)<80&&z>-72||Math.abs(x-axis)<5||Math.abs(z-6.62)<4)continue
+  b.tree(x,z,1.6+b.rnd()*2.1,b.pick([0,0,4,4,1,3]))
  }
- for(const [x,z,s,b] of [[-5,-7,.99,1],[5,-7,1.173,0],[8,-4,.715,1],[-9,7,1,0],[8,13,1.22,1],[.5,-19,1.4,0],[-8,-18,1,1],[-8,-3,.764,0],[1,16,1,0]])tree(p,x,z,s,!!b)
- for(let i=0;i<60;i++)puff(p,i%2?0x88aa35:0xb2957a,rand()*19-9.5,.098,rand()*6-24,.263,.207,.23)
+ for(let j=0;j<180;j++){
+  const z=14+b.rnd()*55
+  if(Math.abs(z-42)<6)continue
+  b.box(b.pick([0xa55332,0xd09a49,0xaa7749]),axis+b.pick(sides)*(.87+2.6*b.rnd()),.101,z,.14,.016,.18,b.rnd()*pi)
+ }
+ unit(inner,b,'城外林丘与落叶')
+ for(let i=0;i<4;i++)flank(p,-30,21-i*14,pi/2,9,322+i)
+ for(let i=0;i<4;i++)flank(p,-37+i*15,-23,0,9,502+i)
+ for(let i=0;i<3;i++)flank(p,18,-19+i*15,-pi/2,9,400+i)
+ for(let i=0;i<4;i++)flank(p,-41.6,69-i*15,pi/2,9,614+i)
+ for(let i=0;i<3;i++)flank(p,6,28+i*15,-pi/2,9,712+i)
+ return (t:number)=>{for(const step of embers)step(t)}
 }
+
+// The world map is a navigable miniature, built with the same timber,
+// layered eaves, stone-lined watercourses and foliage as the chase.
 export function terrain(p:Group){
- const rand=rng(47)
- box(p,0xb5cf73,0,-.24,0,41,.477,56)
- box(p,0x43c6cd,-10,.015,0,4.16,.096,52)
- for(let i=0;i<72;i++)box(p,0x87eed8,-9.862+rand()*1.58,.073,rand()*41-20,.075,.019,.57,0)
- for(const z of [-12,-4,4,12]){
-  for(let i=0;i<13;i++)box(p,oak,-12+i*.379,.172,z,.36,.279,1.564,.033)
-  for(const s of [-1,1])box(p,cedar,-9.8,.435,z+s*.767,4.88,.211,.134)
- }
- function road(a:Point,b:Point){
-  path(p,a,b,.826,0xd6a65f,.033);path(p,a,b,.65,0xffdb91,.062)
+ p.userData.prepared=true
+ const b=new Carpenter(47)
+ meadow(p,0,0,56,66,77)
+ b.at(-10,.064,0,pi/2,()=>river(b,126,9.5),.42)
+ for(const z of [-12,-4,4,12])b.at(-10,.067,z,pi/2,()=>cross(b,4.71,11.96,.43),.42)
+ const roads=new Set<string>()
+ function road(a:Point,d:Point){
+  const key=[a.join(),d.join()].sort().join('/')
+  if(roads.has(key))return
+  roads.add(key)
+  b.at(0,0,0,0,()=>avenue(b,[a[0]/.34,a[1]/.34],[d[0]/.34,d[1]/.34],2.46,.10+roads.size*.003),.34)
  }
  for(const k of keys(sites)){
   const r=route(k)
@@ -159,34 +175,55 @@ export function terrain(p:Group){
  }
  road(sites.rice.at,sites.port.at);road(sites.port.at,sites.fort.at);road(sites.fort.at,sites.bamboo.at)
  road(sites.fort.at,[9,-19]);road(sites.rice.at,[-7,21]);road(home,[7,21]);road(sites.port.at,[-8,-4])
- cyl(p,0x6680a3,.399,1.451,-19,1.196,2.976,4.544,10)
- cyl(p,0xfff8f6,.399,3.2,-19,.6,1.783,2.441,10)
- for(let i=0;i<104;i++){
-  const x=rand()*17-7.8,z=rand()*38-19
-  if([home,...keys(sites).map(k=>sites[k].at)].some(a=>distance(a,[x,z])<3.36))continue
-  if(Math.abs(x)>6.2||z<-15)pine(p,x,z,.422+rand()*.612)
-  else puff(p,i%2?0x8bb34a:0xb19471,x,.112,z,.259,.231,.266)
+ for(let i=0;i<17;i++){
+  const x=b.rnd()*16-8,h=1.48+b.rnd()*3.9
+  b.ball(b.pick([0x5a6462,0x655f55,0x657267]),x,-.1,-19-b.rnd()*3,2.37,h,2.84,true)
  }
+ unit(p,b,'驿道与白川')
+ for(let i=0;i<3;i++){
+  flank(p,-15,19-i*13,pi/2,8,281+i)
+  flank(p,10,-20+i*13,-pi/2,8,427+i)
+ }
+ for(let i=0;i<110;i++){
+  const x=b.rnd()*16-7.8,z=b.rnd()*38-19
+  if([home,...keys(sites).map(k=>sites[k].at)].some(a=>distance(a,[x,z])<3.28))continue
+  if(Math.abs(x)>6.6||z<-15)tree(p,x,z,.45+b.rnd()*.28,b.pick([0,4,2,4]))
+  else{
+   b.ball(i%2?0x767569:0x96866e,x,.045,z,.226,.184,.247,true)
+   b.scrub(x+.15,z,.548,.311)
+  }
+ }
+ unit(p,b,'郊野 · 草石')
 }
 export function token(p:Group,k:Site|'home',won:boolean){
- const base=k==='home',r=base?3.61:2.374,c=won?teal:k==='fort'?rust:0xe49b2c
- cyl(p,c,0,.244,0,r,.424,r+.081,32)
- cyl(p,0xffdb95,0,.512,0,r-.21,.157,r-.21,32)
- const a=group(p,0,.58,0,.48)
- a.scale.setScalar(base?.778:.727)
- if(base)keep(a,4)
- if(k==='rice'){crop(a);house(group(a,0,.2,-.947),2.938,1.94,1.847,false,oak)}
- if(k==='bamboo'){house(a,3.464,2.693,2.032);logs(a,.97,0,1.649)}
- if(k==='port'){
-  house(a,3.66,2.401,1.951)
-  for(let j=0;j<6;j++)box(a,oak,-2.3+j*.66,.239,1.837,.626,.387,1.677)
-  cyl(a,dark,-1.3,1.779,1.764,.084,3.527)
-  box(a,cream,-1.344,2.39,1.757,1.678,1.727,.127)
-  torus(a,rust,-1.338,2.39,1.851,.49,.079)
+ p.userData.prepared=true
+ const b=new Carpenter(511)
+ const isHome=k==='home',r=isHome?3.17:2.32,c=won?pine:k==='fort'?red:gold
+ b.rod(0x675a50,0,.107,0,r,.22)
+ b.rod(c,0,.246,0,r-.041,.136)
+ b.rod(0xb5a387,0,.319,0,r-.135,.107)
+ unit(p,b,'据点地标')
+ const q=group(p,0,.374,0,.21)
+ if(isHome)b.at(0,0,0,0,()=>keep(b,3),.266)
+ if(k==='rice'){
+  b.at(-.66,0,.47,pi,()=>paddy(b,0),.131)
+  b.at(.63,0,-.7,0,()=>inn(b,5.6,3.29,red),.293)
  }
- if(k==='fort'){house(a,4.918,2.769,2.58,true);house(group(a,0,2.675,0),3.457,2.371,1.685)}
- if(!base)for(const s of [-1,1]){
-  cyl(p,dark,s*1.667,1.879,.686,.061,2.752)
-  flag(group(p,s*1.676,3.274,.772),0,0,0,c)
+ if(k==='bamboo'){
+  b.at(0,0,-.42,0,()=>shed(b,7.37,4.91,3.95),.404)
+  b.at(.52,0,.81,-.55,()=>freight(b),.359)
+ }
+ if(k==='port'){
+  b.at(0,0,-.52,0,()=>storehouse(b),.378)
+  for(let j=0;j<9;j++)b.box(j%2?cedar:wood,-1.21+j*.298,.119,1.25,.279,.245,.917)
+  b.rod(beam,-.5,1.06,1.23,.058,2.12)
+  b.box(paper,-.5,1.41,1.23,1.18,1.21,.057)
+  b.crest(-.5,1.41,1.266,.437,red)
+ }
+ if(k==='fort')b.at(0,0,0,0,()=>gate(b),.377)
+ unit(q,b,isHome?'赤松城':sites[k].name,true).userData.site=true
+ if(!isHome){
+  for(const s of sides)b.banner(1.52*s,1.14,0,c,.626)
+  unit(q,b,'阵旗')
  }
 }

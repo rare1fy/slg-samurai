@@ -1,0 +1,113 @@
+// Exercise the live scene independently of the save game and the full build.
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright-core'
+import {build} from 'esbuild'
+import {mkdirSync} from 'node:fs'
+
+const body=`
+ import * as T from 'three'
+ import {raid} from './src/engine/raid'
+ import {incidentOverlay,streetAt,raidLength} from './src/incident'
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,9/16,.1,160)
+ const root=new T.Group(),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+ r.setSize(432,768)
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
+ document.body.prepend(r.domElement)
+ const sun=new T.DirectionalLight(0xffeed9,2.24),rim=new T.DirectionalLight(0xe0e1ff,1.21)
+ sun.position.set(-40,76,36);sun.castShadow=true
+ sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.06;sun.shadow.bias=-.00022
+ Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:.2,far:170})
+ sun.shadow.camera.updateProjectionMatrix()
+ rim.position.set(-3,4,10)
+ scene.add(root,sun,sun.target,rim,new T.HemisphereLight(0xfffced,0xffd6bb,1.41))
+ scene.background=new T.Color(0xbcc5c8)
+ const draw=raid(root)
+ const get=name=>root.getObjectByName(name)
+ const render=(t,preview)=>{
+  draw(t,camera)
+  const m=camera.userData
+  scene.fog=new T.Fog(0xbcc5c8,m.fogNear,m.fogFar)
+  if(preview)r.render(scene,camera)
+  const overlay=document.querySelector('svg')
+  overlay.innerHTML=incidentOverlay({incident:{time:streetAt+t}})
+  const pos=name=>get(name).getWorldPosition(new T.Vector3()).toArray()
+  const project=point=>{
+   const p=new T.Vector3(...point).project(camera)
+   return [Math.round(412*(1+p.x)),Math.round(732*(1-p.y))]
+  }
+  const bomb=get('尾车飞弹'),held=get('尾车待掷')
+  const label=overlay.textContent,count=overlay.querySelectorAll('polygon').length/2
+  return {count,held:held.visible,flying:bomb.visible,attendant:get('elder').userData.actorId,
+   aim:m.aim,fov:camera.fov,shot:m.shot,label,raidLength,hand:pos('尾车待掷'),bomb:pos('尾车飞弹'),
+   points:[pos('尾车'),pos('尾车飞弹'),[6.116,.133,16.139],[-12.555,.123,24.704],[5.997,3.485,33.055],[-13.651,.466,42.14]].map(project)}
+ }
+ window.render=render
+`
+const test=await build({stdin:{contents:body,resolveDir:process.cwd()},bundle:true,write:false,loader:{'.mp3':'empty'}})
+const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+try{
+ const p=await browser.newPage({viewport:{width:432,height:768}})
+ p.setDefaultTimeout(120000)
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ await p.setContent('<body style="margin:0"><svg viewBox="0 0 824 1464" style="position:absolute;inset:0;width:100%;height:100%"></svg></body>')
+ await p.addScriptTag({content:test.outputFiles[0].text})
+ const capture=process.argv.includes('--capture')
+ if(capture)mkdirSync('.local/ui-review',{recursive:true})
+ const frame=async(t,show=false)=>{
+  const m=await p.evaluate(([t,render])=>window.render(t,render),[t,show])
+  if(show){
+   console.log(t,m.shot,m.label,JSON.stringify(m.points))
+   if(capture)await p.screenshot({path:'.local/ui-review/raid-'+t+'.png'})
+  }
+  return m
+ }
+ const bang=await frame(-1.16)
+ assert.equal((bang.label.match(/砰/g)||[]).length,2)
+ const start=await frame(0,true)
+ assert.equal(start.raidLength,15)
+ assert.equal(start.fov,37.84922)
+ assert.deepEqual(start.aim,[1.005,0,-39.849])
+ assert.equal(start.attendant,'147')
+ await frame(1.43,true)
+ await frame(2.39,true)
+ const wide=await frame(3.3,true)
+ assert.deepEqual(wide.aim,[0,0,0])
+ const inks=[97,112,125,127,136,138,263]
+ for(const n of inks){
+  const before=await frame((n-.1)/30)
+  const after=await frame((n+.1)/30)
+  assert.equal(after.count,before.count+1-Number(inks.includes(n-30)),'ink at frame '+n)
+ }
+ await frame(4.75,true)
+ await frame(6.21,true)
+ const before=await frame(7.64,true)
+ assert.equal(before.held,true)
+ assert.equal(before.flying,false)
+ const release=await frame(7+2/3)
+ assert.equal(release.held,false)
+ assert.equal(release.flying,true)
+ assert.ok(Math.hypot(...release.hand.map((x,i)=>x-release.bomb[i]))<1e-5,'release at the hand')
+ for(let i=230;i<264;i++){
+  const f=await frame(i/30),[x,y]=f.points[1]
+  assert.equal(f.flying,true,'flight at frame '+i)
+  assert.ok(x>0&&x<824&&y>0&&y<1464,'bomb must stay in view at frame '+i)
+  if(i===230)assert.ok(f.points[0][1]<1464,'last vehicle visible at release')
+ }
+ const thrown=await frame(7.98,true)
+ assert.match(thrown.label,/嗖/)
+ await frame(8.42,true)
+ const last=await frame(8.799)
+ assert.equal(last.flying,true)
+ assert.ok(last.bomb[0]<-13.62)
+ assert.equal((await frame(8.8)).flying,false)
+ const burst=await frame(8.91,true)
+ assert.equal(burst.flying,false)
+ assert.match(burst.label,/轰/)
+ const end=await frame(12.54,true)
+ assert.deepEqual(end.aim,wide.aim)
+ assert.match(end.label,/东/)
+ assert.deepEqual((await frame(7.98)).bomb,thrown.bomb,'independent of playback speed')
+ assert.deepEqual(errors,[])
+ console.log('raid OK')
+}finally{await browser.close()}

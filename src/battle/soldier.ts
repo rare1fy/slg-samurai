@@ -1,0 +1,230 @@
+import * as T from 'three'
+import {Person} from '../engine/people'
+import {GroundedStride} from '../engine/grounded-stride'
+import {bake,box,cedar,cream,cyl,dark,gold,group,ink,pi,puff,torus} from '../engine/kit'
+import type {BattleEffects} from './effects'
+import {burstInterval,step,windup,type Unit} from './combat'
+
+const ease=(t:number,a:number,b:number)=>T.MathUtils.smoothstep(t,a,b)
+const ramp=(t:number,a:number,b:number,c:number,d:number)=>ease(t,a,b)*(1-ease(t,c,d))
+const arc=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
+
+function longbow(grip:T.Group){
+ const bow=group(grip),stave=group(bow)
+ for(let i=-5;i<=5;i++){
+  const v=i/5
+  box(stave,i===0?gold:dark,0,v*.62,-.22*v*v,.046,.143,.051,.012).rotation.x=-Math.atan(.71*v)
+ }
+ bake(stave)
+ const strings=[-1,1].map(()=>box(bow,cream,0,0,0,.012,1,.012,0))
+ const nock=group(bow)
+ const arrow=missile(nock,'arrow')
+ return {bow,nock,draw(depth:number,loaded:boolean){
+  arrow.visible=loaded
+  nock.position.set(0,0,-.22-depth)
+  strings.forEach((line,i)=>{
+   const sign=i?1:-1
+   line.position.set(0,sign*.31,-.22-depth*.5)
+   line.rotation.x=sign*Math.atan2(depth,.62)
+   line.scale.y=Math.hypot(.62,depth)
+  })
+ }}
+}
+
+type Shot='arrow'|'bomb'
+export function missile(parent:T.Object3D,kind:Shot){
+ const g=group(parent)
+ if(kind==='arrow'){
+  cyl(g,cedar,0,0,.311,.019,.622,.019,6).rotation.x=pi/2
+  cyl(g,0xf8f4de,0,0,.662,0,.168,.066,5).rotation.x=pi/2
+  for(const side of [-1,1])box(g,cream,.03*side,0,.069,.058,.023,.139,.004).rotation.y=side*.18
+ }else if(kind==='bomb'){
+  puff(g,ink,0,0,0,.133)
+  cyl(g,cedar,0,.14,0,.022,.093)
+  puff(g,0xff8623,0,.203,0,.043)
+ }
+ bake(g)
+ return g
+}
+
+export function soldier(root:T.Group,u:Unit,effects?:BattleEffects){
+ const role=u.ally?(u.role==='genji'?'gang':u.role):u.boss?(u.role==='bandit'?'boss':u.role):u.front?'ronin':'archer'
+ const actor=new Person(root,role,u.boss?1.28:u.ally?1.12:1.045,u.id*1.8,role==='130'&&u.front)
+ const n=actor.nodes,spear=actor.spear
+ // Hand props inherit each character's torso width. Fit the shorter
+ // village spear to Tatsukichi's wider grip and the same melee reach.
+ const villageSpear=role==='130'&&!!spear
+ if(villageSpear)spear.scale.y=.58
+ const bow=!u.front&&role!=='elder'&&role!=='carpenter'&&(!u.boss||role==='174')?longbow(actor.grip.L):null
+ const missileKind=bow?'arrow':role==='carpenter'?'bomb':'spirit'
+ const weapon=spear??group(actor.grip.R)
+ const blade=u.front&&!spear
+ const muzzle=bow?.nock??new T.Group()
+ if(blade){
+  cyl(weapon,ink,0,.011,0,.032,.284,.032,8)
+  cyl(weapon,gold,0,.157,0,.11,.035,.11,8)
+  box(weapon,0xf9efd4,0,.604,0,.06,.87,.107,.009)
+  cyl(weapon,0xf9efd4,0,1.08,0,0,.135,.054,4)
+  bake(weapon)
+ }else if(role==='carpenter'){
+  muzzle.position.set(0,.042,.088)
+  missile(muzzle,'bomb')
+ }else if(!bow&&!spear){
+  cyl(weapon,cedar,0,.226,0,.029,1.672,.029,8)
+  cyl(weapon,gold,0,1.048,0,.061,.155,.061,8)
+  torus(weapon,gold,0,1.208,0,.132,.028)
+  puff(weapon,u.boss?0xea3d21:0x46beac,0,1.209,0,.079)
+  bake(weapon)
+  muzzle.position.y=1.21
+ }
+ if(!bow&&!spear&&!blade)weapon.add(muzzle)
+ const target=new T.Vector3(),restPoint=new T.Vector3()
+ const stride=new GroundedStride(actor)
+ let yaw=u.angle,lastClock=-1,x=u.x,z=u.z,travel=0
+ let strideLean=0,lastHit=-1,startBack=0,startSide=0,back=0,side=0
+ function draw(clock:number,time:number,preview:boolean,outcome:boolean|null,tail:number){
+  const dt=lastClock<0?0:Math.max(0,clock-lastClock)
+  lastClock=clock
+  const death=u.hp?-1:time-u.death
+  actor.root.visible=death<.84
+  if(!actor.root.visible)return
+
+  // Wind-up uses the simulation's discrete release tick. The hands reach
+  // contact on that tick, hold it briefly, then carry the weight through.
+  const winding=!!u.hp&&u.windup>0&&outcome===null
+  const age=winding?time-(Math.floor(time/step+1e-6)+Math.ceil(u.windup/step))*step:time-(u.strike?.at??-5)
+  const strong=winding?u.skill<=u.windup&&(u.ally||u.boss):!!u.strike?.special
+  const high=winding?(u.strike?!u.strike.high:u.slot%2===0):!!u.strike?.high
+  const overhead=blade&&high&&!strong
+  // A spear springs from the rear hip. The heavier cross-cut takes a longer
+  // path and brakes later. Both meet the target on the same release tick.
+  const launch=spear?-.066:overhead?-.087:strong?-.119:-.093
+  const hold=strong?.07:overhead?.058:.037
+  const follow=spear?.127:strong?.218:.173
+  const load=ramp(age,-windup,launch-.012,launch,0)
+  const drive=ramp(age,launch,0,hold,follow)
+  const finish=ramp(age,hold,follow,follow,strong?.57:.435)
+  const push=drive+.62*finish
+  const advance=ramp(age,-.175,-.025,.219,strong?.485:.42)
+  const lift=u.front?.082*Math.sin(pi*advance):0
+  const end=ease(tail,.22,1.04)
+  const triumph=outcome===u.ally&&u.hp?end:0
+  const slump=outcome!==null&&outcome!==u.ally?end:0
+  const heading=preview?(u.ally?pi-u.x*.085:-u.x*.082):
+   !u.hp?yaw:u.strike&&age>=0&&age<(u.walking?.075:.194)?u.strike.angle:u.angle
+  const turn=arc(yaw,heading)
+  const committed=winding||age>=0&&age<hold
+  const limit=(committed?14.2:8.8)*dt
+  if(preview||!dt)yaw=heading
+  else yaw+=T.MathUtils.clamp(turn*(committed?1:1-Math.exp(-19*dt)),-limit,limit)
+  const look=T.MathUtils.clamp(arc(yaw,heading),-.65,.65)
+  const struck=time-(u.hit?.at??-5),blocked=u.hit?.blocked
+  const incoming=(u.hit?.angle??yaw)-yaw
+  // A flurry starts from the current flinch, avoiding a reset to neutral
+  // for every arrow. A parry catches the blow on the shaft, not the chest.
+  if(u.hit&&u.hit.at!==lastHit){
+   lastHit=u.hit.at;startBack=back;startSide=side
+  }
+  const heavy=u.hit?.heavy
+  const shock=ease(struck,-.009,blocked?.033:.052)
+  const recover=1-ease(struck,heavy?.118:.076,blocked?.234:heavy?.389:.284)
+  const impact=(blocked?.34:heavy?1.26:.84)*(1-.74*drive)
+  back=T.MathUtils.lerp(startBack,impact*Math.cos(incoming),shock)*recover
+  side=T.MathUtils.lerp(startSide,impact*Math.sin(incoming),shock)*recover
+  const recoil=Math.hypot(back,side)
+  const block=blocked?ramp(struck,-.018,.034,.091,.279):0
+  const guard=spear&&u.hp&&!u.walking?.42*ease(u.guard,0,.18)*ease(age,.17,.37):0
+  const brace=(guard+(1-guard)*block)*(1-drive)*(1-load)
+  const drop=ease(death,.026,.33),fall=ease(death,.117,.48)-.067*ramp(death,.48,.54,.54,.65)
+  const breathing=Math.sin(clock*4.6+u.id*2.71)*(1-drop)
+  const low=1-u.hp/u.max
+  const distance=Math.hypot(u.x-x,u.z-z)
+  const run=u.walking&&!!u.hp&&outcome===null
+  travel+=distance;x=u.x;z=u.z
+  strideLean+=((run?1:0)-strideLean)*(1-Math.exp(-dt*(run?18:24)))
+  actor.pose(x,z,yaw,clock,+run,0,.045,
+    death>=0||struck<.173?'hurt':preview||triumph>.55?'idle':'battle',travel)
+
+  // The leading foot lands just before contact. The rear foot stays
+  // planted, and the hips transfer weight between them through recovery.
+  const lead=blade?-1:1
+  if(!run){
+   const front=.116+(u.front?.135*advance:.03)+.211*drop,rear=-.134+.238*drop
+   const depth=(u.front?.068:.031)*advance
+   actor.plant(lead>0?front:rear,lead>0?rear:front,
+    .706+.013*breathing-.044*load-depth-.037*recoil-.031*low-.308*drop-.174*fall+.029*triumph-.042*brace,
+    .022*breathing-.075*load+(u.front?.152:.067)*push-.069*back-.107*drop,
+    .049,lead>0?lift:0,lead<0?lift:0)
+  }
+  // During weapon contact both soles carry weight. Do not auto-correct
+  // the stance by taking another step until the blade starts to recover.
+  if(u.hp)stride.update(clock,!run,!run&&u.front&&age>=-.022&&age<.194)
+  else stride.reset()
+  // Ease out of the running lean independently of lower-body foot locking.
+  n.Torso.rotation.x+=.245*(strideLean-Number(run))
+  const pitch=.083+.04*low+(overhead?-.114:.04)*load+.157*push-.27*back-1.75*fall+.22*slump-.105*triumph
+  const burst=strong&&u.hero===3
+  const aim=ramp(age,-windup,-.052,burst?.24:.077,burst?.47:.33)
+  const twist=(blade?.06-(overhead?.185:strong?.68:.48)*load+.28*drive+(overhead?.275:strong?.76:.51)*finish:
+   spear?-.435+.16*load-.19*push+.271*brace:bow?-.32-.52*aim:-.31*load+.29*push)*(1-fall)+.32*look
+  const roll=.18*side+.083*lead*(load-push)+.174*fall*lead
+  n.Torso.rotation.x+=pitch
+  n.Torso.rotation.y+=twist
+  n.Torso.rotation.z+=roll
+  n.Head.rotation.x+=-.65*pitch-.19*back+.09*finish+.19*slump-.61*fall
+  n.Head.rotation.y=(preview?n.Head.rotation.y:.022*breathing)-.89*twist+look
+  n.Head.rotation.z+=-.68*roll+.151*side
+  const rest=.029*breathing+.068*recoil
+  if(spear){
+   // Alternate the preparation above and below the opponent's guard.
+   // Leave the contact pose unchanged so the point still lands on line.
+   const chamber=strong?-.127:high?.098:-.071
+   actor.reach('L',target.set(.13-.085*load+.058*brace,
+    .18+rest+.082*push+.245*triumph+.084*brace+chamber*load,.446-.118*load+.091*push-.117*brace))
+   spear.rotation.set(1.23+.24*drive+(.38+.84*chamber)*finish-(.372+2*chamber)*load-.93*triumph+.67*fall-.157*brace,
+    (villageSpear?.314:.211)-.064*drive+1.135*brace,0,'YXZ')
+   actor.reach('R',target.set(0,-.389,0),spear)
+  }else if(blade){
+   actor.reach('R',target.set(-.22-(overhead?.101:.337)*load+.037*drive+.24*finish-.16*triumph,
+    .166+rest+(overhead?.52:.243)*load+.114*drive-.094*finish+.606*triumph,.4-.215*load+.136*drive-.027*finish-.18*triumph))
+   weapon.rotation.set(.743-(overhead?1.21:.056)*load+.736*drive+(overhead?1.46:strong?.764:1.118)*finish+.41*fall-.59*triumph,
+    .17-(overhead?.563:strong?1.88:1.517)*load-.147*drive+(overhead?.346:strong?1.55:.94)*finish,0,'YXZ')
+   actor.reach('L',target.set(.179+.169*load+.186*push,.112+rest+.107*load-.087*push,.341+.132*load-.193*push))
+  }else if(bow){
+   const release=burst&&age>=0?age-Math.min(2,Math.floor(age/burstInterval))*burstInterval:age
+   const repeat=burst&&age>=0&&age<2*burstInterval
+   const pull=(release<0?ease(age,-windup,-.022):1-ease(release,0,.036))+
+    (repeat?ease(release,.045,.1):0)
+   // The fingers follow the string until release, then continue back by
+   // the cheek while the string springs forward independently.
+   const loose=ramp(release,0,.036,repeat?.038:.072,repeat?.071:.273)
+   actor.reach('L',target.set(.237+.153*aim,.115+rest+.257*aim,.422+.106*aim))
+   bow.bow.rotation.set(.29-.366*aim,.295-.162*aim,-.62+.489*aim,'YXZ')
+   bow.draw(.331*pull,age>=-windup&&age<0||repeat&&release>.053)
+   actor.reach('R',target.set(-.092*loose,.013*loose,-.384*loose),bow.nock)
+  }else{
+   const bomb=role==='carpenter',heal=role==='elder'&&strong
+   actor.reach('R',target.set(-.305-.184*load+.123*push,.114+rest+(bomb?.565:.285)*load+
+    (bomb?.349:.209)*drive-.057*finish+.37*triumph,.318-(bomb?.532:.19)*load+.204*drive+.094*finish))
+   actor.reach('L',target.set(.266+.112*push,.078+rest+.192*load+.245*+heal*push,.275+.178*load-.192*push))
+   weapon.rotation.set(.184-.56*load+(heal?-.37:.983)*drive+.568*finish-.34*triumph,.19,0,'YXZ')
+   if(bomb)weapon.visible=age<0||age-Math.max(0,death)>.379
+  }
+  if(fall>0){
+   // Release the second hand. The elbows fall out to the sides and the
+   // weapon settles horizontally instead of remaining raised in the air.
+   for(const hand of ['L','R'] as const){
+    const sign=hand==='L'?1:-1
+    n['Coat_'+hand].rotation.x+=1.08*fall
+    n.Torso.worldToLocal(actor.grip[hand].getWorldPosition(target))
+    actor.reach(hand,target.lerp(restPoint.set(sign*.666,-.03,.015),fall))
+   }
+   const prop=bow?.bow??weapon
+   prop.rotation.x+=(pi/2-prop.rotation.x)*fall
+   prop.rotation.y+=((spear?.63:bow?.05:-1.51)-prop.rotation.y)*fall
+   prop.rotation.z*=1-fall
+  }
+  effects?.actor(u,actor,weapon,muzzle,age,strong,preview)
+ }
+ return {draw,muzzle,missileKind,actor}
+}
