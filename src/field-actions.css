@@ -78,7 +78,7 @@
 .field-good{font-size:3.44cqw;line-height:1.28;color:#665136}
 .field-good b{color:#223951;font:800 4.04cqw/1.1 var(--reading)}
 .field-goods{gap:3cqw;flex-wrap:wrap}
-#play #sheet .field-view .field-good .pict{width:6.1cqw;height:6.1cqw;margin:0;filter:drop-shadow(0 .3cqw .19cqw #45271555)}
+#play #sheet .field-view .field-good .prize-art{width:6.1cqw;height:6.1cqw;margin:0;filter:drop-shadow(0 .3cqw .19cqw #45271555)}
 .field-road,.field-intro,.field-locked{
  position:relative;overflow:hidden;color:var(--pale);text-shadow:0 .48cqw .37cqw #0a1b2f;
  background:linear-gradient(90deg,#15395ee0,#2c558c8c 61%,#5278a035),
@@ -144,7 +144,7 @@
 .field-row .field-goods{gap:1.63cqw}
 .field-row .field-good{font-size:0;gap:.45cqw}
 .field-row .field-good b{font-size:3.36cqw}
-.field-row .field-good .pict{max-width:5.55cqw;max-height:5.55cqw}
+.field-row .field-good .prize-art{max-width:5.55cqw;max-height:5.55cqw}
 .field-done{border:.46cqw solid #a0442b;padding:.76cqw 1.36cqw;font:800 4.1cqw var(--script);transform:rotate(-5deg)}
 .field-detail{padding-block:5cqw;gap:2.5cqw}
 .field-detail>.field-mark{width:23cqw;height:23cqw}

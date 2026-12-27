@@ -1,3 +1,5 @@
+import {bankShift,physician} from './station.ts'
+import {admitWounded,fitTroops,levyPower,record,type Civic} from './civic.ts'
 import {openingPay,credit} from './quest-payout.ts'
 import {current,landPost,landTask,openStory,syncLand,type LandState} from './land.ts'
 import {story, sites, lots, patrol, jobs, keys} from './design.ts'
@@ -12,12 +14,15 @@ import {researchPercent,tickResearch,type Research} from './research.ts'
 export type Stock='iron'|'food'|'wood'|'coin'|'herb'|'jade'
 export type Cost=Partial<Record<Stock,number>>
 export type Order={lot:Lot,left:number,time:number}
-export type March={site:Site,left:number,time:number,force:number}
+export type Squad={slot:number,formation:number}
+export type March={site:Site,left:number,time:number,force:number,slot?:number,load?:number}
 export type State={
+ civic?:Civic,
  land?:LandState,
  research?:Research,
  // Saved clocks use the game timeline, including normal offline production.
- produceAt?:number,harvestAt?:number,homeAt?:number,secondReleased?:boolean,
+ warehouseAt?:number,
+ farmDispatchOpen?:boolean,produceAt?:number,harvestAt?:number,homeAt?:number,secondReleased?:boolean,
  returnPan?:{from:Point,time:number},
  approach?:{time:number,travel:number},pipeRun?:{route:Point[],duration:number},
  bridgeEntry?:'progress'|'contact',
@@ -28,6 +33,7 @@ export type State={
  levels:Record<Lot,number>, assigned:{mill:boolean,farm:boolean}, stockpile:{mill:number,farm:number},
  hero:number, cells:number, guards:number, released:number, artisans:number, idle:number, duty:number, rounds:number,
  order:Order|null, march:March|null, owned:Site[], formation:number, clock:number,
+ squads?:Squad[],selectedSquad?:number,otherMarches?:March[],
  log:string[], gift:boolean, read:boolean, festival:number, saved:number
 }
 export const names:Record<Stock,string>={iron:'铁砂',coin:'铜钱',food:'稻米',wood:'木材',herb:'药草',jade:'勾玉'}
@@ -44,7 +50,13 @@ export const homeHandoff=(s:State)=>s.scene==='city'&&[17,21,34].includes(s.step
 export const collecting=(s:State)=>s.step===20||s.step===36
 export const harvestReady=(s:State)=>!collecting(s)||s.clock+1e-6>=(s.harvestAt??s.produceAt??0)
 export const free=(s:State)=>s.step>=story.length
-export const power=(s:State)=>s.hero*35+s.levels.castle*25+s.levels.house*46+s.owned.length*12+10+wingPower(s.wings)+s.campaign.cleared*8+(s.land?s.land.members.length*8+s.land.trained.reduce((n,v)=>n+v*5,0):0)
+function soldierBonus(s:State){
+ if(!s.research)return 0
+ const trained=Math.floor(fitTroops(s)/40)+(s.land?.trained.reduce((n,v)=>n+v*5,0)||0)
+ const pct=researchPercent(s,'soldier-attack')+researchPercent(s,'soldier-health')+researchPercent(s,'soldier-defense')
+ return Math.round(trained*pct/100)
+}
+export const power=(s:State)=>levyPower(s)+soldierBonus(s)+s.hero*35+s.levels.castle*25+s.levels.house*46+s.owned.length*12+10+wingPower(s.wings)+s.campaign.cleared*8+s.campaign.workers.filter(n=>[1,15,18].includes(n)).length*8+(s.land?.camp.length??0)*12+(s.land?s.land.members.length*8+s.land.trained.reduce((n,v)=>n+v*5,0):0)
 export const tactics=['鱼鳞阵','鹤翼阵','雁行阵']
 export const bonuses=[0,45,20]
 export const costs=[10,24,16]
@@ -57,7 +69,14 @@ export function rates(s:State){
  }
  return {mill:rate('mill','bamboo','wood'),farm:rate('farm','rice','food')}
 }
-export const capacity=(s:State,k:'mill'|'farm')=>s.levels[k]*160
+export const keeperBonus=1.3
+// The timber reserve opens with the second shift. Keep earlier stock limits
+// and both shifts' regular production rates independent of this protection.
+export function woodProtection(s:State){
+ if(!s.land?.done.includes(74)||!s.campaign.workers.includes(4))return 0
+ return keeperBonus*(s.land.seconds.includes('4')?2:1)
+}
+export const capacity=(s:State,k:'mill'|'farm')=>Math.floor(s.levels[k]*160*(1+(k==='mill'?woodProtection(s):0)/100))
 export function visible(s:State){
  const open=free(s)
  return {town:open||!story[s.step].hide,bottom:open,world:open,bag:open||s.step>=18&&!story[s.step].hide,
@@ -92,7 +111,13 @@ export function itinerary(s:State):Post[]{
 export function targetPost(s:State):Post|null{return itinerary(s)[s.leg]??null}
 // The saved claim leg is a receipt after the second seal, and a physical
 // counter for the farmer. Only confirming the receipt settles either grant.
-const workerCount=(s:State)=>s.step===17&&s.progress===1?2:s.step===34?1:0
+export const idleMinutes=(s:State)=>s.land?.seals.includes(2)?480+(s.land.camp.includes(13)?30:0)+(s.land.camp.includes(14)?61:0):120
+export const archiveHourlyXP=(level:number)=>level>0?600+(level-1)*90:0
+const workerCount=(s:State)=>{
+ const b=current(s)
+ if(b)return b.id===52||b.id===74||b.id===89||b.id===110?b.amount??0:0
+ return s.step===17&&s.progress===1?2:s.step===34?1:0
+}
 export const workerReward=(s:State)=>s.scene==='prison'&&targetPost(s)==='claim'?workerCount(s):0
 export function pickupAt(s:State){
  const route=itinerary(s)
@@ -114,7 +139,7 @@ export function beginBeat(s:State,key:string){
  if(s.seen.includes(key)||s.dialogue)return
  s.dialogue=key;s.line=0;s.phase='enter';s.beatTime=0;s.lineTime=0
 }
-export function note(s:State,msg:string){s.log.unshift(msg);s.log.length=Math.min(s.log.length,25);s.read=false;return msg}
+export function note(s:State,msg:string){s.log.unshift(msg);s.log.length=Math.min(s.log.length,25);s.read=false;s.civic??={};s.civic.mail=Math.min(s.log.length,(s.civic.mail||0)+1);return msg}
 export const enough=(s:State,c:Cost)=>keys(c).every(k=>s.stock[k]>=c[k]!)
 function pay(s:State,c:Cost){for(const k of keys(c))s.stock[k]-=c[k]!}
 export const bill=(c:Cost)=>keys(c).map(k=>names[k]+' '+c[k]).join(' · ')
@@ -169,21 +194,37 @@ export function finishPost(s:State,p:Post){
  if(p!==patrol[s.duty])return ''
  s.duty=(s.duty+1)%patrol.length
  s.stock.coin+=35
- if(!s.duty){s.stock.jade+=3;s.released++;s.rounds++;return note(s,'巡查完成 · 勾玉 +3')}
+ if(!s.duty){record(s,'patrol');s.stock.jade+=3;s.released++;s.rounds++;return note(s,'巡查完成 · 勾玉 +3')}
  return '任务完成 · 铜钱 +35'
 }
+export const maxLotLevel=(k:Lot)=>k==='castle'?8:5
+// Quest 127 records the arrest when the magistrate signs the transfer.
+// Defeating the checkpoint patrol alone does not put Kumazō in custody.
+export function castlePrerequisites(s:State){
+ if(!s.land?.active||s.levels.castle!==5)return []
+ return [
+  {ok:(s.campaign.levels[6]||0)>=5,icon:'city',title:'西门城防 5级',link:'b-6',hint:'请先将西门城防升至 5 级'},
+  {ok:s.land.prisoners.includes(126),icon:'wanted',title:'抓捕蛮牛杉山熊藏',link:'',hint:'请先抓捕蛮牛杉山熊藏'}
+ ]
+}
+export const baseBuildTime=(level:number)=>3+2*level
+export const buildTime=(s:State,k:Lot)=>(s.step===33&&k==='farm'?5:k==='castle'&&s.levels.castle===3?8:k==='castle'&&s.levels.castle===4?60:baseBuildTime(s.levels[k]))*100/(100+researchPercent(s,'build'))
 export function order(s:State,k:Lot){
  if(s.order)return s.order.left===0?'请先点'+lots[s.order.lot].name+'上方的锤子':'工匠正在干活，先等一等'
  const q=task(s)
  if(!free(s)&&(q.where!==k||!['build','upgrade'].includes(q.action)))return '先完成当前任务'
- if(s.levels[k]>=(k==='castle'?8:5))return '已经满级了'
+ if(s.levels[k]>=maxLotLevel(k))return '已经满级了'
  if(k!=='castle'&&s.levels[k]>=s.levels.castle)return '先扩建天守阁'
+ if(k==='castle'){
+  const blocked=castlePrerequisites(s).find(row=>!row.ok)
+  if(blocked)return blocked.hint
+ }
  const c=price(s,k)
  if(!enough(s,c))return '物资不足，先在城里收一批'
  pay(s,c)
  // Apply construction speed to new work only. Keep the same sub-second
  // precision as the rest of the local timers for these short orders.
- const time=(3+2*s.levels[k])*100/(100+researchPercent(s,'build'))
+ const time=buildTime(s,k)
  s.order={lot:k,time,left:time}
  return '已开工 · '+lots[k].name
 }
@@ -192,6 +233,7 @@ export function confirmBuild(s:State,k:Lot){
  if(!s.order||s.order.lot!==k||s.order.left!==0)return ''
  s.order=null
  s.levels[k]++
+ if(free(s))record(s,'build')
  const msg=free(s)?note(s,lots[k].name+'完工了'):advance(s)
  syncLand(s)
  return msg
@@ -205,21 +247,58 @@ export function assign(s:State,k:'farm'|'mill'){
  return advance(s)
 }
 export function collect(s:State,k:'farm'|'mill'){
- if(collecting(s)&&(task(s).where!==k||!harvestReady(s)))return ''
+ // The first rice bubble precedes the guiding hand. A visible harvest is already tappable.
+ const available=k==='farm'&&s.step===36&&s.produceAt===undefined&&s.stockpile.farm>=1000
+ if(collecting(s)&&(task(s).where!==k||!available&&!harvestReady(s)))return ''
  const amount=Math.floor(s.stockpile[k])
  if(!amount)return '还没东西可收，稍等一会儿'
  const item=k==='mill'?'wood':'food'
+ if(free(s))record(s,k)
  s.stock[item]+=amount;s.stockpile[k]-=amount
  if(task(s).action==='collect'&&task(s).where===k){delete s.produceAt;delete s.harvestAt;advance(s)}
  return names[item]+' +'+amount
 }
+export const squadLimit=4
+// Keep the first active order in march so older saves and navigation keep working.
+export const marches=(s:State):March[]=>s.march?[s.march,...(s.otherMarches||[])]:[]
+export const squads=(s:State):Squad[]=>s.squads?.length?s.squads:s.march||s.selectedSquad===1?[{slot:1,formation:s.formation}]:[]
+export function availableSquad(s:State):Squad|undefined{
+ const roster=squads(s),busy=marches(s)
+ if(!roster.length)return {slot:1,formation:s.formation}
+ const idle=roster.filter(q=>!busy.some(m=>(m.slot??1)===q.slot))
+ return idle.find(q=>q.slot===s.selectedSquad)??idle[0]
+}
+export const harvestMaterial={rice:'food',bamboo:'wood',port:'iron',fort:'iron'} as const
+export function squadForce(s:State,q:Squad){
+ const pct=q.slot===1?researchPercent(s,'first-attack')+researchPercent(s,'first-resist'):
+  q.slot===4?researchPercent(s,'fourth-attack')+researchPercent(s,'fourth-resist'):0
+ return Math.round((power(s)+bonuses[q.formation])*(100+pct)/100)
+}
+export function planMarch(s:State,k:Site,q:Squad):March{
+ const gathering=s.owned.includes(k)
+ const speed=gathering?researchPercent(s,`gather-${harvestMaterial[k]}`):0
+ const time=(6+keys(sites).indexOf(k)*2)*(q.formation===2?.55:1)*100/(100+speed)
+ const m:March={site:k,slot:q.slot,time,left:time,force:squadForce(s,q)}
+ if(gathering)m.load=Math.round((80+10*sites[k].level)*(100+researchPercent(s,'soldier-load'))/100)
+ return m
+}
+export function marchDenied(s:State,k:Site):string{
+ if(!free(s)||!keys(sites).includes(k))return '暂时不能派兵'
+ if(marches(s).some(m=>m.site===k))return '已有小队前往该据点'
+ const q=availableSquad(s)
+ if(!q)return squads(s).length<squadLimit?'小队都已出发，可新增小队':'所有小队都已出发'
+ return s.energy<costs[q.formation]?'体力不足，去背包里用药草':''
+}
 export function dispatch(s:State,k:Site){
- if(!free(s)||s.march||s.owned.includes(k))return '暂时不能派兵'
- if(s.energy<costs[s.formation])return '体力不足，去背包里用药草'
- const time=([6,8,10,12][keys(sites).indexOf(k)])*(s.formation===2?.55:1)
- s.energy-=costs[s.formation]
- s.march={site:k,time,left:time,force:forces(s)}
- return note(s,'已出兵 · '+sites[k].name)
+ const denied=marchDenied(s,k)
+ if(denied)return denied
+ const q=availableSquad(s)!,m=planMarch(s,k,q)
+ s.energy-=costs[q.formation]
+ // Direct single-party orders keep using the original global formation.
+ if(!s.squads?.length)s.selectedSquad=1
+ if(s.march)(s.otherMarches??=[]).push(m)
+ else s.march=m
+ return note(s,(m.load?'已派兵采集 · ':'已出兵 · ')+sites[k].name)
 }
 export function train(s:State){
  const price={coin:150*s.hero,food:25*s.hero}
@@ -227,15 +306,27 @@ export function train(s:State){
  pay(s,price);s.hero++
  return note(s,'练武完成 · 战力 +35')
 }
-export function tick(s:State,dt:number){
+export function tick(s:State,dt:number,offline=false){
  let msg=''
  s.clock+=dt
+ // While the first placement is on screen, only the farm delivery is on hold.
+ // The same rule runs on background resume and save restoration.
+ if(s.farmDispatchOpen&&s.step===36&&s.produceAt!==undefined){
+  s.produceAt=s.clock+2.6;s.harvestAt=s.produceAt+.68
+ }
+ physician(s)
  tickResearch(s,dt)
  for(let j=0;j<2;j++){
   s.sentence[j]=Math.max(0,s.sentence[j]-dt)
   if(s.service[j]>0)s.service[j]=Math.max(s.step<17||s.step===17&&s.scene==='city'?.96:0,s.service[j]-dt)
  }
- if(free(s)){produce(s,dt,s.research?researchPercent:undefined);tickWings(s.wings,s.stock,dt)}
+ // Keep tutorial spending and active production unchanged. Route only returning
+ // players' unattended shift payments into the chest, never quest or march loot.
+ const away=offline&&dt>0&&free(s)&&!s.land?.active?
+  ((s.civic??={}).away??={coin:0,wood:0,food:0,herb:0,seconds:0}):undefined
+ const shift=away??s.stock
+ if(away)away.seconds+=dt
+ if(free(s)){produce(s,dt,s.research?researchPercent:undefined);tickWings(s.wings,shift,dt)}
  s.festival=Math.max(0,s.festival-dt)
  s.energy=Math.min(120,s.energy+dt/3)
  const r=rates(s)
@@ -257,18 +348,34 @@ export function tick(s:State,dt:number){
    const n=Math.floor(s.idle/cycle)
    s.idle%=cycle
    if(n){
-    s.stock.coin+=n*10*s.levels.prison
-    if(s.step>=32){s.released+=n;s.stock.herb+=n*(s.owned.includes('port')?3:1)}
+    const amount=10*s.levels.prison
+    if(offline||!bankShift(s,n,amount))shift.coin+=n*amount
+    if(s.step>=32){s.released+=n;shift.herb+=n*(s.owned.includes('port')?3:1)}
    }
  }
  if(s.order)s.order.left=Math.max(0,s.order.left-dt)
  if(s.march){
-   const m=s.march;m.left-=dt
-   if(m.left<=0){
-    const k=m.site,won=m.force>=sites[k].guard
-    if(won){s.owned.push(k);s.stock.jade+=10;s.stock.coin+=180;s.stock.wood+=30;s.stock.food+=40}
-    msg=note(s,sites[k].name+(won?'攻下了，勾玉 +10':'没攻下，提升战力再打'));s.march=null
+  const active=marches(s)
+  for(const m of active)m.left-=dt
+  if(active.some(m=>m.left<=0)){
+   for(const m of active.filter(m=>m.left<=0).sort((a,b)=>a.left-b.left)){
+    const k=m.site
+    if(m.load){
+     const item=harvestMaterial[k]
+     s.stock[item]+=m.load
+     msg=note(s,sites[k].name+'采集完成，'+names[item]+' +'+m.load)
+    }else if(!s.owned.includes(k)){
+     const won=m.force>=sites[k].guard
+     if(won){s.owned.push(k);s.stock.jade+=10;s.stock.coin+=180;s.stock.wood+=30;s.stock.food+=40}
+     else admitWounded(s)
+     msg=note(s,sites[k].name+(won?'攻下了，勾玉 +10':'没攻下，提升战力再打'))
+    }
    }
+   const pending=active.filter(m=>m.left>0)
+   s.march=pending.shift()??null
+   if(pending.length)s.otherMarches=pending
+   else delete s.otherMarches
+  }
  }
  return msg
 }

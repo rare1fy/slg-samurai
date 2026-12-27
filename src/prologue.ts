@@ -1,12 +1,14 @@
 import {daylight} from './engine/edo-scenes/daylight'
 import * as T from 'three'
 import {chase,escort,mountAt,arrestAt} from './engine/edo-scenes/postroad'
+import {splashAt} from './engine/edo-scenes/chase-shot'
+import {muddyClothes} from './engine/mud'
+import {mudTracks} from './engine/mud-tracks'
 import {bindings,escortActing} from './engine/edo-scenes/escort-acting'
 import {receive,stepDown} from './engine/edo-scenes/disembark'
 import {fx} from './foley.ts'
 import {partyOrigin,returningParty,bridgeLift} from './engine/edo-scenes/street'
 import {roadside} from './engine/roadside'
-import {tour} from './engine/edo-scenes/town'
 import {cityAt,cityUnit} from './city-plan'
 import type {View} from './view'
 import {weather} from './engine/edo-scenes/weather'
@@ -15,7 +17,7 @@ import {box,cyl,group,shade} from './engine/kit'
 import {ease} from './engine/edo-scenes/joinery'
 import {prepareVoice,speak,stopVoice,voicePending} from './voice'
 import {dialogue} from './lines'
-import {pursuit,farewell,openingCaption,gateTalk,type OpeningLine} from './prologue-lines'
+import {pursuit,farewell,gateTalk,type OpeningLine} from './prologue-lines'
 import {busts} from './cast-art.ts'
 const magistrate=busts[141],keeper=busts[144],jailer=busts[139]
 import {roster} from '../art/edo-cast/roster.js'
@@ -24,7 +26,7 @@ import {createCharacter} from '../art/edo-cast/character.js'
 import {durations,pose} from '../art/kagehisa-block/motion/motion.js'
 import './prologue.css'
 
-type Part='chase'|'escort'|'panorama'|'arrival'
+type Part='chase'|'escort'|'arrival'
 type Wait='horse'|'capture'|'talk'
 const cast:Record<Cast,string[]>={
  hero:['141'],bandit:['149'],prisoner:['149'],elder:['139'],
@@ -32,14 +34,30 @@ const cast:Record<Cast,string[]>={
 }
 function company(part:Part){
  const performers:{body:T.Group,update:(t:number,speaker?:Cast,ambient?:number)=>void}[]=[]
+ let suspect:Person|undefined
+ const _wL=new T.Vector3(),_wR=new T.Vector3(),_wMid=new T.Vector3(),_wSh=new T.Vector3(),_wOrb=new T.Vector3()
+ const _wHandR=new T.Vector3(),_rUp=new T.Vector3(0,1,0),_rDir=new T.Vector3()
+ let bindRope:T.Mesh|undefined
  const actor:Actor=(parent,role,x,y,z,yaw=0)=>{
   const body=new T.Group(),ids=cast[role]
   const id=role==='elder'&&(part==='chase'||part==='escort')?'144':ids[performers.filter(p=>p.body.name===role).length%ids.length]
   body.name=role;body.position.set(x,y,z);body.rotation.y=yaw
   if(role==='prisoner'||role==='bandit'){
    const man=new Person(body,role==='prisoner'?'149-held':'149')
+   suspect=man
    const act=part==='escort'?escortActing.prisoner(body,man):undefined
    const knots=act?undefined:bindings(man)
+   const wristWraps=part==='chase'?[0,1,2].map(idx=>{
+    const ring=new T.Mesh(new T.TorusGeometry(.095,.018,6,14),new T.MeshLambertMaterial({color:0xb88147}))
+    ring.rotation.x=Math.PI/2;ring.position.set(0,-.024+idx*.024,0);ring.visible=false
+    man.nodes.Hand_R.add(ring)
+    return ring
+   }):[]
+   if(part==='chase'&&!bindRope){
+    bindRope=new T.Mesh(new T.CylinderGeometry(.021,.021,1,6),new T.MeshLambertMaterial({color:0xb88147}))
+    bindRope.visible=false;bindRope.frustumCulled=false
+    parent.add(bindRope)
+   }
    const knife=group(body)
    if(role==='bandit'){
     cyl(knife,0x693c29,0,0,0,.049,.251)
@@ -53,33 +71,49 @@ function company(part:Part){
     const d=body.userData
     body.visible=!d.hide
     const detained=role==='prisoner'||d.detained
+    const bindP=d.bindProgress??0
     if(knots)knots.visible=detained
-    man.pose(0,0,0,speaker===role?ambient:t,d.motion==='run'?1:d.motion==='walk'?.62:0,0,0,speaker===role?'talk':detained||d.fall?'hurt':'battle',d.travel)
+    wristWraps.forEach((w,idx)=>{w.visible=!detained&&bindP>(idx+.18)/3})
+    const banditMood=speaker===role?'angry':detained||d.fall||d.pin?'hurt':'battle'
+    man.pose(0,0,0,speaker===role?ambient:t,d.motion==='run'?1:d.motion==='walk'?.62:0,0,0,banditMood,d.travel)
     if(d.passage)man.passage(d.passage)
     else if(detained)man.bound()
     if(d.descent!==undefined)stepDown(man,d.descent)
     act?.(t)
     if(role==='prisoner')return
     const n=man.nodes
+    const pin=d.pin||0
+    if(pin>0){
+     // Asymmetric one-knee restraint pin while struggling as wrists are gathered & tied
+     const struggle=Math.sin(t*13)*(1-ease(18.55,18.95,t))
+     man.pinKneel(struggle,pin,d.gather||0)
+    }
     n.Hips.position.y-=.47*d.fall
     n.Torso.rotation.x+=.83*d.fall
-    n.Head.rotation.y-=.67*ease(13.21,13.52,t)
-    if(t<13.66){
-     const block=ease(12,12.51,t)
-     n.Arm_R.rotation.x=-.59-.77*block-.59*ease(13.21,13.46,t)
+    n.Head.rotation.y-=.67*ease(16.81,17.12,t)*(1-pin)
+    if(t<17.26){
+     const block=ease(15.6,16.11,t)
+     n.Arm_R.rotation.x=-.59-.77*block-.59*ease(16.81,17.06,t)
      n.Forearm_R.rotation.x=-.49
      n.Arm_L.rotation.x=-.46
      n.Forearm_L.rotation.x=-.94
     }
+    if(detained&&t>=18.73&&t<21.5){
+     const yankJolt=Math.sin(ease(18.68,18.92,t)*Math.PI)
+     const thrash=Math.sin(t*12)*(1-ease(20.8,21.5,t))
+     n.Torso.rotation.z+=.12*thrash+.16*yankJolt
+     n.Head.rotation.y+=.28*thrash
+    }
     d.flinch?.(n,t)
-    if(t<13.23){
+    if(t<16.83){
      knife.position.copy(body.worldToLocal(man.grip.R.getWorldPosition(new T.Vector3())))
      knife.rotation.z=-.25;knife.rotation.x=.67
     }else{
-     const f=ease(13.23,13.84,t)
+     const f=ease(16.83,17.44,t)
      knife.position.set(-.443-1.55*f,.91*(1-f)+f*(1-f)*3.17-.018,-.39+.18*f)
      knife.rotation.set(.67+f*(Math.PI*2.5-.67),f*5,0)
     }
+    body.updateMatrixWorld(true)
    }})
    return body
   }
@@ -119,10 +153,29 @@ function company(part:Part){
      n['Forearm_'+side].rotation.x=-.55
     }
    }
-   if(acting&&role==='elder'&&t<2.71){
-    n.Arm_L.rotation.x=-1.43
-    n.Arm_L.rotation.z=.44
-    n.Forearm_L.rotation.x=-.45+.18*Math.sin(t*12)
+   if(acting&&role==='elder'&&t>=.45&&t<2.55){
+    // Doorframe brace (0.45..0.85s) then frantic waving while shouting rice_help
+    const brace=ease(.42,.62,t)*(1-ease(.72,.98,t))
+    n.Arm_L.rotation.x=-1.52+.24*Math.sin(t*15)
+    n.Arm_L.rotation.z=.42-.2*brace
+    n.Forearm_L.rotation.x=-.42+.2*Math.sin(t*15)
+    n.Arm_R.rotation.x=-1.18+.2*Math.cos(t*15)-.3*brace
+   }else if(acting&&role==='elder'&&t>=4.2&&t<6.45){
+    // Urgently pointing down the back mountain trail in sync with rice_path
+    const point=ease(4.2,4.48,t)*(1-ease(6.15,6.45,t))
+    n.Arm_R.rotation.x=-1.45*point
+    n.Arm_R.rotation.z=-.38*point
+    n.Forearm_R.rotation.x=-.15*point
+    n.Torso.rotation.y-=.32*point
+   }
+   if(acting&&role==='hero'&&(d.brake||0)>0){
+    // Authentic braking stride lean-back and counter-balance arms on urgent halt
+    const br=d.brake as number
+    n.Hips.position.y-=.10*br
+    n.Torso.rotation.x-=.22*br
+    n.Leg_R.rotation.x-=.48*br;n.Shin_R.rotation.x+=.35*br
+    n.Leg_L.rotation.x+=.36*br;n.Shin_L.rotation.x+=.42*br
+    n.Arm_R.rotation.x-=.45*br;n.Arm_L.rotation.x+=.35*br
    }
    escortPose?.(t)
    if(d.receiving)(receivePose??=receive(body,n))(t)
@@ -136,9 +189,10 @@ function company(part:Part){
    }
    if(acting&&role==='hero'){
     d.drawBow?.(n,t)
-    truncheon.visible=t>12.36
+    truncheon.visible=t>15.96&&t<17.46
+    if(bindRope)bindRope.visible=false
     if(truncheon.visible){
-     const parry=ease(12.87,13.15,t),strike=ease(13.15,13.37,t),hold=ease(13.37,13.7,t)
+     const parry=ease(16.47,16.75,t),strike=ease(16.75,16.97,t),hold=ease(16.97,17.3,t)
      n.Arm_R.rotation.x=-1.04-1.47*parry+1.98*strike+.19*hold
      n.Arm_R.rotation.z=-.51+.68*strike-.42*hold
      n.Forearm_R.rotation.x=-.51+.35*strike
@@ -146,12 +200,79 @@ function company(part:Part){
      n.Torso.rotation.x+=.32*strike-.16*hold
      n.Arm_L.rotation.x=-.57-.67*hold
      n.Arm_L.rotation.z=.21-.32*hold
+    }else if(suspect&&t>=17.38&&t<19.48){
+     // 5-phase world-space IK binding:
+     // 1. Shoulder pin (17.38..17.66) -> 2. Gather wrists (17.66..17.93)
+     // 3. 3 tight circular rope wraps around real wrist world center (17.93..18.68)
+     // 4. Crisp knot yank (18.68..18.90) -> 5. Haul prisoner up (18.90..19.48)
+     const crouch=ease(17.38,17.66,t)*(1-ease(18.92,19.44,t))
+     n.Hips.position.y-=.34*crouch
+     n.Hips.position.z+=.20*crouch
+     n.Torso.rotation.x+=.52*crouch
+     n.Leg_L.rotation.x-=.50*crouch;n.Shin_L.rotation.x+=.88*crouch
+     n.Leg_R.rotation.x+=.32*crouch;n.Shin_R.rotation.x+=.64*crouch
+     body.updateMatrixWorld(true)
+     suspect.grip.L.getWorldPosition(_wL)
+     suspect.grip.R.getWorldPosition(_wR)
+     _wMid.copy(_wL).lerp(_wR,.5)
+     suspect.nodes.Arm_R.getWorldPosition(_wSh)
+     _wSh.y+=.04
+     const pinToWrist=ease(17.62,17.88,t)
+     const leftTarget=_wSh.clone().lerp(_wMid,pinToWrist)
+     const wrapU=ease(17.93,18.68,t)
+     const yank=ease(18.68,18.88,t)*(1-ease(18.96,19.35,t))
+     if(t<17.93){
+      // Phase 1-2: Left hand pins shoulder then locks wrist center; Right hand gathers right wrist
+      Person.poseArm(n,'L',parent.worldToLocal(leftTarget.clone()),parent)
+      Person.poseArm(n,'R',parent.worldToLocal(_wR.clone()),parent)
+     }else if(t<18.68){
+      // Phase 3: Left palm holds wrists steady (<=0.03 error); Right palm orbits tightly at r=0.065m wrapping rope
+      const ang=wrapU*3*Math.PI*2
+      _wOrb.set(_wMid.x+.058*Math.cos(ang),_wMid.y+.058*Math.sin(ang),_wMid.z+.04*Math.sin(ang))
+      Person.poseArm(n,'L',parent.worldToLocal(_wMid.clone()),parent)
+      Person.poseArm(n,'R',parent.worldToLocal(_wOrb.clone()),parent)
+     }else if(t<19.48){
+      // Phase 4-5: Knot yank then haul up while keeping hands near wrists/collar
+      _wOrb.copy(_wMid).add(new T.Vector3(.22*yank,.08*yank+.16*ease(18.92,19.35,t),.06*yank))
+      Person.poseArm(n,'L',parent.worldToLocal(_wMid.clone()),parent)
+      Person.poseArm(n,'R',parent.worldToLocal(_wOrb.clone()),parent)
+     }
+     if(bindRope&&t>=17.93&&t<18.94){
+      body.updateMatrixWorld(true)
+      n.Hand_R.localToWorld(_wHandR.set(-.006,-.084,.005))
+      const pA=parent.worldToLocal(_wMid.clone()),pB=parent.worldToLocal(_wHandR.clone())
+      const dist=pA.distanceTo(pB)
+      if(dist>.02){
+       bindRope.visible=true
+       bindRope.position.copy(pA).lerp(pB,.5)
+       bindRope.scale.set(1,dist,1)
+       bindRope.quaternion.setFromUnitVectors(_rUp,_rDir.copy(pB).sub(pA).normalize())
+      }
+     }
     }
    }
   }})
   return body
  }
- return {actor,performers}
+ // Bind after isolate() has copied the materials, before the first pose.
+ function prepareMud(root:T.Group){
+  if(!suspect)return
+  const body=suspect.root.parent!,mud=muddyClothes(suspect)
+  const prints=part==='escort'?mudTracks(root,'road'):part==='arrival'?mudTracks(root,'gate'):undefined
+  return {
+   draw(t:number){
+    if(part==='chase')mud.setDirty(t>=splashAt)
+    const {passage,descent,motion}=body.userData
+    // His feet leave the road at the cart. On arrival the last shuffle
+    // starts as soon as he lands, slightly before the lead rope changes hands.
+    if(prints&&body.visible&&(!passage||descent>=.7)){
+     prints.walk(body.position.x,body.position.z,motion==='run'?.88:.56)
+    }
+   },
+   dispose(){prints?.dispose();mud.dispose()}
+  }
+ }
+ return {actor,performers,prepareMud}
 }
 
 // Character and scenery factories share meshes with the live game. Isolate the
@@ -189,10 +310,11 @@ function isolate(root:T.Group){
 const rad=Math.PI/180
 type LiveTown=ReturnType<View['cityForOpening']>
 function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:LiveTown){
- const scene=new T.Scene(),root=new T.Group(),{actor,performers}=company(part)
+ const scene=new T.Scene(),root=new T.Group(),{actor,performers,prepareMud}=company(part)
  const stage=builder(root,actor)
  const crowd=part==='arrival'&&city?roadside(root,renderer.domElement,part,z=>.068+bridgeLift(z)):undefined
  const release=isolate(root)
+ const mud=prepareMud(root)
  // The transient cast and camera use metres. The town stays in its live
  // coordinate space, outside the material isolation and disposal pass.
  const k=city?cityUnit:1,parent=city?.root.parent,visible=city?.root.visible
@@ -217,7 +339,9 @@ function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:Live
   if(shot.fov){
    camera=perspective
    perspective.aspect=aspect
-   perspective.fov=shot.lockWidth?2*Math.atan(width/(2*dist*aspect))/rad:shot.fov
+   const refAspect=9/16
+   perspective.fov=shot.lockWidth?2*Math.atan(width/(2*dist*aspect))/rad:
+    aspect<refAspect?2*Math.atan(Math.tan(shot.fov*rad/2)*refAspect/aspect)/rad:shot.fov
   }else{
    camera=ortho
    ortho.left=-width/2;ortho.right=width/2;ortho.top=width/(2*aspect);ortho.bottom=-ortho.top
@@ -237,6 +361,7 @@ function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:Live
   wind(ambient,shot)
   const taunt=crowd?.pose(t)
   for(const actor of performers)actor.update(t,speaker,ambient)
+  mud?.draw(t)
   renderer.render(scene,camera)
   crowd?.project(camera)
   return {name:shot.name,taunt}
@@ -255,6 +380,7 @@ function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:Live
    parent?.add(city.root)
   }
   crowd?.dispose()
+  mud?.dispose()
   release();sun.shadow.dispose();scene.clear();renderer.renderLists.dispose()
  }}
 }
@@ -264,8 +390,7 @@ function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:Live
 type Cut=[from:number,to:number,rate:number]
 const cuts:Partial<Record<Part,Cut[]>>={
  escort:[[0,5.35,1.25],[5.35,12.55,1],[15,19.7,1.25]],
- panorama:[[0,7.02,1.25]],
- arrival:[[6.15,8.15,1],[8.15,12.7,.6],[12.7,14.45,.38],[14.45,21.67,4.21/3.45],[39.74,47+19/30,1.14]]
+ arrival:[[6.15,8.15,1.05],[8.15,12.7,.82],[12.7,14.45,.66],[14.45,21.67,4.21/3.45],[39.74,47+19/30,1.14]]
 }
 function reelClock(part:Part,length:number){
  let duration=0
@@ -279,7 +404,8 @@ function reelClock(part:Part,length:number){
   return span.from+(t-span.start)*span.rate
  }}
 }
-const pursuitAt=[.16,2.34,2.90,3.71,13.77]
+// Synced to real Japanese voice rhythm (0.55->2.65->4.20->6.50->mountAt 7.98) and post-bind shout (arrestAt+0.95)
+const pursuitAt=[.55,2.65,4.2,6.5,arrestAt+.95]
 const exchanges:Partial<Record<Part,{start:number,hold:number,lines:OpeningLine[]}>>={
  escort:{start:11.03,hold:12.55,lines:farewell},
  arrival:{start:19.53,hold:21.67,lines:gateTalk}
@@ -318,7 +444,7 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
  const target=layer.querySelector<HTMLButtonElement>('.pg-target')!
  const talk=layer.querySelector<HTMLButtonElement>('.pg-talk')!
  const caption=layer.querySelector<HTMLElement>('.pg-narration')!
- caption.textContent=openingCaption
+ caption.hidden=true
  const skip=layer.querySelector<HTMLButtonElement>('[data-action=skip]')!
  const canvas=layer.querySelector('canvas')!
  let renderer:T.WebGLRenderer|undefined
@@ -370,7 +496,7 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
   let town:LiveTown|undefined
   const reels:[Part,string,Builder][]=[
    ['chase','城外米铺',chase],['escort','押送归城',escort],
-   ['panorama','赤松城下',()=>tour()],['arrival','奉行到任',(root,actor)=>returningParty(root,actor,town!.slide)]
+   ['arrival','奉行到任',(root,actor)=>returningParty(root,actor,town!.slide)]
   ]
   for(const [part,name,build] of reels){
    if(skipped)break
@@ -378,16 +504,16 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
    layer.dataset.time='0'
    layer.dataset.stage=part
    layer.dataset.wait=''
-   if(part==='panorama')town=getTown()
+   if(part==='arrival')town=getTown()
    const view=stageView(renderer,part,build,town)
    try{
     let t=0,last=0,gate=0,width=0,height=0,held=0
     let cue:OpeningLine|undefined,next=0,age=0
     const exchange=exchanges[part]
-    const showLine=(line?:OpeningLine)=>{
+    const showLine=(line?:OpeningLine,letVoiceFinish=false)=>{
      if(line?.id===cue?.id)return
      cue=line;age=0
-     if(!line){stopVoice('opening');delete layer.dataset.line;return}
+     if(!line){if(!letVoiceFinish)stopVoice('opening');delete layer.dataset.line;return}
      const {actor,zh,id}=line,person=roster.get(String(actor))!
      layer.dataset.line=id
      speak('opening',id)
@@ -410,7 +536,7 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
     }
     reset=true
     bubble.hidden=true
-    caption.hidden=part!=='panorama'
+    caption.hidden=true
     const clock=reelClock(part,view.duration),duration=clock.duration
     while(!skipped){
      const now=await nextFrame()
@@ -431,17 +557,21 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
      }
      if(wait&&wait!=='talk'&&!resized)continue
      const old=t
-     // Allow time to read the directions while the pair face each other.
+     // Urgent full-speed choreography; pause smoothly right at mountAt until urgent cues finish.
      if(!wait||wait==='talk'&&exchange&&clock.frame(t)<exchange.hold){
-      t+=dt*(part==='chase'&&t>=2.34&&t<mountAt?.3:1)
+      t+=dt
      }
-     if(part==='chase'&&gate<2&&!wait){
-      const mark=gate===0?mountAt:arrestAt
+     if(part==='chase'){
+      if(old<17.45&&t>=17.45)fx('cloth',.32)
+      if(old<17.96&&t>=17.96||old<18.25&&t>=18.25||old<18.70&&t>=18.70)fx('rope',.34)
+     }
+     if(part==='chase'&&!wait){
+      const mark=gate===0?mountAt:gate===1?arrestAt:duration
       t=Math.min(t,mark)
       age+=dt
-      if(cue&&age>=Math.max(1.6,cue.zh.length/7)&&!voicePending('opening',cue.id))showLine(undefined)
+      if(cue&&age>=Math.max(1.15,cue.zh.length/8.5)&&!voicePending('opening',cue.id))showLine(undefined)
       if(!cue&&next<pursuit.length&&t>=pursuitAt[next])showLine(pursuit[next++])
-      if(t===mark&&!cue){
+      if(gate<2&&t===mark&&!cue){
        wait=gate++===0?'horse':'capture'
        layer.dataset.wait=target.dataset.action=wait
        target.querySelector('span')!.textContent=wait==='horse'?'点击上马':'点击擒拿'
@@ -458,7 +588,7 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
       showLine(exchange.lines[next])
      }
      const shot=view.draw(frame,wait==='talk'||part==='chase'?speaker(cue):undefined,frame+held)
-     if(part==='arrival'&&wait!=='talk')showLine(shot.taunt)
+     if(part==='arrival'&&wait!=='talk')showLine(shot.taunt,true)
      layer.dataset.shot=shot.name
      layer.dataset.time=frame.toFixed(3)
      film.style.opacity=String(Math.min(1,3*t,3*(duration-t)))
@@ -466,7 +596,8 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
      bubble.hidden=part!=='chase'||!cue
      if(!bubble.hidden){
       view.anchor(bubble,speaker(cue)!,2.13)
-      const x=parseFloat(bubble.style.left),pad=50*bubble.offsetWidth/w+2.5
+      const x=parseFloat(bubble.style.left),y=Math.max(19,parseFloat(bubble.style.top)),pad=50*bubble.offsetWidth/w+2.5
+      bubble.style.top=y+'%'
       bubble.style.setProperty('--off',Math.round((Math.max(pad,Math.min(100-pad,x))-x)*w/100)+'px')
       bubble.style.opacity=String(Math.min(1,age*10))
      }

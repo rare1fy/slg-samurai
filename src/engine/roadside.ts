@@ -10,13 +10,13 @@ type Stop=[cast:Role,side:-1|1,z:number,start:number,zh?:string,ja?:string,neigh
 // Positions are in the road's coordinates. Each speaker keeps their spot as
 // the wagon passes. Timing uses the same source clock as the camera.
 const street:Stop[]=[
- ['127',-1,44.6,8.75,,,'112'],
- ['136', 1,40.7,9.68,,,'105'],
- ['108',-1,35.6,10.42,,,'119'],
+ ['127',-1,44.6,8.55,,,'112'],
+ ['136', 1,40.7,9.55,'这破衙门谁敢待……','この役所、誰が残るかね…','105'],
+ ['108',-1,35.6,10.22,'看着真年轻啊。','ずいぶん若いお奉行ね。','119'],
  ['130', 1,30.4,10.85],
- ['106',-1,24.7,11.94],
- ['142', 1,18.2,12.7,,,'113'],
- ['164',-1,11.8,13.55,,,'104']
+ ['106',-1,24.7,11.78,'上任都没活过三月……','前のお奉行もすぐ…'],
+ ['142', 1,18.2,13.10,,,'113'],
+ ['164',-1,11.8,13.55,'快关门，又要出事了！','戸を閉めて、また揉めるぞ！','104']
 ]
 const heir:Stop[]=[
  ['130',-1,-1.04,.12,'真是赤鬼众的少主！','赤鬼衆の若様だ！'],
@@ -39,13 +39,17 @@ export function roadside(root:T.Group,canvas:HTMLCanvasElement,scene:'arrival'|'
   const caption=line?dialogue(line.id,line.zh):subtitleLanguage==='ja'?ja:zh
   const bubble=caption?document.createElement('span'):null
   if(bubble&&caption){
-   bubble.className='street-talk'
+   bubble.className=line?'street-talk':'street-talk street-murmur'
    bubble.dataset.side=side<0?'left':'right'
    bubble.dataset.resident=id
-   if(line)bubble.dataset.speaker=id==='127'?'赤鬼众地痞':roster.get(id)!.fullName
+   if(line){
+    bubble.dataset.line=line.id
+    bubble.dataset.speaker=id==='127'?'赤鬼众地痞':roster.get(id)!.fullName
+   }
    bubble.textContent=caption
    bubble.hidden=true
-   canvas.parentElement?.append(bubble)
+   if(line)canvas.after(bubble)
+   else canvas.parentElement?.append(bubble)
   }
   function resident(role:Role,offset:number){
    const person=new Person(root,role,1,.63*i+offset)
@@ -68,7 +72,7 @@ export function roadside(root:T.Group,canvas:HTMLCanvasElement,scene:'arrival'|'
    }}
   }
   const speaker=resident(id,0),listener=friend?resident(friend,1.23):undefined
-  return {bubble,line,side,from,to:from+(town&&line?(id==='130'?1.85:2.1):1.83),speaker,listener}
+  return {bubble,line,side,from,to:from+(town&&line?(id==='142'?1.45:1.9):1.75),speaker,listener}
  })
  return {
   pose(t:number,active=true){
@@ -78,7 +82,7 @@ export function roadside(root:T.Group,canvas:HTMLCanvasElement,scene:'arrival'|'
     c.speaker.act(t,weight)
     c.listener?.act(t,weight)
     if(!c.bubble)continue
-    if(weight>0)cue=c.line
+    if(weight>0&&c.line)cue=c.line
     const opacity=weight*ease(c.from+.11,c.from+.30,t)
     c.bubble.hidden=opacity<=0
     if(opacity>0)c.bubble.style.opacity=String(opacity)
@@ -86,16 +90,17 @@ export function roadside(root:T.Group,canvas:HTMLCanvasElement,scene:'arrival'|'
    return cue
   },
   project(camera:T.Camera){
-   // Keep a clear strip over the rider. Only the paper slides at the edge,
-   // the tip of the tail stays on the world-space head joint.
+   // Keep bubbles bound to true on-screen head positions; exit cleanly once
+   // off-screen and stay clear of the top chapter banner & central cart lane.
    for(const {bubble,speaker,side} of crowd){
     if(!bubble||bubble.hidden)continue
     speaker.person.head.localToWorld(point.set(0,.56,0)).project(camera)
     const x=50*(1+point.x),y=50*(1-point.y)
-    if(!town&&(y<17||y>79||x<2||x>98||point.z>1)){bubble.hidden=true;continue}
-    const center=town?(side<0?30:70):side<0?Math.max(22,Math.min(23,x)):Math.min(78,Math.max(77,x))
+    if(point.z>1||x<-15||x>115||y<4||y>96){bubble.hidden=true;continue}
+    const center=town?(side<0?Math.max(20,Math.min(27,x)):Math.min(80,Math.max(73,x))):
+     side<0?Math.max(22,Math.min(23,x)):Math.min(78,Math.max(77,x))
     bubble.style.left=center+'%'
-    bubble.style.top=(town?Math.max(41,Math.min(87,y)):y)+'%'
+    bubble.style.top=(town?Math.max(24,Math.min(84,y)):y)+'%'
     bubble.style.setProperty('--tip',(x-center)+'cqw')
    }
   },

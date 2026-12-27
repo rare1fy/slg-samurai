@@ -26,7 +26,7 @@ export function wheel(p:Group){
  a.rotation.y=pi/2
  a.scale.setScalar(.493)
 }
-export function plot(p:Group,k:Exclude<Lot,'prison'>,level:number){
+export function plot(p:Group,k:Exclude<Lot,'prison'>,level:number,banner=0){
  p.userData.prepared=true
  const b=new Carpenter(475)
  const name=lots[k].name
@@ -49,7 +49,7 @@ export function plot(p:Group,k:Exclude<Lot,'prison'>,level:number){
  if(k==='castle'){
   // Keep the stair toe clear of the first patrol waypoint.
   b.at(0,0,0,0,()=>{
-   keep(b,level>=4?3:2)
+   keep(b,level>=4?3:2,[undefined,0xbd3527,0x368f83][banner],[undefined,0x593225,0x193d51][banner])
    if(level===1)scaffold(b,-9.35,0,-.26,9.4,7.77,-pi/2)
   },.333)
  }else if(k==='house'){

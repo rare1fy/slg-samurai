@@ -4,13 +4,13 @@ import {start} from '../src/game.ts'
 import {direct,EscortTrail,floor,slide,walkRoute} from '../src/path.ts'
 
 const spawn=start().pos,door=posts.office.gate,front=posts.office.at
-const passage=[13.58,16.12],washDoor=[15.54,19.46],wash=[16.68,19.65]
+const passage=[13.58,16.12],cellDoor=[15.54,19.46],sideCell=[16.68,19.65]
 const intake=posts.intake.gate
 const close=(p,q)=>assert(distance(p,q)<1e-6,p+' missed '+q)
 const checkFloor=p=>close(p,floor(...p))
 
 // Neither floor projection nor a long pointer frame may cross the holding
-// pen. The desk, the wash-room wall and the door jambs are also solid.
+// pen. The desk, the side cell grilles and the door jambs are also solid.
 for(const [a,b] of [[spawn,door],[intake,front],[[3,19.46],front],[[12.5,16.12],[12.5,19.46]],
  [front,[13.58,20.7]],[[14.8,19.14],[16.6,19.14]],[[14.8,19.79],[16.6,19.79]]]){
  assert(!direct(a,b),a+' -> '+b)
@@ -21,8 +21,8 @@ for(const [a,b] of [[spawn,door],[intake,front],[[3,19.46],front],[[12.5,16.12],
 }
 assert.deepEqual(walkRoute([13.453,21.939],door),[]) // seated, no player navigation
 assert(direct(door,front))
-assert(direct(front,washDoor)&&direct(washDoor,wash))
-assert(direct(front,wash))
+assert(direct(front,cellDoor)&&direct(cellDoor,sideCell))
+assert(direct(front,sideCell))
 assert(direct([13.58-.31,16.12],[13.58-.31,17.46]))
 assert(direct([13.58+.31,16.12],[13.58+.31,17.46]))
 
@@ -53,15 +53,15 @@ for(const dt of [1/60,1/15,.16]){
  travel(spawn,door,dt,[1.43,22.18])
  travel(passage,intake,dt,door)
  travel(front,intake,dt)
- travel(front,wash,dt)
- travel(wash,front,dt)
+ travel(front,sideCell,dt)
+ travel(sideCell,front,dt)
 }
 // Enter the new wing from both ends of the old playable area, including
 // off-centre starts and the dead end east of the main doorway.
 const places=[spawn,posts.lever.gate,posts.exit.gate,posts.fetch.gate,intake,[8.47,15.9],
- [18,16.4],passage,door,front,[12.14,19.34],washDoor,wash,[17.3,20]]
+ [18,16.4],passage,door,front,[12.14,19.34],cellDoor,sideCell,[17.3,20]]
 for(const a of places)for(const b of places)if(a!==b)travel(a,b,1/30)
 const locked=[0,-19.5]
 slide(locked,0,-8,false)
 close(locked,[0,-19.54])
-console.log('奉行间与验身间双向通行、押送、羁押室隔墙、案桌及工坊锁门通过')
+console.log('奉行间与暂存牢房双向通行、押送、羁押室隔墙、案桌及工坊锁门通过')

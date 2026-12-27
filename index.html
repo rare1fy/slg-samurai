@@ -3,18 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>赤松奉行所 · 幕府狱中记</title>
+<meta name="theme-color" content="#101f2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Samurai War</title>
+<link rel="icon" href="data:,">
+<script>
+if (window.__PXUI_DEV && (location.pathname === '/' || location.pathname === '/index.html')) {
+  location.replace('/dist/index.html' + location.search)
+}
+</script>
 </head>
 <body>
 <svg id="defs" width="0" height="0" aria-hidden="true"></svg>
 <main id="play">
- <canvas aria-label="赤松奉行所"></canvas>
+ <canvas aria-label="Samurai War"></canvas>
  <svg class="layer" id="markers" viewBox="0 0 824 1464"></svg>
- <svg class="layer" id="hud" viewBox="0 0 824 1464"></svg>
+ <canvas id="pxui" class="layer" aria-label="奉行所游戏界面" style="pointer-events:none"></canvas>
  <div id="stick" hidden><i></i></div>
- <div id="toast" role="status" hidden></div>
- <div id="building-menu" hidden><div role="group"></div></div>
- <div id="sheet" hidden><section role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
  <div id="story" role="dialog" aria-labelledby="episode" aria-describedby="speaker say" hidden>
   <div id="episode"></div><button type="button" id="pass">跳过本段</button>
   <div id="speech">
@@ -24,9 +30,48 @@
   </div>
  </div>
  <div id="loading" role="status">
-   <div class="docket"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><path d="M40 14Q56 29 40 45Q24 29 40 14M18 33Q37 34 38 58Q19 54 18 33M62 33Q43 34 42 58Q61 54 62 33"/></g></svg><strong>赤松奉行所</strong><em>幕府狱中记</em></div>
-   <span>正在入城</span>
+  <div class="ld-art" aria-hidden="true"></div>
+  <div class="ld-embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <header class="ld-brand">
+   <div class="ld-crest" aria-hidden="true">
+    <i class="ld-wing"></i>
+    <svg class="ld-mon" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#0d1722b8" stroke="currentColor" stroke-width="2.4"/><circle cx="40" cy="40" r="30.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/><g fill="currentColor"><path d="M40 14Q56 29 40 45Q24 29 40 14M18 33Q37 34 38 58Q19 54 18 33M62 33Q43 34 42 58Q61 54 62 33"/></g></svg>
+    <i class="ld-wing ld-wing-r"></i>
+   </div>
+   <h1 class="ld-title" aria-label="Samurai War">
+    <svg class="ld-logo" viewBox="0 0 760 142" aria-hidden="true">
+     <defs>
+      <linearGradient id="sw-gold" x1="0" y1="0" x2="0" y2="1">
+       <stop offset="0%" stop-color="#fff8da"/>
+       <stop offset="32%" stop-color="#f5d17a"/>
+       <stop offset="66%" stop-color="#be8231"/>
+       <stop offset="100%" stop-color="#f7dc92"/>
+      </linearGradient>
+      <linearGradient id="sw-slash" x1="0" y1="0" x2="1" y2="0">
+       <stop offset="0%" stop-color="#9c241900"/>
+       <stop offset="18%" stop-color="#9e2418e6"/>
+       <stop offset="52%" stop-color="#c43823f2"/>
+       <stop offset="84%" stop-color="#8c1e15d8"/>
+       <stop offset="100%" stop-color="#8c1e1500"/>
+      </linearGradient>
+      <filter id="sw-glow" x="-8%" y="-20%" width="116%" height="145%">
+       <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#070d14" flood-opacity=".92"/>
+       <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#e89a3c" flood-opacity=".28"/>
+      </filter>
+     </defs>
+     <path d="M46 86Q240 62 490 70T726 60L704 94Q465 98 250 100T30 98Z" fill="url(#sw-slash)" opacity=".88"/>
+     <text x="380" y="96" text-anchor="middle" fill="url(#sw-gold)" stroke="#111822" stroke-width="11" stroke-linejoin="round" paint-order="stroke" filter="url(#sw-glow)" font-family="Georgia,'Palatino Linotype','Times New Roman',serif" font-weight="900" font-size="78" letter-spacing="6">SAMURAI WAR</text>
+     <text x="380" y="96" text-anchor="middle" fill="none" stroke="#fff6d1" stroke-width="1.2" opacity=".45" font-family="Georgia,'Palatino Linotype','Times New Roman',serif" font-weight="900" font-size="78" letter-spacing="6">SAMURAI WAR</text>
+    </svg>
+   </h1>
+   <p class="ld-sub"><b>赤松</b><span>乱世平定 · 奉行出阵</span></p>
+  </header>
+  <div class="ld-dock">
+   <div class="ld-meta"><span id="ld-stage">整备赤松奉行所…</span><strong id="ld-pct">0%</strong></div>
+   <div class="ld-bar"><div class="ld-track"><div id="ld-fill"><i></i></div></div></div>
+   <p id="ld-tip">提示：合理搭配前排与后排家臣，可激活全队阵型羁绊加成。</p>
   </div>
+ </div>
 </main>
 <script type="module" src="/src/main.ts"></script>
 </body></html>

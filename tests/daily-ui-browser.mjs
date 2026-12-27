@@ -6,18 +6,19 @@ import {chromium} from 'playwright-core'
 import {demonstration,dispatch,order,start,tick} from '../src/game.ts'
 import {questBook} from '../src/quest-book.ts'
 import {dailyPanel} from '../src/daily-ui.ts'
+import {symbols,itemCss} from './item-art.mjs'
 import {emblems,icon} from '../art/preview/icons.mjs'
 import installPanels from '../art/edo-ui/runtime/panels.js'
 
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8')
 const skin=read('dist/index.html').match(/<style id="edo-skin">([\s\S]*?)<\/style>/)?.[1]
 assert(skin,'Missing offline Edo skin')
-const css=['game','daily-ui','quest-book'].map(k=>read('src/'+k+'.css').replace(/^@import.+$/mg,'')).join('\n')+'\n'+skin
+const css=['game','daily-ui','quest-book'].map(k=>read('src/'+k+'.css').replace(/^@import.+$/mg,'')).join('\n')+'\n'+itemCss+'\n'+skin
 const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']})
 try{
  const p=await browser.newPage({hasTouch:true,offline:true})
  p.setDefaultTimeout(4500)
- await p.setContent('<main id="play"><svg id="defs"><defs>'+emblems('')+'</defs></svg><div id="sheet"><section></section></div></main>')
+ await p.setContent('<main id="play"><svg id="defs"><defs>'+emblems('')+symbols+'</defs></svg><div id="sheet"><section></section></div></main>')
  await p.addStyleTag({content:css})
  await p.evaluate(installPanels)
  await p.evaluate(()=>document.addEventListener('click',e=>document.body.dataset.hit=e.target.closest('button')?.dataset.act||''))
@@ -46,13 +47,19 @@ try{
     const drawer=el.querySelector('.daily-drawer')
     if(drawer){
      const scroll=drawer.querySelector('.daily-scroll')
-     if(scroll.scrollHeight>scroll.clientHeight+1)problems.push('default queues clipped')
+     if(scroll.scrollHeight>scroll.clientHeight+1){
+      scroll.scrollTop=scroll.scrollHeight
+      if(scroll.lastElementChild.getBoundingClientRect().bottom>scroll.getBoundingClientRect().bottom+1)problems.push('last queue clipped')
+      scroll.scrollTop=0
+     }
     }else if(Math.abs(el.clientHeight-document.querySelector('main').clientHeight)>1)problems.push('not fullscreen')
     return problems
    })
    assert.deepEqual(issues,[],id+' '+width)
    if(id==='任务簿-日常'){
-    for(const key of ['rice','bamboo','port','fort'])await tap('s-'+key)
+    const stops=await panel.locator('.daily-stop').evaluateAll(buttons=>buttons.map(b=>b.dataset.act))
+    assert.equal(stops.length,5)
+    for(const key of stops)await tap(key)
     await tap('collect-mill')
     await tap('任务簿')
    }else if(id==='队列抽屉'){

@@ -47,17 +47,21 @@ export function missile(parent:T.Object3D,kind:Shot){
  return g
 }
 
-export function soldier(root:T.Group,u:Unit,effects?:BattleEffects){
- const role=u.ally?(u.role==='genji'?'gang':u.role):u.boss?(u.role==='bandit'?'boss':u.role):u.front?'ronin':'archer'
+export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false){
+ const role=onCart?'archer':u.ally?(u.role==='genji'?'gang':u.role):u.boss?(u.role==='bandit'?'boss':u.role):
+  u.role==='155'||u.role==='162'?u.role:u.front?'ronin':'archer'
  const actor=new Person(root,role,u.boss?1.28:u.ally?1.12:1.045,u.id*1.8,role==='130'&&u.front)
  const n=actor.nodes,spear=actor.spear
  // Hand props inherit each character's torso width. Fit the shorter
  // village spear to Tatsukichi's wider grip and the same melee reach.
  const villageSpear=role==='130'&&!!spear
  if(villageSpear)spear.scale.y=.58
- const bow=!u.front&&role!=='elder'&&role!=='carpenter'&&(!u.boss||role==='174')?longbow(actor.grip.L):null
+ const bow=!u.front&&role!=='elder'&&role!=='carpenter'&&(onCart||!u.boss||role==='174')?longbow(actor.grip.L):null
  const missileKind=bow?'arrow':role==='carpenter'?'bomb':'spirit'
  const weapon=spear??group(actor.grip.R)
+ // Hachiro's broad shoulders put the hand farther forward. Fit his
+ // short blade to the same point of contact as the other swords.
+ if(role==='155')weapon.scale.y=.77
  const blade=u.front&&!spear
  const muzzle=bow?.nock??new T.Group()
  if(blade){
@@ -86,6 +90,15 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects){
   const dt=lastClock<0?0:Math.max(0,clock-lastClock)
   lastClock=clock
   const death=u.hp?-1:time-u.death
+  // The defeated heir is taken alive. Leave his rig on the pass until
+  // the report covers the field, including after a fast-forward.
+  if(role==='173'&&death>=0){
+   weapon.visible=false
+   actor.pose(u.x,u.z,yaw,clock,0,0,0,'angry')
+   actor.pinKneel(.36*Math.sin(clock*5),ease(death,0,.47),1)
+   if(death>.48)actor.bound()
+   return
+  }
   actor.root.visible=death<.84
   if(!actor.root.visible)return
 
@@ -139,7 +152,7 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects){
   const breathing=Math.sin(clock*4.6+u.id*2.71)*(1-drop)
   const low=1-u.hp/u.max
   const distance=Math.hypot(u.x-x,u.z-z)
-  const run=u.walking&&!!u.hp&&outcome===null
+  const run=!onCart&&u.walking&&!!u.hp&&outcome===null
   travel+=distance;x=u.x;z=u.z
   strideLean+=((run?1:0)-strideLean)*(1-Math.exp(-dt*(run?18:24)))
   actor.pose(x,z,yaw,clock,+run,0,.045,

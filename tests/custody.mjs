@@ -32,6 +32,7 @@ const files=await build({
   export {landStage} from './src/engine/land-stage'
   export {rescue} from './src/engine/rescue'
   export {indoor} from './src/view'
+  export {wash} from './src/inspection/wash'
   export {start} from './src/game'
  `},
  write:false,bundle:true,format:'cjs',platform:'node',external:['three'],
@@ -48,6 +49,33 @@ const files=await build({
 const api={exports:{}}
 new Function('module','require',files.outputFiles[0].text)(api,require)
 const {Person,escort,arrival,landStage,indoor,start,rescue}=api.exports
+
+// Run the same aim path at a slow mobile frame rate and at 60 fps. A
+// miss, and the last drops after release, must never advance the task.
+for(const fps of [10,60]){
+ const root=new T.Group(),camera=new T.PerspectiveCamera(40,9/16,.025,70)
+ let time=0,progress=0,finished=0
+ const activity=api.exports.wash({root,camera,scene:new T.Scene(),hint(){},
+  progress(n){progress=n},finish(){finished++}})
+ const frame=()=>activity.frame(1/fps,time+=1/fps)
+ const hold=(x,y)=>{activity.pointer('move',x,y);for(let j=0;j<fps*.35;j++)frame()}
+ frame()
+ activity.pointer('down',.04,.2)
+ hold(.04,.2)
+ assert.equal(progress,0)
+ hold(.42,.37)
+ const partial=progress
+ assert(partial>0&&partial<50)
+ activity.pointer('cancel',.42,.37)
+ for(let i=0;i<fps;i++)frame()
+ assert.equal(progress,partial)
+ activity.pointer('down',.42,.37)
+ hold(.64,.38);hold(.32,.38)
+ assert(progress<80,'cleaning the sleeves also washed the feet')
+ hold(.43,.57);hold(.53,.61);hold(.57,.70);hold(.39,.70)
+ assert.equal(finished,1,'a complete sweep should wash off the mud at '+fps+' fps')
+ activity.dispose()
+}
 
 let lowest=Infinity,highest=-Infinity,overhang=0
 for(const role of ['149-held','133-held','166-held']){
@@ -194,6 +222,32 @@ slide(edge,0,-39,true);assert(edge[1]>11.91)
 const locked=[0,-12]
 slide(locked,0,-40,false);assert.equal(locked[1],-19.54)
 const room=new T.Group(),draw=indoor(room),s=start()
+// The cut opens inside the south door. Only the muddy escort should add
+// prints, including the scripted walk through the office after input stops.
+{
+ const opening=start()
+ const tick=()=>draw(opening,opening.clock+=.05,.05,false)
+ tick()
+ const marks=room.getObjectByName('弥七的泥脚印'),entry=marks.count
+ assert(entry>=3,'missing approach from the door')
+ for(let j=0;j<24;j++)tick()
+ assert.equal(marks.count,entry,'standing still stamped new tracks')
+ opening.dialogue=''
+ for(let j=1;j<=34;j++){opening.pos=[0,21.58-5.46*j/34];tick()}
+ for(let j=1;j<=67;j++){opening.pos=[11.6*j/67,16.12];tick()}
+ assert(marks.count>entry+12,'missing prints along the escort route')
+ const hall=marks.count
+ opening.office={time:0,from:opening.pos,returning:false}
+ for(let j=0;j<91;j++){opening.office.time=j*.05;tick()}
+ assert(marks.count>hall+6,'tracks stopped at the office door')
+ const end=marks.count
+ opening.office.returning=true
+ for(let j=0;j<55;j++){opening.office.time=j*.05;tick()}
+ assert.equal(marks.count,end,'clean shoes left tracks')
+ assert(marks.material.opacity<1,'old tracks did not fade')
+ draw(s,0,.05,false)
+ assert.equal(marks.parent,null,'tracks leaked into a new game')
+}
 function people(step,leg=0,escorting=false){
  Object.assign(s,{step,leg,escorting,dialogue:'',idle:1,beatTime:1})
  draw(s,1,1/60,false)

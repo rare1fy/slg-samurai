@@ -1,3 +1,5 @@
+import {record} from './civic.ts'
+import {relief,previewAttrs,stockItem} from './items.ts'
 import {icon} from '../art/preview/icons.mjs'
 import {roster} from '../art/edo-cast/roster.js'
 import {busts} from './cast-art.ts'
@@ -5,10 +7,11 @@ import {buildings,points,isChestOpen,mayMarch,nextPoint,zones} from './campaign.
 import {current} from './land.ts'
 import {inWave} from './districtStory.ts'
 import {keys,sites,lots,distance,home,type Site,type Point} from './design.ts'
-import {free,bill,costs,forces,names,note,tactics,type Cost,type State,type Stock} from './game.ts'
+import {free,bill,costs,forces,names,note,tactics,marches,availableSquad,squadForce,type Cost,type State,type Stock} from './game.ts'
 import {credit,shiftPay} from './quest-payout.ts'
 
 type Controls={
+ receipt?:(pay:Cost,page:string)=>void
  show:(id:string)=>void,toast:(s:string)=>void,save:()=>void,close:()=>void,act:(id:string)=>void
 }
 type Journey={start:number,end:number}
@@ -71,7 +74,7 @@ const selected=(on:boolean)=>'aria-pressed="'+on+'"'
 const header=(title:string,back='close',right='')=>`<header>${btn(back,arrow,'back',false,'aria-label="返回"')}<h1 id="heading">${title}</h1>${right}</header>`
 const wrap=(kind:string,body:string)=>`<div class="field-view field-${kind}">${body}</div>`
 const scroll=(body:string)=>`<div class="daily-scroll field-scroll">${body}</div>`
-const amount=(k:Stock,n:number)=>`<span class="field-good" aria-label="${names[k]} ${n}">${pict(k)}${names[k]} <b>${n}</b></span>`
+const amount=(k:Stock,n:number)=>`<span class="field-good" ${previewAttrs(stockItem(k,n))} aria-label="${names[k]} ${n}">${relief(k)}${names[k]} <b>${n}</b></span>`
 const goods=(c:Cost)=>`<div class="field-goods">${keys(c).map(k=>amount(k,c[k]!)).join('')}</div>`
 const tabs=(a:string,left:string,b:string,right:string,onRight:boolean)=>`<div class="field-tabs">${btn(a,left,'tab',false,selected(!onRight))}${btn(b,right,'tab',false,selected(onRight))}</div>`
 const stamina=(s:State)=>btn('bag',pict('potion')+Math.floor(s.energy)+' / 120 ＋','supply',false,'aria-label="体力与背包"')
@@ -124,6 +127,10 @@ const name=(actor:number)=>roster.get(String(actor))!.fullName
 const occupied=(s:State,actor:number)=>read(s).orders.some(o=>o.actor===actor&&!due(s,o))
 const scoutTime=(s:State,k:Site)=>(6+2*targets.indexOf(k))*(s.formation===2?.55:1)
 const fieldCost=(s:State)=>costs[s.formation]
+// Share read-only route data with the pxui screens. Spending, saving and
+// dispatch remain centralized in handleField.
+export {read,due,time,radar,market,targets,siteIcons,isSite,chests,accessible,
+ price,cargo,travel,stockLimit,nextOrder,squad,name,occupied,scoutTime,fieldCost}
 const mark=(key:string)=>`<i class="field-mark">${pict(key)}</i>`
 function scouts(s:State,treasure=false){
  const f=read(s),ready=f.orders.filter(t=>due(s,t)).length
@@ -204,11 +211,12 @@ function watch(s:State,focus?:Site){
    (go?btn('tower','前往烽火楼','action foot'):s.scene==='city'?btn('guide','查看当前任务','action foot'):btn('home','返回主城','action foot')))
  }
  const k=focus??s.march?.site??targets.find(t=>!s.owned.includes(t))??targets[0]
- const p=sites[k],won=s.owned.includes(k),m=s.march,arriving=m?.site===k
+ const p=sites[k],won=s.owned.includes(k),active=marches(s),m=active.find(a=>a.site===k),q=availableSquad(s)
  const markers=targets.map(t=>{
   const [x,y]=xy(sites[t].at)
-  const state=s.owned.includes(t)?' taken':m?.site===t?' outbound':''
-  return btn('radar-'+t,`${pict(s.owned.includes(t)?'alliance':m?.site===t?'horse':siteIcons[t])}<b>${sites[t].name}</b>`,
+  const outbound=active.some(a=>a.site===t)
+  const state=outbound?' outbound':s.owned.includes(t)?' taken':''
+  return btn('radar-'+t,`${pict(outbound?'horse':s.owned.includes(t)?'alliance':siteIcons[t])}<b>${sites[t].name}</b>`,
    'pin'+state,false,`style="left:${x}%;top:${y}%" ${selected(t===k)}`)
  }).join('')
  const [x,y]=xy(home)
@@ -216,8 +224,8 @@ function watch(s:State,focus?:Site){
   <svg class="field-roads" viewBox="0 0 100 100" aria-hidden="true">${routes}</svg>
   ${btn('tower',tower+'<b>Lv.'+rank+'</b>','origin',false,`aria-label="前往烽火楼" style="left:${x}%;top:${y}%"`)}
   ${markers}</div>`
- const state=won?'已占领':arriving?'行军中　'+time(m.left):'守军 '+p.guard+'　我军 '+forces(s)
- const detail=`<div class="field-row field-target">${mark(siteIcons[k])}<div><b>${p.name} · Lv.${p.level}</b><span>${state}</span></div>${btn('site-'+k,arriving?'查看行军':won?'查看':'查看目标')}</div>`
+ const state=m?(m.load?'采集中　':'行军中　')+time(m.left):won?'已占领':'守军 '+p.guard+'　我军 '+(q?squadForce(s,q):forces(s))
+ const detail=`<div class="field-row field-target">${mark(siteIcons[k])}<div><b>${p.name} · Lv.${p.level}</b><span>${state}</span></div>${btn('site-'+k,m?'查看行军':won?'查看':'查看目标')}</div>`
  const n=nextPoint(s.campaign)
  const battle=accessible(s,n)?btn('point-'+n,'战场 '+points[n].label,'minor'):''
  const opened=chests.filter(i=>accessible(s,i)).length
@@ -251,9 +259,10 @@ export function handleField(s:CampaignSave,id:string,api:Controls):boolean{
  function back(page:string,message:string){
   api.show(page);api.toast(message);return true
  }
- function commit(page:string,message:string){
+ function commit(page:string,message:string,pay?:Cost){
   s.field=f
   note(s,message);api.save()
+  if(pay&&api.receipt){api.receipt(pay,page);return true}
   return back(page,message)
  }
  if(action==='send'){
@@ -272,8 +281,9 @@ export function handleField(s:CampaignSave,id:string,api:Controls):boolean{
   credit(s,income)
   f.receipts.unshift({id:c.id,units:c.units})
   f.receipts.length=Math.min(f.receipts.length,10)
+  record(s,'trade')
   delete f.cart
-  return commit('马车贸易','马车签收 · '+bill(income))
+  return commit('马车贸易','马车签收 · '+bill(income),income)
  }
  if(action==='dispatch'){
   const actor=+param
@@ -291,8 +301,9 @@ export function handleField(s:CampaignSave,id:string,api:Controls):boolean{
   for(const k of keys(shiftPay))income[k]=orders.length*shiftPay[k]
   credit(s,income)
   f.orders=f.orders.filter(o=>!orders.includes(o))
+  record(s,'scout',orders.length)
   for(const o of orders)f.reports.push({site:o.site,actor:o.actor})
-  return commit('秘密行动','行动报酬 · '+bill(income))
+  return commit('秘密行动','行动报酬 · '+bill(income),income)
  }
  if(action==='point'){
   if(!Number.isInteger(+key)||!accessible(s,+key))return back('field-treasure','请先完成当前任务')

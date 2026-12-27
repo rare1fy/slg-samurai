@@ -1,3 +1,4 @@
+import {relief} from './items.ts'
 import {openingPay,shiftPay,bountyPay} from './quest-payout.ts'
 import {story,posts,lots,sites,type Lot,type Post} from './design.ts'
 import {itinerary,task,free,names,orderText,price,type Cost,type State} from './game.ts'
@@ -14,7 +15,7 @@ const chapters:[number,string,number][]=[
  [8,'奉行上任',147],[17,'审案与放人',139],[26,'扩建牢房',147],
  [32,'轮班看守',132],[38,'重种稻田',135],[48,'铁山擒少主',170],
  [57,'建三座仓库',170],[62,'米仓初报案',144],[68,'官民守城',130],[79,'加固城防',141],
- [85,'宿场街',142],[99,'开放西牢',147],[109,'烽火台下',153],
+ [85,'宿场街',142],[99,'扩建奉行所',147],[109,'烽火台下',153],
  [117,'训练场',138],[123,'刀锻冶坊',175],[130,'河畔擒蛮牛',151],[138,'银川结盟',158],
  [144,'寻找村人',138],[151,'救出人质',158],[157,'夺回御马牧',170],[165,'河畔休整',170],
  [172,'抢护图纸',151],[179,'清流归万家',141]
@@ -35,8 +36,8 @@ export function questChapters(){
   const tasks=beats.filter(b=>b.id===id)
   const b=tasks[0]
   const title:Record<number,string>={
-   45:'启用东牢三间牢房',64:'收押朝仓义胤',65:'包扎两名轻伤员',67:'加床救治中度伤员',
-   68:'加床救治重伤员',94:'启用西牢三间牢房',108:'收押水野源太',111:'派两名守卫',113:'训练两名步兵'
+   45:'启用三间新牢房',64:'收押朝仓义胤',65:'救治两名轻伤员',67:'医师接诊',
+   68:'安排候诊',94:'启用三间新牢房',108:'收押水野源太',111:'派两名守卫',113:'训练两名步兵'
   }
   const final=tasks[tasks.length-1]
   const pay=final.kind==='hall'||final.kind==='post'?shiftPay:undefined
@@ -170,10 +171,10 @@ export function questBook(s:State,id:string,demo:boolean,busts:Record<number,str
  const cost=d.cost
  const bill=cost?'<div class="duty-bill">还需'+materials(cost).map(m=>{
   const left=Math.max(0,cost[m]!-(d.paid?s.deposit.paid[m]:0))
-  return '<span class="'+(left>s.stock[m]?'short':'')+'">'+pict(m)+names[m]+' <b>'+(left?left:'✓')+'</b></span>'
+  return '<span class="'+(left>s.stock[m]?'short':'')+'">'+relief(m)+names[m]+' <b>'+(left?left:'✓')+'</b></span>'
  }).join('')+'</div>':''
  function payout(amount?:Cost){
-  return amount?rewardTiles(amount,pict):''
+  return amount?rewardTiles(amount):''
  }
  // A letter, street encounter or bonus is a step between numbered duties.
  // Keep the next numbered item locked until the event has actually finished.

@@ -5,6 +5,7 @@ import {Person} from '../engine/people'
 import {group,bake,box,pi,put,torus} from '../engine/kit'
 import {Carpenter,beam,wood,gold,blue,ink,paper,sides} from '../engine/edo-scenes/joinery'
 import {fx} from '../foley'
+import {question} from './compare'
 import type {Stage,Activity} from './types'
 
 function hearing(root:T.Group){
@@ -64,8 +65,10 @@ function register(root:T.Group,wolf:boolean){
   c.fillText(wolf?'官银劫案':'悬赏令',320,110)
   c.fillRect(63,133,514,4)
   if(photo.naturalWidth){
+   if(!wolf)c.filter="grayscale(1) sepia(.85)"
    c.drawImage(photo,87,154,462,506)
-   const circles=wolf?[[347,188,67],[206,566,69]]:[[352,312,53],[209,536,66]]
+   c.filter="none"
+   const circles=wolf?[[347,188,67],[206,566,69]]:[]
    circles.forEach(([x,y,r],i)=>{
     c.strokeStyle=checked&(1<<i)?'#007264':'#bf301d'
     c.lineWidth=12;c.beginPath();c.arc(x,y,r,0,2*pi);c.stroke()
@@ -89,32 +92,31 @@ function register(root:T.Group,wolf:boolean){
  }}
 }
 
-export function wanted({root,camera,scene,hint,progress,finish}:Stage,wolf=false):Activity{
+function desk(stage:Stage,commit:boolean){
+ hearing(stage.root)
+ return question(stage,register(stage.root,false),commit)
+}
+
+export function custody(stage:Stage):Activity{return desk(stage,true)}
+
+export function wanted(stage:Stage,wolf=false):Activity{
+ if(!wolf)return desk(stage,false)
+ const {root,camera,scene,hint,progress,finish}=stage
  scene.background=new T.Color(0xffe8bd)
  hearing(root)
  camera.fov=50;camera.position.set(0,1.47,2.09);camera.lookAt(0,1.129,0)
  camera.updateProjectionMatrix();camera.updateMatrixWorld()
- const actor=new Person(root,wolf?'166-held':'171-held')
- const book=register(root,wolf)
+ const actor=new Person(root,'166-held')
+ const book=register(root,true)
  const n=actor.nodes
  // Keep each target on its joint instead of fixing a tap region to the screen.
- const head=wolf?group(n.Head,0,.302,.089):group(n.Head,-.064,.085,.099,-.39)
- const shoulders=sides.map(s=>group(s>0?n.Arm_L:n.Arm_R,s*(wolf?.106:.02),-.072,wolf?.031:.121,wolf?s*pi/2:0))
- if(!wolf){
-  n.Headdress.visible=false // Pull off his face covering for identification.
-  // Two stitches across the scar on the right cheek, below the eye.
-  box(head,0x9e4033,0,0,0,.067,.012,.008,0).rotation.z=.55
-  for(const s of sides)box(head,0xe99876,s*.012,s*.007,.003,.004,.019,.005,0).rotation.z=.55
-  for(const a of shoulders)for(let i=-2;i<=2;i++){
-   box(a,0xf4cc91,i*.025,0,.005,.008,.04,.012,0).rotation.z=.36
-  }
- }else{
-  box(n.Head,0x38314c,0,.279,-.015,.311,.086,.366,.034).rotation.z=.054
-  box(n.Head,0x595575,0,.261,-.015,.316,.027,.37,.027).rotation.z=.04
-  for(const a of shoulders){
-   box(a,0x633320,0,0,0,.161,.012,.01,.001)
-   for(let i=-2;i<=2;i++)box(a,0xffefbe,i*.029,0,.007,.012,.043,.01,.001).rotation.z=.26
-  }
+ const head=group(n.Head,0,.302,.089)
+ const shoulders=sides.map(s=>group(s>0?n.Arm_L:n.Arm_R,s*.106,-.072,.031,s*pi/2))
+ box(n.Head,0x38314c,0,.279,-.015,.311,.086,.366,.034).rotation.z=.054
+ box(n.Head,0x595575,0,.261,-.015,.316,.027,.37,.027).rotation.z=.04
+ for(const a of shoulders){
+  box(a,0x633320,0,0,0,.161,.012,.01,.001)
+  for(let i=-2;i<=2;i++)box(a,0xffefbe,i*.029,0,.007,.012,.043,.01,.001).rotation.z=.26
  }
  function mark(){
   const g=group(root)
@@ -124,10 +126,10 @@ export function wanted({root,camera,scene,hint,progress,finish}:Stage,wolf=false
   return g
  }
  const targets=[head,...shoulders].map((anchor,i)=>({anchor,p:new T.Vector3(),ring:mark(),bit:i?2:1,found:false}))
- const traits=wolf?['头巾','肩上的缝线']:['右眼下的刀疤','肩上的缝线']
+ const traits=['头巾','肩上的缝线']
  let bits=0,misses=0,elapsed=0
  let start:[number,number]|undefined
- const lead=()=>hint(bits?'再点一下'+(wolf?'黑狼':'佐助')+'的'+traits[bits===1?1:0]:'对照画像，点出本人身上的两处特征')
+ const lead=()=>hint(bits?'再点一下'+'黑狼'+'的'+traits[bits===1?1:0]:'对照画像，点出本人身上的两处特征')
  lead();progress(0,2)
  return {
   pointer(action,x,y){
@@ -140,14 +142,14 @@ export function wanted({root,camera,scene,hint,progress,finish}:Stage,wolf=false
    const match=targets.find(({p})=>y<.538&&Math.hypot((x-p.x)*camera.aspect,y-p.y)<.079)
    if(!match||bits&match.bit){
     misses++
-    hint('看画像上的红圈，点'+(wolf?'黑狼':'佐助')+'的'+traits[bits===1?1:0])
+    hint('看画像上的红圈，点'+'黑狼'+'的'+traits[bits===1?1:0])
     fx('uiDeny');return
    }
    bits|=match.bit
    misses=0;book.match(bits);fx('page')
    progress(bits===3?2:1,2)
    match.found=true
-   if(bits===3)finish(wolf?'画像相符，正是水野源太':'刀疤与悬赏令相符，正是黑田佐助')
+   if(bits===3)finish('画像相符，正是水野源太')
    else lead()
   },
   frame(dt,time){

@@ -1,0 +1,126 @@
+#wolf-office{
+ position:absolute;inset:0;overflow:hidden;z-index:54;isolation:isolate;outline:none;
+ background:#0b0b0b;color:#fff4d5;font:700 4.2cqw/1.4 var(--reading);touch-action:manipulation
+}
+#wolf-office canvas{cursor:pointer}
+#wolf-office [hidden]{display:none!important}
+#wolf-office button{
+ position:absolute;display:grid;place-items:center;border:0;box-shadow:none;background:none;
+ width:auto;min-width:0;min-height:0;margin:0;padding:0;cursor:pointer;color:inherit
+}
+#wolf-office button:active{scale:.96}
+#wolf-office .wo-intro{
+ position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#090807;
+ font:700 5.8cqw/1 var(--script);letter-spacing:.3cqw;color:#fff5df
+}
+#wolf-office .film-speech[data-actor="137"] img{scale:-1 1}
+#wolf-office .film-speech>div::after{
+ content:"▼";position:absolute;right:5cqw;bottom:2cqw;color:#302118;font-size:3cqw
+}
+#wolf-office .wo-recommend{
+ position:absolute;inset:0;z-index:3;display:grid;place-items:center;
+ background:linear-gradient(#110c10cc,#24120e95,#180f0cde);backdrop-filter:blur(1.2cqw)
+}
+.wo-card{
+ width:90cqw;height:150cqw;max-height:90%;position:relative;text-align:center;
+ animation:wo-card-in .28s cubic-bezier(.22,.98,.5,1.12) both
+}
+.wo-gold{
+ position:absolute;top:-7cqw;left:-14cqw;width:118cqw;height:118cqw;border-radius:50%;
+ background:radial-gradient(closest-side,#fffac4,#ffc024af 55%,transparent 93%),
+ repeating-conic-gradient(from 15deg,#ffcd69b0 0deg,#edb84970 9deg,transparent 12deg 22deg);
+ mask-image:radial-gradient(closest-side,#000 40%,transparent 98%);
+ animation:wo-rays 22s linear infinite
+}
+.wo-hero{
+ position:absolute;top:8%;width:87cqw;left:1.5cqw;height:58%;object-fit:contain;object-position:center bottom;
+ filter:drop-shadow(-.55cqw 0 #f5af2e) drop-shadow(.4cqw 0 #ffd36e) drop-shadow(0 .8cqw 2cqw #160c0acc)
+}
+.wo-quote{
+ position:absolute;top:0;left:50%;translate:-50% 0;white-space:nowrap;
+ border:.45cqw solid #201408;border-radius:1.65cqw;padding:2.25cqw 2cqw;
+ background:#fff2d8;color:#39231d;font:700 4.85cqw var(--script);rotate:-3deg
+}
+.wo-quote::after{
+ content:"";position:absolute;left:66%;bottom:-3.55cqw;width:5cqw;height:4cqw;background:#fff2d8;
+ clip-path:polygon(0 0,100% 0,81% 100%);filter:drop-shadow(0 .48cqw #201408)
+}
+#wolf-office button.wo-dismiss{
+ right:-.4cqw;top:3%;width:12cqw;height:12cqw;border-radius:50%;
+ font:900 9cqw/1 Arial;color:#fff8ee;text-shadow:0 .6cqw .67cqw #100707
+}
+.wo-name{
+ position:absolute;top:54.7%;left:2%;width:96%;padding:1.8cqw 0 1cqw;
+ background:linear-gradient(90deg,transparent,#211013ba 14%,#211013ca 84%,transparent);
+ font:900 8.9cqw/1.18 var(--script);letter-spacing:.36cqw;color:#fff8de;
+ -webkit-text-stroke:.95cqw #28140d;paint-order:stroke fill;text-shadow:0 .68cqw .43cqw #140e0c
+}
+.wo-name em{
+ display:inline-block;rotate:-12deg;font:italic 1000 12.4cqw/.88 Arial;color:#ffc036;
+ text-shadow:0 .52cqw #a23a0b,0 1cqw .34cqw #1d0b01;margin-right:3.3cqw
+}
+.wo-profile{
+ position:absolute;inset:65% 5% 12%;
+ background:url('../art/edo-ui/slices/webp/paper.webp') center/129% 152% #eeddb7;
+ color:#452a1a;border:.72cqw solid #562f18;outline:.3cqw solid #f3ca79;
+ box-shadow:inset 0 0 0 .56cqw #ebbf6b,inset 0 0 0 .9cqw #8d5a2a,0 1.1cqw 1.9cqw #120b08a8;
+ padding:2.7cqw 4.6cqw;display:flex;justify-content:center;flex-direction:column;gap:2cqw
+}
+.wo-profile strong{
+ display:flex;gap:1.8cqw;align-items:center;justify-content:center;white-space:nowrap;
+ color:#862f1c;font:900 4.95cqw/1.1 var(--script)
+}
+.wo-profile strong::before,.wo-profile strong::after{
+ content:"";width:9cqw;height:.4cqw;background:linear-gradient(90deg,transparent,#90572e)
+}
+.wo-profile strong::after{scale:-1 1}
+.wo-skill{
+ display:flex;align-items:center;justify-content:center;gap:2.5cqw;text-align:left;
+ font:900 5cqw/1.35 var(--script)
+}
+.wo-skill i{
+ flex:none;width:16cqw;height:16cqw;background:url('../art/edo-ui/slices/webp/icon-horse.webp') center/cover,
+ radial-gradient(#eaca91,#ac6632);border:.52cqw solid #75401d;box-shadow:inset 0 0 0 .34cqw #e7bd64;border-radius:1cqw
+}
+.wo-skill p{font:700 3.74cqw/1.45 var(--reading);color:#4c3723;margin:.42cqw 0 0}
+#wolf-office button.wo-keep{
+ width:43cqw;height:14.5cqw;bottom:0;left:50%;translate:-50% 0;
+ font:900 5.25cqw var(--reading);text-shadow:0 .5cqw .3cqw #431a03;
+ background:url('../art/edo-ui/slices/webp/btn-honey.webp') center/100% 100% no-repeat
+}
+.wo-flight{position:absolute;inset:0;pointer-events:none;z-index:3}
+.wo-flight>*{
+ position:absolute;display:block;width:2.7cqw;aspect-ratio:1;border-radius:50%;
+ background:#fff8c2;box-shadow:0 0 1.66cqw #ffce2f,0 0 2.6cqw #fff5ad
+}
+.wo-flight>i{
+ width:10cqw;background:radial-gradient(closest-side,#fffef2 16%,#fff383 48%,#ffd033 84%);
+ clip-path:polygon(49% 0,63% 34%,100% 38%,71% 62%,78% 100%,49% 79%,19% 100%,28% 61%,0 37%,36% 33%)
+}
+#wolf-office button.wo-token,#wolf-office button.wo-home{
+ width:21cqw;right:1.4cqw;gap:0;font:900 3.8cqw/1.2 var(--reading);
+ paint-order:stroke fill;-webkit-text-stroke:.84cqw #170c0c;
+ text-shadow:0 .44cqw .34cqw #100507;animation:wo-card-in .28s ease-out both
+}
+#wolf-office .wo-token{top:calc(18% - 8.2cqw + var(--sat,0px))}
+#wolf-office .wo-token img{
+ width:16.4cqw;height:16.4cqw;border:.68cqw solid #f7cb5c;border-radius:50%;object-fit:cover;
+ background:linear-gradient(125deg,#edaf42,#aa4623);box-shadow:0 0 3cqw #ffce446e,0 .81cqw 1.1cqw #150c0ab8
+}
+#wolf-office .wo-home{bottom:calc(4cqw + var(--sab,0px))}
+#wolf-office .wo-home::before{
+ content:"";height:17cqw;width:17cqw;border-radius:50%;
+ background:url('../art/edo-ui/slices/webp/icon-city.webp') center/93% no-repeat,radial-gradient(#49596d,#172231);
+ border:.62cqw solid #ffd779;box-shadow:0 0 2cqw #ffb925,0 1cqw 1cqw #10091382
+}
+#wolf-office .wo-home::after{
+ position:absolute;content:"";bottom:36%;right:45%;width:23cqw;height:23cqw;
+ background:url('../ui/assets/hand.webp') center/contain no-repeat;scale:-1 -1;
+ animation:wo-finger .76s ease-in-out infinite alternate;pointer-events:none
+}
+@keyframes wo-finger{from{translate:-2.4cqw -3cqw}to{translate:1cqw 1cqw}}
+@keyframes wo-card-in{from{scale:.88;opacity:.06}}
+@keyframes wo-rays{to{rotate:1turn}}
+@media(prefers-reduced-motion:reduce){
+ #wolf-office *,#wolf-office *::after{animation:none!important}
+}

@@ -1,0 +1,181 @@
+import {chromium} from 'playwright-core'
+import {mkdirSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {pathToFileURL} from 'node:url'
+import {demonstration} from '../src/game.ts'
+import {mainQuestCount} from '../src/land.ts'
+import {buildings} from '../src/campaign.ts'
+import {record} from '../src/civic.ts'
+const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--enable-unsafe-swiftshader','--mute-audio']})
+const page=await browser.newPage({viewport:{width:405,height:720},hasTouch:true,deviceScaleFactor:4/3})
+page.setDefaultTimeout(12000)
+const errors=[]
+page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+const output='.local/town'
+mkdirSync(output,{recursive:true})
+const snap=async name=>{await page.waitForTimeout(380);await page.screenshot({path:output+'/'+name+'.png'})}
+const find=selector=>page.locator(selector).first()
+const tap=(id,where='sheet')=>find('#'+where+' [data-act="'+id+'"]').tap()
+const exit=async()=>{await page.keyboard.press('Escape');await page.locator('#sheet').waitFor({state:'hidden'})}
+const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('akamatsu-story-v2')))
+const state=demonstration()
+state.step=mainQuestCount
+state.campaign.cleared=10
+state.guards=0
+state.civic.away={seconds:3900,wood:33,food:25,coin:568,herb:20}
+state.wings.rooms.clinic.auto=true
+state.energy=5
+state.order={lot:'castle',time:600,left:510}
+for(const [i,b] of buildings.entries())if(['camp','alliance','barracks','clinic','training','institute','radar'].includes(b.style)){
+ state.campaign.levels[i]=b.style==='institute'?5:2
+ if(!state.campaign.fixed.includes(i))state.campaign.fixed.push(i)
+}
+Object.assign(state.stock,{food:45003,wood:33882,coin:32000,herb:30,iron:5555,jade:55})
+record(state,'trade')
+const url=pathToFileURL(process.cwd()+'/dist/index.html').href+'?intro=off'
+try{
+ await page.addInitScript(s=>{
+  if(!sessionStorage.getItem('tested')){
+   localStorage.setItem('akamatsu-story-v2',JSON.stringify({...s,saved:Date.now()}))
+   sessionStorage.setItem('tested','1')
+  }
+ },state)
+ await page.goto(url,{timeout:60000})
+ await find('#loading').waitFor({state:'hidden',timeout:60000})
+ await find('#hud [data-act=队列抽屉]').waitFor()
+ await snap('city')
+ const drag=async(x,y,to)=>{
+  await page.mouse.move(x,y);await page.mouse.down()
+  await page.mouse.move(to,y,{steps:10});await page.mouse.up()
+ }
+ await drag(7,300,127)
+ await find('.daily-drawer').waitFor()
+ assert.equal(await page.locator('.daily-line[data-act=士兵训练]').count(),4)
+ await snap('drawer')
+ await drag(170,360,55)
+ await find('#sheet').waitFor({state:'hidden'})
+ await tap('队列抽屉','hud')
+ await tap('士兵训练')
+ await tap('drill-start-0')
+ await tap('drill-start-3')
+ await snap('training')
+ assert.equal((await read()).stock.food,state.stock.food-50)
+ await exit()
+ await tap('队列抽屉','hud')
+ await tap('同盟科技')
+ await find('button[data-act^=contribute-]').tap()
+ assert.equal((await read()).civic.alliance,1)
+ await exit()
+ await tap('队列抽屉','hud')
+ await snap('timers')
+ console.log('PASS drawer gestures, timed training, contribution')
+ await exit()
+ await tap('背包','hud')
+ await tap('囊-全部-herb')
+ await tap('用药')
+ await tap('dose-up')
+ await snap('herbs')
+ await tap('dose-confirm')
+ assert.equal((await read()).stock.herb,20)
+ await page.keyboard.press('Escape')
+ await exit()
+ await tap('任务簿','hud')
+ await tap('任务簿-日常')
+ await snap('daily')
+ await find('.daily-stop').tap()
+ await snap('preview')
+ await tap('任务簿-日常')
+ const claim=async selector=>{
+  await find(selector).tap()
+  await find('.resource-receipt').waitFor()
+  await page.waitForTimeout(610)
+  await tap('任务簿-日常')
+  await find('.daily-tasks').waitFor()
+ }
+ await claim('[data-duty=login] .daily-action')
+ await claim('[data-duty=trade] .daily-action')
+ await snap('chest')
+ await claim('.daily-stop.ready')
+ assert.equal(await page.locator('.daily-stop.taken').count(),1)
+ assert.deepEqual((await read()).civic.daily.boxes,[1])
+ await exit()
+ console.log('PASS daily milestone and batch use')
+ await tap('记录','hud')
+ await find('.chat-send input').fill('第一行 <b>消息</b>')
+ await page.keyboard.press('Enter')
+ await find('.chat-send input').fill('第二行')
+ await tap('发送消息')
+ assert.equal(await page.locator('.chat-line').count(),2)
+ assert.equal(await page.locator('.chat-line b').count(),0)
+ await snap('chat')
+ await exit()
+ await tap('l-castle','markers')
+ await page.waitForTimeout(520)
+ await snap('wheel')
+ for(const id of ['l-castle','防护罩','加速-castle','装扮','职人'])assert((await page.locator('#building-menu').innerText()).includes(id==='l-castle'?'详情':id.split('-')[0]))
+ await tap('装扮','building-menu')
+ await tap('cloth-1')
+ assert.equal((await read()).civic.banner,1)
+ await tap('l-castle','markers')
+ await tap('防护罩','building-menu')
+ await tap('peace-on')
+ await snap('protected')
+ const shield=(await read()).civic.shieldUntil
+ assert(shield)
+ await tap('l-castle','markers')
+ await tap('加速-castle','building-menu')
+ await snap('speed')
+ await tap('quick-castle-4')
+ await tap('finish-castle','markers')
+ await find('.upgrade-gains').waitFor()
+ assert.equal((await read()).levels.castle,5)
+ await exit()
+ console.log('PASS chat, building menu, appearance, shield, speed and hammer')
+ await tap('world','hud')
+ await tap('搜索','hud')
+ await tap('s-rice')
+ await tap('出阵-rice')
+ await snap('confirm')
+ assert.equal((await read()).civic.shieldUntil,shield)
+ await tap('confirm-出阵-rice')
+ await find('#sheet').waitFor({state:'hidden'})
+ assert.equal((await read()).civic.shieldUntil,0)
+ assert.equal((await read()).march.site,'rice')
+ await page.reload({timeout:60000})
+ await find('#loading').waitFor({state:'hidden',timeout:60000})
+ await tap('队列抽屉','hud')
+ await find('.daily-drawer').waitFor()
+ const saved=await read()
+ assert.equal(saved.civic.messages.length,2)
+ assert.equal(saved.civic.drills.filter(Boolean).length,2)
+ assert.equal(saved.civic.banner,1)
+ await tap('ret-pub-hero')
+ await find('.rt-pub').waitFor()
+ await snap('pub')
+ await exit()
+ await tap('city','hud')
+ await tap('l-castle','markers')
+ await tap('prison','building-menu')
+ await find('#hud [data-act=挂机收益]').waitFor()
+ await snap('interior')
+ await tap('挂机收益','hud')
+ await snap('chest-indoors')
+ await tap('indoor-claim')
+ await find('.resource-receipt').waitFor()
+ assert.equal((await read()).civic.away,undefined)
+ await page.waitForTimeout(650)
+ await tap('挂机收益')
+ assert(await find('[data-act=indoor-claim]').isDisabled())
+ await exit()
+ await tap('评星','hud')
+ await snap('rating')
+ await tap('indoor-stars')
+ await find('.resource-receipt').waitFor()
+ assert.deepEqual((await read()).civic.stars,['clinic'])
+ assert.deepEqual(errors,[])
+ console.log('PASS shield confirmation, march, save reload, tavern link')
+}catch(e){
+ console.log(await find('#sheet').innerText().catch(()=>''),errors)
+ await snap('failure')
+ throw e
+}finally{await browser.close()}

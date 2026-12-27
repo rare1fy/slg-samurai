@@ -1,23 +1,36 @@
+import {dojoDoor,dojoPads,dojoRack} from './dojo.ts'
+import {medicine,patient,cabinet} from './station.ts'
 import {credit,shiftPay,bountyPay} from './quest-payout.ts'
 import {story,lots,posts,type Point,type Post,type Lot,type Task} from './design.ts'
-import {buildings,points,zones,develop,reveal} from './campaign.ts'
+import {buildings,horseCampAt,campGate,points,zones,develop,reveal,postsTaken} from './campaign.ts'
 import type {State} from './game.ts'
 import {newDeposit,type Tariff} from './deposit.ts'
 import {beats,current} from './landRoute.ts'
 export {beats,current}
 export {mayMarch} from './campaign.ts'
 
-export const halls={east:'东牢',west:'西牢',office:'案房',clinic:'疗伤所',dojo:'训练场'}
+export function onPlot(s:State){
+ return s.scene==='room'&&(s.land?.hall==='east'||s.land?.hall==='west')
+}
+export const halls={east:'奉行所',west:'奉行所',blackwall:'黑壁狱',office:'案房',clinic:'疗伤所',dojo:'训练场'}
 export type Hall=keyof typeof halls
 export type LandState={
- active:boolean,rallied?:boolean,defended?:boolean,cursor:number,hall:Hall,done:number[],counts:Record<number,number>,opened:number[],
- seconds:string[],members:number[],credentials:number,prisoners:number[],branch?:'confess'|'track',wolfEvidence?:number,
+ fair?:{day:number,used:number[],points:number,tickets:number,record?:number[][]},
+ active:boolean,survey?:number,rallied?:boolean,defended?:boolean,cursor:number,hall:Hall,done:number[],counts:Record<number,number>,opened:number[],
+ seconds:string[],members:number[],credentials:number,prisoners:number[],branch?:'confess'|'track',wolfEvidence?:number,rioters?:number,weights?:number,briefing?:boolean,wolfOffice?:boolean,herdPending?:boolean,
  seals:number[],bounties:number[],rewards:number[],trained:number[],camp:number[],wounded:number,
+ heldDispatch?:number,workerCard?:number,
+ campIncomeAt?:number,
+ archiveDue?:number,archiveAt?:number,archiveStored?:number,
+ firstTavern?:'host'|'ready'|'back'|'face'|'signed'|'return',
+ deskCoin?:number,deskPaidAt?:number,cellCoins?:number[],cellPaidAt?:number[],
+ bandage?:boolean,clinicAt?:number,annexMap?:boolean,annexCells?:number[],cellPad?:number,
+ defensePaid?:boolean,prisonStop?:'outer'|'warden'|'special',
  commendationClaim?:'heir'|'wolf',commendationUse?:'heir'|'wolf',commendationsUsed?:string[],
 }
 type Kind='case'|'hall'|'post'|'build'|'assign'|'second'|'upgrade'|'scene'|'letter'|'flag'|'explore'|'battle'|'bounty'|'reward'|'summon'|'camp'
 export type Beat={
- id:number,kind:Kind,title:string,detail:string,at?:Point,hall?:Hall,post?:Post,lot?:Lot,index?:number,
+ id:number,kind:Kind,title:string,detail:string,at?:Point,hall?:Hall,transfer?:'scan'|'gate'|'cell'|'warden'|'report',post?:Post,lot?:Lot,index?:number,
  cost?:Tariff,seconds?:number,action?:string,part?:boolean,level?:number,amount?:number,actor?:number,scene?:string,delay?:number,before?:string
 }
 // GuideTaskId is a tracking number. The story follows prerequisites, including the out-of-order 102, 356, 306 and 307.
@@ -40,12 +53,22 @@ function room(id:number,hall:Hall,at:Point,title:string,coin=0,wood=0,extra:Part
  add(id,'hall',title,halls[hall]+' · '+(cost?'站进地上的光圈，材料会自动一点点交上去。':'走到标记处站好，等进度条走完。'),{hall,at,cost,...extra})
 }
 function wing(id:number,h:Hall){
- const n=h==='east'?7:10
- room(id,h,[0,3],'开放'+halls[h],100,40)
- for(let j=0;j<3;j++)room(id+1,h,[-6+j*4,0],'清扫第'+(n+j)+'号牢房',60,20,{part:j!==2})
- room(id+2,h,[6,0],'开设第'+(n===7?'三':'四')+'审讯间',90,40)
- room(id+3,h,[-3,3],'给'+halls[h]+'招看守',80)
- room(id+4,h,[3,3],'给'+halls[h]+'招审讯官',100)
+ // Same aisle and scale as the first six cells. The threshold belongs to
+ // the old floor. Nothing beyond it is traversable until the plot opens.
+ if(h==='east'){
+  room(id,h,[8.64,-10.86],'扩建奉行所',0,0,{cost:{coin:0,iron:500},detail:'站在隔墙前，投入五百铁砂。'})
+  for(let j=0;j<3;j++)room(id+1,h,[15.95,-14.11-4*j],'清扫第'+(7+j)+'号牢房',200,100,{part:j!==2})
+  room(id+2,h,[15.95,-26.11],'开设第三审讯间',300,100)
+  room(id+3,h,[17.23,-13.03],'给新监区招看守',200,0,{cost:{coin:200,food:100}})
+  room(id+4,h,[16.33,-25.82],'给新监区招审讯官',300,0,{cost:{coin:300,food:100}})
+  return
+ }
+ // The second row faces cells 7–9 across the existing passage.
+ room(id,h,[17.75,-10.86],'扩建奉行所',0,0,{cost:{coin:0,iron:1000},detail:'走进门前的地框，交付一千铁砂。'})
+ for(let j=0;j<3;j++)room(id+1,h,[19.52,-14.11-4*j],'清扫第'+(10+j)+'号牢房',300,100,{part:j!==2})
+ room(id+2,h,[19.52,-26.11],'开设第四审讯间',400,100)
+ room(id+3,h,[17.72,-12.74],'给新监区招看守',200,0,{cost:{coin:200,food:100}})
+ room(id+4,h,[18.24,-26.14],'给新监区招审讯官',0,0,{cost:{coin:300,food:100}})
 }
 function post(id:number,p:Post,title:string,detail:string,extra:Partial<Beat>={}){
  add(id,'post',title,detail,{post:p,at:posts[p].gate,...extra})
@@ -66,12 +89,14 @@ function upgrade(id:number,lot:Lot,level:number){
 }
 function scene(scene:string,title:string,delay=0){add(0,'scene',title,'跟着画面上的提示操作。',{scene,delay})}
 function arrest(id:number,name:string,actor:number){
- post(id,'intake','向黑壁狱移交'+name,'把人带到黑壁狱羁押室，交给狱卒。',{part:true,actor})
- post(id,'record','登记犯人身份','到换衣处，让他按手印，再登记姓名。',{part:true,actor,seconds:2})
- post(id,'claim','去拿收押凭证','在交接窗口拿上黑壁狱盖过章的凭证。',{part:true,actor})
- add(0,'letter','领取收押凭证',name+'的收押凭证已经盖好章。拿上凭证，回案房结案。',{actor,action:'收好凭证',at:lots.prison.at})
+ // Keep all seven legacy cursor slots. The federal prison is a separate
+ // destination. Scanning a bound captive precedes opening the main gate.
+ room(id,'blackwall',[0,8],'带'+name+'过安检门',0,0,{part:true,actor,transfer:'scan',seconds:3.75,detail:'牵住犯人走到门前，等候查验。'})
+ room(id,'blackwall',[0,2.45],'开启狱门',0,0,{part:true,actor,transfer:'gate',seconds:1.3})
+ room(id,'blackwall',[4.15,-12.8],'将'+name+'送入重牢',0,0,{part:true,actor,transfer:'cell',seconds:2.83})
+ room(0,'blackwall',[3.3,-12.8],'拜见特使',0,0,{actor,transfer:'warden',seconds:4.82})
  scene(id===64?'receipt':'receiptWolf','囚车返程')
- room(id,'office',[0,0],'回案房交凭证',0,0,{part:true,seconds:.65})
+ room(id,'office',[0,3.24],'回奉行所复命',0,0,{part:true,seconds:7.64,transfer:'report',actor})
  add(id,'letter','交上收押凭证',name+'已经关进牢房了。交上盖过章的凭证，就能领到赏金。',{actor,action:'交凭证',hall:'office'})
 }
 function bounty(area:number,caption:string){
@@ -94,33 +119,35 @@ function explore(n:number){
 }
 
 ;['保卫铁山','修复铁山','召集矿工','派矿工下井','收取铁砂'].forEach((title,j)=>
- add(39+j,'case',title,['核对刀疤与劫案弹痕，定罪收押。招募关口绫，阻止赤鬼众炸毁铁山。','把塌了的矿道修好。','到矿口招募矿工。','派金山井助下井采矿。','去秤台收下第一车铁砂。'][j],{at:buildings[0].at}))
-add(0,'letter','铁山复工','关口绫带回第一车铁砂。工匠把新打的牢门送到了奉行所，等您验收。',{actor:170,action:'收下这封信'})
+ add(39+j,'case',title,['核对刀疤与劫案弹痕，定罪收押。招募关口绫，阻止赤鬼众炸毁铁山。','把塌了的矿道修好。','到奉行所柜台招募矿师。','派金山井助下井采矿。','去铁山收下第一车铁砂。'][j],{at:buildings[0].at}))
+add(0,'letter','铁山复工','关口绫带回第一车铁砂。回奉行所看看羁押室的情况。',{actor:170,action:'收下这封信'})
 wing(44,'east')
 build(49,4);build(50,5);build(51,3)
 hire(52,3,'三座仓库都建好了。到招工处找三个人看仓库。')
 assign(53,4);assign(54,5);assign(55,3)
 build(56,6,2);upgrade(57,'castle',3)
 post(58,'lobby','去前厅见米仓初','米铺掌柜亲自来找您了。去前厅听听她的来意。')
-room(59,'office',[0,3],'开设案房',90,30)
-room(60,'office',[0,0],'记录口供',0,0,{seconds:5,detail:'记下米仓初的状子，查清赤鬼众强占米铺的经过。'})
-room(61,'office',[-5,0],'在左边雇记录员',90)
-room(62,'office',[5,0],'在右边雇记录员',90)
+room(59,'office',[0,3],'开设案房',400,100)
+room(60,'office',[-2.4,0],'记录口供',0,0,{seconds:5,detail:'记下米仓初的状子，查清赤鬼众强占米铺的经过。'})
+room(61,'office',[-5,0],'在左边雇记录员',300,0,{cost:{coin:300,food:100}})
+room(62,'office',[5,0],'在右边雇记录员',300,0,{cost:{coin:300,food:100}})
 scene('heir','赤松保卫战');scene('escort','押送朝仓义胤')
 arrest(64,'朝仓义胤',133)
-room(102,'clinic',[0,3],'修建疗伤所',120,40)
-room(65,'clinic',[-6,0],'包扎左床的伤员',0,0,{part:true,detail:'走到左床，向左拖动绷带包扎伤口。'})
-room(65,'clinic',[-2,0],'包扎右床的伤员',0,0,{detail:'走到右床，向右拖动绷带包扎伤口。'})
-room(66,'clinic',[0,3],'请医生来治伤',100)
-for(const [id,x,name] of [[67,2,'中度伤'],[68,6,'重伤']] as const){
- room(id,'clinic',[x,0],'给'+name+'员加床位',80,30,{part:true})
- room(id,'clinic',[x,0],'救治'+name+'员',0,0,{seconds:id===67?2:3})
+room(102,'clinic',[0,3],'修建疗伤所',600,0,{cost:{coin:600},detail:'走到伤员身旁的地标，交六百文开设疗伤所。'})
+for(const part of [true,false]){
+ room(65,'clinic',patient,part?'包扎第一位伤员':'包扎下一位伤员',0,0,{part,seconds:1.8,detail:'去药柜取绷带，再走到伤员身旁。'})
+}
+room(66,'clinic',[0,3],'请医师驻诊',200,0,{cost:{coin:200,food:100},detail:'在门口交二百文和一百稻米，请医师接手。'})
+// These save slots used to require two beds. The clinician now accepts
+// both patients at hiring. Their actual care advances on the shift clock.
+for(const [id,title] of [[67,'医师接诊'],[68,'安排候诊']] as const){
+ for(const part of [true,false])room(id,'clinic',patient,title,0,0,{part,detail:'医师接手后，伤员会依次入座。'})
 }
 upgrade(69,'mill',2);upgrade(70,'farm',2);build(71,0,2);build(72,4,2);build(73,6,3)
 hire(74,4,'工地缺人。去招工处找四个人来轮班。')
 ;(['mill','farm',0,4] as const).forEach((target,j)=>{
  const b=typeof target==='string'?lots[target]:buildings[target]
- add(75+j,'second',b.name+'再派一人',['桧山幸','田畑春吉','岩井石松','益田萩'][j]+'来上工了。现在两班轮换，产量翻倍。',{at:b.at,...typeof target==='string'?{lot:target}:{index:target},action:'再派一人'})
+ add(75+j,'second',b.name+'再派一人',j===3?'益田萩守第二班，木材保护提高至 2.6%。':['桧山幸','田畑春吉','岩井石松'][j]+'来上工了。安排第二班，提高产量。',{at:b.at,...typeof target==='string'?{lot:target}:{index:target},action:'再派一人'})
 })
 build(79,10)
 add(0,'letter','赤松祭典','米仓初带来了新米，弥七搭起了祭台。今夜全町一起举杯，为那些守住了家园的人！',{actor:144,at:buildings[10].at,action:'鸣鼓开祭'})
@@ -135,9 +162,9 @@ assign(90,15);assign(91,18);assign(92,1)
 wing(93,'west');upgrade(98,'castle',4);flag(99,1)
 explore(2);bounty(2,'黑狼水野源太占着烽火楼，先破山砦，再擒首恶。')
 fight(100,5);fight(101,6);fight(104,7);fight(105,9)
-scene('rescue','山路上的呼救',1)
-room(103,'clinic',[-6,0],'救治受伤的捕吏',0,0,{seconds:1.8})
-room(356,'clinic',[6,0],'救回山冈甚六',0,0,{seconds:3,actor:153,detail:'山冈甚六拒受赤鬼众的火印，被打成重伤。快替他止血！'})
+scene('rescue','救治山冈甚六',.4)
+room(103,'clinic',cabinet,'去药柜取绷带',0,0,{seconds:.73})
+room(356,'clinic',patient,'给山冈甚六包扎',0,0,{seconds:1.8,actor:153,detail:'山冈甚六拒受赤鬼众的火印，被打成重伤。快替他止血！'})
 bounty(2,'猎户甚六认得后山的路。趁水野源太还没逃回深山，堵住烽火楼的退路。')
 fight(106,10);reward(2,'黑狼落网，官银劫案与庄主遇害案终于可以审理了。')
 scene('wolf','二审黑狼')
@@ -145,18 +172,18 @@ build(107,22)
 add(0,'letter','重燃烽火','烽火楼升起赤松旗，知会黑壁狱准备接收重犯。',{at:buildings[22].at,action:'查看信号'})
 scene('return','押送水野源太')
 arrest(108,'水野源太',166);flag(109,2)
-add(0,'letter','重开骑马营','草场已经夺回来了。再找两名熟悉马性的守卫，分驻两营。',{at:buildings[13].at,delay:1.5,action:'回去找守卫'})
+add(0,'letter','重开骑马营','草场已经夺回来了。再找两名熟悉马性的守卫，分驻两营。',{at:horseCampAt[0],delay:.4,action:'回去找守卫'})
 post(110,'claim','找两名守卫','回招工处找真壁半藏和城户守纲。',{amount:2})
-for(const j of [0,1])add(111,'camp','派出'+buildings[13+j].staff.fullName,'营地得有人轮班看守。先把守卫安排好，再去西边探路。',{at:buildings[13+j].at,index:13+j,part:j===0,action:'安排守卫'})
-add(0,'letter','奉行所急报','修路的人堵住了官道。牢中暴动，重犯抢马出逃，请大人速回！',{actor:132,at:points[11].at,delay:1.5,action:'策马回援'})
+for(const j of [0,1])add(111,'camp','派遣骑手','让半藏与守纲一同进驻骑马营。',{at:horseCampAt[0],index:13+j,part:j===0,action:'派遣骑手'})
+add(0,'letter','奉行所急报','修路的人堵住了官道。牢中暴动，重犯抢马出逃，请大人速回！',{actor:132,at:campGate,delay:.3,action:'策马回援'})
 scene('ranch','追缉逃犯',.4)
-room(112,'dojo',[0,3],'开设训练场',150,50)
-room(113,'dojo',[-6,0],'训练第一名步兵',0,0,{seconds:2,part:true})
-room(113,'dojo',[-6,0],'训练第二名步兵',0,0,{seconds:2})
-room(114,'dojo',[0,0],'开放二号道场',120,40)
-room(306,'dojo',[0,0],'练习正面迎敌',0,0,{seconds:2.5})
-room(115,'dojo',[6,0],'开放三号道场',120,40)
-room(307,'dojo',[6,0],'练习包围敌人',0,0,{seconds:2.5})
+room(112,'dojo',dojoDoor,'开设训练场',600,0,{cost:{coin:600}})
+room(113,'dojo',dojoPads[0],'训练第一名捕吏',0,0,{seconds:3.2,part:true})
+room(113,'dojo',dojoPads[0],'训练第二名捕吏',0,0,{seconds:3.2})
+room(114,'dojo',dojoPads[1],'开放二号道场',120,40)
+room(306,'dojo',dojoPads[1],'练习正面迎敌',0,0,{seconds:2.5})
+room(115,'dojo',dojoPads[2],'开放三号道场',120,40)
+room(307,'dojo',dojoPads[2],'练习包围敌人',0,0,{seconds:2.5})
 upgrade(117,'castle',5)
 explore(3);bounty(3,'蛮牛杉山熊藏强占草场修建赌坊。先拿下他把持的刀锻冶。')
 fight(118,11);scene('cart','追往河畔的车')
@@ -203,10 +230,10 @@ flag(179,11)
 
 // Cue a conversation at the preceding hand-off. No extra cursor slots before area 4.
 const introductions:Record<number,string>={
- 44:'east',47:'jailers',49:'stores',52:'storekeepers',53:'sendKeepers',56:'fortify',57:'keep',
- 58:'respect',59:'complaint',60:'witness',61:'petition',64:'blackwall',102:'commendation',
+ 49:'stores',52:'storekeepers',53:'sendKeepers',56:'fortify',57:'keep',
+ 58:'respect',59:'complaint',60:'witness',61:'petition',
  66:'doctor',69:'repairs',74:'shifts',79:'festival',86:'homecoming',93:'west',99:'expedition',
- 103:'hunter',107:'beacon',108:'warden',112:'drill',113:'coach',114:'teacher',117:'advance',
+ 118:'p3-0',112:'drill',113:'coach',114:'teacher',117:'advance',
  128:'alliance',130:'downstream',179:'victory'
 }
 const interludes:Record<string,string>={
@@ -237,7 +264,7 @@ export function openStory(s:State){
  s.leg=0;s.progress=0;s.workTime=0;s.escorting=false;s.deposit=newDeposit()
  syncLand(s)
 }
-function complete(s:State,b:Beat){
+function complete(s:State,b:Beat,pay=true){
  const l=s.land!
  if(b!==current(s))return ''
  l.cursor++
@@ -247,7 +274,7 @@ function complete(s:State,b:Beat){
    l.done.push(b.id)
    s.step=story.length+l.done.length
    // Daily stipends for new work, never pay again for a completed mine or a pre-cleared battle.
-   if(['hall','post'].includes(b.kind))credit(s,shiftPay)
+   if(pay&&b.id!==67&&b.id!==68&&['hall','post'].includes(b.kind))credit(s,shiftPay)
   }
  }
  s.leg=0;s.progress=b.part?l.counts[b.id]:0;s.workTime=0;s.deposit=newDeposit()
@@ -259,11 +286,12 @@ export function syncLand(s:State){
  let msg=''
  for(let b=current(s);b;b=current(s)){
   const c=s.campaign
-  const done=b.kind==='case'?!!s.trial&&(s.trial.done||['repair','recruit','assign','collect'].indexOf(s.trial.phase)>=b.id-39):
+  const done=(b.id===67||b.id===68)?s.land!.done.includes(66):
+   b.kind==='case'?!!s.trial&&(s.trial.done||['repair','recruit','assign','collect'].indexOf(s.trial.phase)>=b.id-39):
    b.kind==='upgrade'?s.levels[b.lot!]>=b.level!:
    b.kind==='build'?(c.levels[b.index!]||0)>=b.level!:
    b.kind==='assign'?c.workers.includes(b.index!):
-   b.kind==='battle'?c.won.includes(b.index!):
+   b.kind==='battle'?(b.id>=80&&b.id<=82?postsTaken(c)>=b.id-79:b.index!>=5&&b.index!<=7?postsTaken(c,2)>=b.index!-4:c.won.includes(b.index!)):
    b.kind==='explore'?c.opened>=b.index!:false
   if(!done)break
   if(b.id===105&&!c.won.includes(10))c.waitingWave='206'
@@ -286,20 +314,92 @@ export function landPost(s:State,p:Post){
  if(p==='claim'&&!b.actor)s.artisans+=b.amount||0
  return next(s,b)
 }
+// Intermediate checkpoints do not renumber the ledger or old save slots.
+export const prisonStops={
+ outer:{at:[0,11.7] as Point,title:'开启外门',seconds:1.3},
+ warden:{at:[-1.4,-2.3] as Point,title:'面见典狱长',seconds:4.82},
+ special:{at:[0,-9.5] as Point,title:'开启重牢门',seconds:1.3}
+}
+// Three covers on the same corridor are separate purchases. Task 94 counts
+// purchases, while the indices preserve which covers were actually removed.
+export const secondRow=beats.filter(b=>b.id===94)
+export function availableCells(s:State){
+ const l=s.land!
+ const open=l.annexCells??[0,1,2].slice(0,l.counts[94]??0)
+ return secondRow.filter((_,i)=>!open.includes(i))
+}
+export function prisonTarget(s:State,b:Beat){
+ if(b.id===94&&s.land){
+  const options=availableCells(s),locked=secondRow[s.land.cellPad??-1]
+  if(locked&&options.includes(locked))return locked
+  const [x,z]=s.wingPos
+  return options.find(c=>Math.hypot(x-c.at![0],z-c.at![1])<.89)??options[0]??b
+ }
+ if(b.id===113&&!s.land?.weights)return {at:dojoRack,title:'搬运铁片',seconds:.8}
+ if(b.id===65&&!s.land?.bandage)return medicine
+ const stop=s.land?.prisonStop
+ return stop&&b.hall==='blackwall'?prisonStops[stop]:b
+}
 export function landRoom(s:State,b:Beat){
  const l=s.land!
  if(!l||current(s)!==b||!b.hall||l.hall!==b.hall||s.scene!=='room')return ''
- if(b.cost&&Object.entries(b.cost).some(([k,v])=>s.deposit.paid[k as keyof Tariff]<v))return ''
+ if(b.cost&&Object.entries(b.cost).some(([k,v])=>(s.deposit.paid[k as keyof Tariff]??0)<v))return ''
+ if(b.id===113&&!l.weights){
+  l.weights=3;s.workTime=0
+  return '已取铁片'
+ }
+ if(b.id===65&&!l.bandage){
+  l.bandage=true;s.workTime=0
+  return '已取绷带'
+ }
+ if(b.id===65||b.id===102||b.id===66){l.clinicAt=s.clock;delete l.bandage}
+ if(b.hall==='blackwall'&&l.prisonStop){
+  const prior=l.prisonStop
+  if(prior==='warden')l.prisonStop='special'
+  else delete l.prisonStop
+  s.workTime=0
+  return prisonStops[prior].title+'  ✓'
+ }
+ if(b.transfer==='gate')l.prisonStop='warden'
+ if(b.transfer==='cell'){
+  if(!l.prisoners.includes(b.actor!))l.prisoners.push(b.actor!)
+  s.escorting=false
+ }
+ if(b.transfer==='warden'){
+  if(!l.prisoners.includes(b.actor!))return ''
+  l.credentials++
+  l.commendationClaim=b.actor===133?'heir':'wolf'
+ }
  switch(b.id){
-  case 45:case 94:s.cells++;break
+  case 94:{
+   const chosen=prisonTarget(s,b) as Beat
+   const index=secondRow.indexOf(chosen)
+   const open=l.annexCells??=[0,1,2].slice(0,l.counts[94]??0)
+   if(index<0||open.includes(index))return ''
+   open.push(index);delete l.cellPad;s.cells++
+   next(s,b)
+   return chosen.title+'  ✓'
+  }
+  case 45:s.cells++;break
   case 47:case 48:case 96:case 97:s.guards++;break
   case 102:l.wounded=4;break
-  case 67:case 68:case 65:case 103:case 356:
-   if(b.part&&b.id!==65){l.opened.push(b.id);break}
+  case 103:l.bandage=true;break
+  case 65:case 356:
    l.wounded=Math.max(0,l.wounded-1)
-   if(b.id===356){l.members.push(153);delete s.campaign.waitingWave}
+   if(b.id===356){delete l.bandage;l.members.push(153);delete s.campaign.waitingWave}
    break
-  case 113:l.trained[0]++;break
+  case 112:l.briefing=true;break
+  case 113:{
+   delete l.weights;l.trained[0]++
+   // Retire the four old expansion objectives without charging or unlocking
+   // their equipment. Keep the saved quest indices stable for existing slots.
+   if(!b.part){
+    const msg=complete(s,b)
+    while(current(s)?.hall==='dojo')complete(s,current(s)!,false)
+    syncLand(s);return msg
+   }
+   break
+  }
   case 306:l.trained[1]++;break
   case 307:l.trained[2]++;break
  }
@@ -315,10 +415,11 @@ export function landSceneEnd(s:State,id:string,result:string){
   else s.stock.coin+=300
  }
  if(id==='heir'){delete l.rallied;delete l.defended}
- if(id==='rescue')l.wounded=2
+ if(id==='rescue'){l.wounded=1;l.clinicAt=s.clock}
+ if(id==='ranch')l.rioters=Math.max(0,parseInt(result)||0)
  if(id==='cart')delete s.campaign.waitingWave
  if(id==='escort'||id==='return'){
-  s.escorting=true;s.scene='prison';s.pos=[...posts.gate.gate]
+  l.prisonStop='outer';s.escorting=true;s.scene='room';l.hall='blackwall';s.wingPos=[-.78,15.06]
  }
  return next(s,b)
 }
@@ -349,13 +450,19 @@ export function landAct(s:State,cursor:number){
    if(!s.artisans)return '人手不够，先从别处召回一名工匠'
    s.artisans--;l.seconds.push(key);break
   }
-  case 'camp':
-   if(!c.workers.includes(i)){
-    if(!s.artisans)return '先召回一名工匠'
-    if(!c.levels[i]){c.fixed.push(i);c.levels[i]=1}
-    develop(s,i,'入驻')
+  case 'camp':{
+   const missing=[13,14].filter(n=>!c.workers.includes(n))
+   if(missing.length>s.artisans)return '请先召回闲置的工匠'
+   for(const n of missing){
+    if(!c.levels[n]){if(!c.fixed.includes(n))c.fixed.push(n);c.levels[n]=1}
+    develop(s,n,'入驻')
    }
-   l.camp.push(i);break
+   for(const n of [13,14])if(!l.camp.includes(n))l.camp.push(n)
+   // Retain the second cursor for saves already between the two assignments.
+   if(i===13)complete(s,b)
+   l.herdPending=true
+   return next(s,current(s)!)
+  }
   case 'explore':
    if(c.opened<i&&!reveal(s))return '先夺回上一个街区'
    break

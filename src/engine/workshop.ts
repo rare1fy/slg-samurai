@@ -53,22 +53,21 @@ function handSaw(frame:T.Group){
  return g
 }
 
-export function workbench(root:T.Group,side:number){
- // Cant the trestles slightly so the blade and both hands read from the
- // steep gameplay camera. Keep their corners inside the blocked floor strip.
- const yaw=.282*side
- const frame=group(root,3.6*side,0,-24.639,yaw)
- frame.name=side<0?'西工位':'东工位'
+export function workbench(root:T.Group,x:number,z=-24.75,name='木工位',phaseOffset=0){
+ // Align workbenches cleanly parallel to the north workshop wall (yaw = 0).
+ const side=Math.sign(x)||1,yaw=0
+ const frame=group(root,x,0,z,yaw)
+ frame.name=name
  bench(frame)
  const saw=handSaw(frame),goal=new T.Vector3()
  const fx=new BrushFX(frame,120)
- const at:Point=[frame.position.x-.81*Math.sin(yaw),frame.position.z-.81*Math.cos(yaw)]
+ const at:Point=[frame.position.x,frame.position.z-.81]
  function sawWood(a:Person|undefined,time:number,arrived:number,talk=false){
   const grip=a?smooth(.04,.36,arrived):0
   const drive=a?smooth(.38,.84,arrived):0
   // Four strokes, then a breath to check the line. The cutting stroke
   // pulls towards the body, with the shoulder leading the wrist.
-  const cycles=time*(side<0?1.16:1.03)+(side<0?.19:2.37)
+  const cycles=time*(side<0?1.16:1.03)+phaseOffset
   const u=cycles%4.68,phase=u<4?u%1:0
   const pause=smooth(4,4.27,u)-smooth(4.37,4.68,u)
   const push=(smooth(.03,.53,phase)-smooth(.55,.96,phase))*drive

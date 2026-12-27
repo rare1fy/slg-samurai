@@ -1,6 +1,6 @@
 import {buildings} from './campaign.ts'
 import {keys,lots,type Lot,type Point} from './design.ts'
-import {free,task,homeHandoff,type State} from './game.ts'
+import {free,task,homeHandoff,maxLotLevel,type State} from './game.ts'
 import {current} from './land.ts'
 
 type Action={act:string,label:string,icon:string,order?:number}
@@ -18,6 +18,13 @@ export function buildingMenu(s:State,id:string):BuildingMenu|null{
  if(s.scene!=='city'||s.campaign.moving)return null
  const menu=resolveMenu(s,id)
  if(!menu||!free(s))return menu
+ // A castle prerequisite can still be visited. Only suppress the upgrade
+ // action at the absolute cap. A solitary landmark keeps its read-only sheet.
+ const cap=maxLotLevel(id.startsWith('l-')?id.slice(2) as Lot:'castle')
+ if(menu.level>=cap){
+  menu.actions=menu.actions.filter(a=>a.order!==2)
+  if(!menu.actions.length)menu.actions.push(command(id,'详情','book'))
+ }
  // The menu hides the interactive map. Keep just the other buildings' small
  // level boards, without a second set of buttons or any floating names.
  const nearby:Plate[]=[]
@@ -43,7 +50,14 @@ function resolveMenu(s:State,id:string):BuildingMenu|null{
   const menu=(...actions:Action[])=>({...site,level,actions})
   const upgrade=works(id,level)
   if(homeHandoff(s))return null
-  if(s.order?.lot===k)return s.order.left>0?{...menu(command(id,'施工中','time')),timer:s.order}:null
+  if(s.order?.lot===k){
+  if(!s.order.left)return null
+  if(!free(s))return {...menu(command(id,'施工中','time')),timer:s.order}
+  const detail=command(id,'详情','detail'),speed=command('加速-'+k,'加速','speed')
+  const actions=k==='castle'?[detail,command('防护罩','防护罩','shield'),speed,
+   command('装扮','装扮','paint'),command('职人名册','职人','ronin')]:[detail,speed]
+  return {...menu(...actions),timer:s.order}
+ }
   if(!free(s)){
    const q=task(s)
    if(q.where!==k)return null
@@ -56,8 +70,8 @@ function resolveMenu(s:State,id:string):BuildingMenu|null{
    }
   }
   if(beat?.lot===k){
-   if(beat.kind==='upgrade')return menu(upgrade)
-   if(beat.kind==='second')return menu(dispatch('奉行令'))
+   if(beat.kind==='upgrade'&&beat.id!==117)return menu(upgrade)
+   if(beat.kind==='second')return menu(dispatch('staff-'+k))
   }
   if(!level)return menu(upgrade)
   if(k==='castle'){
@@ -77,12 +91,15 @@ function resolveMenu(s:State,id:string):BuildingMenu|null{
  const menu=(...actions:Action[])=>({name:b.name,at:b.at,level,actions})
  const upgrade=works(id,level,true),staff=dispatch('staff-'+i)
  if(beat?.index===i){
-  if(beat.kind==='assign')return menu(staff)
+  if(beat.kind==='assign'||beat.kind==='second')return menu(staff)
   if(beat.kind==='build')return menu(upgrade)
-  if(beat.kind==='second'||beat.kind==='camp')return menu(dispatch('奉行令'))
+  if(beat.kind==='camp')return menu(dispatch('奉行令'))
  }
  if(!level)return menu(upgrade)
  switch(b.style){
+  case 'clinic':return menu(upgrade,staff,command('伤兵救治','救治','shield'))
+  case 'training':case 'barracks':return menu(upgrade,staff,command('士兵训练','训练','sword'))
+  case 'alliance':return menu(upgrade,staff,command('同盟科技','科技','book'))
   case 'camp':return menu(upgrade,staff,command('酒馆','酒馆','tavern'))
   case 'radar':return menu(upgrade,staff,command('雷达','烽火','radar'))
   // The academy always opens the categories. Only the city queue branches

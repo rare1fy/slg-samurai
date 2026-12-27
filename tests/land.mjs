@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
+import {takeCash,cashDesk,doorCoins} from '../src/station.ts'
 import {story,posts} from '../src/design.ts'
 import {start,task,tick,advance,finishPost,itinerary,targetPost,forces,order,confirmBuild,price,assign,collect} from '../src/game.ts'
 import {tariff,contribute,leavePad,materials,waiting,workDuration} from '../src/deposit.ts'
-import {beats,current,landAct,landSceneEnd,landRoom,mainQuestCount,mayMarch,questIds,syncLand,openStory} from '../src/land.ts'
-import {points,buildings,arrive,develop,confirmDistrictBuild,moveParty,nextPoint,resolvePoint,reveal} from '../src/campaign.ts'
+import {availableCells,prisonTarget,beats,current,landAct,landSceneEnd,landRoom,mainQuestCount,mayMarch,questIds,syncLand,openStory} from '../src/land.ts'
+import {points,buildings,arrive,develop,confirmDistrictBuild,moveParty,nextPoint,battleStage,isChestOpen,resolvePoint,reveal} from '../src/campaign.ts'
 import {inWave,districtScenes} from '../src/districtStory.ts'
 import {createRoster,auto,reward,Skirmish} from '../src/battle/combat.ts'
 import {quickDeploy,lesson,takeLesson} from '../src/battle/lessons.ts'
@@ -49,6 +50,24 @@ function payPad(id,cost){
  let interrupted=false,paid=false
  for(let i=0;i<60&&!paid;i++){
   paid=contribute(s,id,.1,(key,amount)=>receipts[key]=(receipts[key]||0)+amount,cost)
+  if(s.deposit.short&&s.deposit.blocked?.includes('coin')){
+   // A new cell or clerk can outpace the current cash drawer. Let the
+   // staffed office settle real shifts, then resume the partial deposit.
+   const before=s.stock.coin
+   for(let j=0;j<30&&s.stock.coin<cost.coin-(s.deposit.paid.coin||0);j++){
+    // Leave an underfunded site and collect the workstation piles.
+    const scene=s.scene
+    leavePad(s.deposit,.2)
+    s.scene='prison';tick(s,8)
+    for(const at of [cashDesk,...doorCoins]){
+     s.pos=[...at];takeCash(s,s.pos)
+    }
+    s.scene=scene
+   }
+   assert(s.stock.coin>before,id+' office did not pay')
+   previous.coin+=s.stock.coin-before
+   continue
+  }
   assert(!s.deposit.short,id+' short of resources '+JSON.stringify(s.stock))
   if(!interrupted&&!paid&&Object.keys(receipts).length){
    const paidSoFar={...s.deposit.paid}
@@ -190,6 +209,9 @@ function blockedPoint(i){
 }
 const battles=[]
 for(const [cursor,b] of beats.entries()){
+ if(b.id===111&&!b.part)continue
+ if([114,306,115,307].includes(b.id))continue
+ if(b.id===67||b.id===68){assert(s.land.done.includes(b.id));continue}
  assert.equal(s.land.cursor,cursor,b.title)
  assert.equal(current(s),b)
  const q=task(s)
@@ -234,6 +256,16 @@ for(const [cursor,b] of beats.entries()){
   case 'post':
    assert.equal(targetPost(s),b.post)
    assert.equal(finishPost(s,b.post==='exit'?'lobby':'exit'),'')
+   if(b.id===58){
+    // Pay a visit to the cells and both courtrooms on returning from town.
+    for(const at of [...doorCoins,cashDesk]){
+     s.pos=[...at];tick(s,1.5);takeCash(s,s.pos)
+    }
+   }
+   if(b.post==='claim'){
+    // The clerk counter is on the way to the employment marker.
+    s.pos=[...cashDesk];takeCash(s,s.pos)
+   }
    s.pos=[...posts[b.post].gate]
    tick(s,b.seconds||workDuration(s,b.post))
    assert(finishPost(s,b.post),b.title)
@@ -241,11 +273,43 @@ for(const [cursor,b] of beats.entries()){
   case 'hall':
    s.land.hall=b.hall
    assert.equal(landRoom(s,beats[cursor+1]),'')
+   if(b.id===94&&!s.land.counts[94]){
+    const r=copy(s),row=availableCells(r)
+    for(const index of [0,2,1]){
+     const cell=row[index]
+     r.wingPos=[...cell.at]
+     assert.equal(prisonTarget(r,current(r)),cell)
+     Object.assign(r.deposit.paid,cell.cost)
+     assert(landRoom(r,current(r)).includes(cell.title))
+     r.land=copy(r.land)
+     assert(!availableCells(r).includes(cell))
+    }
+    assert.deepEqual(r.land.annexCells,[0,2,1]);assert.equal(current(r).id,95)
+   }
    if(b.cost){
     assert.equal(landRoom(s,b),'')
     payPad('hall'+cursor,b.cost)
    }else tick(s,b.seconds||1)
+   if(b.id===65){
+    const count=s.land.wounded
+    assert(!s.land.bandage)
+    assert.equal(landRoom(s,b),'已取绷带')
+    assert.equal(s.land.bandage,true)
+    assert.equal(current(s),b);assert.equal(s.land.wounded,count)
+    checkpoint()
+   }
+   if(b.id===113){
+    assert.equal(landRoom(s,b),'已取铁片')
+    assert.equal(s.land.weights,3)
+    assert.equal(current(s),b);checkpoint()
+   }
+   while(s.land.prisonStop){assert(landRoom(s,b));checkpoint()}
    assert(landRoom(s,b))
+   if(b.id===65){
+    assert.equal(s.land.wounded,b.part?3:2)
+    assert.equal(s.land.counts[65],b.part?1:2)
+    assert.equal(current(s).id,b.part?65:66)
+   }
    break
   case 'build':case 'assign':{
    const op=b.kind==='assign'?'入驻':'修建'
@@ -267,7 +331,15 @@ for(const [cursor,b] of beats.entries()){
    if(op==='入驻')assert.equal(develop(s,i,op),'')
    break
   }
-  case 'upgrade':build(b.lot);break
+  case 'upgrade':
+   if(b.id===131){
+    while(s.campaign.levels[6]<5){
+     develop(s,6,'修建')
+     assert(confirmDistrictBuild(s,6))
+     checkpoint()
+    }
+   }
+   build(b.lot);break
   case 'scene':{
    assert.equal(landSceneEnd(s,'wrong',''),'')
    if(b.scene==='wolf')assert.equal(landSceneEnd(s,'wolf',''),'')
@@ -277,7 +349,42 @@ for(const [cursor,b] of beats.entries()){
   case 'battle':{
    assert.equal(nextPoint(s.campaign),i,b.title)
    assert(mayMarch(s,i)&&inWave(s.campaign,points[i]))
-   assert(!mayMarch(s,points.findIndex((p,j)=>j!==i&&p.kind==='battle')))
+   if(b.id===100){
+    for(const order of [[5,7,6],[7,6,5],[6,5,7]]){
+     const probe=copy(s),c=probe.campaign
+     for(const j of order){
+      const id=current(probe).id
+      assert(mayMarch(probe,j)&&moveParty(probe,j));arrive(c,5)
+      assert(resolvePoint(probe,j,false));syncLand(probe);assert.equal(current(probe).id,id)
+      assert(moveParty(probe,j));arrive(c,5);assert(resolvePoint(probe,j,true))
+      syncLand(probe);assert(!mayMarch(probe,j))
+     }
+     assert.equal(current(probe).id,105)
+     assert(isChestOpen(c,8))
+    }
+   }
+   if(b.id===80){
+    for(const path of [[3,0,1],[1,3,0],[0,1,3],[0,3,1],[1,0,3],[3,1,0]]){
+     const probe=copy(s),c=probe.campaign
+     for(const [n,j] of path.entries()){
+      assert.equal(current(probe).id,80+n)
+      assert.equal(isChestOpen(c,2),n===2)
+      assert(!mayMarch(probe,4)&&!mayMarch(probe,5))
+      if(n===2){
+       assert(moveParty(probe,2));arrive(c,5);assert(resolvePoint(probe,2,true))
+       assert(!moveParty(probe,2));syncLand(probe);assert.equal(current(probe).id,82)
+      }
+      assert.equal(battleStage(c,j),4+n)
+      assert(moveParty(probe,j));arrive(c,5)
+      assert(resolvePoint(probe,j,false));syncLand(probe);assert.equal(current(probe).id,80+n)
+      assert(moveParty(probe,j));arrive(c,5);assert(resolvePoint(probe,j,true))
+      syncLand(probe);assert(!mayMarch(probe,j))
+     }
+     assert.equal(current(probe).id,83);assert(mayMarch(probe,4))
+     assert.equal(battleStage(c,4),7)
+    }
+   }
+   assert(!mayMarch(s,points.findIndex(p=>p.area!==points[i].area&&p.kind==='battle')))
    const p=points[i],stage=4+battles.length
    const teleport=copy(s)
    teleport.campaign.party=[...p.at]
@@ -331,7 +438,7 @@ for(const [cursor,b] of beats.entries()){
     assert.deepEqual(probe,paid)
     assert(confirmDistrictBuild(probe,i))
     assert(landAct(probe,cursor))
-    assert.equal(probe.land.cursor,cursor+1)
+    assert.equal(probe.land.cursor,cursor+(b.kind==="camp"?2:1))
    }
    const previous=copy(s.stock)
    const result=landAct(s,cursor)
@@ -342,7 +449,11 @@ for(const [cursor,b] of beats.entries()){
   }
   default:assert.fail('Unhandled '+b.kind)
  }
- assert.equal(s.land.cursor,cursor+1,b.title+' failed to advance')
+ if(b.id===66){
+  assert.equal(current(s).id,69)
+  assert.equal(s.land.wounded,2);tick(s,5.5);assert.equal(s.land.wounded,1)
+  tick(s,6);assert.equal(s.land.wounded,0);checkpoint()
+ }else assert.equal(s.land.cursor,cursor+(b.id===111?2:b.id===113&&!b.part?5:1),b.title+' failed to advance')
  if(b.id===123){
   const legacy=copy(s)
   legacy.land.active=false
@@ -363,10 +474,10 @@ assert.equal(s.land.active,false)
 assert.equal(s.land.wounded,0)
 assert.equal(s.land.branch,'track')
 assert.deepEqual(s.land.members,[170,142,153,151,158])
-assert.deepEqual(s.land.opened,[67,68])
+assert.deepEqual(s.land.opened,[])
 assert.equal(s.land.credentials,0)
 assert.deepEqual(s.land.prisoners,[133,166,126,156])
-assert.deepEqual(s.land.trained,[2,1,1])
+assert.deepEqual(s.land.trained,[2,0,0])
 assert.deepEqual(s.land.seconds,['mill','farm','0','4'])
 assert.deepEqual(s.land.camp,[13,14])
 assert.deepEqual(s.land.rewards,[1,2,3])

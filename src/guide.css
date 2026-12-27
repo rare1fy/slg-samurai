@@ -19,9 +19,35 @@
 button.staff-row{background:#3a74680b}
 button.staff-row span:first-child{color:var(--jade);font-weight:700;text-decoration:underline;text-underline-offset:.6cqw}
 button.staff-row:active{background:#3a746822}
-@keyframes tapHand{from{transform:translate(7px,7px)}to{transform:translate(-5px,-5px)}}
+@keyframes tapHand{
+ 0%,100%{transform:translate(13px,13px) scale(1.06)}
+ 48%{transform:translate(10px,10px) scale(1.04)}
+ 76%{transform:translate(-2px,-2px) scale(.94)}
+ 88%{transform:translate(2px,2px) scale(.98)}
+}
+@keyframes guideConverge{
+ 0%{transform:scale(2.15);opacity:0}
+ 22%{opacity:.95}
+ 78%{transform:scale(.34);opacity:.95}
+ 100%{transform:scale(.18);opacity:0}
+}
+@keyframes guideRaysIn{
+ 0%{transform:scale(1.65) rotate(-18deg);opacity:0}
+ 24%{opacity:.95}
+ 78%{transform:scale(.32) rotate(0deg);opacity:.9}
+ 100%{transform:scale(.12) rotate(6deg);opacity:0}
+}
+@keyframes guideImpact{
+ 0%,64%{transform:scale(.35);opacity:0}
+ 76%{transform:scale(1.18);opacity:1}
+ 100%{transform:scale(1.85);opacity:0}
+}
 @keyframes breathe{0%,100%{opacity:.62}50%{opacity:1}}
-.guide-hand{animation:tapHand .55s ease-in-out alternate infinite}
+.guide-hand{animation:tapHand 1.15s cubic-bezier(.38,.04,.24,1) infinite;filter:drop-shadow(0 4px 5px #0f1b2466)}
+.guide-converge{animation:guideConverge 1.15s cubic-bezier(.22,.62,.36,1) infinite;transform-origin:0 0}
+.guide-converge-2{animation-delay:-.575s}
+.guide-rays{animation:guideRaysIn 1.15s cubic-bezier(.22,.62,.36,1) infinite;transform-origin:0 0}
+.guide-impact{animation:guideImpact 1.15s ease-out infinite;transform-origin:0 0}
 .light{animation:breathe 1.2s infinite}
 #markers .tap,.tap{touch-action:none}
 #markers text{pointer-events:none}
@@ -34,4 +60,4 @@ section:has([data-act=缴刀]) .close{display:none}
 #markers .tap[data-act=发令] rect{fill:var(--seal)}
 #markers .tap[data-act=跳过事件] rect{fill:#122533de}
 #markers .tap text{font-family:var(--script);font-weight:700}
-@media(prefers-reduced-motion:reduce){.guide-hand,.light{animation:none}}
+@media(prefers-reduced-motion:reduce){.guide-hand,.guide-converge,.guide-rays,.guide-impact,.light{animation:none}}

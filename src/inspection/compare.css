@@ -1,0 +1,54 @@
+#inspection:is([data-kind=aya],[data-kind=cuffs]) p{font:700 4.6cqw/1.42 var(--script)}
+#inspection:is([data-kind=aya],[data-kind=cuffs]) p:empty,
+#inspection[data-kind=cuffs] header div,#inspection[data-kind=cuffs] header span,
+#inspection[data-kind=aya]:not([data-compare=match]) header div,
+#inspection[data-kind=aya]:not([data-compare=match]) header span{display:none}
+
+.sasuke-hood,.sasuke-lock,.sasuke-pair{position:absolute;pointer-events:none}
+.sasuke-hood,.sasuke-lock{transform:translate(-50%,-50%)}
+.sasuke-hood{width:40cqw;aspect-ratio:1}
+.sasuke-hood:before{content:"";position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(#ffdf78 var(--hold),#ffe6a655 0);
+ mask:radial-gradient(closest-side,transparent 90%,black 92% 98%,transparent)}
+[data-compare=unwrap] .sasuke-hood:before{display:none}
+.sasuke-hood i{position:absolute;width:8cqw;height:8cqw;display:none;left:12%;top:2%;
+ filter:drop-shadow(0 0 1.4cqw #ff9c17);animation:hood-star .79s ease-in-out infinite alternate}
+.sasuke-hood i:before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,62% 35%,95% 19%,72% 49%,100% 77%,65% 70%,50% 100%,39% 71%,0 81%,26% 52%,5% 20%,38% 37%);background:radial-gradient(#fffef3 18%,#ffdf5d 40%,#fd8612 60%)}
+.sasuke-hood i:nth-child(2){left:-9%;top:54%;animation-delay:-.38s}
+.sasuke-hood i:nth-child(3){left:81%;top:12%;animation-delay:-.6s}
+.sasuke-hood i:nth-child(4){left:67%;top:86%;animation-delay:-.27s}
+[data-compare=unwrap] .sasuke-hood i{display:block}
+@keyframes hood-star{from{transform:rotate(-18deg) scale(.58)}to{transform:rotate(30deg) scale(1.32)}}
+.sasuke-lock{left:50%;top:80%;width:43cqw;padding:3.1cqw 0;font:700 7cqw/1.25 var(--script);
+ text-shadow:0 .5cqw .5cqw #421911;border:.5cqw solid #deb067;text-align:center;
+ outline:.22cqw solid #ffd19f9c;outline-offset:-1.14cqw;box-shadow:0 .9cqw 1cqw #200c09aa;
+ background:linear-gradient(180deg,#c65330,#852917 76%,#672017);color:#ffecca}
+.sasuke-pair{inset:0;background:linear-gradient(110deg,#0417295c,#231712a8);backdrop-filter:blur(2.2cqw)}
+.sasuke-live,.sasuke-sketch{position:absolute;aspect-ratio:396/405}
+.sasuke-live{width:92cqw;left:-1cqw;top:6%}
+.sasuke-sketch{width:79cqw;left:16cqw;top:45.8%}
+.sasuke-pair img,.sasuke-pair svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sasuke-sheet{position:absolute;inset:0;background:
+ repeating-linear-gradient(4deg,#d9923b0f 0 .07cqw,transparent .16cqw .47cqw),
+ linear-gradient(94deg,#c3a370,#f3dfab 11%,#ffebbe 45%,#e6c18e 96%,#bf915b);
+ clip-path:polygon(0 57%,100% 41%,100% 100%,0 100%);animation:sasuke-leaf .27s ease-out both}
+.sasuke-sheet:before{position:absolute;content:"";inset:0 2.5cqw 0;border-inline:.93cqw double #794a32}
+.sasuke-sheet strong{position:absolute;left:6cqw;top:59%;writing-mode:vertical-rl;
+ font:700 6.67cqw/1.2 var(--script);color:#522e1b;letter-spacing:.79cqw}
+.sasuke-sheet em{position:absolute;left:6cqw;top:73.7%;padding:.63cqw;line-height:1;color:#9c281d;
+ font:700 5.2cqw/1 var(--script);transform:rotate(-11deg);border:.61cqw solid currentColor}
+.sasuke-sketch img{filter:grayscale(1) contrast(1.18) brightness(1.62) sepia(.82);mix-blend-mode:multiply;opacity:.87}
+.sasuke-sketch svg{filter:sepia(.86)}
+.sasuke-pair [data-trait]{position:absolute;display:block;transform:translate(-50%,-50%);width:11.6cqw;aspect-ratio:1}
+.sasuke-pair [data-trait=scar]{left:54.6%;top:32.5%}
+.sasuke-pair [data-trait=seam]{left:22.4%;top:74.5%}
+[data-guide=scar] .sasuke-sketch [data-trait=scar],[data-guide=seam] .sasuke-sketch [data-trait=seam]{
+ border-radius:50%;border:.61cqw solid #ffdf6a;box-shadow:0 0 1.6cqw .5cqw #bf5320;
+ animation:mark-guide .67s ease-in-out infinite alternate}
+.sasuke-pair [data-ok]{background:#0a6b4cee;border:.47cqw solid #ffe29a;box-shadow:0 .5cqw 1.26cqw #2a180e7d;
+ border-radius:50%;animation:seal-in .22s ease-out}
+.sasuke-pair [data-ok]:before{content:"";position:absolute;left:23%;top:25%;width:51%;height:27%;border:solid #fff6d8;border-width:0 0 1.19cqw 1.19cqw;transform:rotate(-47deg)}
+@keyframes mark-guide{from{scale:.95}to{scale:1.19}}
+@keyframes seal-in{from{scale:1.66;opacity:0}to{scale:1;opacity:1}}
+@keyframes sasuke-leaf{from{translate:0 28%}to{translate:0 0}}
+@media(prefers-reduced-motion:reduce){.sasuke-hood i,.sasuke-sheet,.sasuke-pair i{animation:none!important}}

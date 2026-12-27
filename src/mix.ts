@@ -16,13 +16,31 @@ export function clip(key:string){
  urls.set(key,src)
  return src
 }
-type Track={id:string,a:HTMLAudioElement}
+type Track={id:string,a:HTMLAudioElement,dead:boolean,started:boolean}
 let enabled=true,goal='',music:Track|undefined,tail:Track|undefined
 let speech=false,duckUntil=0,last=0,walkAt=0
+const liveTracks=new Set<HTMLAudioElement>()
 const playing=new Map<string,HTMLAudioElement>()
 const recent=new Map<string,number>()
 try{if(typeof window!=='undefined')enabled=localStorage.getItem('akamatsu-sound')!=='off'}catch{}
-function retire(t?:Track){if(t){t.a.pause();t.a.removeAttribute('src')}}
+function killAudio(a:HTMLAudioElement){
+ liveTracks.delete(a)
+ a.loop=false
+ a.volume=0
+ try{a.pause();a.currentTime=0}catch{}
+ a.removeAttribute('src')
+ try{a.load()}catch{}
+}
+function retire(t?:Track){
+ if(!t)return
+ t.dead=true
+ killAudio(t.a)
+}
+function sweepTracks(){
+ for(const a of [...liveTracks]){
+  if(a!==music?.a&&a!==tail?.a)killAudio(a)
+ }
+}
 export function stopEffect(key?:string){
  if(key){playing.get(key)?.pause();playing.delete(key);return}
  stopFx()
@@ -33,7 +51,7 @@ export function enableAudio(on:boolean){
  enabled=on
  enableFx(on)
  if(!on){
-  retire(music);retire(tail);music=tail=undefined;stopEffect();waiting.clear()
+  retire(music);retire(tail);music=tail=undefined;sweepTracks();stopEffect();waiting.clear()
   if(typeof document!=='undefined')document.getElementById('enable-audio')?.remove()
  }else if(goal)score(goal)
 }
@@ -56,16 +74,9 @@ export function soundEffect(key:string,gain=.46,minInterval=95,loop=false){
 }
 const waiting=new Map<string,()=>void>()
 function prompt(){
- if(typeof document==='undefined')return
- const old=document.getElementById('enable-audio')
- if(!waiting.size){old?.remove();return}
- if(old)return
- const button=document.createElement('button')
- button.type='button';button.id='enable-audio';button.textContent='开启声音'
- button.onpointerdown=button.onpointerup=e=>e.stopPropagation()
- button.onkeydown=e=>e.stopPropagation()
- button.onclick=e=>{e.stopPropagation();unlock()}
- document.getElementById('play')?.append(button)
+ // Silently unlock audio on the user's first tap/click/key without stamping
+ // a floating "开启声音" button over gameplay HUD.
+ if(typeof document!=='undefined')document.getElementById('enable-audio')?.remove()
 }
 function unlock(){
  if(!waiting.size)return
@@ -80,13 +91,23 @@ export function pendingVoice(play?:()=>void){
  prompt()
 }
 function resume(t:Track){
- if(!enabled||document.hidden||music!==t)return
+ if(t.dead||!enabled||document.hidden||music!==t){
+  if(t.dead||music!==t)retire(t)
+  return
+ }
+ t.started=true
  t.a.play().then(()=>{
-  if(music!==t)return
+  if(t.dead||music!==t||!enabled||document.hidden){
+   retire(t)
+   return
+  }
+  sweepTracks()
   if(waiting.delete('music'))prompt()
  }).catch(e=>{
-  if(music!==t||!enabled||e.name!=='NotAllowedError')return
-  waiting.set('music',()=>{if(music)resume(music)})
+  if(t.dead||music!==t){retire(t);return}
+  if(!enabled||e?.name!=='NotAllowedError')return
+  t.started=false
+  waiting.set('music',()=>{if(music&&!tail)resume(music)})
   prompt()
  })
 }
@@ -94,33 +115,55 @@ export function score(id:string){
  goal=id
  if(!id){
   retire(tail);tail=music;music=undefined
+  if(tail&&(tail.a.paused||tail.a.volume<=.005)){retire(tail);tail=undefined}
+  sweepTracks()
   if(waiting.delete('music'))prompt()
   return
  }
  if(!enabled||typeof Audio==='undefined'||document.hidden||music?.id===id||!bank[id])return
+ // Hard-retire any previous fading track and ensure at most ONE BGM track plays at once.
  retire(tail);tail=music
+ if(tail&&(tail.a.paused||tail.a.volume<=.005)){retire(tail);tail=undefined}
  const a=new Audio(clip(id));a.loop=true;a.volume=0;a.dataset.track=id
- music={id,a}
- resume(music)
+ liveTracks.add(a)
+ music={id,a,dead:false,started:false}
+ sweepTracks()
+ // Only start the new track after the outgoing track has faded cleanly to silence (~100ms),
+ // preventing two different BGM tracks from ever overlapping!
+ if(!tail)resume(music)
+}
+function unlockMusic(){
+ const play=waiting.get('music')
+ if(!play)return
+ waiting.delete('music')
+ prompt()
+ play()
 }
 if(typeof window!=='undefined'&&typeof document!=='undefined'){
  document.addEventListener('pointerup',e=>{if((e.target as Element)?.id!=='enable-audio')unlock()},true)
  document.addEventListener('keydown',unlock,true)
+ for(const ev of ['pointerdown','click','touchstart'] as const){
+  document.addEventListener(ev,unlockMusic,{capture:true,passive:true})
+ }
  document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){music?.a.pause();retire(tail);tail=undefined;stopEffect()}
-  else if(music)resume(music)
+  if(document.hidden){music?.a.pause();retire(tail);tail=undefined;sweepTracks();stopEffect()}
+  else if(music&&!tail)resume(music)
  })
- window.addEventListener('pagehide',()=>{music?.a.pause();retire(tail);tail=undefined;stopEffect()})
- window.addEventListener('pageshow',()=>{if(music?.a.paused)resume(music)})
+ window.addEventListener('pagehide',()=>{music?.a.pause();retire(tail);tail=undefined;sweepTracks();stopEffect()})
+ window.addEventListener('pageshow',()=>{if(music&&!tail&&music.a.paused)resume(music)})
  function fade(now:number){
   const dt=Math.min(.14,(now-last)*.001);last=now
   if(tail){
-   tail.a.volume=Math.max(0,tail.a.volume-dt*.55)
-   if(tail.a.volume<=.001){retire(tail);tail=undefined}
+   tail.a.volume=Math.max(0,tail.a.volume-dt*2.4)
+   if(tail.a.volume<=.002||tail.a.paused){
+    retire(tail);tail=undefined;sweepTracks()
+    if(music&&!music.started&&!document.hidden&&enabled)resume(music)
+   }
   }
-  if(music){
+  if(music&&!tail){
+   if(!music.started&&!waiting.has('music')&&!document.hidden&&enabled)resume(music)
    const target=speech?.074:now<duckUntil?.063:.225
-   const t=target>music.a.volume?.34:.075
+   const t=target>music.a.volume?.28:.075
    music.a.volume+=(target-music.a.volume)*(1-Math.exp(-dt/t))
   }
   requestAnimationFrame(fade)
@@ -149,8 +192,8 @@ export function mixGame(s:State){
   }
   const crossed=(mark:number)=>openingTime<mark&&t>=mark
   const chase=stage==='chase',escort=stage==='escort',arrival=stage==='arrival'
-  score(chase?(t<5.34?'02':'03'):escort?'01':'08')
-  if(chase&&t>5.34&&!open.wait&&t<12.1||escort&&(t<1.56||t>=18.17)||arrival&&t<16.4)soundEffect('hooves',.4,350,true)
+  score(chase?(t<7.98?'02':'03'):escort?'01':'08')
+  if(chase&&t>7.98&&!open.wait&&t<15.65||escort&&(t<1.56||t>=18.17)||arrival&&t<16.4)soundEffect('hooves',.4,350,true)
   else stopEffect('hooves')
   if(escort&&t>=18.17||arrival&&t<16.4)soundEffect('wheels',.33,150,true)
   else stopEffect('wheels')
@@ -161,15 +204,15 @@ export function mixGame(s:State){
   if(escort&&crossed(7.85))fx('plank')
   if(arrival&&crossed(42.29))fx('fall',.28)
   if(arrival&&crossed(44))fx('bolt')
-  if(chase&&crossed(5.14))fx('cloth')
-  if(chase&&crossed(10.72))fx('bow',.49)
-  if(chase&&crossed(11.16))fx('arrowHit',.42)
-  if(chase&&crossed(11.55))fx('plank',.56)
-  if(chase&&crossed(11.96))soundEffect('mud',.56)
-  if(chase&&crossed(12.12))fx('coins',.21)
-  if(chase&&crossed(13.23))soundEffect('blade',.75)
-  if(chase&&crossed(14.32))fx('rope')
-  if(chase&&crossed(13.84)||arrival&&crossed(17.63))soundEffect('wood',.46)
+  if(chase&&crossed(7.82))fx('cloth')
+  if(chase&&crossed(14.32))fx('bow',.49)
+  if(chase&&crossed(14.76))fx('arrowHit',.42)
+  if(chase&&crossed(15.15))fx('plank',.56)
+  if(chase&&crossed(15.56))soundEffect('mud',.56)
+  if(chase&&crossed(15.72))fx('coins',.21)
+  if(chase&&crossed(16.83))soundEffect('blade',.75)
+  if(chase&&crossed(17.93))fx('rope')
+  if(chase&&crossed(17.38)||arrival&&crossed(17.63))soundEffect('wood',.46)
   openingTime=t
   return
  }

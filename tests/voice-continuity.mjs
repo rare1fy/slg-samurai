@@ -194,7 +194,7 @@ function finishLine(s,next,order=false){
   assert(s.incident.time>previous,'Long speech stopped the street camera')
   const svg=display(s,'street_0')
   assert.equal(media,first)
-  blast||=svg.includes('轰！')
+  blast||=svg.includes('跳过演出')
  }
  assert(blast&&s.incident.time>=streetAt+raidLength)
  assert(skippableRaid(s))

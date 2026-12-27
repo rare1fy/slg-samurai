@@ -19,9 +19,8 @@ export const rooms={
  guide: [13.611,16.023],
  office: [13.58,20.51],
  chair: [13.453,21.939],
- washDoor: [15.511,19.543],
- wash: [17.29,19.43],
- washPlace: [16.68,19.65],
+ sideCellDoor: [15.54,19.46],
+ sideCell: [17.29,19.43],
  holding: [7.352,19.52],
  bars: [7.60491,17.45154],
  intake: [7.545,19.5212],
@@ -376,7 +375,7 @@ export function officeEntrance(g:G){
 export function office(g:G,connected=false){
  boards(g,14.683,16.097,8.475,2.743,.047)
  boards(g,12.977,20.113,5.068,5.329,.042,true)
- boards(g,...r.wash,3.1,3.71,.05)
+ boards(g,...r.sideCell,3.1,3.71,.05)
  if(connected){
   // The playable hall supplies the west wall. Close the outer ends of the
   // passage where the standalone scene normally meets the rest of the set.
@@ -387,10 +386,8 @@ export function office(g:G,connected=false){
   wall(g,10.455,20.105,5.339,1.87,side)
   wall(g,10.33,13.091,3.904,2.11,side)
  }
- wall(g,15.54,18.167,1.489,2.092,side)
- wall(g,15.54,21.41,2.703,1.616,side)
+ wall(g,15.54,22.08,1.376,1.616,side)
  wall(g,18.861,19.43,3.988,2.17,side);wall(g,12.982,22.768,5.059,.885,0,false)
- wall(g,17.217,21.392,3.261,.845,0,false)
  rug(g,...r.guide,2.13,2.337,.048,teal,gold,true)
  rug(g,...r.office,3.441,4.254,.046,blue,amber)
  // Gilded side panels flank the official's seat, leaving the approach open.
@@ -415,15 +412,20 @@ export function office(g:G,connected=false){
  archive(g,11.611,17.929)
  archive(g,10.958,20.195,side)
  bamboo(g,15.1,17.92,.9)
- b(g,cedar,r.washDoor[0],2.115,r.washDoor[1],.18,.155,1.467)
- rug(g,...r.washPlace,1.202,1.533,.051,teal,ivory)
- // Only one small rinse bowl, tucked away beside the inspection desk.
- const shelf=desk(g,17.491,18.149,2.451,.785,chestnut,0,.771)
- pail(shelf,.784,.01,.697)
- books(shelf,-.617,0,.033,2)
- scrolls(shelf,.029,.016,.043)
- swordRack(g,18.307,19.861,-side)
- arrestRack(g,16.763,21.064,pi,.826)
+ // The small remand cell opens onto the office. Keep its western doorway
+ // clear for both hand-offs and the near grille low enough to see the feet.
+ const [x,z]=r.sideCellDoor
+ for(const end of [17.53,21.39]){
+  const jamb=z+Math.sign(end-z)*.61
+  screen(g,x,(end+jamb)/2,Math.abs(end-jamb),2.06,side)
+  post(g,x,jamb,2.12,cedar,.15)
+ }
+ b(g,cedar,x,2.115,z,.18,.155,1.467)
+ screen(g,17.2,21.39,3.23,1.19)
+ screen(g,17.2,17.86,3.22,2.07)
+ heavyLock(g,16.18,1.22,17.97,.68)
+ desk(g,17.73,18.37,1.44,.46,chestnut,0,.441)
+ pail(g,16.18,18.44,.73,.05)
 }
 // The walls meet at shared column lines. Keep the measured bed and actor
 // anchors independent of the masonry, even when a cell is off centre.
@@ -1024,7 +1026,7 @@ function cast(root:G,actor:Actor){
 export const interior:Builder=(root,actor)=>{
  baked(root,'前厅 · 放免与画押',reception)
  baked(root,'羁押室',holding)
- baked(root,'奉行间与验身间',office)
+ baked(root,'奉行间与暂存牢房',office)
  baked(root,'一至六号监舍',jail)
  baked(root,'双审间与候放席',tribunal)
  baked(root,'改造工坊',workshop)
@@ -1046,7 +1048,7 @@ export const interior:Builder=(root,actor)=>{
   interiorShot('前厅 · 画押放免',...r.spawn,.09098),
   interiorShot('南门 · 番所',...r.gateTalk,-.042),
   interiorShot('羁押 · 提人',r.fetch[0],r.fetch[1]-.512,.084),
-  interiorShot('办事 · 验身',13.624,19.335,.081),
+  interiorShot('奉行间 · 暂存牢房',13.624,19.335,.081),
   interiorShot('监舍 · 六牢',1.776,6.423,.064),
   interiorShot('一审 · 候放',...r.courtDrop,.074),
   interiorShot('二审 · 门闩',...r.courtDrop2,.074),
@@ -1173,7 +1175,7 @@ function nameplates(root:G){
   ['改衣',6.46,2.025,11.529,1.651,.608],
   ['羁押室',r.bars[0],2.282,17.677,2.291,.689],
   ['奉行间',13.58,2.41,17.575,2.104,.626],
-  ['验身',17.419,2.276,17.59,1.619,.631],
+  ['暂存牢房',17.25,2.276,17.59,2.77,.631],
   ['一审间',r.court[0],2.421,-7.372,2.029,.631],
   ['二审间',r.court2[0],2.421,-7.362,2.029,.631],
   ['工坊',r.shopDoor[0],2.38,-7.427,1.82,.589],
@@ -1194,10 +1196,11 @@ function nameplates(root:G){
   for(const s of [-1,1])plate(f,brass,s*(w/2-.127),0,.114,.033)
   if(!ctx)return
   const line=i*144
-  ctx.font='bold 126px "KaiTi","STKaiti","Microsoft YaHei",serif'
+  const pitch=label.length===4?121:label.length===3?153:204
+  ctx.font='bold '+Math.min(126,pitch)+'px "KaiTi","STKaiti","Microsoft YaHei",serif'
   ctx.fillStyle='#ffe4a0'
   ctx.textAlign='center';ctx.textBaseline='middle'
-  Array.from(label).forEach((ch,k)=>ctx.fillText(ch,256+(k-(label.length-1)/2)*(label.length===3?153:204),line+78))
+  Array.from(label).forEach((ch,k)=>ctx.fillText(ch,256+(k-(label.length-1)/2)*pitch,line+78))
   f.updateMatrix()
   for(const [u,v] of [[0,0],[1,0],[1,1],[1,1],[0,1],[0,0]]){
    const point=new Vector3((u-.5)*(w-.262),(v-.5)*(h-.154),.115).applyMatrix4(f.matrix)

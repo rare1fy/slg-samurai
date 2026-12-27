@@ -72,12 +72,15 @@ export function shade(p:T.Object3D,x:number,z:number,w:number,d:number,y=.021,op
  if(!blobs.has(opacity)){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=96
   const c=canvas.getContext('2d')!,gr=c.createRadialGradient(48,48,0,48,48,48)
-  gr.addColorStop(0,'#401a19');gr.addColorStop(.47,'#401a19ad');gr.addColorStop(1,'#401a1900')
+  gr.addColorStop(0,'#0d1420ee');gr.addColorStop(.52,'#0d142088');gr.addColorStop(1,'#0d142000')
   c.fillStyle=gr;c.fillRect(0,0,96,96)
-  blobs.set(opacity,new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,opacity,depthWrite:false}))
+  blobs.set(opacity,new T.MeshBasicMaterial({
+   map:new T.CanvasTexture(canvas),transparent:true,opacity,depthWrite:false,
+   polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3
+  }))
  }
  const a=put(p,new T.Mesh(plane,blobs.get(opacity)),x,y,z)
- a.rotation.x=-pi/2;a.scale.set(w,d,1);return a
+ a.rotation.x=-pi/2;a.scale.set(w,d,1);a.renderOrder=1;return a
 }
 export function rng(seed:number){
  return ()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296}

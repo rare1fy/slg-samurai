@@ -41,7 +41,7 @@
 .duty-bill>span,.lot-resources span{display:flex;align-items:center;gap:.83cqw;color:#4d473b;font-size:3.31cqw}
 .duty-bill b{color:#35574f;font-size:3.69cqw}
 .duty-bill .short b,.lot-resources .short{color:#ad2c1e}
-.duty-bill .pict,.lot-resources .pict{width:5.5cqw;height:5.5cqw}
+.duty-bill .prize-art,.lot-resources .pict{width:5.5cqw;height:5.5cqw}
 .duty-list-head{display:flex;align-items:center;justify-content:space-between;flex:none;padding:1.76cqw 3.35cqw 1.52cqw;color:#65523e;font-size:3.16cqw}
 .duty-list-head b{font:700 4.12cqw/1.22 var(--script);letter-spacing:.33cqw;color:var(--indigo)}
 .duty-rows{

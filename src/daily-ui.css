@@ -67,7 +67,7 @@
 .daily-scroll>* {flex:none}
 .daily-map {
  flex:none;position:relative;margin:1.8cqw 2cqw 1.55cqw;overflow:hidden;
- height:40.4cqw;border-radius:1.3cqw;
+ height:41.7cqw;border-radius:1.3cqw;
  background:linear-gradient(114deg,#244877ef,#456b8b9e 63%,#d2a97150),
  var(--edo-hero-bg,linear-gradient(#5f94b0,#aa9566)) center 55%/cover;
  border:.35cqw solid #a16b32;box-shadow:inset 0 0 0 .35cqw #ffdf8d8c;
@@ -82,13 +82,14 @@
 .daily-clock .pict {width:5cqw;height:5cqw}
 .daily-path {
  position:absolute;top:55%;left:3%;right:2.1%;height:3.35cqw;
- display:grid;align-items:center;grid-template-columns:15% repeat(4,1fr);
+ display:grid;align-items:center;grid-template-columns:11% repeat(5,1fr);
  background:linear-gradient(#112a43,#284966);border-block:1px solid #dfb264;
  border-radius:.87cqw;box-shadow:inset 0 .36cqw .43cqw #101c2f
 }
 .daily-score,.daily-stop {display:flex;align-items:center;justify-content:center}
 .daily-score {position:relative;height:3cqw}
-.daily-score .pict {width:13cqw;height:13cqw;filter:drop-shadow(0 .5cqw .45cqw #06111c)}
+.daily-path::before{content:"";position:absolute;inset:0 8.9% 0 5%;background:linear-gradient(90deg,#ffc43c var(--score),transparent 0)}
+#play #sheet .daily-score .prize-art {width:10cqw;height:10cqw;filter:drop-shadow(0 .5cqw .45cqw #06111c)}
 #play #sheet .daily-view .daily-score b {position:absolute;top:5.4cqw;font-size:3.26cqw;color:white;-webkit-text-stroke:.55cqw #16283a;paint-order:stroke fill}
 #play #sheet .daily-view .daily-path .daily-stop {height:15.65cqw;align-self:center;position:relative;top:-15.85cqw;flex-direction:column;gap:0}
 .daily-stop i {display:block;filter:drop-shadow(0 .56cqw .32cqw #081a2f)}
@@ -99,7 +100,14 @@
 .daily-stop:nth-child(odd)::after {top:calc(50% - 9.51cqw)}
 .daily-stop.taken::after {background:#8aff91;box-shadow:0 0 1.1cqw #50df8b}
 .daily-stop.taken span {color:#c0ff91}
-.daily-stop.moving span {color:#ffe165}
+.daily-stop.taken i{filter:grayscale(.82);opacity:.74}
+.daily-stop.taken i::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font:900 7cqw Arial;color:white}
+.daily-stop.ready i::after{content:'';position:absolute;right:-.2cqw;top:.25cqw;border:.35cqw solid #b02918;background:#f84323;border-radius:50%;width:2.5cqw;aspect-ratio:1}
+.daily-stop.ready i{filter:drop-shadow(0 0 .77cqw #fff294)}
+.daily-chest .duty-pay{display:flex;gap:2cqw;justify-content:center;margin-top:4cqw}
+#play #sheet .daily-chest .daily-back{position:absolute;inset:0 auto 0 2cqw;width:9cqw}
+.daily-chest .daily-back svg{width:8cqw}
+.daily-clock .item-sprite{width:5cqw}
 .daily-tasks .daily-scroll {padding:0 1.7cqw 2cqw;gap:2.05cqw}
 .daily-row {
  overflow:hidden;border-radius:1.5cqw;border:.27cqw solid #b99862;
@@ -113,21 +121,14 @@
 }
 .daily-row>div:first-child b {font-size:3.58cqw;white-space:nowrap;color:#785122}
 .daily-row>div:last-child {display:flex;align-items:center;justify-content:space-between;min-height:17.25cqw;padding:1cqw 4cqw;gap:1.6cqw}
-#play #sheet .daily-view .duty-pay {display:flex;gap:1.2cqw;flex-wrap:wrap;margin:.65cqw 0 0;min-width:0}
-#play #sheet .daily-view .duty-pay span[data-stock] {
- position:relative;display:grid;place-items:center;
- width:var(--tile,12.25cqw);height:var(--tile,12.25cqw);border-radius:1.18cqw;
- background:linear-gradient(130deg,#827660,#ceb995);border:.32cqw solid #715335;
- box-shadow:inset 0 0 0 .31cqw #fffbde96,0 .31cqw .19cqw #94632d89
+#play #sheet .daily-view .duty-pay {display:flex;gap:.6cqw;flex-wrap:wrap;margin:.65cqw 0 0;min-width:0}
+#play #sheet .daily-view .duty-pay .prize-frame{
+ width:var(--tile,13.3cqw);height:var(--tile,13.3cqw);border-radius:1.18cqw;
+ box-shadow:inset 0 0 0 .31cqw var(--light),0 .31cqw .19cqw #1325384f;border-width:.32cqw
 }
-#play #sheet .daily-view .duty-pay span[data-stock=coin] {background:linear-gradient(#396991,#8cc9dd);border-color:#325172}
-#play #sheet .daily-view .duty-pay span[data-stock=jade] {background:linear-gradient(#855bb1,#df99e5);border-color:#633070}
-#play #sheet .daily-view .duty-pay span[data-stock=herb] {background:linear-gradient(#42857e,#99e4a6);border-color:#317a68}
-#play #sheet .daily-view .duty-pay span[data-stock] .pict {width:82%;height:82%;margin:0 0 10%;filter:drop-shadow(0 .35cqw .2cqw #442f2280)}
-#play #sheet .daily-view .duty-pay span[data-stock]>b,
-#play #sheet .daily-view .duty-book .duty-pay span[data-stock]>b {
- position:absolute;right:.45cqw;bottom:.2cqw;color:white;font:900 var(--digits,3.15cqw)/1.1 Arial;
- -webkit-text-stroke:.67cqw #2c2319;paint-order:stroke fill;text-shadow:0 .32cqw .17cqw #17110e
+#play #sheet .daily-view .duty-pay .prize-frame strong{
+ font-size:min(var(--digits,2.92cqw),calc(var(--tile,13.3cqw)*1.48 / var(--len)));
+ -webkit-text-stroke-width:.51cqw
 }
 #play #sheet .daily-view .daily-row .daily-action,
 #play #sheet .daily-view .duty-book .duty-row button.duty-act {
@@ -149,7 +150,8 @@
 }
 #play #sheet .daily-view .duty-check {color:#b0412d;border-color:#af4733}
 .daily-events .daily-scroll {padding:2.1cqw;gap:2.6cqw}
-#play #sheet .daily-events .daily-scroll button.daily-event {
+#play #sheet .daily-events .daily-scroll .daily-event {
+ position:relative;display:flex;align-items:center;
  --tile:8.1cqw;--digits:2.42cqw;
  min-height:33cqw;gap:3.3cqw;padding:2cqw 3cqw;
  background:linear-gradient(90deg,#142b48f2,#234873df 40%,#2d597a7a),
@@ -164,7 +166,10 @@
 .daily-event>div {flex:1}
 .daily-event strong {font:800 5.1cqw/1.26 var(--script);letter-spacing:.35cqw}
 .daily-event>div>span {display:block;font-size:3.4cqw;color:#ffe6ae;margin:.6cqw 0 1.4cqw}
-.daily-event>i {width:7cqw;color:#ffdf94;filter:drop-shadow(0 .6cqw .5cqw #111727)}
+#play #sheet .daily-events .daily-event .daily-open{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:3cqw;color:#ffdf94;width:100%;height:100%}
+.daily-open svg{width:7cqw;filter:drop-shadow(0 .6cqw .5cqw #111727)}
+.daily-event>div{padding-right:9cqw}
+.daily-event [data-item]{z-index:1}
 
 /* Floating drawer anchored to the left handle. Only the drawer darkens
    the map. The rest of the sheet is the existing tap-to-dismiss surface. */
@@ -184,7 +189,7 @@
  text-shadow:0 .35cqw .3cqw #07111f;font:700 3.15cqw/1.15 var(--reading)
 }
 #play #sheet .daily-drawer #heading {position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;margin:0;padding:0}
-.daily-drawer .daily-scroll {flex:auto;gap:.5cqw}
+.daily-drawer .daily-scroll {flex:auto;gap:.5cqw;touch-action:pan-y;overscroll-behavior:contain}
 #play #sheet .daily-drawer .daily-group .daily-fold {
  min-height:7.31cqw;gap:.92cqw;justify-content:flex-start;
  font-size:3.02cqw;letter-spacing:.09cqw;padding:0 1.43cqw 0 .32cqw

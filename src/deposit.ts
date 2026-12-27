@@ -1,7 +1,7 @@
 import type {Point,Post} from './design.ts'
 import type {State} from './game.ts'
-export type Material='coin'|'wood'|'food'
-export type Tariff={coin:number,wood?:number,food?:number}
+export type Material='coin'|'wood'|'food'|'iron'
+export type Tariff={coin:number,wood?:number,food?:number,iron?:number}
 const costs:Record<number,Tariff>={
  2:{coin:10,food:10},3:{coin:10,wood:10},6:{coin:20,food:20},7:{coin:10,wood:10},
  9:{coin:30,wood:10},21:{coin:30,wood:30},22:{coin:40,wood:40},23:{coin:40,wood:40},
@@ -15,15 +15,15 @@ export type Deposit={
  id:string,dwell:number,grace:number,interval:number,paid:Balance,short:boolean,
  phase?:Phase,blocked?:Material[],warned?:boolean
 }
-const blank=():Balance=>({coin:0,wood:0,food:0})
+const blank=():Balance=>({coin:0,wood:0,food:0,iron:0})
 export const newDeposit=():Deposit=>({id:'',dwell:0,grace:0,interval:0,paid:blank(),short:false})
-export const materials=(c:Tariff)=>(['coin','wood','food'] as const).filter(k=>(c[k]||0)>0)
+export const materials=(c:Tariff)=>(['coin','wood','food','iron'] as const).filter(k=>(c[k]||0)>0)
 export const padMotion={dwell:.5,grace:.15,duration:1,bursts:8,flight:.7,arc:6,from:2.2,to:.5}
 export const breathing=(seconds:number)=>1+.05*(1+Math.sin(2*Math.PI*seconds))
 export function fraction(d:Deposit,c:Tariff){
  const keys=materials(c)
  const total=keys.reduce((a,k)=>a+c[k]!,0)
- return total?keys.reduce((a,k)=>a+d.paid[k],0)/total:0
+ return total?keys.reduce((a,k)=>a+(d.paid[k]??0),0)/total:0
 }
 export function leavePad(d:Deposit,dt:number){
  // Money already shown as paid has been removed from the wallet exactly once.
@@ -45,6 +45,7 @@ export function contribute(s:State,post:string,dt:number,debit:(m:Material,n:num
   else s.deposit=d
  }
  const keys=materials(price)
+ if(d.paid.iron===undefined){d.paid.iron=0;d.phase=undefined}
  const before=Math.min(d.dwell,padMotion.dwell)
  d.grace=padMotion.grace
  d.dwell=Math.min(padMotion.dwell,before+dt)
@@ -108,7 +109,7 @@ export function workDuration(s:State,p:Post){
 export function waiting(s:State){
  if(s.leg)return 0
  if(s.step===10||s.step===13)return s.sentence[s.step===10?0:1]
- if(s.step===17)return s.service[s.progress]
+ if(s.step===17)return s.progress===0?Math.max(s.service[0],s.service[1]):s.service[1]
  return 0
 }
 

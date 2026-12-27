@@ -16,7 +16,7 @@ font = TTFont(src, recalcTimestamp=False)
 notice = font['name'].getDebugName(0)
 license_text = Path('art/preview/OFL.txt').read_text(encoding='utf8').split('\n', 2)[2]
 content = '录快进开启声音'
-for file in ['siege-lines', 'land-lines', 'engine/roadside', 'prologue-lines']:
+for file in ['siege-lines', 'street-cues', 'join-lines', 'join-scene', 'engine/recruit-yard', 'land-lines', 'engine/roadside', 'prologue-lines']:
     content += Path('src', file + '.ts').read_text(encoding='utf8')
 letters = set(re.findall(r'[一-鿿ぁ-ヿ、。「」、？！：，……“”（）——]', content))
 missing = letters - set(map(chr, font.getBestCmap()))

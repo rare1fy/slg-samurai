@@ -3,7 +3,7 @@ import {chromium} from 'playwright-core'
 import {build} from 'esbuild'
 import {readFileSync,mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {openingLines,farewell,gateTalk,openingCaption} from '../src/prologue-lines.ts'
+import {openingLines,farewell,gateTalk} from '../src/prologue-lines.ts'
 
 const capture=process.argv.includes('--capture')
 const voice=process.argv.includes('--voice')
@@ -130,7 +130,7 @@ try{
   console.log(key,await act(key).boundingBox())
   await act(key).tap()
  }
- for(const [stage,at,name] of [['escort',7.11],['panorama',1],['arrival',7,'south'],['arrival',10.9,'water'],['arrival',16.4,'door'],['arrival',41.51]]){
+ for(const [stage,at,name] of [['escort',7.11],['arrival',7,'south'],['arrival',10.9,'water'],['arrival',16.4,'door'],['arrival',41.51]]){
   await p.waitForFunction(([stage,t])=>{
    const layer=document.querySelector('#prologue')
    return layer?.dataset.stage===stage&&Number(layer.dataset.time)>=t
@@ -138,7 +138,6 @@ try{
   if(stage!=='escort')assert.equal(await p.evaluate(()=>borrowed()),true)
   await snap(name||stage)
   if(stage==='escort')await read(farewell)
-  if(stage==='panorama')assert.equal(await p.locator('.pg-narration').textContent(),openingCaption)
   if(name==='door')await read(gateTalk)
   console.log(stage,'OK')
  }
@@ -153,7 +152,7 @@ try{
  await finish()
  assert.deepEqual(await p.evaluate(()=>lines),openingLines.map(l=>l.id))
  assert.deepEqual(await p.evaluate(()=>captions),Object.fromEntries(openingLines.map(l=>[l.id,l.zh])))
- assert.deepEqual(await p.evaluate(()=>stages),['chase','escort','panorama','arrival'])
+ assert.deepEqual(await p.evaluate(()=>stages),['chase','escort','arrival'])
  const frames=await p.evaluate(()=>window.frames)
  for(const [stage,from,to] of [['escort',9.42,12.55],['arrival',18.36,19.53],['arrival',19.53,21.67]]){
   assert(frames.some(f=>f.stage===stage&&f.t>from&&f.t<to),'Skipped motion: '+stage+' '+from+'–'+to)
@@ -162,7 +161,7 @@ try{
   const takes=await p.evaluate(()=>window.takes)
   assert.deepEqual(takes,[],'Old opening takes must not play over new dialogue')
  }
- assert.equal(await p.evaluate(()=>arrivalBubbles),3)
+ assert.equal(await p.evaluate(()=>arrivalBubbles),7)
  assert.equal(await p.locator('.street-talk').count(),0)
  assert.equal(await p.evaluate(()=>calls),1)
  assert.equal(await p.evaluate(()=>restored()),true)

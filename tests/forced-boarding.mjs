@@ -23,9 +23,11 @@ const source=await build({
 })
 const api={exports:{}}
 new Function('module','require',source.outputFiles[0].text)(api,require)
-const {actor,performers}=api.exports.company('escort')
+const {actor,performers,prepareMud}=api.exports.company('escort')
 const root=new T.Group(),stage=api.exports.escort(root,actor)
 const find=name=>root.getObjectByName(name)
+const mud=prepareMud(root),tracks=find('弥七的泥脚印')
+let beforeBoarding
 const van=find('竹笼押车').parent,door=find('押车后扉').parent,bolt=find('押车门闩')
 const hero=find('hero'),prisoner=find('prisoner'),knot=find('押绳'),lead=find('牵押绳')
 const hand=hero.getObjectByName('Hand_L')
@@ -39,6 +41,12 @@ const camera=new T.PerspectiveCamera(38,360/780,.08,850)
 for(let i=0;i<=1182;i++){
  const t=i/60,shot=stage.frame(t)
  for(const actor of performers)actor.update(t)
+ mud.draw(t)
+ if(t>=6.48){
+  beforeBoarding??=tracks.count
+  assert(beforeBoarding>8,'missing tracks to the cart')
+  assert.equal(tracks.count,beforeBoarding,'tracks continued under the cart')
+ }
  root.updateMatrixWorld()
  assert.equal(find('伸缩踏板').parent.visible,false)
  assert(knot.visible)
@@ -96,6 +104,8 @@ for(let i=0;i<=1182;i++){
   assert(Math.abs(bolt.position.x-1.45)<.001)
  }
 }
+mud.dispose()
+assert.equal(tracks.parent,null)
 console.log('Forced boarding (metres)',{minGap,maxHeight,minFoot,maxPushGap,minHead})
 assert(minGap>.5,'column too close to rice')
 assert(maxHeight<2.517,'head through roof')

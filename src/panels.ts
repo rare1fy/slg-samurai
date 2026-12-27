@@ -1,5 +1,10 @@
+import {indoorPanel} from './indoor-rewards.ts'
+import {expeditionPanel} from './expeditions.ts'
+import {contents} from '../art/edo-ui/runtime/supplies.ts'
 import {exercises} from './inspection'
-import {bountyPay} from './quest-payout.ts'
+import {upgradePanel} from './upgrade.ts'
+import {ceremony,resources,prizeGrid} from './ceremony.ts'
+import {openingPay,bountyPay,firstGift,festivalPay} from './quest-payout.ts'
 import {questBook} from './quest-book.ts'
 import {researchPanel} from './research'
 import {fieldPanel} from './field-actions'
@@ -12,7 +17,8 @@ import {pict} from './hud.js'
 import {buildings,zones,points,production,nextPoint} from './campaign'
 import {wingTask,wingNames,wingIds,attendants} from './wings'
 import {worker,appointment,builder,millHand,riceHand,riceHead,type Worker} from './workers'
-import {task,free,price,power,forces,tactics,costs,rates,capacity,bill,enough,names,workerReward} from './game'
+import {contracts,shiftPost,shifts} from './worker-shifts.ts'
+import {task,free,power,forces,tactics,costs,rates,capacity,bill,enough,names,workerReward} from './game'
 import {keys,lots,sites,story,posts} from './design'
 import type {State} from './game'
 import type {Lot,Site,Post} from './design'
@@ -27,6 +33,8 @@ const row=(label:string,value:string|number,icon='')=>'<div class="row"><span>'+
 const card=(body:string)=>'<article>'+body+'</article>'
 const intro=(body:string)=>'<p>'+body+'</p>'
 const fine=(body:string)=>'<small>'+body+'</small>'
+const campaignRecord=(rows:[string,string|number][])=>'<div class="campaign-record">'+rows.map(([label,n])=>
+ '<div>'+label+'<strong>'+n+'</strong></div>').join('')+'</div>'
 function savePanel(id:string,demo:boolean){
  const manual=readManual(demo),mode=demo?'演示':'主线'
  const saved=typeof manual==='string'?null:manual.state
@@ -63,8 +71,7 @@ function staffBook(s:State){
  const main=rosterLine('制材所',millHand,s.assigned.mill?'在岗':'待安排','l-mill')+
   rosterLine('稻田',riceHead,'负责人','l-farm')+
   rosterLine('稻田',riceHand,s.assigned.farm?'在岗':'待安排','l-farm')
- const shifts:Record<string,[string,Worker]>={mill:['制材所',worker('104')],farm:['稻田',worker('113')],0:['铁山',worker('119')],4:['木仓',worker('123')]}
- const second=(s.land?.seconds||[]).map(k=>rosterLine(...shifts[k],'第二班')).join('')
+ const second=shifts.filter(p=>s.land?.seconds.includes(p.key)).map(p=>rosterLine(p.name,p.second,'第二班')).join('')
  const sworn=(s.land?.members||[]).map(id=>rosterLine('奉行所',worker(String(id) as Worker['role'],id===153?'猎户':id===142?'家臣':'押运头领'),'战力 +8')).join('')
  const wings=wingIds.map(k=>rosterLine(wingNames[k],attendants[k],['待聘','在岗','领班'][s.wings.rooms[k].staff])).join('')
  const towns=buildings.map((b,i)=>{
@@ -74,28 +81,43 @@ function staffBook(s:State){
  }).join('')
  return title('alliance','职人名册',
   '<h2 class="staff-head">城内工作</h2>'+main+second+sworn+
+  (s.research?.levels[2007]?button('tech-info-2007','新田 · 管理派工','sub','food'):'')+
   '<h2 class="staff-head">四馆值班</h2>'+wings+button('wing','巡查分馆','sub','clinic')+
   '<h2 class="staff-head">主城工作地点　'+c.workers.length+' / '+buildings.length+'</h2>'+
   fine(s.scene==='city'?'点开已收复的建筑，可以派人干活，也能把人叫回来。':'回主城后，点开建筑就能安排人手。')+
   (s.scene==='city'?'':button('city','返回主城','sub','city'))+towns)
 }
 const formation=(s:State)=>row('阵法',tactics[s.formation]+' · 战力 '+forces(s),'horse')+button('换阵','切换至'+tactics[(s.formation+1)%3],'sub')
-const effects={castle:'升级可提高战力，也能让其他建筑升得更高。三级开放祭典，四级开放家臣和邮件。',farm:'农夫会定时收米。练兵和扩建都要用到稻米。',mill:'工匠会定时送来木材，可以用来盖房子和修建筑。',prison:'每升一级，值班赚到的铜钱就会更多。',house:'每级增加 46 点战力。'}
 export function panel(s:State,id:string,demo:boolean){
  const q=task(s),lv=s.levels,can=free(s)
  const b=current(s),l=s.land
+ if(id.startsWith('库管-')&&workerReward(s)>=3){
+  const count=workerReward(s),n=Number(id.split('-')[1])
+  const group=contracts(s),shift=group?.[n]
+  const place=shift??(!group&&count===3?buildings[[4,5,3][n]]:undefined)
+  if(!place)return ''
+  const person='person' in place?place.person:place.staff
+  return ceremony((shift?'新职人':'新库管')+'　'+(n+1)+' / '+count,'<div class="join-hire"><img alt="" src="'+busts[parseInt(person.role)]+'"><strong>'+person.fullName+
+   '</strong><span>'+place.name+' · '+person.job+'</span>'+(shift?'<em>'+shift.effect+'</em>':'')+'</div>',button('领取工人','确认','edict-btn'))
+ }
+ if(id==='新农夫'&&workerReward(s)===1){
+  return ceremony('农夫入职','<div class="join-hire"><img src="'+busts[parseInt(riceHand.role)]+'" alt=""><strong>'+riceHand.fullName+
+   '</strong><span>稻田 · 农夫</span></div>',button('领取工人','确认','edict-btn'))
+ }
  if(id==='招工'){
   const count=workerReward(s)
   if(!count)return ''
-  const people=count===2?[millHand,worker('142-work','工匠')]:[riceHand]
-  const lines=people.map(person=>row('<img class="edict-portrait" src="'+busts[parseInt(person.role)]+'" alt="">',appointment(person))).join('')
-  return title('ronin',posts.claim.name,card(lines)+button('领取工人','领取','','gift'),false)
+  const group=contracts(s)
+  const people=group?group.map(p=>p.person):count===3?[4,5,3].map(i=>buildings[i].staff):count===2?[millHand,worker('142-work','工匠')]:[riceHand]
+  const portraits=people.map((person,i)=>({name:count>=3?person.fullName:appointment(person),
+   art:'<img class="edict-portrait" src="'+busts[parseInt(person.role)]+'" alt="">',tone:count>=3?count===3&&i===(group?0:2)?'green' as const:'silver' as const:'gold' as const}))
+  return ceremony('恭喜获得',prizeGrid(portraits,true),group?button('领取工人','点击屏幕继续','edict-next'):button('领取工人','领取','edict-btn'))
  }
  if(id==='任务簿'||id.startsWith('任务簿-'))return questBook(s,id,demo,busts,pict)
- if(id==='平定'&&l)return title('city','银川重归清流',intro('水獭落网，银川通水。赤松和银川的乡亲从此守望相助。')+
-  card(row('主线',s.step+' / '+mainQuestCount,'quest')+row('收复地块',l.seals.length+' / '+zones.length,'city')+row('已训练步兵',l.trained.reduce((n,v)=>n+v,0),'sword'))+
-  button('关','返回城下')+button('战报','查看战报','sub','search'))
- const modular=dailyPanel(s,id)??researchPanel(s,id)??fieldPanel(s,id)??cityPanel(s,id,pict)??
+ if(id==='平定'&&l)return ceremony('银川重归清流','<div class="edict-line">水獭落网，银川通水。赤松和银川的乡亲从此守望相助。</div>'+
+  campaignRecord([['主线',s.step+' / '+mainQuestCount],['收复地块',l.seals.length+' / '+zones.length],['已训练步兵',l.trained.reduce((n,v)=>n+v,0)]]),
+  button('关','返回城下','edict-btn')+button('战报','查看战报','edict-btn cool'),'win')
+ const modular=indoorPanel(s,id,pict)??expeditionPanel(s,id)??dailyPanel(s,id,demo)??researchPanel(s,id)??fieldPanel(s,id)??cityPanel(s,id,pict)??
   retainerPanel(s,id==='奉行令'&&b?.kind==='summon'?'酒馆':id,demo)??storyPanel(s,id,pict)
  if(modular!==undefined)return modular
  if(id==='奉行令'&&b&&l){
@@ -111,7 +133,8 @@ export function panel(s:State,id:string,demo:boolean){
   fine('回看不会推进任务或发放报酬。')+
   keys(exercises).map(k=>button('查验-'+k,exercises[k].title,'sub')).join('')+
   button('头像','返回','alt'))
- if(id==='战报')return title('star','赤松与银川',card(row('收复街区',s.campaign.cleared+' / '+zones.length)+row('战斗与宝箱',s.campaign.won.length+' / '+points.length))+button('关','回城'))
+ if(id==='战报')return ceremony('赤松与银川',campaignRecord([['收复街区',s.campaign.cleared+' / '+zones.length],
+  ['战斗与宝箱',s.campaign.won.length+' / '+points.length]]),button('关','回城','edict-btn'),'built')
  if(id==='zone'){
   const z=zones[s.campaign.cleared]
   if(!z)return ''
@@ -128,10 +151,26 @@ export function panel(s:State,id:string,demo:boolean){
    button('进军-'+i,chest?'前去开箱':'出发迎战','','horse',!!s.campaign.moving))
  }
  if(id.startsWith('staff-')){
-  const key=id.slice(6)
+  const key=id.slice(6),shift=shiftPost(s,key)
+  if(shift){
+   const slots=Array.from({length:4},(_,i)=>{
+    const person=shift.people[i]
+    return person?'<span><img src="'+busts[parseInt(person.role)]+'" alt=""><small>'+person.fullName+'</small></span>':'<span aria-label="空位">＋</span>'
+   }).join('')
+   return title('ronin',shift.name,card(shift.rows.map(([k,v])=>row(k,v)).join('')+'<div class="join-slots">'+slots+'</div>')+
+    button(shift.action,shift.done?'已派遣':'派遣','alt','',shift.done))
+  }
   if(key==='mill'||key==='farm'){
    const assigned=s.assigned[key],worker=key==='mill'?millHand:riceHand
    const hiring=!can&&!assigned&&q.where===key&&q.action==='assign'
+   if(key==='farm'&&!can&&(q.action==='assign'||assigned&&q.action==='collect')){
+    const speed=rates(s).farm,cap=capacity(s,'farm'),seconds=speed?Math.ceil(cap/speed):0
+    const workerSlot=(w:Worker)=>'<span><img src="'+busts[parseInt(w.role)]+'" alt="'+w.fullName+'"><small>'+w.fullName+'</small></span>'
+    const slots=Array.from({length:4},(_,i)=>i===0&&assigned?workerSlot(worker):'<span aria-label="空位">＋</span>').join('')
+    return title('food','稻田　'+s.levels.farm+' 级',card(row('每秒产出','＋'+speed,'food')+
+      row('产满用时',seconds?Math.floor(seconds/60)+' 分 '+seconds%60+' 秒':'—')+
+      '<div class="join-slots">'+slots+'</div>')+button('派遣-farm',assigned?'已派遣':'派遣','',undefined,assigned))
+   }
    return title('ronin',lots[key].name+' · 派工',card(
     (key==='farm'?row(riceHead.job,riceHead.fullName):'')+
     row(assigned?'在岗':'候选',appointment(worker),'ronin')+
@@ -141,22 +180,19 @@ export function panel(s:State,id:string,demo:boolean){
   }
   const i=Number(key),site=buildings[i],c=s.campaign,worker=c.workers.includes(i)
   if(!site||!c.levels[i])return ''
+  if(site.style==='warehouse'&&b&&b.id>=53&&b.id<=56){
+   const member='<span><img src="'+busts[parseInt(site.staff.role)]+'" alt=""><small>'+site.staff.fullName+'</small></span>'
+   const slots=Array.from({length:4},(_,j)=>!j&&worker?member:'<span>＋</span>').join('')
+   return title('ronin',site.name+'　'+c.levels[i]+' 级',card(row('在岗库管',worker?'1 / 4':'0 / 4')+
+    row(worker?'已入岗':'候选',site.staff.fullName)+'<div class="join-slots">'+slots+'</div>')+button('入驻-'+i,worker?'已派遣':'派遣','',undefined,worker))
+  }
   const item=production(i)
   return title('ronin',site.name+' · 派工',card(row(worker?'在岗':'候选',appointment(site.staff),'ronin')+
    (l?.seconds.includes(key)?row('第二班',i===0?'岩井石松':'益田萩'):'')+row('空闲工匠',s.artisans+' 人')+
    row(names[item]+'库存',Math.floor(c.stored[i]||0)+' / '+c.levels[i]*180))+
    button((worker?'召回-':'入驻-')+i,worker?'召回':'派工','sub','ronin'))
  }
- if(id.startsWith('b-')){
-  const i=Number(id.slice(2)),b=buildings[i],c=s.campaign,level=c.levels[i]||0
-  const target=current(s)
-  const description=target?.index===i&&target.kind==='build'?'<div class="lot-order">'+pict('quest')+'<span>当前任务</span><b>'+target.title+'</b></div>':''
-  const materials=level>=s.levels.castle?fine('先升级天守阁'):'<div class="lot-resources">'+
-   '<span>所需材料</span>'+[ ['coin',(level+1)*50],['wood',(level+1)*20] ].map(([m,a])=>
-    '<span class="'+(s.stock[m as 'coin'|'wood']<Number(a)?'short':'')+'">'+pict(String(m))+a+'</span>').join('')+'</div>'
-  return title('city',b.name,description+card(row(level?'建筑等级':'待修复',level||'未开放'))+
-   materials+(level>=s.levels.castle?button('l-castle','先升级天守阁','alt'):button('修建-'+i,level?'升级':'修复','','build')))
- }
+ if(id.startsWith('l-')||id.startsWith('b-'))return upgradePanel(s,id)
  if(id==='头像')return title('portrait','赤松奉行所',
   card(row(demo?'演示存档':'主线进度',demo?'自由经营':s.step+' / '+mainQuestCount,'quest')+
   row('当前任务',q.title)+fine(q.detail)+(l?'<div class="profile-stats">'+row('已开放街区',l.seals.length+' / '+zones.length)+
@@ -165,53 +201,31 @@ export function panel(s:State,id:string,demo:boolean){
   savePanel(id,demo)+
   (l?'':intro('拖动摇杆或按方向键走路，在光圈里站到进度条走完。<br>点左下角「任务」看列表，点任务名称看指引。'))+
   button('任务簿','查看任务列表','alt','quest')+
-  button('关','继续','sub')+(can&&!s.trial?.done?button('审案','审理黑田佐助案','','quest'):'')+button('亲手查验','回看第一人称小游戏','sub','search')+button('追捕','回看米铺追捕','sub','horse')+button('街劫','回看街头突袭','sub','sword')+button('音效','开关声音','alt')+(can?button('wing',wingTask(s.wings)?.title||'查看分馆','sub','clinic'):'')+button('切档',demo?'返回主线存档':'切换到演示存档','','world')+
+  button('关','继续','sub')+(can&&!s.trial?.done?button('审案','去门口看看','','quest'):'')+button('亲手查验','回看第一人称小游戏','sub','search')+button('追捕','回看米铺追捕','sub','horse')+button('街劫','回看街头突袭','sub','sword')+button('音效','开关声音','alt')+(can?button('wing',wingTask(s.wings)?.title||'查看分馆','sub','clinic'):'')+button('切档',demo?'返回主线存档':'切换到演示存档','','world')+
   fine('单机版 0.7.0　·　自动保存不会覆盖手动存档'))
  if(id==='存档'||id==='读档'||id==='重置')return savePanel(id,demo)
- if(id==='竣工')return title('city','赤松开城',intro('制材所和稻田都开工了。荒木甚内押来了通缉三年的「刀疤」黑田佐助，正等您升堂！')+card(row('稻米','+ 1000','food')+row('木材','+ 1000','wood')+row('铁砂','+ 300','sword')+row('勾玉','+ 10','gem')+row('药草','+ 10','herb'))+button('审案','审理黑田佐助案','','quest')+button('wing','前往医馆','sub','clinic')+button('world','前往大地图','','world')+button('关','留在城中','sub'))
- if(id==='背包')return title('bag','背包',
-  card(keys(names).map(k=>row(names[k],s.stock[k],k==='jade'?'gem':k==='iron'?'sword':k)).join('')+row('体力',Math.floor(s.energy)+' / 120','potion'))+
-  fine('体力每三秒恢复一点。'+(can?'使用药草可立即恢复。':'做任务能赚铜钱，雇人要花 30 文。'))+
-  (can?button('用药','药草 5 · 恢复 40 体力','sub','potion',s.energy>=120||s.stock.herb<5)+button('兑换','花 3 勾玉，换木材和稻米各 60','','gem',s.stock.jade<3):''))
+ if(id==='竣工')return ceremony('赤松开城',prizeGrid(resources(openingPay(38)))+
+  '<div class="edict-line">天守阁升至二级。奉行所门外传来一阵喧哗。</div>',
+  button('审案','审理黑田佐助案','edict-btn')+button('wing','前往医馆','edict-btn cool')+
+  button('world','前往大地图','edict-btn cool')+button('关','留在城中','edict-btn cool'),'built')
+ if(/^(待办|搜索|攻城|找寻-|背包|囊-|资材-|总览-|短缺-|折兑-|入库单-)/.test(id))return contents(s,id,demo)
  if(id==='记录'||id==='邮件')return title('mail','最近记录',s.log.slice(0,10).map((msg,i)=>row(i?'之前':'最新',msg)).join(''))
  if(id==='职人名册'&&can)return staffBook(s)
  if(id==='轮值'||id==='家臣'||id==='身份')return title('alliance','值班安排',
   card(row('牢房',s.cells+' 间','clinic')+row('在岗家臣',s.guards+' 名','alliance')+row('已释放',s.released+' 人')+
-  row('每八秒入账',lv.prison*10+' 文','coin')+(l?row('家臣和步兵战力','+'+(8*l.members.length+5*l.trained.reduce((a,v)=>a+v,0)),'sword'):''))+fine('捕吏负责押送，审讯官负责查案，工匠负责教手艺。有人办释放手续后，离线也能领到最多两小时的收入。')+
+  row('每八秒入账',lv.prison*10+' 文','coin')+(l?row('家臣和步兵战力','+'+(8*l.members.length+5*l.trained.reduce((a,v)=>a+v,0)),'sword'):''))+fine('捕吏负责押送，审讯官负责查案，工匠负责教手艺。有人办释放手续后，离线也能领到离线收入。')+
   (can?button('职人名册','查看城内和四馆的人手','sub','ronin'):'')+
   button('l-prison','扩建奉行所','sub'))
- if(id==='首礼')return title('gift','上任礼物',card(row('铜钱',300,'coin')+row('勾玉',10,'gem'))+button('领礼',s.gift?'已领取':'收下贺礼','','',s.gift))
- if(id==='祭典')return title('lantern','丰收祭',intro('拿出 20 份稻米办丰收祭，能得到 120 文铜钱和 5 份药草。')+button('开祭',s.festival?seconds(s.festival)+'后可以再办':'举办祭典','','lantern',s.festival>0||s.stock.food<20))
+ if(id==='首礼')return ceremony('上任礼物',prizeGrid(resources(firstGift)),
+  button('领礼',s.gift?'已领取':'收下贺礼','edict-btn','',s.gift)+button('关','返回','edict-btn cool'))
+ if(id==='祭典')return ceremony('丰收祭',prizeGrid(resources(festivalPay))+'<div class="edict-line">消耗稻米 20</div>',
+  button('开祭',s.festival?seconds(s.festival)+'后可以再办':'举办祭典','edict-btn','',s.festival>0||s.stock.food<20)+button('关','返回','edict-btn cool'))
  if(id==='评星'||id==='悬赏')return title('star',id==='评星'?'领地功绩':'幕府悬赏',card(row('占领据点',s.owned.length+' / 4','world')+row('完成巡查',s.rounds+' 轮','clinic'))+intro('每占领一个据点就能得到 10 枚勾玉。亲自巡查一圈牢房，还能多拿 3 枚。')+button('搜索','查看据点','','world'))
  if(id==='英雄')return title('hero','赤松奉行',card(row('武艺',s.hero+' 段','sword')+row('战力',power(s)))+
   (s.hero>=6?intro('武艺已满级'):intro('练武后战力 +35')+button('修习',bill({coin:150*s.hero,food:25*s.hero}),'','sword',!enough(s,{coin:150*s.hero,food:25*s.hero})))+button('编队','调整队伍','sub','horse'))
  if(id==='建造')return title('build','主城建造',card((s.order?row(lots[s.order.lot].name,s.order.left?seconds(s.order.left):'待确认'):row('建造队列','空闲'))+row(builder.job,builder.fullName))+
   (can?button('职人名册','工匠名单 · 空闲工匠 '+s.artisans+' 人','','ronin'):'')+
   keys(lots).filter(k=>k!=='prison').map(k=>button('l-'+k,lots[k].name+'　'+(lv[k]?'等级 '+lv[k]:'待建造'),'sub',lotArt[k])).join(''))
- if(id==='搜索'||id==='攻城')return title('world','周边据点',card(row('我军战力',forces(s),'sword'))+keys(sites).map(k=>
-  button('s-'+k,sites[k].name+'　'+(s.owned.includes(k)?'已占领':'守军 '+sites[k].guard),s.owned.includes(k)?'alt':forces(s)>=sites[k].guard?'sub':'','world')).join(''))
- if(id==='编队')return title('horse','战前准备',card(s.march?row('行军至'+sites[s.march.site].name,seconds(s.march.left)):row('队伍','待命'))+
-  (s.march?button('world','查看行军') : formation(s)+fine('鱼鳞阵省体力，鹤翼阵加 45 战力，雁行阵加 20 战力，还能走得更快。')+button('搜索','选择目标','','world')))
- if(id.startsWith('s-')){
-  const k=id.slice(2) as Site,n=sites[k],won=s.owned.includes(k),cost=costs[s.formation]
-  const gain={rice:'稻田每秒多产 3 份稻米',bamboo:'制材所每秒多产 3 份木材',port:'每释放一人，多得两份药草',fort:'拿下白川关，守住北边'}
-  return title('world',n.name,card(row('守军战力',won?'已占领':n.guard,'sword')+row('体力',Math.floor(s.energy)+' / 120'))+
-   fine(gain[k])+(won?button('city','返回主城'):s.march?button('world','行军中 · '+seconds(s.march.left)):
-   formation(s)+intro(forces(s)>=n.guard?'战力够了，可以出战':'现在打不过。先提升武艺，或升级武家屋敷。')+
-   button('出阵-'+k,(forces(s)<n.guard?'强攻':'出阵')+' · 体力 '+cost,'','horse',s.energy<cost)+button('英雄','提升武艺','alt')))
- }
- if(id.startsWith('l-')){
-  const k=id.slice(2) as Lot,n=lots[k],level=lv[k],c=price(s,k)
-  let actions=''
-  if(s.order?.lot===k)actions=s.order.left?button('关','施工中 · '+seconds(s.order.left),'sub'):button('l-'+k,'查看完工建筑','sub')
-  if((can||q.where===k&&['build','upgrade'].includes(q.action))&&s.order?.lot!==k){
-   const lock=k!=='castle'&&level>=lv.castle
-   actions+=level>=(k==='castle'?8:5)?intro('已满级'):lock?button('l-castle','先扩建天守阁','alt'):intro(bill(c))+
-     button('建造-'+k,s.order?(s.order.left?'工匠正忙':'请先确认完工'):!enough(s,c)?'材料不够':(level?'升级':'建造')+' · '+(3+level*2)+' 秒','','build',!!s.order||!enough(s,c))
-  }
-  const mark=q.where===k&&q.scene==='city'?'<div class="lot-order">'+pict('quest')+'<span>当前任务</span><b>'+q.title+'</b></div>':''
-  return title(lotArt[k],n.name,mark+card(row('等级',level||'未建造')+fine(!can&&q.where===k?q.detail:effects[k]))+'<div class="lot-menu">'+(actions||button('令','查看当前任务'))+'</div>')
- }
  if(id.startsWith('p-')){
   const k=id.slice(2) as Post
   return title('clinic',posts[k].name,intro('当前任务 · '+q.title)+fine(q.detail)+button('令','查看指引'))

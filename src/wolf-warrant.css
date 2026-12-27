@@ -1,0 +1,49 @@
+.wolf-cut{position:absolute;inset:0;background:#000;z-index:103;pointer-events:none}
+.wolf-warrant{
+ position:absolute;inset:0;z-index:89;display:grid;place-items:center;isolation:isolate;
+ text-align:center;outline:0;background:#120f1591;backdrop-filter:blur(.91cqw);cursor:pointer;
+ touch-action:manipulation;user-select:none;animation:ww-in .19s ease-out both
+}
+.wolf-warrant article{
+ box-sizing:border-box;width:min(81cqw,58dvh);position:relative;container-type:inline-size;
+ padding:2.14cqw;color:#321f19;background:
+ url('../art/edo-ui/slices/webp/paper.webp') center/145% 113%,
+ radial-gradient(ellipse,#fae4bd,#e7c18d 69%,#b17b48);
+ background-blend-mode:multiply;box-shadow:0 1.8cqw 4cqw #1207029c;
+ clip-path:polygon(.8% 0,28% .5%,29% 1%,30% .3%,88% 0,99% .51%,100% 23%,97% 24%,100% 24%,99.65% 72%,100% 99.5%,71% 100%,21% 99%,2% 100%,0 94%,.53% 69%,3% 68%,0 68%,.4% 40%,0 15%);
+ animation:ww-sheet .34s cubic-bezier(.19,.76,.17,1.14) both
+}
+.ww-border{border:1.22cqw double #43281c;padding:4cqw 7cqw 5cqw}
+.ww-border header{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:1cqw 1.2cqw 3.3cqw;border-bottom:1cqw solid #3d271d
+}
+.ww-border header i{font:800 normal 4.68cqw/1.1 var(--script);writing-mode:vertical-rl}
+.ww-border h2,.ww-border h3{
+ font:900 17cqw/1.06 var(--script);letter-spacing:.12em;text-indent:.12em;
+ -webkit-text-stroke:.36cqw currentColor;transform:scaleX(1.09)
+}
+.ww-ink{
+ margin:3cqw auto;position:relative;overflow:hidden;isolation:isolate;
+ width:100%;height:62cqw;border:.87cqw solid #3d271d;
+ background:repeating-linear-gradient(145deg,#79553916 0 .2cqw,transparent .23cqw 1.05cqw)
+}
+.ww-ink img{
+ pointer-events:none;display:block;width:100%;height:124%;object-fit:contain;object-position:center top;
+ filter:grayscale(1) brightness(1.21) contrast(1.18) sepia(.57);mix-blend-mode:multiply
+}
+.ww-ink b{
+ position:absolute;right:3.3cqw;bottom:3cqw;writing-mode:vertical-rl;transform:rotate(7deg);
+ background:#a12e21;color:#ffe0b6;border:.43cqw solid #f0ba81;box-shadow:0 0 0 .6cqw #942719;
+ font:800 8.35cqw/1.22 var(--script);padding:1.12cqw .52cqw
+}
+.ww-border h3{font-size:11.2cqw;letter-spacing:.17em;text-indent:.17em;padding:1.1cqw 0 3cqw}
+.ww-border p{
+ border-top:.67cqw solid #43281c;padding-top:3.1cqw;letter-spacing:.106em;
+ font:800 5.25cqw/1.1 var(--script)
+}
+.wolf-warrant.ww-away{animation:ww-out .16s ease-in both}
+@keyframes ww-in{from{opacity:0}to{opacity:1}}
+@keyframes ww-out{to{opacity:0;transform:scale(.98)}}
+@keyframes ww-sheet{from{transform:scale(1.32) rotate(-7deg);opacity:.21}to{transform:scale(1) rotate(-.8deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.wolf-warrant,.wolf-warrant article{animation:none}}

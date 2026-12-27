@@ -1,5 +1,5 @@
-import {impacts} from './engine/raid-timing.ts'
 import {escapeLine} from './lines.ts'
+import {topOffset,bottomOffset} from './viewport.ts'
 import {prepareVoice,setVoiceEnabled,spokenLine,stopVoice,voicePending} from './voice.ts'
 import type {State} from './game.ts'
 import type {Point} from './design.ts'
@@ -18,9 +18,10 @@ const following:Record<string,string>={
  rescue_1:'rescue_2',rescue_2:'rescue_0'
 }
 // Only automatic hand-offs have a time. bridge_3 and rescue_0 start
-// from the command, even if an earlier voice holds the subtitle for ages.
+// from the command. street_3 ("趴下！") is an urgent danger warning that MUST
+// preempt street_2 before the 8.80s bomb explosion!
 const onset:Record<string,number>={
- street_1:streetAt+2.85,street_2:streetAt+5.28,street_3:streetAt+7.82,street_4:streetAt+11.83,
+ street_1:streetAt+2.05,street_2:streetAt+4.40,street_3:streetAt+7.82,street_4:streetAt+11.65,
  bridge_1:1.68,bridge_2:3.38,bridge_4:6.9,bridge_5:9,rescue_2:1.5
 }
 const shown=new WeakMap<Incident,string>()
@@ -129,17 +130,11 @@ export function tickIncident(s:State,dt:number){
  s.pos=[v.from[0]*(1-k),v.from[1]*(1-k)+21.68*k]
  return v.time>=streetAt+raidLength&&!waiting
 }
-function soundWord(x:number,y:number,word:string,angle:number,progress:number,zoom=1){
- if(progress<0||progress>1)return ''
- const scale=(progress<.13?.42+progress*5.7:1+.15*Math.sin(progress*15)*Math.exp(-progress*3))*zoom
- const verts=Array.from({length:32},(_,i)=>{
-  const a=i*Math.PI/16,k=i%2?.67:1.02+.22*Math.cos(i*8)
-  return (k*Math.cos(a)*108).toFixed(1)+','+(k*Math.sin(a)*78).toFixed(1)
- }).join(' ')
- return '<g transform="translate('+x+' '+(y-progress*37)+') rotate('+angle+') scale('+scale+')" opacity="'+Math.min(1,(1-progress)*5)+'">'+
- '<polygon points="'+verts+'" fill="#221928" transform="translate(6 9)" stroke="#221928" stroke-width="10"/>'+
- '<polygon points="'+verts+'" fill="#fff0bc" stroke="#2e2026" stroke-width="6"/>'+
- '<text text-anchor="middle" font-family="KaiTi,serif" font-weight="900" transform="skewX(-13)" y="25" fill="#ce361c" font-size="72" stroke="#341e25" paint-order="stroke" stroke-width="6">'+word+'</text></g>'
+// Unified clean bottom cinematic subtitle bar shared across street, bridge and rescue events.
+function eventSubtitle(line:string,y=1216){
+ if(!line)return ''
+ return '<g pointer-events="none"><rect x="44" y="'+y+'" width="736" height="122" rx="14" fill="#101d28e6" stroke="#c9a568" stroke-width="3"/>'+
+  '<text x="412" y="'+(y+73)+'" text-anchor="middle" font-size="37" fill="#fff4dc" font-weight="bold">'+caption(line)+'</text></g>'
 }
 // The overlay is 824 units wide. Keep long lines clear of the command
 // buttons by growing upward; prefer an existing pause over a mid-word break.
@@ -178,11 +173,11 @@ function incidentLine(v:Incident,a:number,dialogue:(id:string,text:string)=>stri
   return line
  }
  if(a<streetAt||a>=streetAt+raidLength)return ''
- const subtitle=a<streetAt+1.85?dialogue('street_0','让开！街上有火枪！'):a>=onset.street_1&&a<streetAt+5.06?dialogue('street_1','赤鬼众来砸店了！'):a>=onset.street_2&&a<onset.street_3?dialogue('street_2','新奉行，接好这份见面礼！'):a>=onset.street_3&&a<streetAt+8.77?dialogue('street_3','趴下！'):a>=onset.street_4?dialogue('street_4','杂货铺着火了，快救人！'):''
+ const subtitle=a<streetAt+1.85?dialogue('street_0','让开！街上有火枪！'):a>=onset.street_1&&a<streetAt+4.30?dialogue('street_1','赤鬼众来砸店了！'):a>=onset.street_2&&a<onset.street_3?dialogue('street_2','新奉行，接好这份见面礼！'):a>=onset.street_3&&a<streetAt+8.75?dialogue('street_3','趴下！'):a>=onset.street_4?dialogue('street_4','杂货铺着火了，快救人！'):''
  return subtitle
 }
 export function incidentOverlay(s:State){
- const v=s.incident!,a=v.time,t=a-streetAt
+ const v=s.incident!,a=v.time,t=a-streetAt,topY=topOffset(),botY=bottomOffset()
  const line=incidentLine(v,v.captionAt??a,(id,text)=>{
   shown.set(v,id)
   return dialogue(id,text)
@@ -190,26 +185,19 @@ export function incidentOverlay(s:State){
  if(!line){shown.delete(v);stopVoice('incident')}
  if(s.incident?.rescue){
   const helped=s.incident.command
-  return '<text x="412" y="1110" font-size="39" font-weight="bold" fill="white" stroke="#271d26" stroke-width="9" paint-order="stroke" text-anchor="middle">'+caption(line)+'</text>'+
-   (helped?soundWord(270,655,'咔！',-12,a/.6):a<onset.rescue_2?soundWord(520,580,'吁！',9,(a-.87)/.58):!canCommand(v)?'':
-    '<g class="tap" data-act="发令"><rect x="239" y="1200" width="346" height="100" rx="24" fill="#ae301b" stroke="#ffdd85" stroke-width="5"/><text x="412" y="1265" font-size="39" font-weight="bold" text-anchor="middle" fill="#ffedcb">破锁救人</text></g>')
+  return eventSubtitle(line,1050+botY)+
+   (helped||a<onset.rescue_2||!canCommand(v)?'':
+    '<g class="tap" data-act="发令"><rect x="239" y="'+(1200+botY)+'" width="346" height="100" rx="24" fill="#ae301b" stroke="#ffdd85" stroke-width="5"/><text x="412" y="'+(1265+botY)+'" font-size="39" font-weight="bold" text-anchor="middle" fill="#ffedcb">破锁救人</text></g>')
  }
  if(s.incident?.bridge){
   const stand=canCommand(v)
-  return '<text x="412" y="1152" font-size="40" font-weight="bold" fill="white" stroke="#271d26" stroke-width="9" paint-order="stroke" text-anchor="middle">'+caption(line)+'</text>'+
-   (stand?'<g class="tap" data-act="发令"><rect x="239" y="1223" width="346" height="102" rx="24" fill="#ae301b" stroke="#ffdd85" stroke-width="5"/><text x="412" y="1288" font-size="40" font-weight="bold" text-anchor="middle" fill="#ffedcb">赶往桥头</text></g>':'')+
-   soundWord(536,524,'喝！',10,(a-5.79)/.55,.77)+soundWord(295,605,'当！',-10,(a-6.31)/.6,.85)
+  return eventSubtitle(line,1076+botY)+
+   (stand?'<g class="tap" data-act="发令"><rect x="239" y="'+(1223+botY)+'" width="346" height="102" rx="24" fill="#ae301b" stroke="#ffdd85" stroke-width="5"/><text x="412" y="'+(1288+botY)+'" font-size="40" font-weight="bold" text-anchor="middle" fill="#ffedcb">赶往桥头</text></g>':'')
  }
- let out=soundWord(360,1314,'砰！',-18,a/.6)+soundWord(462,1214,'砰！',13,(a-.1)/.6)
+ let out=''
  if(t>=0){
-  // The ink sits just above the burning shop or wall. Keep subtitles and
-  // the warning call out of the departing vehicle's path along the bottom.
-  for(const {ink,word:[x,y,word,angle,zoom]} of impacts){
-   if(t>=ink&&t<ink+1)out+=soundWord(x,y,word,angle,t-ink,zoom)
-  }
-  out+=soundWord(558,1154,'嗖！',12,(t-7-2/3)/.54,.98)
-  if(line)out+='<text x="412" y="'+(t>2&&t<9?668:1282)+'" text-anchor="middle" font-size="39" fill="white" stroke="#1a1420" stroke-width="9" font-weight="bold" paint-order="stroke">'+caption(line)+'</text>'
-  out+='<g class="tap" data-act="跳过事件"><rect x="621" y="33" width="168" height="64" rx="2" fill="#14283be5" stroke="#d8be90bb" stroke-width="2"/><text x="705" y="77" font-weight="bold" font-size="28" fill="#fff4dc" text-anchor="middle">跳过演出  »</text></g>'
+  out+=eventSubtitle(line,1216+botY)
+  out+='<g class="tap" data-act="跳过事件"><rect x="621" y="'+(33+topY)+'" width="168" height="64" rx="2" fill="#14283be5" stroke="#d8be90bb" stroke-width="2"/><text x="705" y="'+(77+topY)+'" font-weight="bold" font-size="28" fill="#fff4dc" text-anchor="middle">跳过演出  »</text></g>'
  }
  return out
 }

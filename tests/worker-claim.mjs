@@ -1,14 +1,21 @@
 import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
+import {existsSync,readFileSync} from 'node:fs'
 import {posts} from '../src/design.ts'
-import {start,finishPost,targetPost,workerReward,tick} from '../src/game.ts'
+import {start,demonstration,finishPost,targetPost,workerReward,tick,capacity,woodProtection} from '../src/game.ts'
 import {millHand,riceHand,worker} from '../src/workers.ts'
 import {openingPay} from '../src/quest-payout.ts'
+import {beats,current,openStory,landAct,syncLand} from '../src/land.ts'
+import {buildings,develop,produce,districtCapacity} from '../src/campaign.ts'
+import {bindCeremony} from '../src/pxui/ceremony.ts'
+import {bindBuilding} from '../src/pxui/building.ts'
+import {buildingMenu} from '../src/building-menu.ts'
 
 // Use the actual panel markup, omitting the browser's SVG and inspection host.
 const hooks=registerHooks({resolve(spec,ctx,next){
+ if(/\.(css|webp|png)\b/.test(spec))return {url:'data:text/javascript,export default ""',shortCircuit:true}
+ if(spec.endsWith('/hud.js'))return {url:'data:text/javascript,export const pict=()=>""',shortCircuit:true}
  if(ctx.parentURL?.endsWith('/panels.ts')){
-  if(spec==='./hud.js')return {url:'data:text/javascript,export const pict=()=>""',shortCircuit:true}
   if(spec==='./inspection')return {url:'data:text/javascript,export const exercises={}',shortCircuit:true}
   if(!spec.endsWith('.ts'))return next(spec+'.ts',ctx)
  }
@@ -71,4 +78,154 @@ unavailable(farm)
 farm.scene='prison'
 farm.pos=[...posts.claim.gate]
 receipt(farm,[riceHand])
-console.log('Workers: release fees, indoor receipts, restored claims and double taps passed')
+
+// Exercise the canvas bindings against the actual layout, without a browser.
+const layout=JSON.parse(readFileSync(new URL('../ui/layout.json',import.meta.url)))
+const nodes=new Map()
+function addNode(n){
+ nodes.set(n.id,{...n,set(props){return Object.assign(this,props)},on(event,fn){this[event]=fn;return this}})
+ for(const c of n.children||[])addNode(c)
+}
+for(const screen of Object.values(layout.screens))for(const n of screen.children)addNode(n)
+const node=id=>{assert(nodes.has(id),id);return nodes.get(id)}
+const ui={node,world:()=>({follow(){}})}
+const hire=bindCeremony(ui,()=>{},()=>{})
+const building=bindBuilding(ui,()=>{})
+function storyAt(id){
+ const s=demonstration()
+ openStory(s)
+ s.land.cursor=beats.findIndex(b=>b.id===id)
+ s.land.done=beats.slice(0,s.land.cursor).filter(b=>b.id&&!b.part).map(b=>b.id)
+ s.step=38+s.land.done.length
+ s.scene='prison';s.pos=[...posts.claim.gate]
+ return s
+}
+function review(s,roles){
+ const snapshot=structuredClone(s)
+ assert.equal(workerReward(s),roles.length)
+ assert.deepEqual(hire(s,'招工',false),['ceremony_hire'])
+ const receipt=panel(s,'招工',false)
+ let width=0
+ for(const [i,id] of roles.entries()){
+  const portrait=node('ceremony_hire_portrait_'+i).src
+  assert.equal(portrait,'assets/ceremony-'+id+'.webp')
+  assert(layout.assets[portrait]&&existsSync(new URL('../ui/'+portrait,import.meta.url)))
+  const slot=node('ceremony_hire_worker_'+i)
+  assert(slot.visible)
+  width+=slot.w+(i?6:0)
+  assert(receipt.includes(worker(String(id)).fullName))
+ }
+ assert(width<=node('ceremony_hire_staff').w)
+ assert.equal(node('ceremony_hire_worker_3').visible,roles.length===4)
+ for(const [i,id] of roles.entries()){
+  const page='库管-'+i
+  assert.deepEqual(hire(s,page,false),['ceremony_hire'])
+  assert(panel(s,page,false).includes(worker(String(id)).fullName))
+  assert.equal(node('ceremony_hire_claim').vars.value,'确认')
+  if(roles.length===4||current(s).id===89){
+   assert.equal(node('ceremony_hire_contract_name').vars.value,worker(String(id)).fullName)
+   assert.equal(node('ceremony_hire_contract_portrait').src,'assets/ceremony-'+id+'.webp')
+   const detail=node('ceremony_hire_contract_bonus').vars.value
+   if(current(s).id===89)assert(detail.includes(i===0?'16.8%':'8.5%'))
+   else assert(detail.includes(i===3?'1.3%':'产量'))
+  }
+ }
+ assert.deepEqual(s,snapshot)
+}
+const hires=storyAt(74)
+hires.artisans=1
+hires.levels.mill=hires.levels.farm=hires.campaign.levels[0]=hires.campaign.levels[4]=2
+hires.assigned.mill=hires.assigned.farm=true
+hires.campaign.workers=[0,4]
+const roles=[104,113,119,123]
+review(hires,roles)
+const city=JSON.parse(JSON.stringify(hires))
+tick(city,600,true)
+assert.equal(city.artisans,1)
+assert.equal(capacity(city,'mill'),320)
+review(city,roles)
+assert(finishPost(city,'claim'))
+assert.equal(city.artisans,5)
+assert.equal(city.scene,'prison')
+unavailable(city)
+city.scene='city'
+for(const [i,key] of ['mill','farm','0','4'].entries()){
+ assert.equal(current(city).id,75+i)
+ const cursor=city.land.cursor,page='staff-'+key
+ assert.equal(buildingMenu(city,(i<2?'l-':'b-')+key).actions[0].act,page)
+ assert.deepEqual(building.panel(city,page,false),['building_service'])
+ const go=node('building_service_go')
+ assert(!go.disabled)
+ assert.equal(go.act,'办妥-'+cursor)
+ assert(node('building_post_0_person').visible&&node('building_post_1_plus').visible)
+ const before=node('building_info_0_value').vars.v
+ const duration=node('building_info_1_value').vars.v
+ assert(landAct(city,cursor))
+ assert.equal(landAct(city,cursor),'')
+ assert.equal(city.artisans,4-i)
+ assert.deepEqual(building.panel(city,page,false),['building_service'])
+ assert(go.disabled&&node('building_post_1_person').visible&&node('building_post_2_plus').visible)
+ assert.equal(node('building_post_1_pic').src,'assets/ceremony-'+roles[i]+'.webp')
+ assert(panel(city,page,false).includes(worker(String(roles[i])).fullName))
+ const after=node('building_info_0_value').vars.v
+ const next=node('building_info_1_value').vars.v
+ if(i===3){
+  assert.deepEqual([before,after,duration,next],['+1.3%','+2.6%','1 / 4','2 / 4'])
+  assert.equal(woodProtection(city),2.6)
+  assert.equal(capacity(city,'mill'),328)
+ }else{
+  assert(+after>+before)
+  assert.notEqual(duration,next)
+ }
+}
+assert.equal(current(city).id,79)
+assert.deepEqual(city.land.seconds,['mill','farm','0','4'])
+const keepers=storyAt(52)
+review(keepers,[122,124,125])
+assert(finishPost(keepers,'claim'))
+unavailable(keepers)
+// The miner appears first on the receipt and takes the third appointment.
+// The first three sites still use the warehouse clerk flow above.
+const expansion=storyAt(89)
+expansion.artisans=0
+expansion.campaign.cleared=1
+for(const site of [15,18,1])expansion.campaign.levels[site]=1
+review(expansion,[118,107,111])
+assert(finishPost(expansion,'claim'))
+assert.equal(expansion.artisans,3)
+unavailable(expansion)
+expansion.scene='city'
+for(const [i,site] of [15,18,1].entries()){
+ const page='staff-'+site,who=buildings[site].staff
+ assert.equal(current(expansion).id,90+i)
+ assert.equal(buildingMenu(expansion,'b-'+site).actions[0].act,page)
+ const fields=()=>[0,1].map(n=>node('building_info_'+n+'_value').vars.v)
+ const go=node('building_service_go')
+ assert.deepEqual(building.panel(expansion,page,false),['building_service'])
+ assert.deepEqual(fields(),['+0','—'])
+ assert.equal(go.act,'入驻-'+site)
+ assert(!go.disabled)
+ for(let j=0;j<4;j++)assert(node('building_post_'+j+'_plus').visible)
+ assert(develop(expansion,site,'入驻'))
+ assert.equal(develop(expansion,site,'入驻'),'')
+ syncLand(expansion)
+ assert.equal(expansion.artisans,2-i)
+ assert.deepEqual(building.panel(expansion,page,false),['building_service'])
+ assert(go.disabled&&node('building_post_0_person').visible)
+ assert.equal(node('building_post_0_pic').src,'assets/ceremony-'+who.role+'.webp')
+ assert(panel(expansion,page,false).includes(who.fullName))
+ assert.deepEqual(fields(),i===2?['+168','3 小时']:['+156','3 小时 13 分'])
+}
+assert.equal(current(expansion).id,93)
+produce(expansion,3600)
+for(const i of [15,18,1])assert.equal(expansion.campaign.stored[i],i===1?168:156)
+produce(expansion,18000)
+for(const i of [15,18,1]){
+ assert.equal(districtCapacity(1,i),504)
+ assert.equal(expansion.campaign.stored[i],504)
+ const material=i===1?'iron':i===15?'wood':'food',before=expansion.stock[material]
+ assert(develop(expansion,i,'入库'))
+ assert.equal(expansion.stock[material],before+504)
+ assert.equal(expansion.campaign.stored[i],0)
+}
+console.log('Workers: release fees, restored claims, four shifts, three new production sites, capacities and double taps passed')

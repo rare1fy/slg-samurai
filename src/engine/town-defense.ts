@@ -1,9 +1,10 @@
 import * as T from 'three'
-import {group} from './kit'
-import type {Person,Role} from './people'
+import {group,shade} from './kit'
+import {Person,type Role} from './people'
 import {BrushFX} from './brush-fx'
 import {fire} from './fire'
 import {Carpenter,beam,wood,gold,ink,pi,sides} from './edo-scenes/joinery'
+import {mount} from './edo-scenes/procession'
 
 import {GroundedStride} from './grounded-stride'
 import {arrows,blows,locate,mix,pulse,smooth,type Blow} from './defense-blocking'
@@ -257,6 +258,85 @@ function impact(ink:BrushFX,p:T.Vector3,age:number,strong:boolean,seed:number){
  }
 }
 
+// The rider is outside the indexed combat lanes. Keep the bridle, socks and
+// saddle intact, and change only this mount's coat, never the shared materials.
+function arakiSupport(root:T.Group){
+ const {body,trunk,legs}=mount(root,p=>group(p))
+ const coat=new T.MeshLambertMaterial({color:0x262838}),mane=new T.Color(0x14121b),tint=new T.Color()
+ body.name='荒木的黑马'
+ body.traverse(obj=>{
+  if(obj instanceof T.InstancedMesh){
+   for(let i=0;i<obj.count;i++){
+    obj.getColorAt(i,tint)
+    if(tint.getHex()===0x8f4427)obj.setColorAt(i,coat.color)
+    else if(tint.getHex()===0x351e23)obj.setColorAt(i,mane)
+   }
+  }else if(obj instanceof T.Mesh&&obj.material.color.getHex()===0x8f4427)obj.material=coat
+ })
+ shade(body,0,0,1.55,2.78,.023,.6)
+ const rider=new Person(trunk,'137',1.04,.36)
+ rider.head.name='siege-araki'
+ for(const child of rider.root.children)if(child instanceof T.Mesh)child.visible=false
+ equipment(rider,'katana')
+ // Approach from the rear street. Brake before turning in towards the
+ // militia, then follow their two advances along the vacant east flank.
+ const road=new T.QuadraticBezierCurve3(v(6.12,.056,16.15),v(6.08,.056,7.92),v(4.85,.056,5.25))
+ const length=road.getLength(),hoof=v(),axis=v()
+ function ride(s:number,p:T.Vector3){
+  const t=Math.max(0,s-14),brake=T.MathUtils.clamp(t-4,0,1)
+  const u=(Math.min(4,t)+brake*(1-.5*brake))/4.5
+  const advance=1.39*smooth(22.68,24.32,s)+1.84*smooth(26.42,28.17,s)
+  road.getPointAt(u,p)
+  p.z-=advance
+  return u*length+advance
+ }
+ return (s:number,time:number,paint:BrushFX)=>{
+  body.visible=rider.root.visible=s>=14
+  if(!body.visible)return
+  const travel=ride(s,body.position)
+  const step=pulse(s,22.68,23.07,23.93,24.32)+pulse(s,26.42,26.84,27.76,28.17)
+  const gait=1-smooth(18,19,s)+step,phase=travel/2.11
+  const brake=pulse(s,18.2,18.83,18.96,19.48)
+  body.rotation.y=pi+.46*smooth(14,19.14,s)-.41*step+.08*smooth(28,29,s)
+  const bounce=.035*Math.cos(4*pi*phase)*gait
+  trunk.position.y=bounce+.01*Math.sin(time*3.4)
+  trunk.rotation.x=.034*Math.sin(2*pi*phase)*gait-.104*brake
+  // Use distance for the diagonal trot. Each planted hoof moves back by
+  // the distance the saddle advances, with opposite knee bends fore and aft.
+  for(const {s:side,d,hip,shin} of legs){
+   const u=(phase+(side*d<0?.5:0)+d*.04+1)%1,swing=Math.max(0,(u-.32)/.68)
+   const dz=(u<.32?(.16-u)*2.11:-.338*Math.cos(pi*swing))*gait
+   hip.position.y=.91-.118*gait+bounce-d*.47*trunk.rotation.x
+   const dy=hip.position.y-.07-.173*Math.sin(pi*swing)**2*gait
+   const a=.456,b=.397,knee=d*Math.acos(T.MathUtils.clamp((dz*dz+dy*dy-a*a-b*b)/(2*a*b),-1,1))
+   hip.rotation.x=-Math.atan2(dz,dy)-Math.atan2(b*Math.sin(knee),a+b*Math.cos(knee))
+   shin.rotation.x=knee
+  }
+  for(const side of sides){
+   const age=(s-14+(side>0?.4:0))%.8
+   if(age>.67||s-age<14||travel-ride(s-age,hoof)<.04)continue
+   paint.dust(hoof.x+.21*side,.078,hoof.z+.53,age,.47,side)
+  }
+  // Keep the left hand on the rein as he signals over the rear rank.
+  const lift=pulse(s,18.62,19.32,21.71,22.65)+pulse(s,32.7,33.55,36.56,37.66)
+  rider.pose(0,-.144,0,time,0,0,.58,'battle')
+  const n=rider.nodes
+  n.Hips.position.set(0,.795,0)
+  for(const id of ['L','R'] as const){
+   const sign=id==='L'?1:-1
+   n['Leg_'+id].rotation.set(-.82,0,sign*.59,'ZXY')
+   n['Shin_'+id].rotation.set(1.08,0,0)
+   n['Foot_'+id].rotation.set(-.26,0,-sign*.28)
+  }
+  n.Torso.rotation.set(.18*gait-.11*brake-.06*lift,-.16*lift,.036*Math.sin(time*3))
+  rider.head.rotation.set(-.12*gait,.24+.18*Math.sin(time*1.61),0)
+  rider.reach('L',hand.set(.24,1.49,.167),trunk)
+  rider.reach('R',hand.set(-.43,1.68+.55*lift,.2-.16*lift),trunk)
+  axis.set(-.36,.68+.31*lift,.78-.54*lift).normalize()
+  rider.grip.R.quaternion.multiply(rotation.setFromUnitVectors(up,axis))
+ }
+}
+
 export function townDefense(root:T.Group,hero:Person,make:(role:Role)=>Person,focus:T.Vector3,
  blaze:(x:number,z:number,y:number)=>T.Group,sound:Sound=()=>{}):Frame{
  const paint=new BrushFX(root,3950),cast:Cast=[]
@@ -273,6 +353,7 @@ export function townDefense(root:T.Group,hero:Person,make:(role:Role)=>Person,fo
   ['104','bow'],['113','bow'],['119','torch'],['123','spear'],['112','hoe'],['107','torch']
  ]
  for(const [role,tool,flag] of troops)add(role,tool,flag)
+ const reinforce=arakiSupport(root)
  const stand=group(root,-3.92,.05,2.4),bell=new Carpenter(111)
  for(const side of sides)bell.rod(wood,side*.84,1.12,0,.081,2.2)
  bell.box(beam,0,2.2,0,2.16,.18,.2)
@@ -297,6 +378,7 @@ export function townDefense(root:T.Group,hero:Person,make:(role:Role)=>Person,fo
   const cut=!Number.isFinite(last)||s<last||s-last>.24||dt>.24
   const crossed=(at:number)=>!cut&&last<at&&at<=s
   paint.begin()
+  reinforce(s,time,paint)
   mallet.visible=s<.54;cast[0].gear.visible=!mallet.visible
   disc.rotation.x=pi/2+(s>.19?.25*Math.sin((s-.19)*32)*Math.exp(-4*(s-.19)):0)
   if(crossed(.19))sound('iron',.71)
@@ -396,15 +478,15 @@ export function townDefense(root:T.Group,hero:Person,make:(role:Role)=>Person,fo
   // shot. The camera follows the break in the line, never individual hits.
   const gong=smooth(.16,1.28,s),open=smooth(1.68,5.14,s),push=smooth(10.72,13.86,s)
   const breakLine=smooth(16.59,22.51,s),pursuit=smooth(23.65,31.68,s)
-  const duel=pulse(s,28.56,30.32,33.21,35.69)
+  const arrival=pulse(s,13.47,15.88,18.55,22.43)
   const finish=smooth(34.9,37.65,s)
   return [
-   -3.31*(1-gong)+.38*open-.44*push+jolt+.58*duel,
+   -3.31*(1-gong)+.38*open-.21*push+jolt+.46*arrival,
    1.15-.17*gong+jolt*.34,
-   2.31-2.47*gong+2.12*open-1.64*push-1.26*breakLine-2.39*pursuit-.82*finish+1.05*duel,
-   10.8+12.94*gong+11.66*open-5.58*push+.97*breakLine+2.11*pursuit+2.76*finish-12.13*duel,
-   24+16.8*gong+12.2*open-6*push+2.86*breakLine+4*finish-14*duel,
-   -13+3*gong+13*open+4.2*push-11.9*breakLine+7.2*pursuit-14.8*duel
+   2.31-2.47*gong+2.12*open-1.64*push-1.26*breakLine-2.39*pursuit-.82*finish+1.81*arrival,
+   10.8+12.94*gong+11.66*open-2*push+.28*breakLine+.68*pursuit+1.14*finish,
+   24+16.8*gong+12.2*open-2.4*push+1.75*breakLine+2*finish,
+   -13+3*gong+13*open+4.2*push-5.3*breakLine+3.2*pursuit
   ]
  }
 }

@@ -71,7 +71,7 @@ const csv=`
 123 益田萩 账房 f25 flower 78568d 543952 d13f41 calm none ledger slim 益田　萩 ますだ　はぎ
 124 仓桥新八 仓吏 m21 knot c4b89a 38496b 304664 calm glasses ledger slim 倉橋　新八 くらはし　しんぱち
 125 米山吉乃 粮仓总管 f56 flower 566b7c 394154 bfcad3 stern none keys stout 米山　吉乃 よねやま　よしの
-170 关口绫 押运头领 f29 tail 924533 ca8c37 be4924 stern none armor fit 関口　綾 せきぐち　あや 阿绫
+170 关口绫 押运头领 f29 tail 2361a3 e2b654 399dde stern none armor fit 関口　綾 せきぐち　あや 阿绫
 171 黑田佐助 蒙面劫匪 m32 mask 8d332d 29283a 222230 fierce none sash fit 黒田　佐助 くろだ　さすけ
 172 赤坂传次 纵火犯 m29 wild 845130 c46f32 b23525 fierce paint torch fit 赤坂　伝次 あかさか　でんじ
 173 朝仓义胤 少主 m25 knot 563664 51324a cea34d smug none swords fit 朝倉　義胤 あさくら　よしたね

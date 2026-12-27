@@ -13,11 +13,10 @@ export const farewell=[
  line('rice_farewell_0',141,'我是今日上任的新任奉行，赤松景久。往后这片地界归我管，再有难处，直接去奉行所找我。'),
  line('rice_farewell_1',144,'（冷笑一声）你们这些官老爷，根本靠不住！……这赤松町，早就烂透了！')
 ]
-export const openingCaption='莫被眼前的山色所惑——\n你即将踏入的，是一座战火过后\n毫无王法的罪恶之城。'
 export const taunts=[
- line('arrival_street_0',127,'哟，瞧瞧，幕府又派来一个不怕死的。'),
- line('arrival_street_1',130,'我押十贯钱，他在这儿撑不过七天！'),
- line('arrival_street_2',142,'不管谁来当奉行，赤松町都是赤鬼众说了算！弟兄们，今儿先给新大人送份“见面礼”！')
+ line('arrival_street_0',127,'又来个不怕死的！'),
+ line('arrival_street_1',130,'押十贯，撑不过七天！'),
+ line('arrival_street_2',142,'赤鬼众地盘，给个下马威！')
 ]
 export const gateTalk=[
  line('arrival_gate_0',139,'您可算到了，新奉行大人。老头子叫大场源藏，在这奉行所看门守牢。'),

@@ -3,7 +3,7 @@
 #prologue .pg-film{opacity:0}
 #prologue canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:default;filter:saturate(.84) contrast(1.065)}
 #prologue .pg-title{
- position:absolute;top:0;left:0;width:100%;padding:4.3cqw 4.1cqw 14cqw;
+ position:absolute;top:0;left:0;width:100%;padding:calc(4.3cqw + var(--sat,0px)) 4.1cqw 14cqw;
  font:700 5.05cqw/1.2 var(--script);letter-spacing:.35cqw;text-shadow:0 .34cqw .7cqw #0d1721;
  background:linear-gradient(#071822aa,transparent);pointer-events:none
 }
@@ -17,7 +17,7 @@
  background:none;box-shadow:none;border:0;border-radius:0;text-shadow:none;outline-offset:.6cqw
 }
 #prologue button[data-action=skip]{
- right:3.8cqw;top:3.2cqw;padding:1.9cqw 2.3cqw;border:1px solid #d8be90bb;
+ right:3.8cqw;top:calc(3.2cqw + var(--sat,0px));padding:1.9cqw 2.3cqw;border:1px solid #d8be90bb;
  background:#14283be5;color:#fff1d3;font:500 3.4cqw/1.35 var(--reading)
 }
 #prologue button[data-action=skip]:before{content:"";position:absolute;inset:-1.8cqw}
@@ -25,17 +25,21 @@
  transform:translate(-50%,-50%);width:38.835cqw;height:38.835cqw;
  display:grid;place-items:center;overflow:visible
 }
-#prologue .pg-target i,#prologue .pg-target i:after{
+#prologue .pg-target i,#prologue .pg-target i:before,#prologue .pg-target i:after{
  display:block;width:19.8cqw;height:19.8cqw;border-radius:50%;border:.65cqw solid #ffe3a3;
  box-shadow:0 0 0 .3cqw #36271d9e,0 0 2.3cqw #ffe6a26b,inset 0 0 0 .25cqw #36271df2
 }
+#prologue .pg-target i{position:relative}
+#prologue .pg-target i:before,#prologue .pg-target i:after{
+ content:"";position:absolute;left:50%;top:50%;box-shadow:0 0 2.6cqw #ffcf6388;
+ transform:translate(-50%,-50%);animation:pg-converge 1.2s cubic-bezier(.22,.62,.36,1) infinite
+}
 #prologue .pg-target i:after{
- content:"";position:absolute;left:50%;top:50%;box-shadow:none;
- animation:pg-wave 1.4s ease-out infinite;transform:translate(-50%,-50%)
+ border-color:#fff6d1;animation-delay:-.6s
 }
 #prologue .pg-target svg{
- position:absolute;left:60%;top:60%;width:9.3cqw;transform:rotate(-29deg);filter:drop-shadow(.4cqw .5cqw .4cqw #17222ba3);
- animation:pg-tap 1.2s ease-in-out infinite
+ position:absolute;left:58%;top:58%;width:9.3cqw;transform:rotate(-29deg);filter:drop-shadow(.4cqw .5cqw .4cqw #17222ba3);
+ animation:pg-tap 1.2s cubic-bezier(.38,.04,.24,1) infinite
 }
 #prologue .pg-target span{
  position:absolute;bottom:calc(50% + 13cqw);width:max-content;
@@ -73,13 +77,14 @@
 #prologue[data-wait=talk] canvas{cursor:pointer}
 #prologue button.pg-talk{
  inset:auto 0 0;width:100%;min-height:40.2cqw;display:flex;flex-direction:column;
- padding:8.3cqw 5.6cqw 2.4cqw;border-top:.45cqw solid #b59058;
+ padding:8.3cqw 5.6cqw calc(2.4cqw + var(--sab,0px));border-top:.45cqw solid #b59058;
  color:#fff3d9;background:#16232bfa;text-align:left;
  font:600 4.76cqw/1.34 var(--script)
 }
 #prologue .pg-talk img{
- position:absolute;width:62cqw;height:76cqw;left:1.6cqw;bottom:calc(100% - .4cqw);
- object-fit:contain;object-position:center bottom;filter:drop-shadow(.1cqw .6cqw 1.5cqw #130d1480);
+ position:absolute;width:64cqw;height:76cqw;left:1.6cqw;bottom:calc(100% - 4.4cqw);z-index:-1;
+ object-fit:contain;object-position:center bottom;clip-path:inset(0 0 4.5cqw 0);
+ filter:drop-shadow(.1cqw .6cqw 1.5cqw #130d1480);
  pointer-events:none
 }
 #prologue .pg-talk b{
@@ -107,8 +112,18 @@
  font:700 3.4cqw/1.2 var(--reading);color:#872d21
 }
 
-@keyframes pg-wave{from{opacity:.86;scale:.99}to{opacity:0;transform:translate(-50%,-50%) scale(1.36)}}
-@keyframes pg-tap{50%{transform:translate(-14%,-22%) rotate(-29deg)}}
-@media(prefers-reduced-motion:reduce){#prologue .pg-target svg,#prologue .pg-target i:after{animation:none}}
+@keyframes pg-converge{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(2.05)}
+ 22%{opacity:.95}
+ 78%{opacity:.92;transform:translate(-50%,-50%) scale(.42)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(.22)}
+}
+@keyframes pg-tap{
+ 0%,100%{transform:translate(10%,12%) rotate(-29deg) scale(1.05)}
+ 50%{transform:translate(6%,8%) rotate(-29deg) scale(1.03)}
+ 76%{transform:translate(-18%,-22%) rotate(-29deg) scale(.94)}
+ 90%{transform:translate(-8%,-10%) rotate(-29deg) scale(.98)}
+}
+@media(prefers-reduced-motion:reduce){#prologue .pg-target svg,#prologue .pg-target i:before,#prologue .pg-target i:after{animation:none}}
 
 

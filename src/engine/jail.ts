@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {pi,group,box,cyl,puff,torus,shade,bake} from './kit'
+import {popScale} from './brush-fx'
 import {logs,coins} from './architecture'
 import {examinationDesk} from './interrogation'
 import {interiorKit as f,office,officeEntrance,grounds} from './edo-scenes/interior'
@@ -194,7 +195,9 @@ function north(p:G){
  for(const s of [-1,1]){
   const x=s*6.501
   f.boards(p,s*(courtWall+courtAisle)/2,center,courtWall-courtAisle,depth,.06)
-  span(p,[s*courtWall,northZ],[s*courtWall,-rowEnd],2.711)
+  span(p,[s*courtWall,northZ],[s*courtWall,-12.28],2.711)
+  span(p,[s*courtWall,-9.44],[s*courtWall,-rowEnd],2.711)
+  for(const z of [-12.28,-9.44])upright(p,s*courtWall,z,2.74)
   span(p,[s*courtAisle,shopZ],[s*courtAisle,courtZ],2.086)
   f.tatami(p,x,-17.232,6.789,5.703,.081)
   span(p,[s*1.77,shopZ],[s*courtWall,shopZ],1.256,'wood')
@@ -206,11 +209,7 @@ function north(p:G){
  f.boards(p,0,(shopZ+northZ)/2,2*courtWall,shopZ-northZ,.027)
  span(p,[-courtWall,northZ],[courtWall,northZ],3.073)
  f.b(p,cedar,0,.035,shopZ,3.54,.069,.271)
- for(const x of [-7,-3.6,3.6,7]){
-  if(Math.abs(x)===7){
-   desk(p,x,-24.733,false)
-   f.b(p,plank,x,1.285,-24.755,1.922,.282,.515)
-  }
+ for(const x of [-6,-2.2,2.2,6]){
   f.notice(p,x,-30.29)
   logs(p,x,.05,-29.18)
  }
@@ -278,6 +277,11 @@ function workshopDoor(p:G){
 }
 export function jailSet(p:G){
  baked(p,hall);baked(p,corridor);baked(p,north)
+ const shutters=[1,-1].map(side=>baked(p,g=>{
+  span(g,[side*courtWall,-12.28],[side*courtWall,-9.44],2.71,'wood')
+  for(const d of [-1,1])box(g,oak,side*(courtWall-.14),1.34,-10.86,.13,.21,3.41).rotation.x=d*.63
+  box(g,rust,side*(courtWall-.25),1.43,-10.86,.15,.98,.63)
+ }))
  grounds(p,true)
  baked(p,g=>office(g,true))
  partition(p,'奉行间门楣',officeEntrance)
@@ -316,12 +320,18 @@ export function jailSet(p:G){
   const dirty=baked(p,clutter,x,.069,z,[0,2.81,-.37,.56,2.93,-.56][j]),clean=baked(p,cot,x,.067,z,x>0?pi:0)
   const door=partition(p,key,g=>bars(g,0,0,1.937,2.008,0,true),Math.sign(x)*(aisle-track),z,x<0?pi/2:-pi/2)
   shade(p,x,z,7,5,.084,.4)
-  return (s:State,work:boolean,dt:number,age:number)=>{
-   dirty.visible=j>=s.cells;clean.visible=!dirty.visible
+  let wasClean:boolean|null=null,popAge=1
+  return (s:State,work:boolean,dt:number,age:number,autoOpen=false)=>{
+   const isClean=j<s.cells
+   if(wasClean===false&&isClean)popAge=0
+   else popAge=Math.min(1,popAge+dt)
+   wasClean=isClean
+   dirty.visible=!isClean;clean.visible=isClean
+   if(isClean)clean.scale.setScalar(popScale(popAge))
    const cleaning=targetPost(s)===key&&work&&dirty.visible
    dirty.scale.setScalar(cleaning?Math.max(.01,1-(s.workTime/1.5)**2):1)
-   const kick=age<.52&&((s.step===5&&j===0)||(s.step===9&&j===1))
-   const open=targetPost(s)===key&&work||kick
+   const kick=age<1.88&&((s.step===5&&j===0)||(s.step===9&&j===1))
+   const open=targetPost(s)===key&&work||kick||autoOpen
       ||(s.step===16&&j===0&&age<.58)
       ||s.escorting&&Math.abs(s.pos[1]-z)<1.16&&s.step===(j===0?10:13)
    const targetZ=(open?-1.9:0)+z
@@ -332,25 +342,31 @@ export function jailSet(p:G){
  const courts=[-6.52,6.52].map(x=>{
   const before=baked(p,clutter,x,.086,-17)
   const table=examinationDesk(p,x)
-  return (unlocked:boolean)=>{
+  let wasUnlocked:boolean|null=null,popAge=1
+  return (unlocked:boolean,dt:number)=>{
+   if(wasUnlocked===false&&unlocked)popAge=0
+   else popAge=Math.min(1,popAge+dt)
+   wasUnlocked=unlocked
    before.visible=!unlocked;table.visible=unlocked
+   if(unlocked)table.scale.setScalar(popScale(popAge))
   }
  })
  const lights=baked(p,g=>{
-  for(const x of [-7,-3.6,3.6,7]){
+  for(const x of [-6,-2.2,2.2,6]){
    f.b(g,iron,x,3.064,northZ+.399,.078,.086,.799)
    lamp(g,x,2.71,northZ+1.04,.771)
   }
  })
  let holdTime=0,fetchTime=0
- function animate(s:State,dt:number,work:boolean,age:number,handover:boolean){
-  rooms.forEach(a=>a(s,work,dt,age))
-  courts[0](s.step>=10);courts[1](s.step>=27)
+ function animate(s:State,dt:number,work:boolean,age:number,handover:boolean,autoOpenCells?:Set<number>,autoFetch=false){
+  shutters.forEach((wall,j)=>wall.visible=!s.land?.done.includes(j?93:44))
+  rooms.forEach((a,j)=>a(s,work,dt,age,!!autoOpenCells?.has(j)))
+  courts[0](s.step>=10,dt);courts[1](s.step>=27,dt)
   const target=targetPost(s)
   lights.visible=s.step>=12
   // Let a trailing prisoner clear the threshold before the bar slides back.
   const transfer=target==='intake'&&work||handover
-  const taking=target==='fetch'&&work||s.escorting&&(s.step===4||s.step===8)&&s.pos[1]>14
+  const taking=target==='fetch'&&work||autoFetch||s.escorting&&(s.step===4||s.step===8)&&s.pos[1]>14
   holdTime=transfer?.36:Math.max(0,holdTime-dt)
   fetchTime=taking?.25:Math.max(0,fetchTime-dt)
   holding.position.z+=((holdTime?21.38:19.776)-holding.position.z)*(1-Math.exp(-dt*10))

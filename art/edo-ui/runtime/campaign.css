@@ -154,19 +154,9 @@
  background:linear-gradient(transparent,#ae693d52);color:#ffda91;box-shadow:inset 0 -.61cqw #daa462
 }
 #play #sheet .pack-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.4cqw}
-#play #sheet section:has(.pack-grid) .pack-grid .pack-cell:not(.close) {
- aspect-ratio:1;position:relative;border-radius:.85cqw;
- border:1px solid #a58958;box-shadow:inset 0 0 0 .55cqw #1a1a1bc7,0 .8cqw 1cqw #02040650;
- background:radial-gradient(ellipse at 50% 31%,#ffffff08 4%,#0002 65%,#080e1bf2),#43565d
-}
-#play #sheet section:has(.pack-grid) .pack-grid .pack-cell:is(.jade,.herb):not(.close) {background-color:#315a50}
-#play #sheet section:has(.pack-grid) .pack-grid .pack-cell:is(.food,.coin):not(.close) {background-color:#775334}
-#play #sheet section:has(.pack-grid) .pack-grid .pack-cell[aria-expanded=true]:not(.close) {outline:.6cqw solid #ffd27b;outline-offset:.3cqw}
-#play #sheet .pack-grid .pack-cell .pict {width:78%;height:78%;margin:0 0 12%;filter:drop-shadow(.2cqw .6cqw .4cqw #0007)}
-#play #sheet .pack-cell b {position:absolute;bottom:3%;right:8%;color:#fff1cf;text-shadow:0 .3cqw .5cqw #0b0d10;font:700 3.67cqw/1.1 var(--reading)}
-#play #sheet .pack-info {grid-column:1/-1;padding:3.5cqw 2.5cqw;background:linear-gradient(90deg,transparent,#594c406e,transparent);border-block:1px solid var(--paper-line)}
-#play #sheet .pack-info strong {color:#f3d596;font:700 5.1cqw/1.2 var(--paper-brush)}
-#play #sheet .pack-info p {margin:1.7cqw 0 2.45cqw;color:var(--paper-faint)}
+#play #sheet .pack-cell {aspect-ratio:1;position:relative}
+#play #sheet .pack-cell[aria-expanded=true] {outline-offset:.3cqw}
+#play #sheet .pack-info {grid-column:1/-1}
 #play #sheet .pack-info button:not(.close),#play #sheet .pack-foot button:not(.close) {width:53cqw;margin:1cqw auto;min-height:10.8cqw;font-size:4.18cqw}
 #play #sheet .pack-foot {margin-top:auto;display:flex;gap:1cqw;justify-content:center;align-items:center;color:var(--paper-ivory);border-top:1px solid var(--paper-line);padding-top:2.4cqw}
 #play #sheet .pack-foot button:not(.close){margin:0 0 0 auto;width:44cqw}

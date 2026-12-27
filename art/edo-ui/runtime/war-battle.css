@@ -21,16 +21,16 @@
   border-color:#bf965e;
   background:var(--edo-icon-sword) center/88% no-repeat,radial-gradient(circle at 52% 24%,#614239,#1d1719 77%);
 }
-#play #battle .bt-total > div::after,
-#play #battle .bt-total > div > i,
+#play #battle .bt-meter::after,
+#play #battle .bt-meter > i,
 #play #battle .bt-hp > div,
 #play #battle .bt-deck .bt-card i { border-radius:.24cqw }
-#play #battle .bt-total > div > i,
+#play #battle .bt-side-ally .bt-meter > i,
 #play #battle .bt-hp i,
 #play #battle .bt-deck .bt-card i {
   background:linear-gradient(#a6debc,#529f84);
 }
-#play #battle .bt-total > div:last-child > i,
+#play #battle .bt-side-foe .bt-meter > i,
 #play #battle .bt-hp .bt-enemy i {
   background:linear-gradient(#f2936f,#be4536);
 }
@@ -43,12 +43,8 @@
   box-shadow:0 -1.35cqw 3.6cqw #130e0863,inset 0 .3cqw #0a131d;
 }
 #play #battle .bt-tip { color:#ecd8b1 }
-#play #battle .bt-cell:not(.bt-selected):has(i:empty) {
-  background:#134a5c42;
-  border-color:#ade1e3;
-  box-shadow:0 0 0 .26cqw #14384aa8;
-}
-#play #battle .bt-cell.bt-selected span { background:#842e20 }
+#play #battle .bt-cell.bt-occupied { background:transparent;border:0;box-shadow:none }
+#play #battle .bt-cell.bt-empty.bt-selected span { background:#842e20 }
 #play #battle[data-phase=fighting] .bt-deck {
   background:linear-gradient(transparent,#0d1b26e6 42%,#080f17 97%);
   color:var(--camp-light);

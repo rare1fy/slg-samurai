@@ -4,7 +4,7 @@ import {distance} from './design.ts'
 // Walkable floor after allowing for the radius of the character. Successive halls
 // are separated by gates. Route the escort and the player through the same doors.
 const limits=[
- [-27.65,-26.25,-7.38,7.38],[-26.25,-23.42,-1.61,1.61],
+ [-27.65,-26.25,-7.38,7.38],[-26.25,-23.42,-.78,.78],
  [-23.42,-21.82,-7.38,7.38],[-21.82,-19.62,-1.11,1.11],
  [-19.62,-13.02,-.84,1.48],[-13.02,-8.76,-8.55,8.55],
  [-8.76,8.77,-1.16,1.16],[8.77,10.58,-5.36,2.04],
@@ -18,8 +18,8 @@ const office=[
  [15.44,16.83,8.64,18.21],   // cross passage
  [16.83,18.82,13.09,14.04],  // lintel, between the red posts
  [18.82,19.8,12.05,14.94],   // in front of the desk
- [19.31,19.65,14.94,16.2],   // wash door
- [19.11,20.14,16.2,17.58]    // between shelves
+ [19.31,19.65,14.94,16.2],   // side cell gate
+ [19.11,20.14,16.2,17.58]    // clear of the waiting bench
 ]
 const passage:Point[]=[[2.9,16.12],[13.58,16.12],[13.58,19.46],[14.94,19.46],[16.2,19.46]]
 const between=(x:number,l:number,r:number)=>Math.min(r,Math.max(l,x))
@@ -68,39 +68,116 @@ export function direct(a:Point,b:Point){
  }
  return true
 }
+// Build exact doorway corner portals once so walkRoute computes the true
+// shortest visibility-graph path instead of forcing unnecessary centerline doglegs.
+const portals:Point[]=(()=>{
+ const pts:Point[]=[],inset=.14
+ for(let i=0;i<limits.length-1;i++){
+  const [,z,l1,r1]=limits[i],[,,l2,r2]=limits[i+1]
+  const l=Math.max(l1,l2),r=Math.min(r1,r2)
+  if(l>r)continue
+  if(r-l>.34){pts.push([l+inset,z],[r-inset,z])}
+  else pts.push([(l+r)/2,z])
+ }
+ // East wing & office doorway corner portals so shortest paths never dogleg
+ pts.push(
+  [8.5,16.12],[8.64,15.62],[8.64,16.12],[8.64,16.72],[8.78,16.12],
+  [13.23,16.83],[13.9,16.83],[13.23,18.82],[13.9,18.82],
+  [12.19,18.96],[14.8,19.46],[16.34,19.46],
+  ...passage
+ )
+ return pts
+})()
+function simplify(route:Point[]):Point[]{
+ if(route.length<=2)return route
+ const out:Point[]=[route[0]]
+ let i=0
+ while(i<route.length-1){
+  let next=route.length-1
+  while(next>i+1&&!direct(route[i],route[next]))next--
+  if(distance(out[out.length-1],route[next])>.01)out.push(route[next])
+  i=next
+ }
+ return out
+}
 export function walkRoute(a:Point,b:Point):Point[]{
+ if(distance(a,b)<=.01)return [a,b]
  if(direct(a,b))return [a,b]
- if(a[0]>8.64||b[0]>8.64){
-  const section=([x,z]:Point)=>x<=8.64?0:office.findIndex(([lo,hi,l,r])=>x>=l-1e-8&&x<=r+1e-8&&z>=lo-1e-8&&z<=hi+1e-8)+1
-  const from=section(a),to=section(b)
-  // The seated cutscene can request a trail from behind the writing desk.
-  // That space belongs to the scripted motion, not the player route.
-  if(!from&&a[0]>8.64||!to&&b[0]>8.64)return []
-  if(from>to)return walkRoute(b,a).reverse()
-  const join:Point=a[0]>passage[0][0]&&a[1]>=11.93&&a[1]<=17.12?[a[0],passage[0][1]]:passage[0]
-  const route=from===0&&distance(a,join)>1e-7?walkRoute(a,join):[a]
-  for(let i=Math.max(1,from);i<to;i++){
-   if(distance(route[route.length-1],passage[i])>1e-7)route.push(passage[i])
+ // Seated cutscene behind the east desk belongs to scripted motion, not player pathing.
+ const inOffice=([x,z]:Point)=>office.some(([lo,hi,l,r])=>x>=l-1e-6&&x<=r+1e-6&&z>=lo-1e-6&&z<=hi+1e-6)
+ if((a[0]>8.64&&!inOffice(a))||(b[0]>8.64&&!inOffice(b)))return []
+ // Exact Dijkstra over visibility graph of [a, b, ...portals] (~36 vertices, <0.05ms).
+ const nodes:Point[]=[a,b,...portals],n=nodes.length
+ const dist=new Float64Array(n).fill(Infinity),prev=new Int32Array(n).fill(-1),used=new Uint8Array(n)
+ dist[0]=0
+ for(let iter=0;iter<n;iter++){
+  let u=-1,best=Infinity
+  for(let i=0;i<n;i++)if(!used[i]&&dist[i]<best){best=dist[i];u=i}
+  if(u<0||u===1)break
+  used[u]=1
+  for(let v=0;v<n;v++){
+   if(used[v])continue
+   const w=distance(nodes[u],nodes[v])
+   if(best+w>=dist[v])continue
+   if(direct(nodes[u],nodes[v])){dist[v]=best+w;prev[v]=u}
   }
-  if(distance(route[route.length-1],b)>1e-7)route.push(b)
-  return route
  }
- const corners:Point[]=[a,[0,a[1]],[0,b[1]],b],result:Point[]=[a]
- for(let i=1;i<corners.length;i++){
-  if(i<corners.length-1&&direct(result[result.length-1],b))break
-  if(i<corners.length-1&&distance(result[result.length-1],corners[i])>.01)result.push(corners[i])
+ if(prev[1]<0){
+  // Safe fallback if a point lies on an extreme numerical boundary; validate each leg with direct().
+  const corners:Point[]=[a,[0,a[1]],[0,b[1]],b],result:Point[]=[a]
+  for(let i=1;i<corners.length-1;i++){
+   if(direct(result[result.length-1],b))break
+   if(distance(result[result.length-1],corners[i])>.01&&direct(result[result.length-1],corners[i])){
+    result.push(corners[i])
+   }
+  }
+  return direct(result[result.length-1],b)?simplify([...result,b]):[]
  }
- return [...result,b]
+ const raw:Point[]=[]
+ for(let cur=1;cur>=0;cur=prev[cur])raw.push(nodes[cur])
+ raw.reverse()
+ return simplify(raw)
 }
 export function slide(pos:Point,dx:number,dz:number,powered:boolean){
- // Sweep every threshold even after a long frame. A blocked axis must not
- // teleport the player sideways to the edge of the next floor strip.
- const n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.08))
+ // Sweep every threshold even after a long frame. Try exact diagonal movement
+ // first when fully on walkable floor (zero 15Hz corner drift), falling back
+ // to axis-split sliding on wall contact without teleporting across strips.
+ const n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.04))
  for(let i=0;i<n;i++){
-  const x=floor(pos[0]+dx/n,pos[1],powered)[0]
-  const [nextX,z]=floor(x,pos[1]+dz/n,powered)
+  const tx=pos[0]+dx/n,tz=pos[1]+dz/n
+  const [fx,fz]=floor(tx,tz,powered)
+  if(Math.abs(fx-tx)<1e-7&&Math.abs(fz-tz)<1e-7&&direct(pos,[tx,tz])){
+   pos[0]=tx;pos[1]=tz;continue
+  }
+  const x=floor(tx,pos[1],powered)[0]
+  const [nextX,z]=floor(x,tz,powered)
   pos[0]=x
   if(Math.abs(x-nextX)<1e-7)pos[1]=z
+ }
+}
+
+// A held left/right input just above or below a doorway otherwise walks
+// into a stop while the path marker is already pointing through the door.
+// Spend only the unused travel along the jamb. NPCs keep their own paths.
+export function slidePlayer(pos:Point,dx:number,dz:number,powered:boolean){
+ const x=pos[0],z=pos[1],budget=Math.abs(dx)
+ slide(pos,dx,dz,powered)
+ if(!budget||Math.abs(dz)>.1*budget||Math.abs(pos[0]-x)>=budget-1e-6||Math.abs(pos[0])>8)return
+ const left=budget-Math.hypot(pos[0]-x,pos[1]-z)
+ if(left<=1e-6)return
+ const side=Math.sign(dx)
+ const ahead=pos[0]+side*.12
+ // Ignore hall ends, the office and any destination that's not actually open.
+ for(const [lo,hi,a,b] of limits){
+  if(ahead<a||ahead>b||pos[1]>=lo&&pos[1]<=hi)continue
+  const edge=pos[1]<lo?lo:hi,dir=Math.sign(edge-pos[1])
+  if(Math.abs(edge-pos[1])>.14||dz*dir<0)continue
+  const target=edge+dir*.012
+  if(!powered&&target< -19.54||!direct(pos,[pos[0],target]))continue
+  const toDoor=Math.min(left,Math.abs(target-pos[1]))
+  slide(pos,0,dir*toDoor,powered)
+  if(left>toDoor)slide(pos,side*(left-toDoor),0,powered)
+  return
  }
 }
 
@@ -147,13 +224,13 @@ export class EscortTrail{
  private waiting?:Point
  private previous:Point=[0,0]
  private turn=0
- reset(from:Point,lead:Point,hold=false){
+ reset(from:Point,lead:Point,hold=false,exact=false){
   // A save can resume anywhere, long after the prisoner left the cell.
-  // Pick a nearby visible spot on this side of the wall. Never start a
-  // fresh tether by following the entire walk from the old pickup point.
+  // Pick a nearby visible spot on this side of the wall unless exact=true
+  // (live in-scene handoff where the prisoner is already standing visibly).
   let a=floor(...from)
   const gap=distance(a,lead)
-  if(gap<1.16||gap>1.72||!direct(lead,a)){
+  if(!exact&&(gap<1.16||gap>1.72||!direct(lead,a))){
    const angle=Math.atan2(from[1]-lead[1],from[0]-lead[0])
    let best=Infinity
    for(let i=0;i<32;i++){

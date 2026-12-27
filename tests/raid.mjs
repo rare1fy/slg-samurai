@@ -63,7 +63,7 @@ try{
   return m
  }
  const bang=await frame(-1.16)
- assert.equal((bang.label.match(/砰/g)||[]).length,2)
+ assert.equal(bang.count,0,'no comic starburst polygons')
  const start=await frame(0,true)
  assert.equal(start.raidLength,15)
  assert.equal(start.fov,37.84922)
@@ -73,14 +73,9 @@ try{
  await frame(2.39,true)
  const wide=await frame(3.3,true)
  assert.deepEqual(wide.aim,[0,0,0])
- const inks=[97,112,125,127,136,138,263]
- for(const n of inks){
-  const before=await frame((n-.1)/30)
-  const after=await frame((n+.1)/30)
-  assert.equal(after.count,before.count+1-Number(inks.includes(n-30)),'ink at frame '+n)
- }
  await frame(4.75,true)
- await frame(6.21,true)
+ const taunt=await frame(6.21,true)
+ assert.match(taunt.label,/见面礼/)
  const before=await frame(7.64,true)
  assert.equal(before.held,true)
  assert.equal(before.flying,false)
@@ -95,7 +90,8 @@ try{
   if(i===230)assert.ok(f.points[0][1]<1464,'last vehicle visible at release')
  }
  const thrown=await frame(7.98,true)
- assert.match(thrown.label,/嗖/)
+ assert.match(thrown.label,/趴下/)
+ assert.equal(thrown.count,0,'unified subtitle bar without comic starburst')
  await frame(8.42,true)
  const last=await frame(8.799)
  assert.equal(last.flying,true)
@@ -103,10 +99,10 @@ try{
  assert.equal((await frame(8.8)).flying,false)
  const burst=await frame(8.91,true)
  assert.equal(burst.flying,false)
- assert.match(burst.label,/轰/)
+ assert.equal(burst.count,0)
  const end=await frame(12.54,true)
  assert.deepEqual(end.aim,wide.aim)
- assert.match(end.label,/东/)
+ assert.match(end.label,/杂货铺着火/)
  assert.deepEqual((await frame(7.98)).bomb,thrown.bomb,'independent of playback speed')
  assert.deepEqual(errors,[])
  console.log('raid OK')

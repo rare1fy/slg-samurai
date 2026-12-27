@@ -6,6 +6,10 @@ import {beats,mainQuestCount,openStory,questIds} from '../src/land.ts'
 import {newDeposit} from '../src/deposit.ts'
 
 const chapters=questChapters(),all=chapters.flatMap(ch=>ch.items)
+assert.equal(all[0].location,'奉行间')
+assert.match(story[0].detail,/暂存牢房/)
+assert.equal(all[1].location,'羁押室')
+assert.equal(all.find(q=>q.id===65).title,'救治两名轻伤员')
 assert.equal(all.length,180)
 assert.equal(mainQuestCount,all.length)
 assert.deepEqual(all.map(q=>q.id),[...story.map((q,i)=>i+1),...questIds])

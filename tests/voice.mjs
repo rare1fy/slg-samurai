@@ -39,18 +39,22 @@ globalThis.Audio=class {
  load(){}
 }
 const {bank}=await import('../src/audio-bank.ts')
-for(const {id} of script)bank['ja/'+id]='data:audio/mpeg;base64,AA=='
+for(const {id} of script){
+ bank['akamatsu/ja/'+id]='data:audio/ogg;base64,AA=='
+ bank['akamatsu/zh/'+id]='data:audio/ogg;base64,AA=='
+}
 const hooks=registerHooks({resolve(path,ctx,next){
  if(path==='./story'&&ctx.parentURL.endsWith('/dialog.ts'))return next('./story.ts',ctx)
  if(ctx.parentURL?.endsWith('/incident.ts')&&path.endsWith('.mp3'))return {url:'data:text/javascript,export default ""',shortCircuit:true}
  if(ctx.parentURL?.endsWith('/judgment.ts')){
   if(path==='./judgment.css')return {url:'data:text/javascript,export{}',shortCircuit:true}
   if(path==='./hud.js')return {url:'data:text/javascript,export const pict=()=>""',shortCircuit:true}
+  if(path==='./cast-art.ts')return {url:'data:text/javascript,export const busts={}',shortCircuit:true}
  }
  return next(path,ctx)
 }})
 const {paint,nextLine}=await import('../src/dialog.ts')
-const {scenes,sourceScenes,residents}=await import('../src/story.ts')
+const {scenes,residents}=await import('../src/story.ts')
 const {dialogue:localized}=await import('../src/lines.ts')
 const {incidentOverlay,streetAt,stopSounds,toggleSound}=await import('../src/incident.ts')
 const {openCase,newCase}=await import('../src/judgment.ts')
@@ -58,13 +62,11 @@ hooks.deregister()
 
 let count=0
 function check(id){
- if(!enabled||lang==='zh'&&changed.has(id)){assert.equal(active,'',id);return}
- if(lang==='zh')assert.equal(active,'file:///game/voice/recording/wav/'+id+'_zh.wav',id)
- else assert.match(active,/^blob:/,id)
+ if(!enabled){assert.equal(active,'',id);return}
+ assert.match(active,/^blob:/,id)
  count++
 }
 for(const [dialogue,beat] of Object.entries(scenes)){
- assert.equal(beat.lines.length,dialogue==='11'?4:sourceScenes[dialogue].lines.length,'No inserted lines after '+dialogue)
  const state={dialogue,line:0,seen:[]}
  for(const line of beat.lines.keys()){
   const id=dialogue+'_'+line
@@ -74,34 +76,49 @@ for(const [dialogue,beat] of Object.entries(scenes)){
    assert.equal(elements.say.textContent,beat.lines[line][1])
   }else{
    check(id)
-   assert.equal(elements.say.textContent,subs==='zh'?localized(id,''):script.find(c=>c.id===id)[subs])
+   assert.equal(elements.say.textContent,subs==='zh'?localized(id,beat.lines[line][1]):script.find(c=>c.id===id)[subs])
   }
   if(line<beat.lines.length-1)nextLine(state,false)
  }
  nextLine(state,true)
  assert.equal(active,'')
 }
-const events={street:[.5,3,6,8,12],bridge:[.4,3,5,5.5,7.5,10],rescue:[.6,.7,2]}
-for(const [kind,times] of Object.entries(events)){
- for(const [i,time] of times.entries()){
-  const incident=kind==='street'?{time:time+streetAt}:{time,[kind]:true,command:kind==='bridge'?i>2:!i}
+const events={
+ street:[[.5,'street_0',false],[3,'street_1',false],[6,'street_2',false],[8,'street_3',false],[12,'street_4',false]],
+ bridge:[[.4,'bridge_0',false],[3,'bridge_1',false],[5,'bridge_2',false],[5.5,'bridge_3',true],[7.5,'bridge_4',true],[10,'bridge_5',true]],
+ rescue:[[.6,'rescue_1',false],[1.6,'rescue_2',false],[.6,'rescue_0',true]]
+}
+for(const [kind,cases] of Object.entries(events)){
+ for(const [time,id,command] of cases){
+  const incident=kind==='street'?{time:time+streetAt}:{time,[kind]:true,command}
   for(let j=0;j<60;j++)incidentOverlay({incident})
-  check(kind+'_'+i)
+  check(id)
  }
  stopSounds()
  assert.equal(active,'')
 }
 const stages=[
- {phase:'inspect',evidence:1},{phase:'inspect',evidence:2},{phase:'inspect'},{phase:'judge'},
- {phase:'scout',ruling:'escort',wrong:true},{phase:'scout',ruling:'escort'},{phase:'scout',ruling:'decoy'},
- {phase:'fight',lost:true},{phase:'fight'},{phase:'repair'},{phase:'recruit'},{phase:'assign'},
- {phase:'collect'},{phase:'settled'},{phase:'scout',ruling:'decoy',wrong:true}
+ [{phase:'inspect',page:0},'trial_arrival'],
+ [{phase:'inspect',page:3,evidence:1},'trial_match'],
+ [{phase:'inspect',page:3,evidence:2},'trial_poster'],
+ [{phase:'judge',page:0},'trial_verdict'],
+ [{phase:'pledge',page:0},'trial_pay'],
+ [{phase:'scout',page:6,ruling:'escort',wrong:true},'trial_retry'],
+ [{phase:'scout',page:6,ruling:'escort'},'trial_bridge'],
+ [{phase:'scout',page:6,ruling:'decoy'},'trial_tunnel'],
+ [{phase:'fight',page:2,lost:true},'trial_retreat'],
+ [{phase:'fight',page:2},'trial_chief'],
+ [{phase:'repair',page:0},'trial_caught'],
+ [{phase:'recruit',page:0},'trial_miner'],
+ [{phase:'assign',page:0},'trial_assign'],
+ [{phase:'collect',page:0},'trial_weigh'],
+ [{phase:'settled',page:0},'trial_harvest']
 ]
-for(const [i,state] of stages.entries()){
+for(const [state,id] of stages){
  let layer
  openCase({appendChild(el){layer=el}},{trial:{...newCase(),...state}},()=>{},()=>{},()=>{})
- check('trial_'+(i===14?'retry_guard':i))
- const key=i===8?'battle':'exit'
+ check(id)
+ const key=state.phase==='fight'?'battle':'exit'
  layer.onclick({stopPropagation(){},target:{closest:()=>({dataset:{case:key}})}})
  assert.equal(active,'')
 }

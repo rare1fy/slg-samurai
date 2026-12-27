@@ -10,6 +10,13 @@ export const skillType=['战技','攻击','防御','体力','减伤']
 export const passive=['','兵法','具足','坚忍','不动心']
 export const capAwake=10
 export const count=i=>rarity[i]==='SR'?4:5
+// Each retainer has a set of issued gear. No independent inventory or currency.
+export const equipment=[
+ {name:'太刀',icon:'blade',effect:'攻击 +5%'},
+ {name:'胴丸',icon:'armor',effect:'防御 +10%'},
+ {name:'军扇',icon:'fan',effect:'体力 +5%'},
+ {name:'阵太鼓',icon:'drum',effect:'带兵量 +10，体力 +3%'}
+]
 export function team(r,allowed,stage){
  if(stage!==3)return allowed
  return [...allowed,...[2,5].filter(i=>r.recruits[i]&&!allowed.includes(i))]
@@ -22,6 +29,7 @@ export function init(r,demo=false){
  r.stars=arr('stars',v=>num(v,0,10))
  r.steps=arr('steps',(v,i)=>r.stars[i]===10?0:num(v,0,4))
  r.recruits=arr('recruits',v=>v===true)
+ r.equipped=arr('equipped',v=>equipment.map((_,j)=>v?.[j]===true))
  r.awake=arr('awake',(v,i,q)=>q==='UR'&&r.stars[i]===10?num(v,0,capAwake):0)
  r.awakePieces=arr('awakePieces',(v,i,q)=>q==='UR'?(fresh&&demo?50:num(v)):0)
  r.pieces=arr('pieces',(v,i)=>fresh?(demo?[7,10,10,2,4,10][i]:[2,3,0,0,0,0][i]):num(v))
@@ -87,15 +95,18 @@ export function awaken(r,i){
  r.awake[i]++
  return true
 }
-export function attributes(r,i,force,h){
+export function attributes(r,i,force,h,research={attack:0,defense:0}){
  const multi=j=>{if(j>=count(i))return 0;const s=skill(r,i,j);return s.locked?0:s.effect/100}
  const rank=r.stars[i]+r.steps[i]/5
  const factor=1+.095*(r.levels[i]-1)+.22*(rank-1)+Math.max(0,Math.min(480,force-70))*.001+.12*r.awake[i]
  const base=h.front?60:40
- const defense=Math.round(base*factor*(1+multi(2)))
+ const [blade,armor,fan,drum]=r.equipped?.[i]??[]
+ const defense=Math.round(base*factor*(1+multi(2)+(armor?0.10:0)+research.defense/100))
  const resist=multi(4)+r.awake[i]/100
- return {hp:Math.round(h.hp*factor*(1+multi(3))),attack:Math.round(h.attack*factor*(1+multi(1))),
-  defense,resist,ability:multi(0),incoming:(1-resist)*500/(500+Math.max(0,defense-base))}
+ const troops=100+(r.levels[i]-1)*2+Math.round(rank*5)+(drum?10:0)
+ return {hp:Math.round(h.hp*factor*(1+multi(3)+(fan?0.05:0)+(drum?0.03:0))),
+  attack:Math.round(h.attack*factor*(1+multi(1)+(blade?0.05:0)+research.attack/100)),
+  defense,resist,troops,ability:multi(0),incoming:(1-resist)*500/(500+Math.max(0,defense-base))}
 }
 // Compare effective durability and a mix of ordinary hits and automatic skills.
 // Enemy units have no training modifiers. The same function feeds both totals.
@@ -103,19 +114,24 @@ export function rating(u){
  const hp=u.max??u.hp
  return Math.round(hp*.15/(u.incoming??1)+u.attack*1.45*(.75+.25*(u.ability??1)))
 }
-export function spoils(r,o,won,first){
+export function spoils(r,o,won,first,items=[]){
  if(!won)return ''
  const n=o.drill?30:first?6:3,books=o.drill?1200:first?300:100
  r.books+=books
+ const target=o.drill?o.target:o.stage===0?5:(o.stage-1)%6
+ const quality=rarity[target]
+ items.push({kind:'piece',id:target,amount:n,quality},{kind:'wild',amount:o.drill?10:n,quality})
+ if(o.drill&&quality==='UR')items.push({kind:'awake',id:target,amount:10,quality})
+ items.push({kind:'books',amount:books})
  if(o.drill){
-  const i=o.target
+  const i=target
   r.pieces[i]+=n
   r.wild[rarity[i]]+=10
   if(rarity[i]==='UR')r.awakePieces[i]+=10
   return '专属 +30　通用 +10'+(rarity[i]==='UR'?'　觉醒 +10':'')+'　技能书 +1200'
  }
  // Stage zero is the defence of the west gate with Yashichi.
- const i=o.stage===0?5:(o.stage-1)%6
+ const i=target
  r.pieces[i]+=n
  r.wild[rarity[i]]+=n
  return rarity[i]+' 通用 +'+n+'　'+['景久','千代','源藏','重信','玄次','弥七'][i]+'专属 +'+n+'　技能书 +'+books

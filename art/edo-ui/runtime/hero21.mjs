@@ -368,15 +368,6 @@ export function heroHome21(dialog,demo,force,rank,afterMine,jump) {
 `
         s=battle(s,patch)
       } else if (file.endsWith('/src/main.ts')) {
-        const context = "sheet.classList.toggle('context',/^(l-|b-|zone|pt-|p-)/.test(id))"
-        s = "import {heroHome21} from './battle'\n" + patch(s,context,context +
-          "\n if(id==='英雄')heroHome21(dialog,demo,forces(s),s.hero,s.trial?.done||s.campaign.opened)")
-        const esc = "const key=e.key.toLowerCase()"
-        s = patch(s,esc,esc + `
- if(key==='escape'&&page==='英雄'){
-  const btn=dialog.querySelector<HTMLButtonElement>('[data-battle=dismiss]')||dialog.querySelector<HTMLButtonElement>('[data-battle=back]')
-  if(btn){btn.click();return}
- }`)
         s=mainGrowth(s,patch)
       }
       if (s !== code) return {code:s,map:null}

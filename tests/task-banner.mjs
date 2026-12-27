@@ -23,7 +23,7 @@ function sample(){
 for(const [i,q] of story.entries()){
  Object.assign(state,{step:i,scene:q.scene,leg:0,progress:0,deposit:newDeposit()})
  const row=sample()
- if(i===0)assert.equal(row.text,'带弥七去净身池冲洗')
+ if(i===0)assert.equal(row.text,'带弥七去奉行间')
  if(i===1)assert.equal(row.text,'押送弥七到羁押室 (0/1)')
  if(i===2){
   const coin=state.stock.coin
@@ -65,6 +65,7 @@ for(const [i,b] of beats.entries()){
  const row=sample()
  if(b.kind==='reward')assert.equal(row.action,'办妥-'+i)
  if(b.id===45)assert.equal(row.text,'打扫3间牢房 ('+state.progress+'/3)')
+ if(b.id===65)assert.equal(row.text,'救治2名轻伤员 ('+state.progress+'/2)')
  if(b.id===49)assert(!row.text.includes('/'))
  if(b.id){
   l.counts[b.id]=state.progress+1

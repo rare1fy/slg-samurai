@@ -19,6 +19,14 @@ assert.deepEqual(officePose({...standing,from:[13.58,17.46]}).player,[13.58,17.4
 const seated=officePose({...standing,time:seatedAt})
 assert.equal(seated.seated,1)
 assert.deepEqual(officePose({...standing,returning:true}),seated)
+const handoverFocus=office=>shotFocus({...s,dialogue:'',office,pos:officePose(office).player})
+for(const time of [2.5,3.2,seatedAt]){
+ const office={...standing,time},[x]=handoverFocus(office)
+ const pose=officePose(office)
+ for(const p of [pose.player,pose.prisoner])assert(Math.abs(p[0]-x)<3,'office actor at edge of frame')
+}
+assert.deepEqual(handoverFocus({...standing,time:seatedAt}),handoverFocus({...standing,returning:true}))
+assert.equal(handoverFocus({...standing,returning:true,time:backAt}),null)
 const back=officePose({...standing,time:backAt,returning:true})
 assert.deepEqual(back.player,[13.58,16.12])
 assert.deepEqual(back.prisoner,[13.58,17.46])
@@ -48,7 +56,7 @@ for(const [dialogue,line,scene,wait] of [
 }
 for(const dialogue of ['7','9','22']){
  const s={...start(),step:+dialogue,dialogue,line:dialogue==='7'?4:0}
- resetShot(s);updateShot(s,1.5)
+ resetShot(s);updateShot(s,dialogue==='9'?2.5:1.5)
  const held=shotFocus(s)
  updateShot(s,12)
  assert.deepEqual(shotFocus(s),held)
@@ -82,8 +90,9 @@ service.scene='prison';tick(service,1)
 assert.deepEqual(service.service,[0,0])
 const [leakX,leakZ]=shotFocus({...s,step:15,dialogue:''})
 assert(Math.hypot(leakX+3.2,leakZ-3.6)<1e-6)
-assert(distance(shotFocus({...s,step:16,dialogue:'16',beatTime:.6}),s.pos)<1e-6)
-assert.equal(shotFocus({...s,step:16,dialogue:'16',beatTime:2.6}),null)
+assert(distance(shotFocus({...s,step:16,dialogue:'16',line:0,beatTime:.6}),s.pos)<1e-6)
+assert(distance(shotFocus({...s,step:16,dialogue:'16',line:0,beatTime:2.6}),[-.65,18.72])<1e-6)
+assert.equal(shotFocus({...s,step:16,dialogue:'16',line:1,beatTime:2.6,lineTime:.5}),null)
 s.step=2;s.dialogue=''
 const paid=[]
 const work=(s,t)=>contribute(s,'staff',t,(k,n)=>paid.push([k,n]))
@@ -95,7 +104,7 @@ leavePad(s.deposit,.16);work(s,.4)
 assert.equal(s.stock.coin,498)
 const mid=structuredClone(s)
 assert(work(mid,1.2))
-assert.deepEqual(mid.deposit.paid,{coin:10,food:10,wood:0})
+assert.deepEqual(mid.deposit.paid,{coin:10,food:10,wood:0,iron:0})
 assert.deepEqual(paid.map(row=>row[0]),['coin','coin','food'])
 assert.deepEqual(paid.map(row=>row[1]),[2,8,10])
 const short=start();short.step=3;short.stock.wood=4
@@ -108,7 +117,7 @@ assert.equal(short.stock.coin,490)
 assert.equal(short.stock.wood,0)
 const t=demonstration(),c=t.campaign
 assert.equal(points.length,55)
-assert.equal(points.filter(p=>p.kind==='loss').length,1)
+assert.equal(points.filter(p=>p.kind==='loss').length,0)
 assert.equal(moveParty(t,-1),false)
 assert.equal(develop(t,buildings.findIndex(b=>b.area===1),'修建'),'')
 for(const [i,z] of zones.entries()){

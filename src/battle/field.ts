@@ -9,9 +9,16 @@ import {liveWeather} from '../engine/edo-scenes/weather'
 import {drum} from '../engine/edo-scenes/battle'
 import {wall} from '../engine/edo-scenes/landscape'
 import {flag,lamp} from '../engine/architecture'
-import {heroes,step,type Arrow,type Skirmish,type Unit} from './combat'
+import {heroes,slots,step,type Arrow,type Skirmish,type Unit} from './combat'
 import {battleLens,battleScale,blendDuration} from './camera'
 import {BattleMotion,displayPoint} from './motion'
+import {ironRoad} from './iron-pass'
+import {rescueScene,hingeZ,latchZ,innkeeper,type RescueTarget} from './sake-yard'
+import {hunter} from './hunter-post'
+import {arakiId,wolfRoad} from './wolf-relief'
+import {blackSteed} from './black-steed'
+import {warCart} from './war-cart'
+import {ids as castIds} from '../../art/edo-cast/roster.js'
 
 // The plaster meets the back half of each round gatepost. Both side
 // walls begin on that same line and terminate inside the rear barracks.
@@ -53,7 +60,7 @@ function approach(ground:T.Group,garden:Carpenter){
  ])garden.tree(x,z,h,kind)
 }
 
-function courtyard(root:T.Group,boss:boolean){
+function courtyard(root:T.Group,boss:boolean,rescue:RescueTarget){
  const ground=group(root),garden=new Carpenter(47),random=rng(47),trim=boss?0x712729:0x943c2e
  box(ground,0x746c50,0,-.26,0,56,.5,64)
  box(ground,0xc6ae89,0,-.064,.6,9,.12,24,0)
@@ -82,7 +89,12 @@ function courtyard(root:T.Group,boss:boolean){
   lamp(post,-.79*s,2.74,.055,.78)
   flag(post,-1.25*s,3.4,.23,trim)
   const lastPost=12.52
-  if(s<0){
+  if(s<0&&rescue===innkeeper){
+   for(const y of [.32,1.05]){
+    box(ground,wood,-5.18,y,(wallZ+hingeZ)/2,.12,.19,hingeZ-wallZ)
+    box(ground,wood,-5.18,y,(latchZ+lastPost)/2,.12,.19,lastPost-latchZ)
+   }
+  }else if(s<0){
    for(const y of [.32,1.05])box(ground,wood,5.18*s,y,(wallZ+lastPost)/2,.12,.19,lastPost-wallZ)
   }else{
    for(const y of [.32,1.05]){
@@ -92,14 +104,16 @@ function courtyard(root:T.Group,boss:boolean){
   }
   for(let i=-3;i<=4;i++){
    const z=i===4?lastPost:i*3.6
+   if(rescue===hunter&&s<0&&i===0)continue
    box(ground,beam,5.18*s,.73,z,.26,1.52,.26)
    box(ground,ink,5.18*s,1.48,z,.31,.16,.31)
    box(ground,gold,5.18*s,1.34,z,.27,.074,.27)
    if(i===4)continue
-   if(Math.abs(i)===1)garden.banner(s*5.19,z+.28,s<0?.74:pi-.74,i<0?trim:blue,.77)
+   if(Math.abs(i)===1&&!(rescue&&s<0&&i<0))garden.banner(s*5.19,z+.28,s<0?.74:pi-.74,i<0?trim:blue,.77)
    for(let j=0;j<4;j++){
     const sx=s*(5.51+random()*.91),sz=z+random()*3.6-1.8,w=.48+random()*.46,h=.28+random()*.52
     if(s>0&&sz>-.4&&sz<4)continue
+    if(rescue&&s<0&&sz>-5.5&&sz<-.76)continue
     garden.scrub(sx,sz,w,h,.06,0xc2b691)
    }
   }
@@ -110,6 +124,10 @@ function courtyard(root:T.Group,boss:boolean){
   [-6.68,-10,.98,4],[-6.23,-7.54,.93,0],[-6.48,-3.09,.74,3],[-6.14,.34,.83,1],[-6.78,5.36,.77,0],
   [6.56,-9.81,.87,3],[6.27,-6.81,.9,1],[6.78,-4.27,.8,4],[6.32,-.57,.88,0],[6.38,4.02,.7,3]
  ]){
+  if(rescue&&x<0&&z>-5.5&&z<1){
+   if(kind===1){garden.tree(-8.38,z,size,kind);shade(root,-8.38,z,3.8*size,4*size)}
+   continue
+  }
   garden.tree(x,z,size,kind)
   shade(root,x,z,3.8*size,4*size)
   if(kind===1)for(let i=0;i<26;i++){
@@ -148,6 +166,12 @@ export class Field {
  private yard=group(this.scene)
  private camera=new T.PerspectiveCamera(32.1,9/16,.1,1000)
  private actors=group(this.scene)
+ private pads=group(this.scene)
+ private allyPads:{root:T.Group,disc:T.Mesh,ring:T.Mesh,inner:T.Mesh}[]=[]
+ private enemyPads:{root:T.Group,disc:T.Mesh,ring:T.Mesh}[]=[]
+ private selectedPad=-1
+ private dragPad=-1
+ private slotHeroes:number[]=[-1,-1,-1,-1,-1]
  private motion=new BattleMotion()
  private rigs=new Map<Unit,ReturnType<typeof soldier>&{body:Unit}>()
  private particles:ReturnType<typeof projectile>[]=[]
@@ -158,26 +182,126 @@ export class Field {
  private blendTime=0
  private hitAge=1
  private hitDirection=1
+ private lastW=0
+ private lastH=0
+ private iron:boolean
+ private rescue?:ReturnType<typeof rescueScene>
+ private horse?:ReturnType<typeof blackSteed>
+ private cart?:ReturnType<typeof warCart>
+ private driver?:Unit
+ private ridingLine=false
  portraits:string[]
- constructor(canvas:HTMLCanvasElement,boss:boolean){
+ constructor(canvas:HTMLCanvasElement,boss:boolean,iron=false,rescue:RescueTarget=0,private wolf=false){
+  this.iron=iron
   this.r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
   this.portraits=heroes.map((_,i)=>portrait(this.r,i))
   this.r.setClearColor(0xedd6b0)
-  const width=Math.floor(Math.min(840,Math.max(480,canvas.clientWidth*devicePixelRatio)))
-  this.r.setSize(width,Math.round(width/this.camera.aspect),false)
+  this.syncViewport()
   this.r.shadowMap.enabled=true;this.r.shadowMap.type=T.PCFSoftShadowMap
   const {sun}=daylight(this.scene,1024)
   sun.position.set(-8,16,6)
   Object.assign(sun.shadow.camera,{left:-17,right:17,top:18,bottom:-18,near:.2,far:44})
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias=-.00024;sun.shadow.normalBias=.022
-  courtyard(this.yard,boss)
+  if(iron)ironRoad(this.yard)
+  else courtyard(this.yard,boss,rescue)
+  if(rescue)this.rescue=rescueScene(this.yard,rescue)
+  this.buildPads()
   this.positionCamera(0,true)
  }
+ private buildPads(){
+  const p={x:0,z:0}
+  for(const [x,z] of slots){
+   displayPoint(p,x,z)
+   const root=group(this.pads,p.x,.028,p.z)
+   const disc=new T.Mesh(new T.CircleGeometry(.88,36),new T.MeshBasicMaterial({color:0x36869e,transparent:true,opacity:.14,depthTest:true,depthWrite:false}))
+   const ring=new T.Mesh(new T.RingGeometry(.83,.97,40),new T.MeshBasicMaterial({color:0x79d3dc,transparent:true,opacity:.78,depthTest:true,depthWrite:false}))
+   const inner=new T.Mesh(new T.RingGeometry(.65,.71,32),new T.MeshBasicMaterial({color:0xf3d48c,transparent:true,opacity:.48,depthTest:true,depthWrite:false}))
+   disc.rotation.x=ring.rotation.x=inner.rotation.x=-pi/2
+   disc.renderOrder=-2;ring.renderOrder=inner.renderOrder=-1
+   root.add(disc,ring,inner)
+   this.allyPads.push({root,disc,ring,inner})
+  }
+  for(let i=0;i<5;i++){
+   const root=group(this.pads,0,.028,0)
+   const disc=new T.Mesh(new T.CircleGeometry(.84,32),new T.MeshBasicMaterial({color:0x9e2d25,transparent:true,opacity:.15,depthTest:true,depthWrite:false}))
+   const ring=new T.Mesh(new T.RingGeometry(.8,.93,36),new T.MeshBasicMaterial({color:0xe2624c,transparent:true,opacity:.74,depthTest:true,depthWrite:false}))
+   disc.rotation.x=ring.rotation.x=-pi/2
+   disc.renderOrder=-2;ring.renderOrder=-1
+   root.add(disc,ring);root.visible=false
+   this.enemyPads.push({root,disc,ring})
+  }
+  this.pads.visible=false
+ }
+ private applyPadStyle(){
+  // Rarity order matches progression.mjs: ['UR','SSR','SSR','SR','UR','SR']
+  const tierColor=(id:number)=>id===0||id===4?[0x9c6e22,0xf0c96d,0xffe8a6]:
+   id===1||id===2?[0x5c3688,0xb982f0,0xdfbaff]:[0x2d6896,0x62b4eb,0xa6dcff]
+  this.allyPads.forEach((pad,i)=>{
+   const heroId=this.slotHeroes[i]??-1
+   const sel=i===this.selectedPad||i===this.dragPad,has=heroId>=0
+   if(this.iron)pad.root.visible=has
+   const dm=pad.disc.material as T.MeshBasicMaterial
+   const rm=pad.ring.material as T.MeshBasicMaterial
+   const im=pad.inner.material as T.MeshBasicMaterial
+   if(sel){
+    dm.color.setHex(0xf09b32);dm.opacity=.32
+    rm.color.setHex(0xffe896);rm.opacity=1
+    pad.inner.visible=true;im.color.setHex(0xe64a2e);im.opacity=.95
+   }else if(has){
+    const [dc,rc,ic]=this.iron?[0x1d759c,0x87ebff,0x95dcff]:tierColor(heroId)
+    dm.color.setHex(dc);dm.opacity=.2
+    rm.color.setHex(rc);rm.opacity=.92
+    pad.inner.visible=true;im.color.setHex(ic);im.opacity=.55
+   }else{
+    dm.color.setHex(0x1d5f75);dm.opacity=.1
+    rm.color.setHex(0x73d2dc);rm.opacity=.68
+    pad.inner.visible=false
+   }
+   pad.root.scale.setScalar(1)
+  })
+ }
+ setDragTarget(index:number){
+  if(this.dragPad===index)return
+  this.dragPad=index
+  this.applyPadStyle()
+ }
+ setFormation(visible:boolean,slotHeroes:number[],selected:number,enemies:Unit[]=[]){
+  if(this.iron&&!visible)return
+  this.pads.visible=visible
+  this.selectedPad=selected
+  this.dragPad=-1
+  this.slotHeroes=slotHeroes.length===5?slotHeroes.slice():[-1,-1,-1,-1,-1]
+  this.applyPadStyle()
+  const p={x:0,z:0}
+  this.enemyPads.forEach((pad,i)=>{
+   const u=visible?(this.iron?enemies.find(u=>u.slot===i):enemies[i]):undefined
+   pad.root.visible=!!u
+   if(!u)return
+   displayPoint(p,u.x,u.z)
+   pad.root.position.set(p.x,.028,p.z)
+   pad.root.scale.setScalar(u.boss?1.28:1)
+  })
+ }
+ private syncViewport(){
+  const c=this.r.domElement,cw=c.clientWidth||412,ch=c.clientHeight||732
+  if(cw===this.lastW&&ch===this.lastH)return
+  this.lastW=cw;this.lastH=ch
+  const aspect=cw/ch
+  const width=Math.floor(Math.min(840,Math.max(480,cw*devicePixelRatio)))
+  this.camera.aspect=aspect
+  this.r.setSize(width,Math.round(width/aspect),false)
+ }
  private positionCamera(dt:number,preview:boolean){
+  this.syncViewport()
   this.blendTime=preview?0:Math.min(blendDuration,this.blendTime+dt)
-  const fov=battleLens(this.blendTime,this.camera.position,this.camera.quaternion,true)
-  if(fov!==this.camera.fov){
+  const baseFov=battleLens(this.blendTime,this.camera.position,this.camera.quaternion,true)
+  // Keep the hostage's call below the formation controls, then ease
+  // back to the combat framing when the command panel slides away.
+  if(this.rescue||this.wolf)this.camera.translateY(1.52*(1-T.MathUtils.smoothstep(this.blendTime,0,blendDuration)))
+  const refAspect=9/16
+  const fov=this.camera.aspect<refAspect?2*Math.atan(Math.tan(baseFov*pi/360)*refAspect/this.camera.aspect)*180/pi:baseFov
+  if(Math.abs(fov-this.camera.fov)>.005){
    this.camera.fov=fov
    this.camera.updateProjectionMatrix()
   }
@@ -195,13 +319,41 @@ export class Field {
   this.hitAge=0;this.hitDirection=direction<0?-1:1
  }
  reset(){
+  this.cart?.dispose();this.cart=undefined;this.driver=undefined
+  this.horse?.dispose();this.horse=undefined;this.ridingLine=false
   this.rigs.clear();this.actors.clear()
   this.motion.reset()
   this.effects.reset()
   this.endedAt=undefined
+  this.rescue?.speak(-1,0)
   this.hitAge=1;this.positionCamera(0,true)
  }
+ speak(id:number,t:number){this.rescue?.speak(id,t);this.ridingLine=id===arakiId}
+ speakerHead(id:number){
+  if(id===this.rescue?.id)return this.headPosition(this.rescue.owner.head)
+  for(const {actor,body} of this.rigs.values()){
+   if(!actor.root.visible||this.rescue&&(!body.ally||!body.hp))continue
+   const role=this.rescue?actor.role:body.role
+   if((Number(role)||castIds[role as keyof typeof castIds])!==id)continue
+   return this.headPosition(actor.head)
+  }
+ }
+ private headPosition(node:T.Object3D){
+  const head=node.getWorldPosition(this.point)
+  head.y+=.65
+  head.project(this.camera)
+  if(Math.abs(head.z)>1||Math.abs(head.x)>1||Math.abs(head.y)>1)return
+  return {left:(head.x+1)*50,top:(1-head.y)*50}
+ }
  projectUnit(u:Unit,y:number){
+  if(this.driver===u)y+=.93
+  if(u.hero===arakiId){
+   const rider=this.rigs.get(u)?.actor
+   if(rider){
+    const p=this.headPosition(rider.head)
+    if(p)return p
+   }
+  }
   const body=this.motion.bodies[u.id]
   if(!body)return this.project(u.x,u.z,y)
   const p=this.point.set(body.x,y,body.z).project(this.camera)
@@ -216,6 +368,7 @@ export class Field {
   // Let the last blow finish even though simulation and battle time have
   // stopped. Paused dialogue and formation previews never advance combat.
   const tail=sim.result===null?0:t-(this.endedAt??=t)
+  this.rescue?.draw(t,sim.result===true,tail,sim.units)
   const time=sim.time+(sim.result===null?subframe:tail)
   const bodies=this.motion.sample(sim.units,time,sim.result===null?subframe:step)
   this.effects.begin(time,sim.events.map(e=>e.impact?
@@ -224,12 +377,28 @@ export class Field {
    let rig=this.rigs.get(u)
    if(!rig){
     const body=bodies[u.id]
-    rig={...soldier(this.actors,body,this.effects),body}
+    const onCart=!!sim.options.road&&sim.options.stage===13&&!u.ally&&u.slot===3
+    rig={...soldier(this.actors,body,this.effects,onCart),body}
     if(!u.boss)rig.actor.root.scale.setScalar(battleScale)
+    if(onCart){
+     this.driver=u
+     this.cart=warCart(this.actors,rig.actor)
+    }
     rig.actor.root.traverse(o=>{if(o instanceof T.Mesh&&!o.material.transparent)o.castShadow=true})
     this.rigs.set(u,rig)
    }
-   rig.draw(t,time,preview,sim.result,tail)
+   if(u.hero===arakiId){
+    this.horse??=blackSteed(this.actors,rig.actor)
+    this.horse.draw(rig.body,time,t,tail,this.ridingLine)
+   }else if(u.role==='166'&&!u.hp&&wolfRoad(sim.options)){
+    const captive=rig.actor
+    captive.grip.R.visible=false
+    captive.pose(rig.body.x,rig.body.z,0,t,0,0,.053,'hurt')
+    captive.pinKneel(.21*Math.sin(t*4),T.MathUtils.smoothstep(tail,0,.66),1)
+    if(tail>.77)captive.bound()
+   }else rig.draw(t,time,preview,sim.result,tail)
+   if(u===this.driver)this.cart?.draw(rig.body,time)
+   if(this.rescue&&sim.result&&u.ally&&u.hp)this.rescue.cheer(rig.actor,u,tail,t)
   }
   const shots=sim.arrows.filter(a=>a.start<=time&&time<a.end)
   while(this.particles.length<shots.length)this.particles.push(projectile(this.scene))
@@ -244,7 +413,7 @@ export class Field {
    }
    const f=(time-a.start)/(a.end-a.start)
    const to=this.rigs.get(a.to)!.body
-   const x=to.x-origin.x,z=to.z-origin.z,y=(to.boss?1.55:1.16)-origin.y
+   const x=to.x-origin.x,z=to.z-origin.z,y=(a.to===this.driver?2.09:to.boss?1.55:1.16)-origin.y
    const peak=kind==='bomb'?1.52:kind==='arrow'?.31:.68
    root.position.set(origin.x+x*f,origin.y+y*f+4*peak*f*(1-f),origin.z+z*f)
    root.rotation.set(-Math.atan2(y+4*peak*(1-2*f),Math.hypot(x,z)),Math.atan2(x,z),0,'YXZ')
@@ -255,11 +424,28 @@ export class Field {
    this.effects.flight({...a,to},origin,f,peak,y)
   })
   this.effects.end(t)
+  if(this.iron){
+   for(const u of bodies){
+    const pad=(u.ally?this.allyPads:this.enemyPads)[u.slot].root
+    pad.visible=u.hp>0
+    pad.position.set(u.x,.028,u.z)
+   }
+  }else if(!preview)this.pads.visible=false
+  else if(this.pads.visible){
+   this.allyPads.forEach((pad,i)=>{
+    const active=i===this.selectedPad||i===this.dragPad
+    const pulse=active?1+Math.sin(t*8)*.075:1+Math.sin(t*2.8+i)*.016
+    pad.root.scale.setScalar(pulse)
+   })
+  }
   // This is a dry courtyard like the district streets, without the bridge's river mist.
   liveWeather(this.yard,'frontier',t)
   this.r.render(this.scene,this.camera)
  }
  destroy(){
+  this.cart?.dispose()
+  this.horse?.dispose()
+  this.pads.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();(o.material as T.Material).dispose()}})
   this.yard.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
   this.scene.traverse(o=>{if(o instanceof T.DirectionalLight&&o.castShadow)o.shadow.dispose()})
   this.effects.dispose();this.r.dispose();this.r.forceContextLoss()

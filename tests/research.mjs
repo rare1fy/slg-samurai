@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import {start,tick,rates,order} from '../src/game.ts'
 import {story} from '../src/design.ts'
 import {buildings} from '../src/campaign.ts'
-import {handleResearch,researchPanel,researchStatus,researchPercent} from '../src/research.ts'
+import {handleResearch,researchPanel,researchStatus,researchPercent,jobs,currentJob,battleResearch,heroResearch} from '../src/research.ts'
+import {subjects} from '../src/study-topics.ts'
 import {saveManual,readManual} from '../src/saves.ts'
 
 const storage=new Map()
@@ -122,7 +123,11 @@ assert.equal(researchPercent(copy,'build'),2)
 for(const [id,key,style,share,iron,base] of [
  [2001,'food','farm',500,1510,300],[2002,'wood','lumber',510,1470,300],[2003,'iron','iron',1120,3330,480]]){
  const a=city()
- const i=buildings.findIndex(b=>b.style===style)
+ // Cover one ordinary facility and the new hourly worker of the same trade.
+ const hourly={food:18,wood:15,iron:1}[key]
+ assert.equal(buildings[hourly].style,style)
+ const i=buildings.findIndex((b,index)=>b.style===style&&index!==hourly)
+ assert.ok(i>=0)
  const other=buildings.findIndex(b=>b.style==='warehouse')
  act(a,'start-'+id+'-1')
  assert.equal(a.stock.iron,30000-iron)
@@ -136,16 +141,23 @@ for(const [id,key,style,share,iron,base] of [
  a.levels.farm=a.levels.mill=1
  a.assigned.farm=a.assigned.mill=true
  assert.deepEqual(rates(a),{mill:key==='wood'?2.04:2,farm:key==='food'?2.04:2})
- a.campaign.workers=[i,other]
+ a.campaign.workers=[i,other,hourly]
+ a.campaign.levels[hourly]=1
+ a.campaign.stored[hourly]=56
  a.campaign.levels[i]=a.campaign.levels[other]=1
  a.campaign.stored[i]=56
  tick(a,1)
+ const perHour=(key==='iron'?168:156)*1.02
+ near(a.campaign.stored[hourly],56+perHour/3600)
  near(a.campaign.stored[i],58.04)
  near(a.campaign.stored[other],2)
  tick(a,1)
  near(a.campaign.stored[i],60.08)
  tick(a,3600)
+ near(a.campaign.stored[hourly],56+perHour*3602/3600)
  assert.equal(a.campaign.stored[i],180)
+ tick(a,10800)
+ assert.equal(a.campaign.stored[hourly],504)
  assert.equal(a.stockpile.farm,160)
  act(a,'start-'+id+'-2')
  assert.equal(a.research.job,undefined)
@@ -178,6 +190,109 @@ assert.equal(page,'')
 assert.equal(advanced.research.job,undefined)
 const safe={...advanced.stock}
 act(advanced,'start-1002-1')
-assert.deepEqual(advanced.stock,safe)
-assert.equal(advanced.research.job,undefined)
-console.log('PASS study: school gates, category grid, two trees, 5 topics, real costs, time, busy/ready, manual save, one claim, speed and output caps')
+assert.equal(advanced.stock.food,safe.food-1080)
+assert.equal(advanced.stock.wood,safe.wood-1080)
+assert.equal(advanced.stock.iron,safe.iron-3370)
+const singlePaid={...advanced.stock}
+act(advanced,'start-1002-1')
+assert.deepEqual(advanced.stock,singlePaid)
+assert.deepEqual(researchStatus(advanced),{total:2,busy:1,red:true})
+assert.match(researchPanel(advanced,'tech-info-2002'),/tech-start-2002-1/)
+act(advanced,'start-2002-1')
+assert.deepEqual(researchStatus(advanced),{total:2,busy:2,red:false})
+assert.deepEqual(jobs(advanced).map(j=>[j.slot,j.name]),[[1,'增设病舍'],[2,'伐木']])
+assert.match(researchPanel(advanced,'tech-info-2002'),/队列 2 · 研究中/)
+assert.match(researchPanel(advanced,'tech-info-2003'),/研究队列已满/)
+const fullPaid={...advanced.stock}
+act(advanced,'start-2003-1')
+assert.deepEqual(advanced.stock,fullPaid)
+assert.equal(saveManual(false,advanced,0),true)
+const parallel=readManual(false).state
+tick(parallel,parallel.research.second.time)
+assert.equal(currentJob(parallel).slot,2)
+assert.equal(researchPercent(parallel,'wood'),0)
+assert.equal(researchStatus(parallel).busy,1)
+assert.match(researchPanel(parallel,'研究'),/tech-claim-2002-1/)
+act(parallel,'start-2003-1')
+assert.deepEqual(parallel.stock,fullPaid)
+act(parallel,'claim-2002-1')
+assert.equal(researchPercent(parallel,'wood'),2)
+assert.equal(parallel.research.second,undefined)
+act(parallel,'start-2003-1')
+tick(parallel,parallel.research.job.left)
+act(parallel,'claim-1002-1')
+assert.equal(researchPercent(parallel,'clinic'),1)
+assert.equal(currentJob(parallel).slot,2)
+assert.ok(parallel.research.second.left>0)
+act(parallel,'start-1003-1')
+assert.deepEqual(jobs(parallel).map(j=>j.id),[1003,2003])
+
+// Each discipline can be reached by playing through its prerequisites at Lv.8.
+const all=city(8)
+Object.assign(all.stock,{wood:1e7,iron:1e7,food:1e7})
+all.levels.farm=2
+all.artisans=2
+act(all,'field-assign')
+act(all,'start-2007-1')
+assert.equal(all.research,undefined)
+assert.equal(all.artisans,2)
+assert.equal(subjects.length,26)
+for(const t of subjects){
+ for(const [index,[need]] of t.rows.entries()){
+  const cmd=t.id+'-'+(index+1)
+  if(need>8){
+   act(all,'start-'+cmd)
+   assert.equal(currentJob(all),undefined)
+   break
+  }
+  assert.match(researchPanel(all,'tech-info-'+t.id),new RegExp('tech-start-'+cmd))
+  act(all,'start-'+cmd)
+  const j=currentJob(all)
+  assert.equal(j?.id,t.id)
+  tick(all,j.time)
+  assert.equal(researchPercent(all,t.kind),index*t.percent)
+  act(all,'claim-'+cmd)
+  assert.equal(researchPercent(all,t.kind),(index+1)*t.percent)
+  assert.equal(all.research.levels[t.id],index+1)
+ }
+}
+assert.equal(Object.keys(all.research.levels).length,26)
+const troops=city(8)
+troops.research={levels:{4003:1,4001:1,4002:1,4004:1}}
+act(troops,'start-4004-2')
+assert.equal(currentJob(troops),undefined)
+assert.match(researchPanel(troops,'tech-info-4004'),/齐突.*Lv\.2/)
+const study=battleResearch(all)
+assert(Object.isFrozen(study)&&study.every(Object.isFrozen))
+assert(study.every(x=>x.attack===2&&x.defense===1))
+all.research.levels[3002]=1
+all.research.levels[3011]=0
+assert.deepEqual(heroResearch(all,1),{attack:1,defense:1})
+assert.deepEqual(heroResearch(all,2),{attack:2,defense:0})
+assert.deepEqual(heroResearch(all,0),{attack:2,defense:1})
+assert.deepEqual(study[1],{attack:2,defense:1})
+
+assert.match(researchPanel(all,'tech-info-2007'),/分配工匠/)
+act(all,'field-assign')
+act(all,'field-assign')
+assert.equal(all.artisans,1)
+tick(all,1)
+near(all.research.field.stored,4.32)
+act(all,'field-recall')
+act(all,'field-recall')
+assert.equal(all.artisans,2)
+tick(all,100)
+near(all.research.field.stored,4.32)
+const food=all.stock.food
+act(all,'field-collect')
+act(all,'field-collect')
+assert.equal(all.stock.food,food+4)
+near(all.research.field.stored,.32)
+act(all,'field-assign')
+assert.equal(saveManual(false,all,0),true)
+const restored=readManual(false).state
+tick(restored,10000)
+assert.equal(restored.research.field.stored,320)
+act(restored,'field-collect')
+assert.equal(restored.stock.food,food+324)
+console.log('PASS study: 26 disciplines, two queues, old saves, caps, hero snapshots, new field production and collection')

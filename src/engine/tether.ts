@@ -9,7 +9,7 @@ const radial=Array.from({length:sides},(_,i)=>{
  return [Math.cos(a),Math.sin(a)]
 })
 
-export function tether(root:T.Group,name:string){
+export function tether(root:T.Group,name:string,hand:'R'|'L'='R'){
  const count=(spans+1)*sides
  const attr=()=>new T.BufferAttribute(new Float32Array(count*3),3).setUsage(T.DynamicDrawUsage)
  const vertices=attr(),normals=attr(),indices:number[]=[]
@@ -46,11 +46,12 @@ export function tether(root:T.Group,name:string){
   const gap=Math.hypot(other.x,other.z)||1
   const tight=T.MathUtils.smoothstep(gap,.78,1.76)
   const side=other.x/gap,front=other.z/gap
-  a.set(-.385+side*(front<0&&side>0?.036:.163),-.088+.073*tight,.039+front*(.23+.12*tight))
+  const sign=hand==='R'?-1:1
+  a.set(sign*.385+side*(front<0&&side*sign<0?.036:.163),-.088+.073*tight,.039+front*(.23+.12*tight))
   root.worldToLocal(torso.localToWorld(a)).sub(lead.root.position)
   grip.lerp(a,changed?1:1-Math.exp(-dt*19))
-  lead.reach('R',a.copy(grip).add(lead.root.position),root)
-  root.worldToLocal(lead.grip.R.getWorldPosition(a))
+  lead.reach(hand,a.copy(grip).add(lead.root.position),root)
+  root.worldToLocal(lead.grip[hand].getWorldPosition(a))
   root.worldToLocal(b)
 
   const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,h=Math.hypot(dx,dz)

@@ -75,7 +75,8 @@ try{
    if(pick('#wipe'))return false
    if(pick('#land-scene')){
     if(pick('#land-scene[data-step=swing]')&&!pick('#land-scene[data-ready=true]'))return false
-    choose('#land-scene button[data-land-action]:not([data-land-action=confess])')
+    choose('#land-scene button[data-land-action]:not([data-land-action=confess])')||choose('#land-scene button[data-case]')
+
     return false
    }
    if(pick('#battle')){
@@ -99,6 +100,7 @@ try{
    }
    if(choose('#building-menu:not([hidden]) button:only-of-type'))return false
    if(pick('#sheet')){
+    if(choose('#sheet button[data-act=领取工人]')||choose('#sheet button[data-act=嘉奖-收]')||choose('#sheet button[data-act=嘉奖-用]')||choose('#sheet button[data-act=审案]'))return false
     if(choose('#sheet button[data-act^="办妥-"]'))return false
     const id=b.kind==='build'?'修建-'+b.index:b.kind==='assign'?'入驻-'+b.index:b.kind==='upgrade'?'建造-'+b.lot:b.kind==='battle'?'进军-'+b.index:'关'
     if(!choose('#sheet button[data-act="'+id+'"]'))command('Escape')
@@ -106,7 +108,9 @@ try{
    }
    if(b.post||b.kind==='hall'){
     if(d.scene!==(b.hall?'room':'prison')){command(' ');return false}
-    const [x,z]=d.position.split(',').map(Number),[u,v]=b.at
+    if(b.transfer==='warden'||b.transfer==='report'){press();return false}
+    const [x,z]=d.position.split(',').map(Number),[u,v]=({outer:[0,11.7],warden:[-1.4,-2.3],special:[0,-9.5]})[d.stop]??b.at
+    if(b.transfer==='cell'&&!d.stop&&z>-11.95){press('w');return false}
     const dx=(b.post&&Math.abs(z-v)>.42?0:u)-x,dz=v-z
     if(Math.abs(dx)>.39)press(dx>0?'d':'a')
     else if(Math.abs(dz)>.39)press(dz>0?'s':'w')
@@ -119,6 +123,7 @@ try{
   let resumed=false
   while(true){
    const state=await (await drive()).jsonValue()
+   if(b.id===65)assert.equal(state,true,'bedside care should finish without a close-up')
    if(state?.marker){
     // The map handles pointer capture on press and release, not a synthetic click.
     await page.mouse.click(state.x,state.y)

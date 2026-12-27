@@ -1,0 +1,53 @@
+/* The last challenge at the checkpoint bursts out over the map. Keep
+   the existing speech node so tap, skip, subtitles and voice stay in sync. */
+#play #story[data-cue="p3-0_9"] {
+ background:linear-gradient(transparent 25%, #1a11123b 76%, #160d1f85);
+ --tear:polygon(1% 58%,13% 53%,5% 24%,21% 38%,13% 9%,34% 25%,37% 0,48% 24%,59% 5%,63% 21%,80% 3%,77% 22%,99% 9%,93% 25%,100% 31%,100% 83%,85% 79%,91% 99%,62% 89%,43% 100%,49% 84%,10% 95%,24% 77%,0 78%,13% 64%);
+ --cry:polygon(0 54%,8% 44%,1% 17%,19% 19%,21% 4%,35% 14%,46% 0,55% 11%,77% 2%,80% 15%,97% 8%,92% 29%,100% 44%,94% 56%,100% 70%,84% 72%,98% 94%,70% 79%,64% 95%,51% 85%,39% 100%,30% 87%,9% 95%,14% 79%,1% 78%,7% 61%);
+}
+#play #story[data-cue="p3-0_9"] :is(#episode,#office,#story-footer){display:none}
+#play #story[data-cue="p3-0_9"] #speech {
+ position:absolute;inset:auto 0 18% 0;width:100%;height:62cqw;min-height:0;
+ padding:0;background:none;border:0;border-image:none;box-shadow:none;isolation:isolate;
+ animation:checkpoint-cut .27s cubic-bezier(.2,.93,.16,1.13) both;
+}
+#play #story[data-cue="p3-0_9"] #speech::before,
+#play #story[data-cue="p3-0_9"] #speech::after {
+ content:'';position:absolute;inset:1% -4% 0 16%;height:auto;z-index:-2;
+ border:none;border-image:none;clip-path:var(--tear);background:#1b1012;
+}
+#play #story[data-cue="p3-0_9"] #speech::after {
+ inset:4% -3% 3% 19%;z-index:-1;
+ background:repeating-conic-gradient(from 65deg at 72% 45%,#280f18a1 0 1deg,transparent 1deg 5deg),radial-gradient(ellipse at 61% 53%,#ffdf6c,#e74d21 53%,#941b23 82%);
+}
+#play #story[data-cue="p3-0_9"].left .story-card {
+ --facing:-1;inset:auto -5% 6% auto;width:60cqw;height:67cqw;z-index:0;
+ clip-path:polygon(0 0,100% 0,100% 91%,80% 89%,51% 94%,0 83%);
+ filter:drop-shadow(.84cqw .6cqw .18cqw #150509) drop-shadow(-.52cqw 0 .18cqw #fff1b8);
+}
+#play #story[data-cue="p3-0_9"].left #speaker {
+ display:block;position:absolute;z-index:2;inset:auto 5% 3% auto;height:9cqw;min-width:0;width:auto;
+ transform:rotate(-5deg);padding:1.06cqw 3.5cqw;color:#fff4ce;background:#1f1821;
+ border:.65cqw solid #ffdb82;box-shadow:.76cqw .76cqw #130d14;
+}
+#play #story[data-cue="p3-0_9"].left #speaker::before{content:none}
+#play #story[data-cue="p3-0_9"] #who {font:900 5cqw/1 var(--paper-brush,KaiTi)}
+#play #story[data-cue="p3-0_9"] #say {
+ display:grid;place-items:center;position:absolute;inset:3% auto auto .3%;width:60%;height:58%;
+ padding:0 12.6cqw 1cqw 9cqw;isolation:isolate;transform:rotate(-8deg);
+ color:#1f100e;text-align:center;white-space:pre-line;font:900 6.4cqw/1.08 var(--paper-brush,KaiTi);text-shadow:.22cqw 0 #1f100e;
+ filter:drop-shadow(.72cqw .99cqw #200f0c);
+}
+#play #story[data-cue="p3-0_9"] #say::before,
+#play #story[data-cue="p3-0_9"] #say::after{
+ content:'';position:absolute;inset:0;clip-path:var(--cry);z-index:-2;background:#180d0d;
+}
+#play #story[data-cue="p3-0_9"] #say::after{inset:3% 2%;background:#fff9e4;z-index:-1}
+@keyframes checkpoint-cut{
+ from{transform:translateX(83%) skewX(-16deg);opacity:.33}
+ 70%{transform:translateX(-3%) rotate(-2deg)}
+ to{transform:none;opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ #play #story[data-cue="p3-0_9"] #speech{animation:none}
+}

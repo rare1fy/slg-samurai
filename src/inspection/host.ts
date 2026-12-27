@@ -61,7 +61,7 @@ export function inspect(host:HTMLElement,exercise:Exercise,complete:()=>void,lea
   label.textContent=total>1&&total<10&&Number.isInteger(n)?n+' / '+total:pct
  }
  progress(0,1)
- const game=exercise.create({root,scene,camera,progress,
+ const game=exercise.create({host:layer,root,scene,camera,progress,
   hint(text){if(!ending&&prompt.textContent!==text)prompt.textContent=text},
   finish(text){
    if(ending)return

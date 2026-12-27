@@ -1,0 +1,65 @@
+#play .ci-fly{
+ display:block;position:absolute;z-index:24;width:9cqw;height:9cqw;inset:-4.5cqw auto auto -4.5cqw;
+ filter:drop-shadow(.2cqw .28cqw .3cqw #221408a8);pointer-events:none
+}
+#play .ci-fly .prize-art{width:100%;height:100%}
+#camp-income{
+ position:absolute;inset:0;z-index:28;display:grid;place-items:center;overflow:clip;
+ color:#342416;background:#0d1727a8;backdrop-filter:blur(4px);
+ font:700 3.7cqw/1.3 var(--paper-brush,KaiTi,serif);text-align:center
+}
+#play #camp-income section{
+ position:relative;overflow:visible;width:86cqw;border:.57cqw solid #dca958;border-radius:2cqw;background:#21384f;
+ box-shadow:0 0 0 .6cqw #150e0b,0 1.6cqw 4cqw #0009;margin-top:17cqw;
+ padding:1.03cqw;isolation:isolate;animation:ci-appear .24s ease-out
+}
+#play #camp-income .ci-art{
+ position:absolute;inset:auto 10% calc(100% - .5cqw);height:27cqw;display:grid;place-items:center;
+ background:radial-gradient(ellipse at bottom,#ffd75fbb,transparent 67%);
+ z-index:-1;pointer-events:none
+}
+#play #camp-income .ci-art i{
+ position:absolute;width:48cqw;height:36cqw;top:-1cqw;filter:drop-shadow(.1cqw -.4cqw 1.4cqw #ffbc4c66)
+}
+#play #camp-income header{
+ position:relative;height:11.5cqw;display:flex;align-items:center;justify-content:center;
+ letter-spacing:.33cqw;font-size:5.55cqw;color:#fee7b0;text-shadow:.09cqw .35cqw #1a1111;background:#21384f
+}
+#camp-income header button{
+ position:absolute;right:.04cqw;width:11cqw;height:11cqw;border:none;box-shadow:none;
+ font:700 7cqw/1 Arial;color:#fff5df;background:none;margin:0;padding:0
+}
+#camp-income .ci-paper{
+ position:relative;border-radius:.81cqw;padding:3.5cqw 4.3cqw 4.4cqw;
+ background:linear-gradient(115deg,#ebd5a4,#fff5d6 48%,#ebd3a7);
+ border:.5cqw solid #ab8048;box-shadow:inset 0 0 0 .6cqw #fff0cd
+}
+#camp-income h3{
+ display:flex;gap:2.5cqw;align-items:center;justify-content:center;margin:0 0 2.1cqw;font:inherit;font-size:4.25cqw
+}
+#camp-income h3::before,#camp-income h3::after{content:'';width:16cqw;height:.25cqw;background:#91613173}
+#camp-income .ci-clock{position:relative;overflow:hidden;border-radius:1.3cqw;height:6.3cqw;background:#54432f;box-shadow:inset 0 .48cqw .67cqw #1e130eaa}
+#camp-income .ci-clock i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#b8db6c,#7bab42,#4e803b)}
+#camp-income time{position:relative;z-index:1;font:700 3.54cqw/6.3cqw Arial,sans-serif;color:white;text-shadow:.19cqw .25cqw .36cqw #0e120a}
+#camp-income .ci-rates,#camp-income .ci-items{display:flex;justify-content:space-between;align-items:center}
+#camp-income .ci-rates{margin:3.1cqw 0 3.6cqw}
+#camp-income .ci-rates span{
+ display:flex;align-items:center;justify-content:center;gap:.5cqw;width:31.9%;border-radius:.84cqw;
+ font:700 3.19cqw/7.7cqw 'Microsoft YaHei',sans-serif;background:#87522422
+}
+#camp-income .ci-rates .prize-art{width:7cqw;height:7cqw}
+#camp-income .ci-drop{background:#80522421;border-radius:1.13cqw;padding:2.86cqw 2.25cqw}
+#camp-income .ci-items{--tile:15.3cqw}
+#camp-income small{display:block;font:inherit;font-size:3.32cqw;margin-top:1.75cqw}
+#camp-income p{color:#983614;font:inherit;font-size:3.17cqw;height:5cqw;margin:1.4cqw 0}
+#camp-income p:empty{margin:0;height:4cqw}
+#camp-income [data-collect]{
+ display:block;padding:0 7cqw;margin:0 auto;width:auto;height:12.35cqw;
+ border-radius:1.1cqw;border:.46cqw solid #642615;box-shadow:inset 0 0 0 .42cqw #ffe29e,0 .72cqw 0 #652411;
+ background:linear-gradient(#d35328,#9b2917);color:#fff5cb;text-shadow:.12cqw .27cqw #5c230f;
+ font:inherit;font-size:5.5cqw
+}
+#camp-income [data-collect]:disabled{filter:grayscale(.9)}
+#camp-income [data-collect]:active{translate:0 .5cqw}
+@keyframes ci-appear{from{opacity:0;transform:translateY(2.5cqw) scale(.94)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#camp-income section{animation:none}}

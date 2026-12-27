@@ -87,7 +87,7 @@ assert.equal(buildingMenu(s,'l-prison'),null)
 s.order={lot:'castle',time:10,left:6.5}
 const active=buildingMenu(s,'l-castle')
 assert.equal(active.timer,s.order)
-assert.equal(active.actions.length,1)
+assert.deepEqual(active.actions.map(a=>a.act),['l-castle','防护罩','加速-castle','装扮','职人名册'])
 assert.match(constructionClock(active.timer),/>00:07</)
 assert.equal(timerLabel(84.5),'01:25')
 s.order.left=0

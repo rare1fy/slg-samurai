@@ -67,7 +67,7 @@ export function gate(b:Carpenter,tall=true){
   b.fence([-3.31,4.73,1.55],[3.31,4.73,1.55],7,.86,red)
  }
 }
-export function keep(b:Carpenter,levels=3){
+export function keep(b:Carpenter,levels=3,cloth=blue,trim=red){
  stone(b,17.9,14.59,0,5,1.28)
  const top=5*.61*1.28
  for(let i=0;i<15;i++)b.box(0xc1b8aa,0,(i+.5)*top/15,10.3-i*.241,6.32,top/15+.009,.34)
@@ -109,21 +109,21 @@ export function keep(b:Carpenter,levels=3){
       b.box(blue,edge*.5,1.047,depth-1,Math.hypot(1.984,span)+.34,.194,2.42,0,-s*Math.atan2(1.984,span))
      }
      b.box(ink,0,2.103,depth-.99,.291,.245,2.56)
-     b.crest(0,.731,depth+.163,.45,blue)
+     b.crest(0,.731,depth+.163,.45,cloth)
     })
    }
    if(!k){
     b.box(wood,0,1.75,d/2+.41,4.78,3.5,1.48)
     b.box(ink,0,1.54,d/2+1.22,3.72,3.32,.15)
     for(const s of sides){
-     b.box(red,s*2.03,1.78,d/2+1.41,.32,3.56,.34)
+     b.box(trim,s*2.03,1.78,d/2+1.41,.32,3.56,.34)
      b.lantern(s*2.46,2.45,d/2+1.68,.392)
-     b.banner(s*5.06,d/2+1.16,0,blue,1.29)
+     b.banner(s*5.06,d/2+1.16,0,cloth,1.29)
     }
     b.at(0,0,d/2+.64,0,()=>b.roof(6.83,3.44,3.75,1.07,1,true))
     b.crest(0,2.64,d/2+1.345,.505,gold)
    }else{
-    for(const s of sides)b.box(red,s*(w*.44),1.96,d/2+.41,.71,2.53,.081)
+    for(const s of sides)b.box(trim,s*(w*.44),1.96,d/2+.41,.71,2.53,.081)
     b.crest(0,2.04,d/2+.23,.58,gold)
    }
    if(k===levels-1)for(const s of sides){

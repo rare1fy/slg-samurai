@@ -44,7 +44,7 @@ for(const escort of [true,false]){
   assert.deepEqual(s.stock,stock())
   attempt('collect')
   assert.equal(s.trial.done,true)
-  assert.deepEqual(s.stock,{iron:120,jade:8,wood:escort?30:0,food:escort?0:30})
+  assert.deepEqual(s.stock,{iron:1000,jade:8,wood:escort?30:0,food:escort?0:30})
   assert.deepEqual(s.campaign.fixed,[0])
   assert.deepEqual(s.campaign.workers,[0])
   assert.equal(s.campaign.levels[0],escort?1:2)

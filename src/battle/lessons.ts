@@ -1,9 +1,12 @@
-import {cost,strengthen,type Challenge,type Roster} from './combat.ts'
+import {roadLesson} from './road.ts'
+import {cost,ironPass,strengthen,type Challenge,type Roster} from './combat.ts'
 
 // Derive each prompt from the saved lineup and actual levels. A reload
 // between the two lessons at the inn cannot charge for the first one again.
 export function quickDeploy(r:Roster,o:Challenge){
  if(!o.guided||r.wins.includes(o.stage))return false
+ if(o.road)return o.stage===8&&!r.slots.includes(4)||o.stage===12&&!r.slots.includes(153)
+ if(ironPass(o))return !r.lessons?.ironDeployed
  return o.stage===2?!r.lessons?.farmDeployed:o.stage===4&&!r.lessons?.deployed
 }
 
@@ -13,20 +16,24 @@ export function confirmDeployment(r:Roster,o:Challenge){
  if(!quickDeploy(r,o))return
  const done=r.lessons??={}
  if(o.stage===2)done.farmDeployed=true
+ else if(ironPass(o))done.ironDeployed=true
  else done.deployed=true
 }
 
 export function formationRules(r:Roster,o:Challenge,owned:number[]){
  const opening=!!o.guided&&(o.stage===1||o.stage===2)
- const missing=owned.some(id=>!r.slots.includes(id))
+ const deployed=r.slots.filter(id=>id>=0).length
+ const required=Math.min(r.slots.length,owned.length)
+ const missing=deployed<required
  const deployFirst=quickDeploy(r,o),next=lesson(r,o)
  const guided=deployFirst||!!next
- const ready=!guided&&r.slots.some(id=>id>=0)&&(opening||!o.guided||!missing)
+ const ready=!guided&&deployed>0&&(opening||!o.guided||!missing)
  return {opening,missing,deployFirst,next,guided,ready}
 }
 
 export function lesson(r:Roster,o:Challenge){
  if(!o.guided||r.wins.includes(o.stage)||quickDeploy(r,o))return
+ if(o.road)return roadLesson(r,o)
  // The last stretch spans eight districts. Reuse the dojo after each
  // pair of districts, spending the same XP available to manual training.
  const target=o.stage<19?0:Math.min(12,6+2*Math.floor((o.stage-19)/8))

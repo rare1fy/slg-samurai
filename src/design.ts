@@ -8,7 +8,7 @@ function cell(i:number){
  return station('一二三四五六'[i-1]+'号牢房',[side*5.54,z],[side*1.01,z])
 }
 export const posts={
- office:station('净身池',[13.58,19.46],[13.58,17.46]),
+ office:station('奉行间',[13.58,19.46],[13.58,17.46]),
  gate:station('南门',[0,24],[0,21.7]),
  staff:station('值班处',[2.56,22.97],[2.25,21.56]),
  lobby:station('前厅',[1.65,17.4],[.07,17.7]),
@@ -47,13 +47,13 @@ export type Task = {id:number,guide:number,hide:boolean,title:string,scene:Scene
 type Row=[number,string,Post|Lot,string,string?,number?]
 // Local adaptation. Array order is the main quest order, guide numbers are not unlock flags.
 const rows:Row[]=[
- [5000,'带弥七去冲洗','office','沿地面指引走到右侧净身池，冲掉弥七身上的泥。','prologue'],
- [10000,'带弥七去羁押室','intake','从净身池领回弥七，沿地面指引送去羁押室。'],
+ [5000,'给弥七冲掉泥巴','office','沿地面指引走到右侧奉行间，借里面的暂存牢房给弥七冲冲泥。','prologue'],
+ [10000,'带弥七去羁押室','intake','从奉行间领回弥七，沿地面指引把他押到前厅的羁押室。'],
  [10100,'雇宗次当捕吏','staff','走到门口的光圈里，雇宗次来抓人、押送犯人。'],
  [10200,'打扫一号牢房','cell','扫净地板，再铺好草席。'],
  [10300,'送弥七进一号牢','cell','从羁押室接弥七，去换衣处按手印，再关进一号牢。'],
  [10350,'去前厅找宗次','lobby','宗次抓了个赤鬼众的打手，快去前厅。','report'],
- [10400,'再雇一名捕吏','staff','雇清水千代帮宗次巡街，守住杂货铺一带。'],
+ [10400,'再雇一名捕吏','staff','到门口再雇一名好手帮宗次巡街，守住城南一带。'],
  [10500,'打扫二号牢房','cell2','腾出一间牢房，准备关押玄次。'],
  [10600,'送玄次进二号牢','cell2','从羁押室接玄次，换衣画押，关进二号牢。'],
  [10700,'打扫审讯间','court','整理好案卷，摆好审案桌。'],

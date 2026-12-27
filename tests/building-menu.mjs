@@ -72,8 +72,11 @@ orders(demo,'b-0',[2,38])
 assert.equal(buildingMenu(demo,'l-prison'),null)
 for(const lot of ['castle','mill']){
  demo.order={lot,time:5,left:3}
- const menu=orders(demo,'l-'+lot,[undefined])
- assert.equal(menu.actions[0].label,'施工中')
+ const menu=buildingMenu(demo,'l-'+lot)
+ assert.deepEqual(menu.actions.map(a=>a.label),lot==='castle'?['详情','防护罩','加速','装扮','职人']:['详情','加速'])
+ assert.equal(menu.timer.left,3)
+ demo.order.left=0
+ assert.equal(buildingMenu(demo,'l-'+lot),null)
 }
 demo.order=null
 demo.scene='prison'

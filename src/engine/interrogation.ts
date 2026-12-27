@@ -3,6 +3,7 @@ import {along,distance,type Point} from '../design'
 import {courtTime} from '../deposit'
 import {courtHandoff} from '../path'
 import type {State} from '../game'
+import {scenes} from '../story'
 import {bake,box,group,pi} from './kit'
 import {interiorKit as f} from './edo-scenes/interior'
 import type {Person} from './people'
@@ -130,6 +131,8 @@ export function interrogation(root:Group,officer:Person){
    if(seatTime>=.9&&!leaving)progress=clamp((job-courtTime.enter)/courtTime.question)
   }else if(talk){
    seatTime=1
+   const total=scenes[s.dialogue]?.lines.length||1
+   progress=clamp((s.line+clamp(s.lineTime/2.4))/total)
   }else{
    leaving=true
    seatTime=Math.max(0,seatTime-dt/courtTime.leave)

@@ -1,0 +1,116 @@
+/* The upgrade sheet shares its comparison rows with the city reward panel. */
+#play #sheet:has(>section>.upgrade-view){
+ place-items:center;padding:0;background:#07162999;touch-action:pan-y
+}
+#play #sheet>section:has(>.upgrade-view){
+ width:92%;max-width:none;max-height:94%;margin:0;padding:0;overflow:auto;
+ border:0;border-radius:2.6cqw;background:transparent;box-shadow:0 1.3cqw 3.3cqw #0b182b45;
+ text-shadow:none;animation:upgrade-in .29s cubic-bezier(.18,.8,.35,1.22)
+}
+@keyframes upgrade-in{from{transform:scale(.66);opacity:.5}to{transform:scale(1);opacity:1}}
+#play #sheet .upgrade-view{
+ position:relative;overflow:hidden;border:.48cqw solid #1c3249;border-radius:2.6cqw;
+ color:#233d56;background:#d5e1ec;text-align:left;
+ font:700 3.8cqw/1.32 var(--reading);font-variant-numeric:tabular-nums;text-shadow:none;
+ box-shadow:inset 0 0 0 .44cqw #edf7ff
+}
+#play #sheet .upgrade-view button[data-act]{
+ display:flex;align-items:center;justify-content:center;position:relative;
+ width:auto;min-height:0;min-width:0;margin:0;padding:0;gap:0;
+ border:0;border-radius:1.5cqw;background:none;box-shadow:none;
+ font:inherit;color:white;text-shadow:0 .36cqw #193252a3;
+ touch-action:manipulation;transition:scale .1s,filter .1s
+}
+#play #sheet .upgrade-view button[data-act]:active:enabled{scale:.97;filter:brightness(1.1)}
+#play #sheet .upgrade-view button[data-act]:focus-visible{outline:.55cqw solid #f7b334}
+#play #sheet .upgrade-head{
+ position:relative;display:flex;align-items:center;gap:1cqw;
+ min-height:28.9cqw;padding:0 10cqw 0 1.7cqw;isolation:isolate;
+ color:#fff7de;background:linear-gradient(105deg,#476582,#263e5d 74%);
+ border-bottom:.65cqw solid #e6b86f;box-shadow:inset 0 .36cqw #718ca3,inset 0 -.45cqw #452a24
+}
+#play #sheet .upgrade-head::before{
+ content:"";position:absolute;inset:0;z-index:-2;opacity:.22;
+ background:radial-gradient(circle at 50% 100%,transparent 27%,#b9d4ea 28% 30%,transparent 31% 46%,#b9d4ea 47% 49%,transparent 50% 65%,#b9d4ea 66% 68%,transparent 69%) 0 0 / 10cqw 5cqw;
+ mask-image:linear-gradient(90deg,#000,transparent 75%)
+}
+#play #sheet .upgrade-head::after{
+ content:"";position:absolute;inset:4.9cqw 0 auto 29cqw;z-index:-1;height:10.5cqw;
+ border-block:.43cqw solid #efc379;background:linear-gradient(100deg,#712e27,#a2422f 40%,#843123);
+ box-shadow:0 .5cqw #19283988,inset 0 .28cqw #ffffff29
+}
+#play #sheet .upgrade-view .structure-model{
+ display:block;position:relative;flex:none;width:38cqw;aspect-ratio:4/3;
+ filter:drop-shadow(0 .62cqw .22cqw #10243273)
+}
+#play #sheet .upgrade-name{flex:1;min-width:0;align-self:flex-start;padding-top:4.9cqw}
+#play #sheet .upgrade-name #heading{
+ display:flex;align-items:center;justify-content:flex-start;position:static;
+ font:800 5.25cqw/1.16 var(--reading);letter-spacing:.15cqw;white-space:nowrap;
+ padding:0;margin:0;height:10.5cqw;min-height:0;border:0;background:none;
+ color:#fff6d8;text-shadow:0 .46cqw #55201f
+}
+#play #sheet .upgrade-name span{
+ display:block;margin-top:1.15cqw;font-size:4.05cqw;
+ color:#ffdc88;text-shadow:0 .34cqw #131e35
+}
+#play #sheet .upgrade-view button.upgrade-dismiss{
+ position:absolute;top:4.65cqw;right:.74cqw;width:10.9cqw;height:10.9cqw;
+ font:700 8cqw/1 Arial;color:#fff9e9;text-shadow:0 .42cqw #321f1d
+}
+#play #sheet .upgrade-body{padding:1.1cqw 3cqw 3.6cqw}
+#play #sheet .upgrade-divider{
+ display:flex;align-items:center;gap:2cqw;height:8.25cqw;
+ color:#2c4862;font:800 3.92cqw/1.2 var(--reading)
+}
+#play #sheet .upgrade-divider::before,#play #sheet .upgrade-divider::after{
+ content:"";flex:1;height:.32cqw;background:linear-gradient(90deg,transparent,#7f9bb6)
+}
+#play #sheet .upgrade-divider::after{transform:scaleX(-1)}
+#play #sheet .upgrade-gains,#play #sheet .upgrade-requirements{
+ width:100%;border-radius:1.36cqw;overflow:hidden;background:#bfcede;
+ color:#1f3a52;font:700 3.78cqw/1.25 var(--reading);font-variant-numeric:tabular-nums;
+ text-shadow:none;letter-spacing:0
+}
+#play #sheet .upgrade-gain,#play #sheet .upgrade-need{
+ display:flex;align-items:center;gap:1.45cqw;min-height:8cqw;padding:0 3.3cqw
+}
+#play #sheet .upgrade-gain:nth-child(even),#play #sheet .upgrade-need:nth-child(even){background:#e4edf4a8}
+#play #sheet .upgrade-gain span:first-child{margin-right:auto;white-space:nowrap}
+#play #sheet .upgrade-gain span+span,#play #sheet .upgrade-gain strong{min-width:16.2cqw;text-align:center}
+#play #sheet .upgrade-gain strong{color:#235d35}
+#play #sheet .upgrade-gain .upgrade-arrow{width:4.3cqw;flex:none}
+#play #sheet .upgrade-requirements{overflow-y:auto;max-height:46cqw;scrollbar-width:thin;overscroll-behavior:contain}
+#play #sheet .upgrade-need{min-height:11.15cqw;padding:0 2.75cqw;gap:1.7cqw}
+#play #sheet .upgrade-icon{width:7.4cqw;height:7.4cqw;flex:none}
+#play #sheet .upgrade-need span{margin-left:auto;font-size:3.65cqw}
+#play #sheet .upgrade-need strong{color:inherit}
+#play #sheet .upgrade-need.missing strong{color:#ab3020}
+#play #sheet .upgrade-need .upgrade-check{margin-left:auto;width:5cqw}
+#play #sheet .upgrade-need span+.upgrade-check{margin-left:11.7cqw;margin-right:1.2cqw}
+#play #sheet .upgrade-view button.upgrade-link{
+ min-width:17.9cqw;height:8.55cqw;margin-left:auto;border:.36cqw solid #285277;
+ background:linear-gradient(#599ed9,#3679b5);box-shadow:inset 0 .44cqw #93d9ff,inset 0 -.42cqw #265f93
+}
+#play #sheet .upgrade-need span+button.upgrade-link{margin-left:0}
+#play #sheet .upgrade-view button.upgrade-submit{
+ flex-direction:column;min-width:40cqw;min-height:13.35cqw;margin:3.4cqw auto 0;padding:.8cqw 4cqw;
+ font-size:4.65cqw;font-weight:800;line-height:1.2;text-shadow:0 .38cqw #2f5520;
+ border:.45cqw solid #457221;border-radius:1.9cqw;
+ background:linear-gradient(#96cf43,#65a92d 90%);box-shadow:inset 0 .52cqw #c6ee77,inset 0 -.8cqw #4b7f20,0 .4cqw #2e441e45
+}
+#play #sheet .upgrade-view button.upgrade-submit:disabled{
+ filter:none;opacity:1;color:#ebf0f5;background:#8196a9;border-color:#5a7182;
+ box-shadow:inset 0 .5cqw #a2b6c9,inset 0 -.66cqw #62798d;text-shadow:0 .32cqw #3a5064
+}
+#play #sheet .upgrade-time{display:flex;align-items:center;gap:1.7cqw;font-size:3.65cqw}
+#play #sheet .upgrade-time s{font-size:3.15cqw;color:#f4ffdf}
+#play #sheet .upgrade-progress{
+ position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;
+ height:8.5cqw;margin:3.5cqw 1cqw 0;border:.4cqw solid #1b3248;border-radius:1.4cqw;
+ color:white;text-shadow:0 .36cqw #1b3146;background:#395775
+}
+#play #sheet .upgrade-progress i{position:absolute;inset:0 auto 0 0;background:#58922e;z-index:-1}
+@media(prefers-reduced-motion:reduce){
+ #play #sheet>section:has(>.upgrade-view){animation:none}
+}

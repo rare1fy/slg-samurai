@@ -9,7 +9,7 @@ const tableZ=-1.38,slipZ=1.39,enlarge=1.76/.86
 
 // The scene print and its copy share the same ridges, including the little
 // gaps in them. Only the pigment and pressure change between impressions.
-function fingerprint(c:Brush,kind:number,red:boolean){
+export function fingerprint(c:Brush,kind:number,red:boolean){
  const random=rng(kind+691)
  c.translate(256,300)
  c.scale(243,284)
@@ -85,7 +85,7 @@ function paper(c:Brush,tag:string){
  }
 }
 
-function writingDesk(desk:T.Group){
+export function writingDesk(desk:T.Group){
  box(desk,lacquer,0,-.21,0,12,.3,12)
  for(let i=-8;i<=8;i++)box(desk,i%2?0x8d5438:0x955637,0,-.035,i*.8,12,.07,.794,.012)
  box(desk,0x18323c,0,.02,.22,3.89,.04,6.28,.02)
@@ -123,7 +123,7 @@ function writingDesk(desk:T.Group){
 
 // The thumb pinches the lower corner of a slip while the other fingers
 // support it from underneath. The sleeve points back towards the viewer.
-function handModel(hand:T.Group){
+export function handModel(hand:T.Group){
  const skin=0xf1ad7a
  box(hand,skin,.18,-.055,.29,.42,.22,.51,.095)
  for(let i=0;i<3;i++)box(hand,skin,.038+i*.134,-.086,.046,.13,.15,.32,.054)

@@ -1,0 +1,41 @@
+#road-house{position:absolute;inset:0;z-index:109;display:grid;place-items:center;isolation:isolate;background:#0a1421a3;backdrop-filter:blur(5px);font:650 3.7cqw var(--reading);text-align:center;color:#ffe7b0;user-select:none;touch-action:none;outline:none}
+#road-house article{position:relative;width:86cqw;max-height:91%;overflow:auto;padding:2cqw 3cqw 4cqw;border:.42cqw solid #dcb978;background:radial-gradient(ellipse at 50% 20%,#4d6368,#192d40 68%);box-shadow:0 3cqw 8cqw #100c11a0,inset 0 0 0 .62cqw #192436;border-radius:2cqw}
+#road-house h2{font:700 5.6cqw var(--reading);margin:1cqw 7cqw 2cqw;color:#ffedc5}
+#road-house button{position:relative;min-width:0;background:#9e3927;border:.3cqw solid #efb26e;box-shadow:inset 0 0 0 .38cqw #452623,0 .5cqw .5cqw #0e182a9e;color:#fff5d9;font:700 4cqw var(--reading);padding:2cqw 4cqw;touch-action:none}
+#road-house button:disabled{background:#253340;border-color:#887966;color:#ccbda1}
+#road-house button[data-house=back]{position:absolute;top:0;right:0;width:11cqw;font-size:6cqw;z-index:2;padding:0;height:11cqw;background:none;border:0;box-shadow:none}
+#road-house nav,#road-house footer{display:flex;justify-content:center;gap:1cqw;margin-top:2.6cqw}
+#road-house nav button{background:#293950;color:#b6cdd5;border-color:#657078;padding:1.6cqw 4.7cqw}
+#road-house nav button:disabled{background:#f1dfb7;color:#3b241d}
+.rh-team{display:grid;grid-template-columns:repeat(4,1fr);padding:3cqw 1cqw;gap:1cqw;min-height:64cqw;background:#f3e5cb;margin-top:2.3cqw}
+#road-house .rh-team button,.rh-shadow{overflow:hidden;padding:0 0 .9cqw;background:linear-gradient(#2e7185,#1b364a);display:flex;flex-direction:column;align-items:center;height:32cqw;font-size:3.1cqw}
+.rh-team img{width:100%;height:18cqw;object-fit:cover;object-position:50% 12%}
+#road-house .rh-team button:nth-child(-n+2){background:linear-gradient(#804969,#382749)}
+.rh-team i{position:absolute;right:.45cqw;top:.45cqw;width:2.4cqw;aspect-ratio:1;background:#cc3927;border:.29cqw solid gold;border-radius:50%}
+.rh-shadow{background:#735834;padding-top:.3cqw}
+.rh-shadow img{filter:brightness(.2) sepia(1);opacity:.76}
+.rh-stars{font-size:5cqw}
+.rh-stars span{background:linear-gradient(90deg,#ffcf6a var(--shine),#738088 var(--shine));background-clip:text;color:transparent}
+.rh-team .rh-stars{font-size:3cqw}
+.rh-full{position:relative;display:flex;align-items:center;justify-content:space-between;height:53cqw;overflow:hidden}
+.rh-full img{width:56cqw;height:150%;align-self:flex-start;object-fit:cover;object-position:top}
+#road-house .rh-full button{font-size:7.6cqw;line-height:1;padding:2cqw}
+.rh-nums{display:flex;justify-content:space-around;background:#ede0c3;color:#51342c;padding:1.6cqw 0;margin:1cqw 0}
+.rh-nums b{display:block;color:#132e37;font-size:4.6cqw}
+#road-house p{font-size:3.3cqw;margin:1.8cqw 0}
+#road-house button.rh-gold{position:absolute;inset:0;width:100%;background:#141e2dde;color:#ffcd69;font-size:5cqw;z-index:3}
+.rh-gold b,.rh-gold small{display:block;margin:6cqw}
+.rh-gold b{font-size:27cqw;text-shadow:0 0 9cqw orange}
+.rh-cast{height:65cqw;overflow:hidden;display:flex;justify-content:center;align-items:center}
+.rh-cast img{width:33%;height:53%;object-fit:cover;margin:-1.4cqw;border:.48cqw solid #efc075;background:#775041;transform:rotate(-6deg)}
+.rh-cast img:nth-child(even){transform:translateY(7cqw) rotate(6deg)}
+#road-house .rh-card,.rh-loot{display:grid;place-items:center;margin:4cqw auto;width:44cqw;height:65cqw;background:radial-gradient(#a3482d,#5e291d);border:.8cqw double #ffcf7e;animation:rh-flip .36s ease-out both}
+#road-house em{font:700 9cqw var(--script);writing-mode:vertical-rl;border:.6cqw double #e3b567;padding:2cqw}
+.rh-loot img{height:44cqw;max-width:100%;object-fit:cover}
+@keyframes rh-flip{from{transform:perspective(85cqw) rotateY(80deg)}}
+
+#road-house .rh-team button{height:36cqw;gap:.35cqw;line-height:1.17}
+#road-house .rh-team b,#road-house .rh-team small{display:block;color:#fff4da;font:700 3.26cqw/1.23 var(--reading);text-shadow:0 .29cqw .22cqw #18100a}
+#road-house .rh-team small{font-size:2.9cqw}
+#road-house .rh-team .rh-stars{font-size:3cqw;white-space:nowrap}
+#road-house .rh-cast img{width:27%;height:52%;object-position:50% 8%}

@@ -4,6 +4,16 @@
 const safe=(fn:()=>string)=>{try{return fn()}catch{return ''}}
 
 export const busts:Record<number,string>={
+ 104:safe(()=>new URL('../ui/assets/ceremony-104.webp',import.meta.url).href),
+ 107:safe(()=>new URL('../ui/assets/ceremony-107.webp',import.meta.url).href),
+ 111:safe(()=>new URL('../ui/assets/ceremony-111.webp',import.meta.url).href),
+ 113:safe(()=>new URL('../ui/assets/ceremony-113.webp',import.meta.url).href),
+ 118:safe(()=>new URL('../ui/assets/ceremony-118.webp',import.meta.url).href),
+ 119:safe(()=>new URL('../ui/assets/ceremony-119.webp',import.meta.url).href),
+ 123:safe(()=>new URL('../ui/assets/ceremony-123.webp',import.meta.url).href),
+ 122:safe(()=>new URL('../art/edo-cast/busts/122.webp',import.meta.url).href),
+ 124:safe(()=>new URL('../art/edo-cast/busts/124.webp',import.meta.url).href),
+ 125:safe(()=>new URL('../art/edo-cast/busts/125.webp',import.meta.url).href),
  108:safe(()=>new URL('../art/edo-cast/busts/108.webp',import.meta.url).href),
  115:safe(()=>new URL('../art/edo-cast/busts/115.webp',import.meta.url).href),
  117:safe(()=>new URL('../art/edo-cast/busts/117.webp',import.meta.url).href),
@@ -27,6 +37,7 @@ export const busts:Record<number,string>={
  149:safe(()=>new URL('../art/edo-cast/busts/149.webp',import.meta.url).href),
  150:safe(()=>new URL('../art/edo-cast/busts/150.webp',import.meta.url).href),
  151:safe(()=>new URL('../art/edo-cast/busts/151.webp',import.meta.url).href),
+ 152:safe(()=>new URL('../ui/assets/ceremony-152.webp',import.meta.url).href),
  153:safe(()=>new URL('../art/edo-cast/busts/153.webp',import.meta.url).href),
  155:safe(()=>new URL('../art/edo-cast/busts/155.webp',import.meta.url).href),
  156:safe(()=>new URL('../art/edo-cast/busts/156.webp',import.meta.url).href),
@@ -35,6 +46,7 @@ export const busts:Record<number,string>={
  164:safe(()=>new URL('../art/edo-cast/busts/164.webp',import.meta.url).href),
  165:safe(()=>new URL('../art/edo-cast/busts/165.webp',import.meta.url).href),
  166:safe(()=>new URL('../art/edo-cast/busts/166.webp',import.meta.url).href),
+ 168:safe(()=>new URL('../ui/assets/ceremony-168.webp',import.meta.url).href),
  170:safe(()=>new URL('../art/edo-cast/busts/170.webp',import.meta.url).href),
  171:safe(()=>new URL('../art/edo-cast/busts/171.webp',import.meta.url).href),
  172:safe(()=>new URL('../art/edo-cast/busts/172.webp',import.meta.url).href),

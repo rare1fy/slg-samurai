@@ -1,0 +1,42 @@
+import type {LandId} from './engine/land-stage'
+import type {Callout} from './engine/siege-bubbles'
+
+// Index into the actors created for each set. A call only lives while the
+// current camera beat is showing its speaker. Never hold a shot for narration.
+export function streetCues(id:LandId){
+ const lines:Callout[]=[]
+ function call(step:string,actor:number,at:number,span:number,bubble:string,dx=0,lift=6){
+  lines.push({step,actor,at,span,bubble,dx,lift})
+ }
+ if(id==='escort'||id==='return'){
+  call('board',0,.14,1.34,'押上车！')
+  call('depart',0,.04,1.12,'启程！')
+
+  call('arrive',0,.36,1.83,'到黑壁狱了！',-3)
+ }else if(id.startsWith('receipt')){
+  call('dispatch',0,.04,.97,'回城！')
+  call('greet',1,.16,1.53,'大人，您回来了！')
+  call('handoff',0,.23,1.53,'收押凭证在此。',6)
+  call('handoff',1,1.89,1.23,'印信相符。',-3)
+ }else if(id==='rescue'){
+  call('fire',0,.34,1.91,'里面有人！')
+  call('lift',0,.03,1.06,'抬！')
+  call('free',1,1.84,1.38,'我认得那条路！',-3)
+ }else if(id==='wolf'){
+  call('hearing',2,.54,2.15,'先核对画像。')
+  call('testimony',1,.28,1.64,'是我干的……')
+  call('testimony',2,2.39,2.47,'画押，押往黑壁狱！')
+  call('confess',1,0,1.04,'赃银在庄后。')
+  call('track',0,.25,2.33,'跟住他的同伙！')
+ }else if(id==='ranch'){
+  call('signal',1,.14,1.6,'拦住他们！')
+  call('prepare',0,.28,1.24,'追！')
+ }else if(id==='cart'){
+  call('decoy',2,.17,1.83,'他上车了！')
+  call('reveal',2,1.21,1.83,'空甲！追到河边去！')
+ }else if(id==='river'){
+  call('banks',0,.52,2.31,'乡亲们都撤了。')
+  call('flow',0,3.8,1.94,'通水了！')
+ }
+ return lines
+}

@@ -48,7 +48,7 @@ export type WingTask = {
   done:number
 }
 
-const tours = {
+export const tours = {
   clinic:{site:'rice', place:'稻荷村', gift:'金疮药箱', seconds:3, cycle:18, income:{coin:8,wood:0,food:0}},
   dojo:{site:'bamboo', place:'青竹驿', gift:'樫木桩', seconds:4, cycle:20, income:{coin:10,wood:0,food:0}},
   range:{site:'port', place:'鹤见港', gift:'绞丝弓弦', seconds:3, cycle:22, income:{coin:0,wood:4,food:0}},

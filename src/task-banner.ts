@@ -8,7 +8,7 @@ import {wingTask} from './wings.ts'
 // Localised action phrases. Counters belong to the objective, not the current
 // waypoint, the number of items already paid, or the number of lines of dialogue.
 const opening=[
- '带弥七去净身池冲洗','押送弥七到羁押室','雇佣1名捕吏','打扫1号牢房','关押弥七','与宗次对话',
+ '带弥七去奉行间','押送弥七到羁押室','雇佣1名捕吏','打扫1号牢房','关押弥七','与宗次对话',
  '再雇佣1名捕吏','打扫2号牢房','关押玄次','打扫审讯间','审讯弥七','开启工坊','押送弥七到工坊',
  '审讯玄次','押送玄次到工坊','修理漏水的竹管','保卫制材所','释放2名犯人','重建制材所',
  '派遣1名工匠','收取木材','修理1号牢房','打扫3号牢房','打扫4号牢房','打扫5号牢房',
@@ -16,13 +16,13 @@ const opening=[
  '请源藏掌管释放处','保卫稻田','开垦稻田','招募1名农夫','派遣1名农夫','收取稻米','升级天守阁至2级'
 ]
 const actions:Record<number,string>={
- 41:'招募矿工',42:'派遣矿工',44:'开放东牢',45:'打扫3间牢房',46:'打扫审讯间',47:'雇佣1名看守',
+ 41:'招募矿工',42:'派遣矿工',44:'扩建奉行所',45:'打扫3间牢房',46:'打扫审讯间',47:'雇佣1名看守',
  48:'雇佣1名审讯官',53:'派遣木仓管理员',54:'派遣铁仓管理员',55:'派遣粮仓管理员',56:'升级城防',
- 57:'升级天守阁至3级',58:'受理百姓报案',61:'雇佣1名记录员',62:'再雇佣1名记录员',65:'包扎2名轻伤员',
+ 57:'升级天守阁至3级',58:'受理百姓报案',61:'雇佣1名记录员',62:'再雇佣1名记录员',65:'救治2名轻伤员',
  66:'招募医师',75:'增派1名木工',76:'增派1名农夫',77:'增派1名矿工',78:'增派1名仓管',
- 90:'派遣木工',91:'派遣农夫',92:'派遣矿工',93:'开放西牢',94:'打扫3间牢房',95:'打扫审讯间',
- 96:'雇佣1名看守',97:'雇佣1名审讯官',98:'升级天守阁至4级',111:'派驻2名守卫',
- 113:'训练2名步兵',117:'升级天守阁至5级'
+ 90:'派遣木工',91:'派遣农夫',92:'派遣矿工',93:'扩建奉行所',94:'打扫3间牢房',95:'打扫审讯间',
+ 96:'雇佣1名看守',97:'雇佣1名审讯官',98:'升级天守阁至4级',110:'招募两名骑手',111:'派遣两名骑手',
+ 113:'训练2名捕吏',117:'升级天守阁至5级'
 }
 const sceneActions:Record<string,string>={
  heir:'赤松保卫战',escort:'押送朝仓义胤',rescue:'营救山冈甚六',wolf:'二审黑狼',
@@ -38,12 +38,15 @@ export function taskBanner(s:State,now=performance.now()):Item|null{
  const id=wing?0:b?.id??(s.step<story.length?s.step+1:0)
  let title=wing?d.title:opening[id-1]||actions[id]||d.title
  if(!wing&&b){
-  if(b.kind==='battle')title='攻克'+b.title.split(' ').slice(-1)[0]
+  if(b.kind==='battle'){
+   const n=({80:1,81:2,82:3,83:4,100:6,101:7,104:8,105:9,106:10,118:12} as Record<number,number>)[id]
+   title=n?'探索第 '+n+' 关':'攻克'+b.title.split(' ').slice(-1)[0]
+  }
   if(b.kind==='bounty')title='接取'+b.title.replace(/^悬赏\s*·\s*/,'')+'悬赏'
   if(!b.id&&b.kind==='letter'&&b.action)title=b.action
   if(!b.id&&b.kind==='scene')title=sceneActions[b.scene||'']||b.title
   if(b.kind==='flag')title='开放第'+b.index+'片街区'
-  if((id===67||id===68)&&b.part)title=id===67?'增设中伤病床':'增设重伤病床'
+  if(id===67||id===68)title=b.title
  }
  if(!b&&!wing&&s.step>=story.length){
   if(title==='刀疤落网')title='审理黑田佐助案'
@@ -64,9 +67,13 @@ export function taskBanner(s:State,now=performance.now()):Item|null{
  if(!wing)state.last=live
  if(d.claim)return {...live,text:d.title,mode:'claim'}
  const deposit=wing?s.wingDeposit:s.deposit
- const cost=wing?wingTask(s.wings)?.cost:d.cost
+ const cost:import('./deposit').Tariff|undefined=wing?wingTask(s.wings)?.cost:d.cost
  if(deposit?.short&&cost&&(wing||d.paid)){
   const short=materials(cost).find(m=>(cost[m]||0)-deposit.paid[m]>s.stock[m])
+  if(short==='coin'&&s.scene==='room'&&b?.cost&&['office','clinic','east','west'].includes(b.hall!)){
+   const aisle=b.hall==='east'||b.hall==='west'
+   return {...live,text:aisle?'沿白点回放行桌收钱':'回走廊收钱',mode:'short',action:aisle?'令':'回廊收钱'}
+  }
   if(short)return {...live,text:names[short]+'不足，前往补给',mode:'short',action:'资材-'+short}
  }
  if(!wing&&state.done&&now-state.at<900)return {...state.done,action:'任务簿'}

@@ -1,13 +1,17 @@
-import {Vector3,type Group} from 'three'
+import {Mesh,Vector3,type Group} from 'three'
 import type {State} from '../game'
 import type {Hall,LandState} from '../land'
 import {bake,box,group,cyl,pi} from './kit'
 import {counter as desk,lamp,banner as flag,partition,garden} from './indoor-craft'
 import {interiorKit as f} from './edo-scenes/interior'
+import {path,type Key} from './edo-scenes/procession'
+import {current} from '../landRoute'
+import {medicine,patient as treatmentPad} from '../station'
 import {Person,type Role} from './people'
-import {ease,practice,rest} from './hall-motion'
+import {ease,rest} from './hall-motion'
+import {dojoStage} from './dojo'
 
-type Progress=Pick<LandState,'done'|'counts'|'opened'>
+type Progress=Pick<LandState,'done'|'counts'|'opened'|'annexCells'>
 type Stage=(p:Progress,t:number,s:State)=>void
 
 const {ink,ivory:cream,charcoal:dark,oak,cedar,teal,brass,iron,indigo,red}=f
@@ -23,8 +27,8 @@ function prop(parent:Group,x:number,z:number,draw:(g:Group)=>void){
  draw(g);bake(g);return g
 }
 
-// All service fronts face +Z. Keep the whole walkable strip clear from
-// x -8.8 to 8.8, z -.45 to 5.2. In particular there is no rail over a pad.
+// All service fronts face +Z. Keep the task pads clear. In the clinic
+// the player enters through the sliding partition and walks around a stool.
 function courtyard(g:Group){
  f.boards(g,0,0,19.35,12.48,0,true)
  for(const x of [-9.35,9.35]){
@@ -71,7 +75,7 @@ function seal(root:Group,x:number,w:number,n:number){
  })
 }
 
-function house(g:Group,h:Hall){
+function house(g:Group,h:Exclude<Hall,'blackwall'>){
  const tint=cloth[h],xs=posts[h]
  f.wall(g,0,-5.66,18.5,3.01)
  for(const x of xs){
@@ -94,15 +98,16 @@ function house(g:Group,h:Hall){
  for(const sign of [-1,1]){
   const x=9.29*sign
   plank(g,dark,x,1.13,-3.52,.21,2.24,4.1)
-  for(const y of [.2,.73])plank(g,cedar,x,y,(5.9-1.29)/2,.17,.14,5.9+1.29)
-  for(const z of [-5.65,-1.29,5.9]){
+  if(h!=='west'&&(h!=='east'||sign!==-1))
+   for(const y of [.2,.73])plank(g,cedar,x,y,(5.9-1.29)/2,.17,.14,5.9+1.29)
+  for(const z of (h==='west'?[-5.65,-1.29]:[-5.65,-1.29,5.9])){
    plank(g,cedar,x,1.23,z,.37,2.5,.39)
    for(const y of [.24,2.38])plank(g,ink,x,y,z,.49,.32,.49)
    if(z>0)lamp(g,x,2.73,z,.77)
   }
  }
  // The runner is flush with the floor under the two unobstructed rows of pads.
- f.rug(g,0,4.21,3.84,4,.002,tint,brass,true)
+ if(h!=='west')f.rug(g,0,4.21,3.84,4,.002,tint,brass,true)
 }
 
 function ledger(g:Group,x:number,z:number,n:number){
@@ -163,9 +168,9 @@ export function scribe(root:Group,a:Person,x:number,z:number,floor:number){
 }
 
 function detention(root:Group,west:boolean):Stage{
- const start=west?93:44,placed=west?108:64
+ const start=west?93:44
  const rooms=cells.slice(0,3).map((x,i)=>{
-  prop(root,x,-3.4,g=>{
+  const bed=prop(root,x,-3.4,g=>{
    // Bedding, folded cover, water pail and barred side of the sliding door.
    f.tatami(g,-.69,-.89,1.65,1.54,.237)
    plank(g,cream,-.69,.328,-1.263,1.01,.172,.37)
@@ -183,9 +188,18 @@ function detention(root:Group,west:boolean):Stage{
    f.screen(g,0,0,1.973,2.078)
    f.heavyLock(g,.641,1.178,.065,.706)
   },x,-1.74)
-  return {gate,barrier:seal(root,x,2.47,i+1),slide:-1}
+  const clutter=prop(root,x,-3.3,g=>{
+   if(west){
+    plank(g,0x242832,0,.29,-.21,3.81,.11,3.98)
+    for(let k=0;k<9;k++)plank(g,k%2?0x353847:0x41404a,.409*k-1.62,.72+.076*Math.sin(k*1.88),-.32,.48,.87,2.89).rotation.x=.08*k-.25
+    return
+   }
+   for(let j=0;j<4;j++)plank(g,j%2?oak:cedar,.47*j-.74,.19+j*.07,.13,1.73,.11,.24).rotation.y=.41*j
+   plank(g,straw,-.56,.49,-.71,.95,.68,.73)
+  })
+  return {gate,bed,clutter,barrier:seal(root,x,2.47,i+1),slide:-1}
  })
- prop(root,6,-3.03,g=>{
+ const records=prop(root,6,-3.03,g=>{
   ledger(g,1.21,-1.59,west?0:1)
   for(const x of [-1.08,0,1.08])box(g,red,x,.254,-.51,.88,.19,.77)
  })
@@ -193,88 +207,357 @@ function detention(root:Group,west:boolean):Stage{
  const guard=new Person(root,west?'152':'147',.97,.6)
  const officer=new Person(root,west?'158':'150',.94,.16)
  const record=scribe(root,officer,6,-2.46,.349)
- const prisoner=new Person(root,west?'166-cell':'133-cell',.93,.9)
  let previous=0
  return (p,t)=>{
-  const open=enabled(p,start),occupied=enabled(p,placed),n=units(p,start+1,3)
+  const open=enabled(p,start),n=units(p,start+1,3)
   const step=Math.max(.01,Math.min(.15,t-previous))*3.2
   previous=t
   rooms.forEach((room,i)=>{
-   const unlocked=open&&i<n
-   const target=unlocked&&!(occupied&&i===0)?1:0
+   const unlocked=open&&(west&&p.annexCells?p.annexCells.includes(i):i<n)
+   const target=unlocked?1:0
    room.slide=room.slide<0?target:room.slide+Math.sign(target-room.slide)*Math.min(Math.abs(target-room.slide),step)
    room.gate.position.x=cells[i]-room.slide*.92
-   room.barrier.visible=!unlocked
+   room.barrier.visible=room.clutter.visible=!unlocked;room.bed.visible=unlocked
   })
-  bar.visible=!enabled(p,start+2)
+  records.visible=enabled(p,start+2);bar.visible=!records.visible
   guard.root.visible=enabled(p,start+3)
   officer.root.visible=enabled(p,start+4)
-  prisoner.root.visible=occupied
   if(guard.root.visible)guard.pose(-3.26,-1.04,-.22+.08*Math.sin(t),t)
   record(t)
-  if(occupied){
-   prisoner.pose(-5.84,-2.85,.14,t,0,0,.19,'hurt')
-   const glance=Math.max(0,Math.sin(.78*t))**3
-   prisoner.head.rotation.set(.17-.55*glance,.82*glance,-.07)
-   prisoner.bound()
-  }
  }
 }
 
 function office(root:Group):Stage{
- const xs=posts.office
- const clerks=[new Person(root,'123',.92,.11),new Person(root,'124',.94,1.29)]
- const write=clerks.map((a,i)=>scribe(root,a,xs[i*2],-2.36,.395))
+ // Time a transition only when it happens in this room. A restored save
+ // already has its furniture, staff and visitors in their final positions.
+ function arrival(){
+  let at=-Infinity
+  return (ready:boolean,t:number)=>{
+   if(!ready)at=Infinity
+   else if(at===Infinity)at=t
+   return t-at
+  }
+ }
+ const build=arrival(),gather=arrival()
+ const desks=group(root),z=-1.86
+ const stations=[-2.4,2.4].map((x,i)=>{
+  const clerk=new Person(root,i?'124':'123',.94,.11+i*1.18)
+  clerk.head.name='office-clerk-'+(i+1)
+  const write=scribe(desks,clerk,x,z,.395)
+  prop(desks,x,z,g=>{
+   ledger(g,Math.sign(x)*2.76,-2.52,i)
+   box(g,teal,0,.29,-1.06,.94,.21,.98)
+   // Seal and cinnabar in reach of the scribe.
+   box(g,red,.84,1.198,.397,.25,.1,.22)
+   cyl(g,brass,.84,1.32,.397,.063,.158)
+  })
+  const seat=prop(desks,x,0,g=>{
+   for(const side of [-1,1])plank(g,cedar,side*.27,.18,0,.12,.36,.51)
+   box(g,oak,0,.337,0,.79,.12,.58)
+   box(g,indigo,0,.437,0,.77,.092,.57)
+  })
+  return {x,clerk,seat,write,hire:arrival(),age:-Infinity}
+ })
+ const injured=[new Person(root,'132',.96),new Person(root,'147',.99)]
  const petitioner=new Person(root,'144',.93,.84)
- const waiting=['130','108','136','135','149'].map((role,i)=>new Person(root,role as Role,.91,i*.71))
- const barriers=xs.map((x,j)=>{
-  prop(root,x,-3.2,g=>{
-   if(j===1){
-    desk(g,0,.84,j!==1)
-    for(const sign of [-1,1])ledger(g,sign*1.68,-1.46,0)
-    // Red ink pad and a tied stack of folded petitions.
-    box(g,red,.52,1.196,1.15,.26,.1,.24)
-    cyl(g,brass,.52,1.326,1.15,.059,.16)
-    for(let i=0;i<4;i++)cyl(g,cream,-1.55+i*.195,.48,-.24,.09,.58,.09,9)
-    plank(g,red,-1.26,.46,-.24,.8,.08,.21)
-   }else{
-    ledger(g,(j===0?-1:1)*1.64,-1.45,j)
-    box(g,teal,0,.29,-.33,.95,.21,.92)
+ const elder=new Person(root,'elder',.96,.43)
+ petitioner.head.name='office-shop'
+ elder.head.name='office-elder'
+ const waiting=['130','108','136','135','149'].map((role,i)=>{
+  const citizen=new Person(root,role as Role,.91,i*.71)
+  citizen.head.name='office-visitor-'+(i+1)
+  return citizen
+ })
+ const file=prop(desks,stations[0].x,z+.36,g=>{
+  for(let j=0;j<3;j++)box(g,j===2?red:straw,0,1.198+j*.105,0,.79,.104,.41)
+  plank(g,cream,0,1.474,0,.081,.034,.43)
+  plank(g,cream,0,1.309,.205,.081,.321,.033)
+ })
+ const ground=(z:number)=>.052-.208*ease(6.2,7.17,z)+.14*ease(1.27,1.58,-z)
+ let entered=Infinity
+ return (p,t,s)=>{
+  const opened=enabled(p,59),filed=enabled(p,60)
+  const hearing=s.dialogue==='petition',interview=hearing&&s.line<3
+  const report=current(s)?.transfer==='report'||!!s.land?.commendationUse||(current(s)?.kind==='letter'&&current(s)?.hall==='office')
+  const queue=!report&&filed&&(hearing?!interview:s.seen.includes('petition')||enabled(p,61))
+  const crowd=gather(queue,t),built=build(opened,t)
+  desks.visible=opened
+  desks.scale.y=.72+.28*ease(0,.31,built)+.046*Math.sin(pi*ease(.17,.46,built))
+  file.visible=filed
+  // Wait at the gate until the lord reaches the left desk, then use the
+  // aisle between the two counters to take the seat opposite him.
+  if(!opened)entered=Infinity
+  else if(!filed&&s.workTime>0&&entered===Infinity)entered=t-s.workTime
+  petitioner.root.visible=!queue&&!report
+  if(petitioner.root.visible){
+   const age=filed?5:Math.max(0,t-entered)
+   const turn=ease(3,3.92,age)
+   const x=stations[0].x*turn,depth=6.94-Math.min(3.06,age)*3.27
+   const yaw=pi+pi/2*(ease(2.91,3.19,age)+ease(3.76,4.09,age))
+   petitioner.pose(x,depth,yaw,t,age>0&&age<3.92?1:0,0,ground(depth),'idle',6.94-depth-x)
+   if(age>=4.09){
+    petitioner.sit()
+    if(interview&&s.line!==1)petitioner.reply(s.lineTime)
+    else petitioner.bow(.26+.13*Math.sin(t*2.2))
+   }
+  }
+  elder.root.visible=hearing&&!interview||report
+  injured.forEach((p,i)=>{
+   p.root.visible=report
+   if(!report)return
+   p.pose(1.22+.43*i,2.51+i*1.49,-1.32-.66*i,t,0,0,.06,'hurt')
+   p.nodes.Torso.rotation.x+=.31+.046*Math.sin(t*2.72+i)
+   p.nodes.Head.rotation.x+=.31
+   p.reach('L',new Vector3(-.21,-.13,.22))
+  })
+  if(report){
+   elder.pose(-1.59,3.15,1.51,t,0,0,.056)
+   if(s.workTime>0&&s.workTime<2.55)elder.reply(s.workTime)
+   else if(s.workTime>=5.01)elder.reply(s.workTime-5.01)
+  }else if(elder.root.visible){
+   elder.pose(4.66,-2.64,-.91,t,0,0,.19)
+   elder.reply(s.lineTime)
+  }
+  stations.forEach((station,i)=>{
+   const {x,clerk,seat,write,hire}=station
+   const age=station.age=hire(enabled(p,61+i),t)
+   const side=Math.sign(x),settle=ease(.88,1.16,age)
+   seat.position.z=i===0&&interview?0:-.91
+   clerk.root.visible=age>=1.16
+   write(t)
+   if(age>=0&&age<1.16){
+    clerk.root.visible=true
+    const remaining=3.69*Math.max(0,1-age/1.05)
+    clerk.pose(x+side*remaining,z-.908,-side*pi/2*(1-settle),t,remaining>0?1:0,0,.19+.205*settle,'idle',3.69-remaining)
    }
   })
-  return seal(root,x,3.06,j===1?1:j?2:1)
- })
- const file=prop(root,0,-2.42,g=>{
-  for(let j=0;j<3;j++)box(g,j===2?red:straw,0,1.198+j*.105,0,.79,.104,.45)
-  plank(g,cream,0,1.474,0,.081,.034,.47)
-  plank(g,cream,0,1.309,.225,.081,.321,.033)
- })
- return (p,t,s)=>{
-  const seen=enabled(p,59)
-  file.visible=enabled(p,60)
-  petitioner.root.visible=seen&&(!file.visible||s.dialogue==='petition')
+  // Each hire draws one visitor out of the queue. The others advance
+  // one place on the steps, clear of the walkable strip and hiring pads.
+  const called=stations.reduce((n,station)=>n+ease(.14,.67,station.age),0)
   waiting.forEach((citizen,i)=>{
-   citizen.root.visible=file.visible&&!enabled(p,62)
-   if(citizen.root.visible)citizen.pose(2.3+(i%2)*.42,-.26+i*1.05,Math.PI+.35,t,0,0,.07)
-  })
-  if(petitioner.root.visible){
-   petitioner.pose(-1.78,-2.12,.64,t,0,.1,.19,'talk')
-   if(s.workTime>0)petitioner.reply(s.workTime)
-   else petitioner.bow(.33+.15*Math.sin(t*2.2))
-  }
-  barriers[1].visible=!seen
-  clerks.forEach((clerk,i)=>{
-   const active=enabled(p,61+i)
-   barriers[i*2].visible=!active
-   clerk.root.visible=active
-   write[i](t)
+   citizen.root.visible=queue
+   if(!queue)return
+   const station=stations[i],age=station?.age??-Infinity
+   const step=ease(0,1.23,crowd),approach=ease(0,2.06,age)
+   const depth=age>=0?6.46-7.37*approach:6.46+1.49*(i-called)+3.58*(1-step)
+   const x=station?station.x*ease(.47,1.94,age):.15*Math.sin(i*3.92)
+   const walking=age>=0?approach<1:step<1||!Number.isInteger(called)
+   citizen.pose(x,depth,pi-Math.sign(x)*.39*Math.sin(pi*approach),t,walking?1:0,0,ground(depth),'idle',10.04+1.49*i-depth)
+   if(approach===1){citizen.sit();citizen.reply(t+citizen.phase)}
+   else if(!walking)citizen.restless()
   })
  }
 }
 
-function clinic(root:Group):Stage{
- const physician=new Person(root,'139',.99,.23)
- const mortar=prop(root,-.09,-2.51,g=>{
+const stoolX=-4.62,stoolZ=2.15,[careX,careZ]=treatmentPad
+const medicineHand=new Vector3()
+function linenRoll(parent:Group,x:number,y:number,z:number){
+ const g=group(parent,x,y,z)
+ cyl(g,0xfff9e9,0,0,0,.13,.315,.13,12)
+ for(const side of [-1,1]){
+  cyl(g,0xd8c7a0,0,.161*side,0,.109,.012,.109,12)
+  cyl(g,0xfff8df,0,.17*side,0,.086,.009,.086,12)
+  cyl(g,oak,0,.177*side,0,.049,.009,.049,10)
+ }
+ plank(g,0xfff8e5,.11,0,.086,.095,.31,.033).rotation.y=.37
+ bake(g)
+ return g
+}
+
+const heldRolls=new WeakMap<Person,Group>()
+type Care='idle'|'take'|'carry'|'wrap'|'bed'
+// Both healers use the same hand targets. The supporting hand steadies
+// the wrist while the roll in the other hand passes above and below it.
+function dressWound(a:Person,action:Care,age:number,duration=1){
+ let roll=heldRolls.get(a)
+ if(!roll&&action!=='idle'){
+  roll=linenRoll(a.grip.R,0,.035,.066)
+  heldRolls.set(a,roll)
+ }
+ if(!roll)return
+ const u=Math.min(1,age/duration)
+ roll.visible=action!=='idle'&&(action!=='take'||u>.54)
+ if(action==='idle')return
+ const n=a.nodes,hand=medicineHand
+ const reach=ease(0,.54,u)*(1-ease(.6,1,u))
+ const wrap=action==='wrap'||action==='bed'
+ const turn=pi*6*ease(.09,.94,u)
+ const lean=wrap?ease(0,.17,u)*(1-ease(.84,1,u)):0
+ if(action==='take'||action==='bed')a.root.rotation.y=pi
+ if(action==='wrap')a.root.rotation.y=-pi/2
+ if(action==='take'){
+  n.Torso.rotation.x=.38*reach
+  a.head.rotation.x=.29*reach
+ }else if(wrap){
+  a.plant(.081,-.088,.733-.107*lean,.054*lean,.049)
+  n.Torso.rotation.x=lean*(.56+.075*Math.cos(turn))
+  n.Torso.rotation.y=.096*lean*Math.sin(turn)
+  a.head.rotation.x=.26+.07*Math.sin(turn)
+  a.reach('L',hand.set(.17,.99-.14*lean,.34+.345*lean),a.root)
+ }
+ const take=action==='take'?reach:0
+ a.reach('R',hand.set(-.29+lean*(.21+.13*Math.cos(turn)),1.01+.15*take+lean*(-.15+.14*Math.sin(turn)),
+  .37+.36*take+lean*(.33+.08*Math.cos(turn))),a.root)
+ roll.rotation.set(.28,0,1.36+.48*lean*Math.sin(turn))
+}
+
+/** Apply after the player's walking pose. A held roll moves with the hand. */
+export function clinicCare(hero:Person,s:State,t:number){
+ const treatment=current(s),carrying=s.land?.bandage
+ const work=s.workTime>0&&treatment?.hall==='clinic'
+ if(work&&[65,103,356].includes(treatment.id)){
+  dressWound(hero,carrying?'wrap':'take',s.workTime,carrying?treatment.seconds:medicine.seconds)
+ }else if(work&&!treatment.cost){
+  const u=s.workTime/(treatment.seconds||1),bend=ease(0,.23,u)*(1-ease(.82,1,u))
+  hero.root.position.z+=(-1.24-hero.root.position.z)*bend
+  dressWound(hero,'bed',s.workTime,treatment.seconds)
+ }else{
+  dressWound(hero,carrying?'carry':'idle',0)
+  if(carrying)hero.head.rotation.x+=.045*Math.sin(t*3)
+ }
+}
+
+function dispensary(root:Group){
+ // The centre panels retract behind the two fixed sections of the north wall.
+ const wall=(x:number,w:number,gate:boolean)=>partition(root,gate?'药室推门':'药室隔墙',g=>{
+  const h=gate?1.89:1.32
+  plank(g,gate?cedar:f.linen,0,h/2,0,w,h,.16)
+  for(const y of [.09,h-.07])plank(g,dark,0,y,0,w,.17,.23)
+  for(let i=-w/2+.06;i<w/2;i+=gate?.39:1.7)plank(g,oak,i,h/2,.09,.069,h,.05)
+  if(gate){
+   plank(g,pine,0,1.15,.125,1.05,1.32,.043)
+   f.crest(g,0,1.16,.16,.35,cream,pine)
+  }
+ },x,3.14)
+ wall(-7.58,3.42,false);wall(5.28,8.02,false)
+ const doors=[wall(-4.085,3.57,true),wall(-.515,3.57,true)]
+ const room=group(root)
+ prop(room,stoolX,stoolZ,g=>{
+  f.rug(g,.65,-1.41,4.83,4.22,.006,0x96ad94,cream)
+  for(const side of [-1,1]){
+   plank(g,dark,side*.39,.21,0,.11,.42,.52)
+   plank(g,cedar,side*.39,.06,0,.174,.093,.68)
+  }
+  plank(g,oak,0,.36,0,1.13,.116,.76)
+  box(g,0x30669d,0,.445,0,1.128,.154,.755,.067)
+  for(const s of [-1,1])plank(g,0x8ebfdd,s*.483,.526,0,.032,.009,.66)
+ })
+ prop(room,careX,-1.32,g=>{
+  // Cedar drawers, trays of linen, ceramic ointment pots and a green noren.
+  plank(g,cedar,-.41,.471,0,2.19,.94,1.08)
+  for(let i=0;i<3;i++)for(let j=0;j<2;j++){
+   const x=(i-1)*.69-.41,y=.245+j*.415
+   plank(g,oak,x,y,.548,.646,.363,.078)
+   plank(g,brass,x,y,.61,.17,.065,.05)
+  }
+  box(g,oak,-.41,.94,0,2.28,.107,1.16)
+  for(let i=0;i<4;i++)linenRoll(g,-1.28+(i%2)*.35,1.18,.16-Math.floor(i/2)*.33)
+  for(let i=0;i<3;i++){
+   const x=-.46+i*.41
+   cyl(g,i?pine:cream,x,1.178,-.304,.136,.36,.18,10)
+   cyl(g,brass,x,1.386,-.304,.12,.058)
+  }
+  box(g,cedar,.123,1.031,.29,.91,.075,.41)
+  flag(g,1.88,2.83,-4.03,pine)
+  f.archive(g,1.51,-3.4,0,true)
+ })
+ const supply=linenRoll(room,careX+.233,1.202,-.92)
+ supply.rotation.z=pi/2
+ return (open:boolean,age:number,removed:boolean)=>{
+  const slide=ease(0,.51,age)
+  doors.forEach((door,i)=>{
+   door.visible=slide<1
+   door.position.x=-2.3+(i?1:-1)*(1.785+3.58*slide)
+  })
+  room.visible=open
+  supply.visible=!removed
+ }
+}
+
+// Walk with the door to the patient's left on entry. Patients leaving the
+// stool keep to its west side, clear of the next arrival and the healer.
+const toSeat:Key[]=[[0,-1.95,4.4],[.57,-3.61,3.82],[.94,-4.62,3.36],[1.38,stoolX,stoolZ]]
+const toStreet:Key[]=[[0,stoolX,stoolZ],[.33,-5.18,2.68],[1,-5.14,4.85],[2.16,-1.63,6.32],[2.83,-.79,8.42],[5.78,.27,18.84]]
+function clinicWalk(a:Person,keys:Key[],age:number,t:number,facing:number,hurt=false){
+ const [x,z]=path(keys,age,false),[nx,nz]=path(keys,age+.124,false)
+ const moving=Math.hypot(nx-x,nz-z)>.001
+ const yaw=moving?Math.atan2(nx-x,nz-z):facing
+ a.pose(x,z,yaw,t,moving?1:0,0,.057-.21*ease(6.28,7.13,z),hurt?'hurt':'idle')
+ if(hurt){
+  a.nodes.Torso.rotation.x+=.18
+  a.reach('R',medicineHand.set(.105,.096,.231))
+ }
+}
+
+function clinicQueue(root:Group){
+ const people=(['132','147','140','157'] as const).map((role,i)=>{
+  const a=new Person(root,role,.98,i*.44)
+  if(a.spear)a.spear.visible=false
+  const dressing=group(a.nodes.Forearm_L,0,-.157,-.025)
+  cyl(dressing,cream,0,0,0,.168,.131,.157,10)
+  cyl(dressing,0xfffcf4,0,.004,0,.17,.056,.17,10).rotation.z=.19
+  bake(dressing)
+  return {a,dressing}
+ })
+ return (open:boolean,hired:boolean,light:number,age:number,wrapping:number,t:number)=>{
+  const served=hired?(age>=11.4?2:age>=5.4?1:0):0
+  const first=light+served
+  const elapsed=hired?served?age-(served===1?5.4:11.4):10:age
+  people.forEach(({a,dressing},i)=>{
+   a.root.visible=false
+   a.head.name='clinic-guest-'+i
+   dressing.visible=false
+   if(!open&&i<2||open&&i===first+1&&first!==1){
+    // Only the original pair waits outside before construction. The next
+    // pair arrives after both have been treated.
+    const z=!open?4.4+i*1.22:4.4+(first===0?1.22:3.11)*(1-ease(.24,1.48,elapsed))
+    const moving=open&&elapsed>.24&&elapsed<1.48
+    a.root.visible=true
+    a.pose(-1.95,z,pi+.27,t,moving?.5:0,0,.057-.21*ease(6.28,7.13,z),'hurt')
+    if(!moving)a.restless()
+   }else if(open&&i===first){
+    a.root.visible=true
+    if(elapsed<1.38){
+     clinicWalk(a,toSeat,elapsed,t,0,true)
+     if(elapsed>1.07)a.root.rotation.y=-pi*(1-ease(1.07,1.38,elapsed))
+    }else{
+     a.head.name='clinic-patient'
+     a.pose(stoolX,stoolZ,0,t,0,0,.068,'hurt')
+     a.sit()
+     a.nodes.Torso.rotation.x+=.18+.055*Math.sin(t*3)
+     a.head.rotation.set(.29-.16*wrapping,.31,.078)
+     a.reach('L',medicineHand.set(.35,.872,.288),a.root)
+     a.reach('R',medicineHand.set(.04,.89,.26),a.root)
+     dressing.visible=wrapping>.18
+     dressing.scale.y=.46+.69*wrapping
+    }
+   }else if(open&&i===first-1&&elapsed<5.77){
+    a.root.visible=dressing.visible=true
+    clinicWalk(a,toStreet,elapsed,t,0)
+    a.bow(.68*Math.sin(pi*ease(0,.39,elapsed)))
+   }
+  })
+ }
+}
+
+function clinicDoctor(root:Group){
+ const physician=new Person(root,'114',1.03,.23)
+ physician.head.name='clinic-doctor'
+ // Dye just this copy's green coat and sleeves in pale linen.
+ for(const key of ['Torso','Arm_L','Arm_R','Forearm_L','Forearm_R','Coat_L','Coat_R']){
+  const part=physician.nodes[key]
+  if(!(part instanceof Mesh))continue
+  part.geometry=part.geometry.clone()
+  const c=part.geometry.getAttribute('color')
+  for(let j=0;j<c.count;j++){
+   const green=c.getY(j)
+   if(green>c.getX(j)*1.16&&green>c.getZ(j)){
+    const linen=Math.min(1,4.75*green)
+    c.setXYZ(j,linen,linen*.985,linen*.9)
+   }
+  }
+ }
+ const mortar=prop(root,-1.41,-2.14,g=>{
   for(const x of [-.24,.24])plank(g,dark,x,.548,0,.087,.721,.49)
   box(g,cedar,0,.928,0,.722,.104,.557)
   cyl(g,cream,0,1.064,0,.209,.182,.13)
@@ -282,9 +565,69 @@ function clinic(root:Group):Stage{
  })
  const pestle=group(mortar)
  cyl(pestle,oak,0,.198,0,.041,.396,.074,9)
- const hand=new Vector3()
- const kinds:Role[]=['157','140','154','168']
- const beds=cells.map((x,i)=>{
+ const enter:Key[]=[[0,-.32,1.83],[.98,-2.23,.74],[1.69,careX,0]]
+ const back:Key[]=[[0,careX,careZ],[1.18,careX,0]]
+ const treat:Key[]=[[0,careX,0],[1.08,careX,careZ]]
+ const idle:Key[]=[[0,careX,careZ],[.94,-1.73,.81],[1.86,-1.41,-1.54]]
+ return (hired:boolean,age:number,t:number)=>{
+  mortar.visible=physician.root.visible=hired
+  if(!hired)return 0
+  const round=age>=5.4?age-5.4:age
+  const arrive=age<5.4?1.69:1.18,carry=age<5.4?2.4:3.0
+  let action:Care='idle',wrap=0
+  if(age>=11.4){
+   clinicWalk(physician,idle,age-11.4,t,pi)
+   pestle.visible=age>=13.26
+   if(pestle.visible){
+    const grind=t*5.6,press=.5+.5*Math.sin(grind)
+    physician.nodes.Torso.rotation.x=.16+.11*press
+    physician.head.rotation.x=.38
+    pestle.position.set(.07*Math.cos(grind),1.149+.064*(1-press)**4,.064*Math.sin(grind))
+    pestle.rotation.z=.22-.076*Math.sin(grind)
+    physician.reach('R',medicineHand.set(0,.214,0),pestle)
+    physician.reach('L',medicineHand.set(-.2,1.128,.05),mortar)
+   }
+  }else{
+   pestle.visible=false
+   if(round<carry){
+    clinicWalk(physician,age<5.4?enter:back,round,t,pi)
+    if(round>=arrive)action='take'
+   }else{
+    clinicWalk(physician,treat,round-carry,t,-pi/2)
+    action=round<carry+1.08?'carry':'wrap'
+   }
+   wrap=Math.max(0,(round-carry-1.08)/1.92)
+  }
+  dressWound(physician,action,action==='take'?(round-arrive)/(carry-arrive):wrap)
+  return wrap
+ }
+}
+
+function clinic(root:Group):Stage{
+ const counter=dispensary(root),queue=clinicQueue(root),doctor=clinicDoctor(root)
+ // Woven ochre and charcoal ties mark the unopened wards. The side cord
+ // follows the same partition that constrains movement before the rescue.
+ function cord(x:number,z:number,w:number,yaw=0){
+  const fence=prop(root,x,z,g=>{
+   for(const side of [-1,1]){
+    plank(g,cedar,side*w/2,.62,0,.117,1.24,.143)
+    plank(g,ink,side*w/2,.125,0,.32,.25,.313)
+    plank(g,brass,side*w/2,1.23,0,.17,.117,.17)
+   }
+   plank(g,0xe2ac46,0,.872,0,w,.215,.07)
+   for(let dx=-w/2+.17;dx<w/2;dx+=.339)plank(g,dark,dx,.872,0,.126,.247,.076).rotation.z=-.55
+   plank(g,pine,0,.76,.08,.618,.724,.064)
+   f.crest(g,0,.78,.124,.217,cream,pine)
+  })
+  fence.rotation.y=yaw
+  return fence
+ }
+ const hunter=new Person(root,'153',.98,.24)
+ hunter.head.name='clinic-hunter'
+ if(hunter.spear)hunter.spear.visible=false
+ const divider=cord(1.27,1.37,3.51,pi/2)
+ const beds=[0,2,3].map(i=>{
+  const x=cells[i]
   const accent=[pine,pine,indigo,red][i]
   prop(root,x,-3.1,g=>{
    // Wall cabinet, labels, jars, a cypress cot and lacquer wash basin.
@@ -316,27 +659,42 @@ function clinic(root:Group):Stage{
    box(g,cream,0,.26,-.541,1.57,.135,.21)
    for(const s of [-1,1])plank(g,brass,s*.637,.288,0,.049,.033,1.09)
   })
-  const patient=new Person(root,kinds[i],.94,.36*i)
-  const rescue=(i===0||i===3)?new Person(root,i===0?'147':'153',.94,.76):undefined
-  if(rescue?.spear)rescue.spear.visible=false
-  return {duvet,patient,rescue,barrier:seal(root,x,2.77,i<2?1:i),occupied:false,recoveredAt:-Infinity}
+  const patient=new Person(root,i===0?'147':i===3?'153':'154',.94,.36*i)
+  if(patient.spear)patient.spear.visible=false
+  patient.head.name='clinic-bed-'+i
+  return {i,duvet,patient,barrier:cord(x,-1.38,i?3.35:2.62),occupied:false,recoveredAt:-Infinity}
  })
  return (p,t,s)=>{
-  const wave2=enabled(p,105),light=units(p,65,2)
-  beds.forEach((bed,i)=>{
-   const {patient,rescue,duvet,barrier}=bed
-   const q=i+65
-   const ready=enabled(p,102)&&(i<2||enabled(p,q)||p.opened.includes(q))
-   const treated=wave2&&rescue?enabled(p,i===0?103:356):i<2?light>i:enabled(p,q)
-   const hurt=!!ready&&!treated
+  const open=enabled(p,102),wave2=enabled(p,105),light=units(p,65,2),hired=enabled(p,66)
+  const elapsed=s.land?.clinicAt===undefined||wave2?100:Math.max(0,s.clock-s.land.clinicAt)
+  const wrap=doctor(hired,elapsed,t)
+  counter(open,!open?0:light?1:elapsed,!!s.land?.bandage)
+  queue(open,hired,light,elapsed,hired?wrap:s.land?.bandage?s.workTime/1.8:0,t)
+  const rescued=wave2&&(!enabled(p,356)||s.campaign.cleared<2&&s.scene==='room')
+  hunter.root.visible=rescued
+  if(rescued){
+   const time=s.clock-(s.land?.clinicAt??-2),cured=enabled(p,356)
+   if(time<1.38)clinicWalk(hunter,toSeat,time,t,0,true)
+   else{
+    hunter.pose(stoolX,stoolZ,.17,t,0,0,.068,cured?'idle':'hurt')
+    hunter.sit()
+    hunter.nodes.Torso.rotation.x+=cured?.035:.22+.055*Math.sin(t*3)
+    hunter.head.rotation.set(cured?-.04:.21,.6,.04)
+    hunter.reach('L',medicineHand.set(.35,.872,.288),hunter.root)
+   }
+  }
+  divider.visible=true
+  beds.forEach(bed=>{
+   const {i,patient,duvet,barrier}=bed
+   const ready=i!==0&&p.opened.includes(i+65)
+   const hurt=ready&&!enabled(p,i+65)
    // A recovering patient sits up and acknowledges the player before leaving.
    if(bed.occupied&&!hurt)bed.recoveredAt=t
    bed.occupied=hurt
    const age=t-bed.recoveredAt
    const present=hurt||(ready&&age>=0&&age<1.3)
    barrier.visible=!ready
-   patient.root.visible=present&&!(wave2&&rescue)
-   if(rescue)rescue.root.visible=wave2&&present
+   patient.root.visible=present
    duvet.position.y=present?.992:.802
    const rise=hurt?0:ease(.08,.71,age)
    const fold=present?.164+.104*rise:0
@@ -344,91 +702,183 @@ function clinic(root:Group):Stage{
    duvet.position.z=-2.605+.63*fold
    if(!present)return
    const nursing=s.workTime>0&&Math.abs((s.wingPos?.[0]??0)-cells[i])<1.5
-   const person=wave2&&rescue?rescue:patient
-   rest(person,cells[i],-3.1,.815,t,rise,nursing)
-   if(rise>=1)person.head.rotation.x+=.32*Math.sin(pi*ease(.71,1.24,age))
-   duvet.position.y+=.013*Math.sin((t+person.phase)*2.44)
+   rest(patient,cells[i],-3.1,.815,t,rise,nursing)
+   if(rise>=1)patient.head.rotation.x+=.32*Math.sin(pi*ease(.71,1.24,age))
+   duvet.position.y+=.013*Math.sin((t+patient.phase)*2.44)
   })
-  mortar.visible=physician.root.visible=enabled(p,66)
-  if(physician.root.visible){
-   const glance=s.workTime>0?ease(0,.38,s.workTime)*Math.sign(s.wingPos[0]):0
-   const grind=t*5.6,press=.5+.5*Math.sin(grind)
-   physician.pose(.032,-3.034,0,t,0,0,.19)
-   physician.nodes.Torso.rotation.x=.09+.08*press
-   physician.head.rotation.set(.34-.44*Math.abs(glance),.91*glance,0)
-   pestle.position.set(.07*Math.cos(grind),1.149+.064*(1-press)**4,.064*Math.sin(grind))
-   pestle.rotation.z=.22-.076*Math.sin(grind)
-   physician.reach('R',hand.set(0,.214,0),pestle)
-   physician.reach('L',hand.set(.23,1.128,.027),mortar)
-  }
  }
 }
 
 function dojo(root:Group):Stage{
- const master=new Person(root,'138',1,.84)
- const stations=posts.dojo.map((x,i)=>{
-  const w=i===0?2:1
-  prop(root,x,-3.45,g=>{
-   // The short racks sit behind the actual practice targets.
-   for(const k of [-1,1]){
-    plank(g,cedar,k*1.97,.7,-1.46,.65,1.09,.55)
-    for(let j=-1;j<=1;j++){
-     const stick=group(g,k*1.97+j*.144,1.13,-1.46)
-     stick.rotation.z=-j*.092
-     cyl(stick,straw,0,.52,0,.047,1.83,.058,7)
-     for(const y of [.67,.75,1.29])cyl(stick,dark,0,y,0,.058,.047,.059,7)
+ const stage=dojoStage(root)
+ const lobby=reception(group(root,11,0,-6.87))
+ return (p,t,s)=>{stage(s,t);lobby.update(p,t)}
+}
+
+// The hearing-room clerks also work in the court upstairs. Give the
+// public counters their own staff, with a return aisle by the west wall.
+function reception(parent:Group){
+  const root=group(parent,0,.029)
+  root.name='lobby-reception'
+  const chairs=[[-7.83,13.77],[-7.5,17.38]].map(([x,z],i)=>{
+   const booth=group(root,x,0,z,-pi/2)
+   const clerk=new Person(booth,i?'125':'106',.94,.19+i*1.23)
+   clerk.head.name='lobby-clerk-'+i
+   const lowDesk=group(booth)
+   lowDesk.scale.y=.749
+   const write=scribe(lowDesk,clerk,0,0,i?-.214:-.24)
+   const stool=(at:number,dye:number)=>prop(booth,0,at,g=>{
+    for(const side of [-1,1])plank(g,cedar,side*.25,.14,0,.095,.28,.47)
+    box(g,oak,0,.294,0,.69,.108,.52)
+    box(g,dye,0,.384,0,.66,.082,.51)
+   })
+   stool(-.997,teal)
+   const seat=stool(1.11,indigo)
+   prop(booth,0,0,g=>{
+    f.rug(g,0,0,2.89,2.91,.005,i?pine:cloth.office,straw,true)
+    box(g,red,.83,.904,.39,.23,.09,.22)
+    cyl(g,brass,.83,1.011,.39,.065,.133)
+    for(let j=0;j<2;j++)box(g,cream,.024,.893+.031*j,.31,.73,.029,.421).rotation.y=.084*j
+    plank(g,red,-.2,.943,.34,.104,.01,.103)
+   })
+   const guests=(i?['136','114'] as const:['130','108'] as const).map((role,j)=>{
+    const a=new Person(booth,role,.93,.57*i+j*1.29)
+    a.head.name='lobby-visitor-'+i+'-'+j
+    return a
+   })
+   return {clerk,write,seat,guests}
+  })
+  // Visitors step off to the north of the stool before the next person
+  // approaches from the south. Both loops stay behind the release window.
+  const turns:Key[]=[
+   [0,0,1.07],[9.82,0,1.07],[10.27,-.8,1.105],[10.7,-.2,1.64],
+   [11.07,.33,2.15],[11.81,1.61,2.07],[12.32,1.68,1.16],
+   [22.56,1.68,1.16],[23.06,.81,1.15],[23.53,0,1.07],[24,0,1.07]
+  ]
+  return {root,update(p:Progress,t:number){
+   chairs.forEach(({clerk,write,seat,guests},i)=>{
+    clerk.root.visible=enabled(p,61+i)
+    write(t)
+    if(clerk.root.visible){
+     // Keep the writing hand on the brush while folding the legs under the desk.
+     for(const side of ['L','R']){
+      const sign=side==='L'?1:-1
+      clerk.nodes['Leg_'+side].rotation.set(-1.34,-sign*.12,sign*.19)
+      clerk.nodes['Shin_'+side].rotation.set(1.31,0,0)
+      clerk.nodes['Foot_'+side].rotation.set(.03,0,0)
+     }
     }
-    plank(g,brass,k*1.97,1.14,-1.46,.69,.107,.59)
-   }
-  })
-  const trainees=Array.from({length:w},(_,j)=>{
-   const sign=j===0?1:-1
-   const tx=x+(i===0?(j*2-1)*1.51:0),dx=tx+sign*.68
-   const trainee=new Person(root,i===0?(j?'168':'129'):i===1?'157':'140',.95,i+j*.54)
-   const dummy=prop(root,dx,-2.74,g=>{
-    cyl(g,iron,0,.246,0,.56,.125,.61,10)
-    cyl(g,cedar,0,1.026,0,.114,1.63,.163,9)
-    cyl(g,straw,0,1.359,0,.248,1.23,.269,10)
-    for(const y of [.93,1.074,1.693,1.823])cyl(g,red,0,y,0,.275,.068,.275,10)
-    cyl(g,dark,0,2.02,0,.259,.119,.26,10)
+    let seated=0
+    guests.forEach((a,j)=>{
+     a.root.visible=clerk.root.visible
+     if(!a.root.visible)return
+     const age=(t+6*i+12*j)%24
+     const [u,v]=path(turns,age,false)
+     const walking=age>9.82&&age<12.32||age>22.56&&age<23.53
+     const sit=1-ease(9.38,9.82,age)+ease(23.53,24,age)
+     let yaw=age>=12&&age<23?-2.2:-pi
+     if(walking){
+      const [pu,pv]=path(turns,age-.11,false),[nu,nv]=path(turns,age+.11,false)
+      yaw=Math.atan2(nu-pu,nv-pv)
+     }
+     a.pose(u,v,yaw,t,walking?.63:0)
+     if(sit>0){
+      seated=sit
+      a.sit()
+      if(sit<1){
+       a.rig.position.y*=sit
+       for(const side of ['L','R']){
+        a.nodes['Leg_'+side].rotation.x*=sit
+        a.nodes['Shin_'+side].rotation.x*=sit
+       }
+      }
+      if(age<7.73)a.reply(age)
+      else a.bow(.7*Math.sin(pi*ease(8.44,9.46,age)))
+     }else if(!walking)a.restless()
+    })
+    seat.position.z=1.11+.37*(1-seated)
    })
-   return {trainee,strike:practice(trainee,dummy,sign,.19)}
-  })
-  return {trainees,barrier:seal(root,x,4.88,i+1)}
- })
- return (p,t)=>{
-  master.root.visible=enabled(p,112)
-  if(master.root.visible){
-   master.pose(-2.32,-2.37,.79,t,0,.1,.19)
-   master.head.rotation.y+=.26*Math.sin(t*.83)
+  }}
+ }
+
+// Revealed plots belong to the existing prison even after the objective changes.
+export function prisonPlots(parent:Group){
+ const wings=new Map<string,{root:Group,stage:Stage}>()
+ // The cross passage and the dispensary continue beyond the entrance.
+ const apron=prop(parent,17.8,-5.34,g=>{
+  f.boards(g,0,0,16,10.65,.009,true)
+  for(const x of [-6,-3,0,3,6]){
+   f.screen(g,x,-3.98,2.91,1.74)
+   f.post(g,x+1.5,-3.98,2.06)
+   f.tatami(g,x,-1.95,2.92,3.7,.12)
+   plank(g,oak,x,.51,-2.35,1.72,.12,.83)
+   for(const j of [-.63,.63])plank(g,cedar,x+j,.26,-2.35,.12,.52,.59)
+   plank(g,cream,x,.615,-2.41,.49,.08,.25)
+   if(x!==0)f.pail(g,x+.96,-1.1,.76,.12)
   }
-  stations.forEach(({trainees,barrier},i)=>{
-   const active=enabled(p,[112,114,115][i]),trained=units(p,[113,306,307][i],trainees.length)
-   barrier.visible=!active
-   trainees.forEach(({trainee,strike},j)=>{
-    trainee.root.visible=active
-    if(!active)return
-    strike(t,trained<=j)
-   })
-  })
+  f.wall(g,0,.09,16,2.48)
+  f.boards(g,6.2,-14.72,4.82,19.42,.02,true)
+  f.boards(g,0,-27.1,16,6.5,.02,true)
+  for(const z of [-11,-15,-19,-23])f.tatami(g,6.7,z,3.51,3.87,.13)
+ })
+ const screen=prop(parent,21.55,-20.11,g=>{
+  for(let i=0;i<4;i++){
+   const z=i*4-6
+   plank(g,dark,2,.13,z,4.34,.22,4)
+   f.screen(g,0,z,4,1.75,pi/2)
+   f.post(g,0,z+2,2.18)
+  }
+ })
+ let front:ReturnType<typeof reception>|undefined
+ return (s:State,t:number)=>{
+  apron.visible=!!s.land?.done.includes(44)
+  screen.visible=apron.visible&&!s.land?.done.includes(93)
+  if(s.land?.done.includes(59)&&s.scene==='prison'){
+   front??=reception(parent)
+   front.root.visible=true
+   front.update(s.land,t)
+  }else if(front)front.root.visible=false
+  for(const west of [false,true]){
+   const key=west?'west':'east',l=s.land
+   let wing=wings.get(key)
+   if(!l?.done.includes(west?93:44)){if(wing)wing.root.visible=false;continue}
+   if(!wing){
+    // Keep one continuous aisle under both rows. Mirroring across it
+    // preserves the ordering of the doors and puts the clerks at the far end.
+    const root=group(parent,west?19.52:15.95,0,-20.11,Math.PI/2)
+    if(west)root.scale.z=-1
+    prop(root,0,0,g=>{
+     if(!west)f.boards(g,0,0,18.5,12,.017,true)
+     if(!west)f.boards(g,-9.74,0,1.03,12,.017,true)
+     house(g,key)
+     if(!west)for(const x of cells)plank(g,cedar,x,.045,5.79,3.95,.13,.27)
+    })
+    wing={root,stage:detention(root,west)}
+    wings.set(key,wing)
+   }
+   wing.root.visible=true;wing.stage(l,t,s)
+  }
  }
 }
 
 /** A single shared forecourt, with each interior assembled on its first visit. */
 export function landHall(root:Group):(s:State,t:number)=>void{
- garden(root,true)
- prop(root,0,0,courtyard)
+ const common=group(root)
+ garden(common,true)
+ prop(common,0,0,courtyard)
  const rooms:Partial<Record<Hall,{scene:Group,stage:Stage}>>={}
  let current:Group|undefined
- function make(h:Hall){
+ function make(h:Exclude<Hall,'blackwall'>){
   const scene=group(root)
-  prop(scene,0,0,g=>house(g,h))
+  if(h!=='dojo')prop(scene,0,0,g=>house(g,h))
   const stage=h==='office'?office(scene):h==='clinic'?clinic(scene):h==='dojo'?dojo(scene):detention(scene,h==='west')
   return {scene,stage}
  }
  return (s,t)=>{
   const p=s.land??{done:[],counts:{},opened:[]}
-  const h=s.land?.hall??'east'
+  const h=s.land?.hall??'office'
+  if(h==='blackwall')return
+  common.visible=h!=='dojo'
   const {scene,stage}=rooms[h]??=make(h)
   if(current&&current!==scene)current.visible=false
   current=scene

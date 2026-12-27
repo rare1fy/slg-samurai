@@ -3,7 +3,9 @@ import {bake,box,cedar,cyl,group,ink,pi,torus} from './kit'
 import {interiorKit as f} from './edo-scenes/interior'
 import type {Person} from './people'
 import type {State} from '../game'
+import {cells,posts} from '../design'
 import {BrushFX} from './brush-fx'
+import type {IdleSignals} from './prison-idle'
 
 const smooth=(a:number,b:number,t:number)=>T.MathUtils.smoothstep(t,a,b)
 const goal=new T.Vector3()
@@ -65,58 +67,69 @@ function contact(a:Person,side:'L'|'R',space:T.Object3D,k:number,x:number,y:numb
 }
 
 function pipe(root:T.Group){
- const joint=group(root,-2.81,.875,5.19)
+ // Mounted along Cell 1's north partition wall (z=2.76), >2.4m clear of the z=5.24 doorway kick-in lane!
+ const joint=group(root,-2.85,1.02,2.76)
  const stem=group(joint)
- cyl(stem,0xad8b41,0,0,-1.08,.115,2.94,.115,10).rotation.x=pi/2
- for(const z of [-2.09,-1.12,-.38,.326]){
-  cyl(stem,0x696234,0,0,z,.131,.071).rotation.x=pi/2
-  cyl(stem,0xe7c47c,0,0,z+.025,.134,.014).rotation.x=pi/2
+ cyl(stem,0xad8b41,-1.15,0,0,.11,3.15,.11,10).rotation.z=pi/2
+ for(const x of [-2.42,-1.45,-.55,.32]){
+  cyl(stem,0x696234,x,0,0,.126,.068).rotation.z=pi/2
+  cyl(stem,0xe7c47c,x+.024,0,0,.129,.014).rotation.z=pi/2
  }
- for(const z of [-1.61,.277]){
-  box(stem,cedar,0,-.46,z,.137,.777,.128)
-  box(stem,ink,0,-.158,z,.337,.088,.146)
+ for(const x of [-1.9,.22]){
+  box(stem,cedar,x,-.52,0,.128,.96,.128)
+  box(stem,ink,x,-.16,0,.145,.088,.29)
  }
- box(stem,0x392d28,-.09,.071,-.046,.036,.03,.21).rotation.y=.132
  bake(stem)
- const windings=Array.from({length:7},(_,i)=>torus(joint,i%2?0xcf9756:0xf0c887,0,0,-.137+i*.04,.133,.024))
- return (fx:BrushFX,burst:boolean,done:boolean,t:number,fix:number)=>{
-  joint.visible=burst||done
-  windings.forEach((loop,j)=>loop.visible=done||fix>(j+1)/8)
-  if(!joint.visible)return
+ // 4 distinct visual states: intact (clean bamboo), leaking (visible dark crack), patched (rope wrap), repaired (fresh brass collar)
+ const crack=box(joint,0x2c1e1a,0,.04,.095,.22,.038,.035)
+ crack.rotation.z=.18;crack.visible=false
+ const collar=cyl(joint,0xcda357,0,0,0,.128,.32,.128,10)
+ collar.rotation.z=pi/2;collar.visible=false
+ const windings=Array.from({length:7},(_,i)=>{
+  const w=torus(joint,i%2?0xcf9756:0xf0c887,-.135+i*.045,0,0,.128,.023)
+  w.rotation.y=pi/2
+  return w
+ })
+ return (fx:BrushFX,burst:boolean,patched:boolean,repaired:boolean,t:number,fix:number,wetness:number)=>{
+  // Permanent Cell 1 wall conduit from Step 0, clear of all doorway/kick trajectories
+  joint.visible=true
+  crack.visible=burst&&!patched&&!repaired
+  collar.visible=repaired
+  windings.forEach((loop,j)=>loop.visible=!repaired&&(patched||burst&&fix>(j+1)/8))
+  if(wetness<=0)return
   const x=joint.position.x,y=joint.position.y,z=joint.position.z
-  const pressure=1-smooth(.15,.89,fix)
-  const poolX=x-1.34,poolZ=z+.22
-  // Dark wet edges, pooled sky reflection and thin, broken highlights.
+  const pressure=burst&&!patched?1-smooth(.15,.89,fix):0
+  const poolX=x-.42,poolZ=z+1.18,wetScale=.55+.45*wetness
   for(let i=0;i<4;i++){
-   const dx=.76*Math.cos(i*4),dz=.53*Math.sin(i*4)
-   fx.wash(poolX+dx,.087,poolZ+dz,1.07,.87,0x293543,.67,i,0,.74)
-   fx.wash(poolX+dx,.091,poolZ+dz,1,.8,0x6eafa9,.67,i,0,.62)
-   fx.arc(poolX+dx,.097,poolZ+dz,.73,.044,i*2.3,.94,0xb4e8de,.7)
+   const dx=.62*Math.cos(i*4)*wetScale,dz=.44*Math.sin(i*4)*wetScale
+   fx.wash(poolX+dx,.087,poolZ+dz,.92*wetScale,.74*wetScale,0x293543,.62*wetness,i,0,.74)
+   fx.wash(poolX+dx,.091,poolZ+dz,.85*wetScale,.68*wetScale,0x6eafa9,.58*wetness,i,0,.62)
+   fx.arc(poolX+dx,.097,poolZ+dz,.62*wetScale,.04,i*2.3,.94,0xb4e8de,.65*wetness)
   }
-  if(done||pressure<=0)return
-  const len=1.34*pressure
+  if(pressure<=0)return
+  const len=1.18*pressure
   for(let j=0;j<3;j++){
-   fx.ribbon(24,x-.101,y+.069,z,j?0xeafffd:0x87ccd6,j?0x8ed6e4:0x337895,(u,p)=>{
+   fx.ribbon(24,x,y+.04,z+.10,j?0xeafffd:0x87ccd6,j?0x8ed6e4:0x337895,(u,p)=>{
     const wave=Math.sin(t*19-15*u+j*2.17)
-    p.set(x-.103-u*len+.033*j*u*wave,y+.072+.017*j+2.61*pressure*u*(1-u)-.84*u*u,
-      z+.21*u+.036*j+(.048+j*.054)*u*u*wave)
-    return (j?.021:.082)*pressure*(1+.24*wave)*(1-u**6)
+    p.set(x-.42*u+.033*j*u*wave,y+.05+.017*j+2.15*pressure*u*(1-u)-.96*u*u,
+      z+.10+u*len+(.048+j*.054)*u*u*wave)
+    return (j?.021:.078)*pressure*(1+.24*wave)*(1-u**6)
    },.92*pressure)
   }
   for(let i=0;i<21;i++){
    const u=(t*1.54+i/21)%1
-   const dx=.14+u*len,dz=.21*u+Math.sin(i*5.7+t*3)*u*u*.36
-   const py=y+.08+(.87+.087*Math.cos(i*4))*pressure*u*(1-u)*3-.85*u*u
-   const vy=2.61*pressure*(1-2*u)-1.7*u
-   fx.stroke(x-dx,py+.034,z+dz,-.061*len,.061*vy,.016,.023*pressure,0xffffff,0xc4fffa,.87)
-   const v=(u*2)%1,rad=(.132+.53*v)*pressure
+   const dz=.12+u*len,dx=-.42*u+Math.sin(i*5.7+t*3)*u*u*.32
+   const py=y+.06+(.82+.087*Math.cos(i*4))*pressure*u*(1-u)*2.8-.95*u*u
+   const vy=2.15*pressure*(1-2*u)-1.9*u
+   fx.stroke(x+dx,py+.034,z+dz,-.025*len,.058*vy,.058*len,.023*pressure,0xffffff,0xc4fffa,.87)
+   const v=(u*2)%1,rad=(.12+.46*v)*pressure
    const a=i*2.4
-   fx.stroke(x-.14-len+rad*Math.cos(a),.12+v*(1-v)*1.44*pressure,poolZ+rad*Math.sin(a),
+   fx.stroke(poolX+rad*Math.cos(a),.12+v*(1-v)*1.32*pressure,poolZ+rad*Math.sin(a),
       .043*Math.cos(a),.12*(1-2*v),.054*Math.sin(a),.033,0xf0ffff,0x7dced5,pressure*(1-v*v))
   }
   for(let j=0;j<3;j++){
    const u=(t*1.72+j/3)%1
-   fx.arc(x-.14-len,.104,poolZ,.14+u*.83,.084*(1-u),j*3.1,4.56,0xe0fffa,pressure*(1-u))
+   fx.arc(poolX,.104,poolZ,.14+u*.72,.08*(1-u),j*3.1,4.56,0xe0fffa,pressure*(1-u))
   }
  }
 }
@@ -137,8 +150,11 @@ function exchange(fx:BrushFX,x:number,z:number,elapsed:number){
 }
 
 export function prisonActions(root:T.Group,lord:Person){
- const fx=new BrushFX(root,1140)
+ const fx=new BrushFX(root,2850)
  const drawPipe=pipe(root)
+ const bursts:{x:number,z:number,r:number,age:number,accent:number}[]=[]
+ let lastCells=-1,lastStep=-1,lastPrisonLv=-1,lastGuards=-1
+ const spawnBurst=(x:number,z:number,r=2.8,accent=0xffd86b)=>{bursts.push({x,z,r,age:0,accent})}
  const lever=group(root,2.14,1.016,-20.116)
  lever.name='工坊铜闩'
  cyl(lever,f.brass,0,.29,0,.058,.58)
@@ -152,38 +168,64 @@ export function prisonActions(root:T.Group,lord:Person){
  }
  box(broom,0x793e23,0,-.598,0,.46,.086,.104)
  bake(broom)
- return (s:State,t:number,age:number,working:boolean)=>{
+ return (s:State,t:number,dt:number,age:number,working:boolean,newlyLoaded=false,idlePulses?:IdleSignals['pulses'])=>{
   const {step:i,workTime:job}=s
+  if(newlyLoaded||lastStep<0){
+   bursts.length=0
+   lastCells=s.cells;lastStep=i;lastPrisonLv=s.levels.prison;lastGuards=s.guards
+  }else{
+   // Live room unlocks & upgrades trigger Sheriff-Wars celebration bursts
+   if(s.cells>lastCells){
+    for(let j=lastCells;j<Math.min(s.cells,cells.length);j++){
+     const [cx,cz]=posts[cells[j]].at
+     spawnBurst(cx,cz,2.85,0xffdc70)
+    }
+   }
+   if(s.levels.prison>lastPrisonLv){
+    const [cx,cz]=posts.cell.at
+    spawnBurst(cx,cz,3.3,0xffe488)
+   }
+   if(lastStep<10&&i>=10)spawnBurst(-6.52,-17.02,3.1,0xffdc70)
+   if(lastStep<27&&i>=27)spawnBurst(6.52,-17.02,3.1,0xffdc70)
+   if(lastStep<12&&i>=12)spawnBurst(0,-20.8,2.5,0xffe69c)
+   if(s.guards>lastGuards&&i<28){
+    // Steps 3 (Soji) & 7 (Chiyo) live hire recruit burst
+    spawnBurst(2.34,23.2,1.65,0x8be8d8)
+   }
+   lastCells=s.cells;lastStep=i;lastPrisonLv=s.levels.prison;lastGuards=s.guards
+  }
   fx.begin()
-  const nearPipe=Math.hypot(s.pos[0]+2.236,s.pos[1]-5.19)<2
+  const nearPipe=Math.hypot(s.pos[0]+2.236,s.pos[1]-4.2)<3.2
   const pulling=i===11&&working,repair=i===15&&working&&nearPipe
   const pull=i>=12?1:i===11?smooth(.46,1.37,Math.max(job,s.leverTime)):0
   lever.rotation.x=.66+1.86*pull
   const fix=i>=16?1:i===15?job/1.5:0
   const broken=i===15&&(s.dialogue!=='15'||s.line>0&&s.beatTime>=1)
-  drawPipe(fx,broken,i>15&&i<22,t,fix)
+  const patched=i>=16&&i<22,repaired=i>=22
+  const wetness=broken?1:patched?Math.max(.25,1-(i-16)*.14):0
+  drawPipe(fx,broken,patched,repaired,t,fix,wetness)
   const release=(i===12||i===16&&nearPipe)&&age<.38
   if(pulling||repair||release){
    const latch=pulling||i===12
    const u=release?1-smooth(.03,.38,age):latch?smooth(0,.389,job):smooth(.15,.48,job)
    const grip=release?1-smooth(0,.14,age):smooth(.26,.458,job)
-   const [x,z]=s.pos,tx=latch?2.12:-2.236,tz=latch?-19.176:5.19
-   const yaw=latch?pi:-pi/2,turn=lord.root.rotation.y
+   const [x,z]=s.pos,tx=latch?2.12:-2.82,tz=latch?-19.176:3.38
+   const yaw=latch?pi:pi,turn=lord.root.rotation.y
    const delta=Math.atan2(Math.sin(yaw-turn),Math.cos(yaw-turn))
    lord.pose(x+(tx-x)*u,z+(tz-z)*u,turn+delta*u,t,u<.97?.71:0,0,.056)
    if(latch){
     lord.plant(.115,-.1,.745-.26*pull*u,.058*grip,.072)
     lord.nodes.Torso.rotation.set((.245-.21*Math.sin(pi*pull)+.298*pull)*grip,.059*Math.sin(pi*pull),0)
     lord.head.rotation.x=(-.39+.57*pull)*grip
-    contact(lord,'R',lever,grip,.16,.58,0)
-    contact(lord,'L',lever,grip,-.16,.58,0)
+    contact(lord,'R',lever,grip,.216,.58,0)
+    contact(lord,'L',lever,grip,-.216,.58,0)
    }else{
     const twist=Math.sin(fix*6*pi),press=.5-.5*Math.cos(fix*6*pi)
     lord.plant(.136,-.16,.75-(.162+.082*press)*grip,.039*grip,.054)
-    lord.nodes.Torso.rotation.set(.358*grip,.162*twist*grip,-.082*twist*grip)
-    lord.head.rotation.x=.091*grip
-    contact(lord,'L',root,grip,-2.74,.994,5.392)
-    contact(lord,'R',root,grip,-2.695-.083*twist,.863+.178*Math.cos(fix*6*pi),4.994+.174*fix)
+    lord.nodes.Torso.rotation.set(.32*grip,.15*twist*grip,-.07*twist*grip)
+    lord.head.rotation.x=.08*grip
+    contact(lord,'L',root,grip,-2.96,1.08,2.85)
+    contact(lord,'R',root,grip,-2.76+.14*fix,1.02+.14*Math.cos(fix*6*pi),2.86-.06*twist)
    }
   }
   const sweeping=working&&[3,7,9,22,23,24,25,26].includes(i)&&!s.deposit.short
@@ -209,6 +251,18 @@ export function prisonActions(root:T.Group,lord:Person){
    for(let j=0;j<11;j++){
     const u=age/.41,a=j*2.39,dx=Math.cos(a),dy=Math.sin(a),r=.12+.47*(1-(1-u)**3)
     fx.stroke(2.041+dx*r,1.016+dy*r-u*u*.47,-20.01+.19*u,dx*.21,dy*.21,.02,.04,0xfff4bb,0xe38834,1-u)
+   }
+  }
+  for(let k=bursts.length-1;k>=0;k--){
+   const b=bursts[k]
+   fx.upgradeBurst(b.x,.08,b.z,b.age,b.r,b.accent)
+   b.age+=dt
+   if(b.age>=1.18)bursts.splice(k,1)
+  }
+  if(idlePulses){
+   for(const p of idlePulses){
+    if(p.kind==='recruit')fx.upgradeBurst(p.x,.08,p.z,p.age,1.55,0x8be8d8)
+    else exchange(fx,p.x,p.z,p.age)
    }
   }
   fx.end()

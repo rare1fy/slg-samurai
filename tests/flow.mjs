@@ -69,7 +69,11 @@ for(let i=0;i<38;i++){
   const balance=s.stock[item]
   if(k==='farm'){
    const loaded=JSON.parse(JSON.stringify(s))
-   tick(loaded,.49);assert.equal(collect(loaded,k),'')
+   // The stock bubble accepts input before the hand points at it.
+   tick(loaded,.49);assert(collect(loaded,k))
+   assert.equal(loaded.stock[item]-balance,1000)
+   assert.match(collect(loaded,k),/还没东西可收/)
+   assert.equal(loaded.stock[item]-balance,1000)
    tick(s,.5)
   }
   assert(collect(s,k))

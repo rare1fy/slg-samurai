@@ -10,7 +10,7 @@ import {mkdirSync,writeFileSync,statSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright-core'
 
-const fps=24, hold=Math.round(.7*fps), viewport={width:540,height:960}
+const fps=24, viewport={width:540,height:960}
 const probe=process.argv.includes('--probe'),short=process.argv.includes('--short')
 const bubbles=process.argv.includes('--bubbles')
 const script=bubbles?(await import('../src/siege-lines.ts')).siegeLines:[]
@@ -18,8 +18,8 @@ const mode=probe?'probe':short?'short':'full'
 const input='dist/赤松保卫战.html',original=statSync(input)
 const out='.local/defense-motion/'+(bubbles?'气泡-':'')+mode+'-'+Date.now()
 const titles={
- order:'西门告急',intercept:'鸣锣迎敌',pursuit:'官差迎战',halt:'两巷来援',answer:'乡亲集结',
- bind:'接应乡亲',rice:'乡亲上前',timber:'木匠守门',arrest:'合力还击',counter:'赤鬼众动摇',
+ order:'西门告急',pursuit:'官差迎战',halt:'两巷来援',answer:'乡亲集结',
+ rice:'乡亲上前',timber:'木匠守门',arrest:'合力还击',counter:'赤鬼众动摇',
  breach:'冲散敌阵',flee:'西门对峙',rout:'鬼头撤走'
 }
 const keys=Object.keys(titles)
@@ -131,20 +131,18 @@ try{
    }
   }
  }else{
-  // Timed beats advance automatically. A prompt is visible for 17 presented
-  // frames (708 ms) before the page receives its normal action click.
+  // The gate battle is a single take with no player input.
   while(frame<fps*65){
-   const last=chapters.at(-1)
-   const click=last&&['intercept','bind'].includes(last.step)&&frame-last.start===hold?last.step:null
-   const state=await advance({click})
+   const state=await advance()
    if(!state)break
    await record(state)
   }
   assert.equal(await p.locator('body').getAttribute('data-result'),'done')
-  for(const c of chapters.filter(c=>['intercept','bind'].includes(c.step)))assert.equal(c.end-c.start,hold)
   if(bubbles){
    assert(script.length,'Missing siege dialogue')
    for(const cue of script){
+    // The cut-ins use portraits instead of duplicating these shouts above the soldiers.
+    if(['gate_arrest_0','gate_counter_1','gate_counter_5','gate_breach_6'].includes(cue.id))continue
     const chapter=chapters.find(c=>c.step===cue.step)
     const mid=chapter.start+Math.round((cue.at+cue.span/2)*fps)
     assert(chapter.speech.some(c=>c.actor===cue.actor&&c.text===cue.bubble&&c.start<=mid&&mid<c.end),

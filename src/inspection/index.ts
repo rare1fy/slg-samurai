@@ -3,17 +3,21 @@ import type {Stage} from './types'
 import {wash} from './wash'
 import {marks} from './marks'
 import {range} from './range'
-import {wanted} from './wanted'
+import {wanted,custody} from './wanted'
+import {writ,report} from './docket'
+import {exhibits} from './exhibits'
 import {prints} from './prints'
-import {bandage} from './bandage'
 
 export const exercises={
+ writ:{title:'悬赏卷',create:writ},
+ report:{title:'火铳验痕录',create:report},
+ cuffs:{title:'收押',create:custody},
  wash:{title:'冲洗泥污',create:wash},
  aya:{title:'核对悬赏令',create:wanted},
  marks:{title:'比对劫案弹痕',create:marks},
  range:{title:'关口绫试骑射',create:range},
- left:{title:'包扎左床伤员',create:bandage},
- right:{title:'包扎右床伤员',create:(stage:Stage)=>bandage(stage,true)},
+ scroll:{title:'查验案卷',create:(s:Stage)=>exhibits(s)},
+ dust:{title:'拓取指痕',create:(s:Stage)=>exhibits(s,true)},
  wolf:{title:'官银劫案画像',create:(stage:Stage)=>wanted(stage,true)},
  prints:{title:'比对庄门指纹',create:prints}
 } satisfies Record<string,Pick<Exercise,'title'|'create'>>

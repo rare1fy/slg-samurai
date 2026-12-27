@@ -1,7 +1,7 @@
 import {heroes,type Roster} from './battle/combat.ts'
 import {buildings} from './campaign.ts'
 import {keys,lots,sites,type Point} from './design.ts'
-import {names,type State} from './game.ts'
+import {marches,names,squadLimit,squads,tactics,type State} from './game.ts'
 import {beats,halls,mainQuestCount} from './land.ts'
 import {wingIds} from './wings.ts'
 
@@ -16,6 +16,22 @@ export function validRoster(r:Roster|null):r is Roster{
  return !!r&&[r.levels,r.stars,r.slots,r.wins].every(Array.isArray)&&
   r.levels.length===heroes.length&&r.stars.length===heroes.length&&
   [...r.levels,...r.stars,r.experience,r.seals].every(Number.isSafeInteger)
+}
+
+function validExpeditions(s:State){
+ const formation=(n:number)=>Number.isInteger(n)&&n>=0&&n<tactics.length
+ const validSite=(k:keyof typeof sites)=>keys(sites).includes(k)
+ if(!formation(s.formation)||!s.owned.every(validSite)||new Set(s.owned).size!==s.owned.length)return false
+ if(s.squads!==undefined&&(!Array.isArray(s.squads)||s.squads.length>squadLimit||
+     !s.squads.every((q,i)=>q?.slot===i+1&&formation(q.formation))))return false
+ if(s.otherMarches!==undefined&&(!Array.isArray(s.otherMarches)||s.otherMarches.length>=squadLimit||
+     (s.otherMarches.length>0&&!s.march)))return false
+ const roster=squads(s),active=marches(s)
+ if(s.selectedSquad!==undefined&&!roster.some(q=>q.slot===s.selectedSquad))return false
+ return active.every(m=>m&&validSite(m.site)&&roster.some(q=>q.slot===(m.slot??1))&&
+  [m.time,m.left,m.force].every(Number.isFinite)&&m.time>0&&m.left>0&&m.left<=m.time&&m.force>=0&&
+  (m.load===undefined?!s.owned.includes(m.site):s.owned.includes(m.site)&&Number.isSafeInteger(m.load)&&m.load>0))&&
+  new Set(active.map(m=>m.slot??1)).size===active.length&&new Set(active.map(m=>m.site)).size===active.length
 }
 
 // Only snapshots made from the playable HUD can be restored. Never let a
@@ -33,7 +49,7 @@ function validState(s:State){
   (c.ready===undefined||Array.isArray(c.ready)&&c.ready.every(i=>Number.isInteger(i)&&!!buildings[i]))&&
   !!s.deposit?.paid&&!!s.assigned&&!!s.stockpile&&!!c.levels&&!!c.stored&&
   wingIds.every(k=>Array.isArray(s.wings.rooms[k].services))&&
-  (!s.order||keys(lots).includes(s.order.lot))&&(!s.march||keys(sites).includes(s.march.site))&&
+  (!s.order||keys(lots).includes(s.order.lot))&&validExpeditions(s)&&
   (s.scene!=='room'||!!l)&&(!l||keys(halls).includes(l.hall)&&(!l.active||!!beats[l.cursor])&&
    [l.done,l.opened,l.seconds,l.members,l.prisoners,l.seals,l.bounties,l.rewards,l.trained,l.camp].every(Array.isArray))
 }

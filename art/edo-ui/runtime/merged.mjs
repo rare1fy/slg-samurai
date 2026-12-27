@@ -4,7 +4,6 @@ import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 import hudSkin from './hud.mjs'
 import dialoguePlugin from './dialog-plugin.mjs'
-import ux from './x21.mjs'
 import hero21 from './hero21.mjs'
 const dir=fileURLToPath(new URL('../',import.meta.url)),root=path.resolve(dir,'../..')
 export default function edoPlugins(){
@@ -15,7 +14,7 @@ const all=Object.fromEntries(manifest.entries.map(({key})=>[key,raw('slices/webp
 const assets={...all,...JSON.parse(read('slices/compact.json')),'icon-lord':raw('../edo-cast/avatars/141.webp')}
 const panelCSS=['panels','campaign','drawer','war-battle','hero21','growth'].map(k=>read('runtime/'+k+'.css')).join('\n')
  // Bespoke panels already own their buttons, headings and layouts.
- .replace(/#sheet\b/g, '#sheet:where(:not(:has(>section>:is(.study-view,.daily-view,.daily-drawer,.retainer-view,.field-view,.works-tray,.works-view,.works-panel))))')
+ .replace(/#sheet\b/g, '#sheet:where(:not(:has(>section>:is(.study-view,.daily-view,.daily-drawer,.retainer-view,.field-view,.works-tray,.works-view,.works-panel,.ceremony-view,.upgrade-view))))')
 const sheets=read('runtime/panels.js')
 const bg=raw('objects/veranda.webp')
 const keys=Object.keys(assets).filter(k=>panelCSS.includes('--edo-'+k)||k.startsWith('icon-'))
@@ -72,6 +71,6 @@ const publish={
   fs.writeFileSync(path.join(dest,'build.json'),JSON.stringify(record,null,2)+'\n')
  }
 }
-return [inMemory,hudSkin(assets),dialogue,ux(),hero21(),publish]
+return [inMemory,hudSkin(assets),dialogue,hero21(),publish]
 }
 

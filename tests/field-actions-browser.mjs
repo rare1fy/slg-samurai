@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
 import {demonstration,tick} from '../src/game.ts'
 import {fieldPanel,handleField} from '../src/field-actions.ts'
+import {symbols,itemCss} from './item-art.mjs'
 import {emblems} from '../art/preview/icons.mjs'
 import installPanels from '../art/edo-ui/runtime/panels.js'
 
@@ -13,11 +14,11 @@ const path=f=>new URL('../'+f,import.meta.url)
 const read=f=>readFileSync(path(f),'utf8')
 const skin=read('dist/index.html').match(/<style id="edo-skin">([\s\S]*?)<\/style>/)?.[1]
 assert(skin,'The existing offline skin is required')
-const html='<main id="play"><svg id="defs"><defs>'+emblems('')+'</defs></svg><div id="sheet"><section></section></div></main>'
+const html='<main id="play"><svg id="defs"><defs>'+emblems('')+symbols+'</defs></svg><div id="sheet"><section></section></div></main>'
 const css=['game','daily-ui','field-actions','shogun'].map(k=>{
  const file='src/'+k+'.css'
  return existsSync(path(file))?read(file):''
-}).join('\n')+'\n'+skin
+}).join('\n')+'\n'+itemCss+'\n'+skin
 const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']})
 try{
  const p=await browser.newPage({offline:true,hasTouch:true})

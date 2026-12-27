@@ -1,6 +1,7 @@
 import type * as T from 'three'
 
 export type Stage={
+ host:HTMLElement
  root:T.Group
  camera:T.PerspectiveCamera
  scene:T.Scene

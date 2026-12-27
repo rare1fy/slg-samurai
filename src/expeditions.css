@@ -1,0 +1,14 @@
+.expedition-panel .exp-line,.expedition-panel .exp-destination{display:flex;align-items:center;gap:2cqw;min-height:14cqw;border-radius:1.2cqw;padding:2cqw;background:#cfdee7}
+.expedition-panel .exp-line{justify-content:space-between;margin-top:1cqw}
+.expedition-panel .exp-slots{display:flex;gap:1cqw;margin:2cqw 0}
+.expedition-panel .works-job svg,.expedition-panel .exp-destination svg,.expedition-panel .exp-site svg{width:11cqw;height:11cqw}
+.expedition-panel :is(.exp-line,.exp-destination,.exp-site) span,.expedition-panel .exp-slot span{display:block;font-size:3cqw;line-height:1.6}
+.expedition-panel .exp-hint{margin:1.5cqw 0;text-align:center;color:#9a4d2a;font-size:3.2cqw}
+#play #sheet .expedition-panel button.exp-change[data-act]{width:19cqw;background:#4186bd;border-radius:1.2cqw;min-height:9.5cqw;box-shadow:inset 0 -.8cqw #296292}
+#play #sheet .expedition-panel button.exp-other[data-act]{color:#2d658b;min-height:10cqw;margin:1.5cqw auto 0;width:100%}
+#play #sheet .expedition-panel button:is(.exp-slot,.exp-site)[data-act]{background:#d5e1e7;color:#2d4f64;border-radius:1.1cqw;flex:1;display:flex;flex-direction:column;min-height:12cqw;align-items:center;justify-content:center}
+#play #sheet .expedition-panel button.exp-site[data-act]{width:100%;flex-direction:row;gap:3cqw;padding:2cqw 5cqw;justify-content:start;text-align:left;margin:1.4cqw 0;min-height:15cqw;font-size:4cqw}
+#play #sheet .expedition-panel button.chosen[data-act]{background:#305a71;color:#fff5d4;box-shadow:inset 0 0 0 .5cqw #e3b66d}
+#play #sheet .expedition-panel button.exp-site b{color:inherit}
+#play #sheet .expedition-panel button.exp-site.chosen::after{content:'✓';margin-left:auto;color:#a8eb7a;font-size:6cqw}
+#play #sheet .expedition-panel button.works-go:disabled{opacity:.52;filter:grayscale(1)}

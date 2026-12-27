@@ -1,270 +1,391 @@
-// The face ink is drawn in a transparent 40 × 40 field, top scanline first.
-// One set of UVs wraps the nose bridge and both cheek planes of the block head.
+// Police-Chief-inspired sculpted low-poly hard-edge facial features.
+// Static 3D polygonal facets and micro-relief prisms built directly on the
+// block head's vertex-colored material (Dyed cloth): zero pixel stickers,
+// zero anime eye shine/blush, razor-sharp at any zoom and automatically
+// compatible with 3D mud shaders and flat-shaded samurai silhouettes.
 import * as T from 'three'
 
-const SIZE=40
-const mix=(a,b,t)=>{
-  const channel=s=>Math.round(((a>>s)&255)*(1-t)+((b>>s)&255)*t)
-  return channel(16)<<16 | channel(8)<<8 | channel(0)
+const UNIT = 0.002
+const HEAD_Y = 235
+const CREASE = 12
+
+// Exact front/cheek plane depth of model.js head() across y in [125, 232].
+const cheekZ = x => 54 - Math.max(0, Math.abs(x) - CREASE) * 0.408
+
+const mixHex = (a, b, t) => {
+  const ch = s => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t)
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0)
 }
 
-// Outer edge, brow rise, inner edge, eye opening and upper eyelid slope.
-// Each personality changes the silhouette of the brow and eyelids at rest.
-const glances={
-  stern:[5,5,10,4,2], warm:[9,5,7,5,0], fierce:[4,5,11,3,3],
-  wary:[9,7,5,4,0], calm:[7,6,8,4,1], smug:[7,4,9,3,1]
+// Tier 2 generic townsfolk / laborers / rank-and-file grunts stay clean and
+// faceless (retaining only 3D hair, hats, masks, beards, glasses or patches),
+// matching Police Chief's npc_citizen / npc_police / npc_suspect hierarchy.
+// Named story cast, heroes, officers and bosses (Tier 1) carry sculpted brows,
+// socket shadow planes, minimal dark geometric eyes, and angular lips/mouths.
+const FACELESS_IDS = new Set([
+  101, 102, 103, 104, 105, 106, 107, 108, 109, 110,
+  111, 112, 113, 114, 115, 116, 117, 118, 119, 120,
+  121, 122, 123, 125, 127, 146,
+])
+
+function isFaceless(cfg) {
+  const num = parseInt(String(cfg.id ?? cfg.seed ?? 0), 10)
+  return FACELESS_IDS.has(num)
 }
-const voice=[0,1,2,1,3,1,0,2,3,2,1,0,3,1]
 
-export function facePixels(cfg,mood='idle',blink=0,mouth=0){
-  const data=new Uint8Array(SIZE*SIZE*4)
-  const {temper='stern',mark='none',age=30,skin=0xe2a47f,hair=0x312933,eyes=0x6a4130}=cfg
-  const seed=(cfg.seed||0)>>>0
-  const female=cfg.sex==='f',senior=age>=54,child=age<17
-  const fierce=temper==='fierce',wary=temper==='wary',smug=temper==='smug'
-  const soft=mood==='soft',battle=mood==='battle',hurt=mood==='hurt',talk=mood==='talk'
-  const hard=battle || hurt,kind=soft||temper==='warm'
-  const ink=mix(hair,0x180f1c,.87),brow=mix(hair,ink,senior?.09:.41)
-  const dark=mix(skin,0x571f23,.54),line=mix(skin,0x551d1f,.73)
-  const light=mix(skin,0xffeed5,.5),blush=mix(skin,0xdc4848,.72)
-  const beard=mix(hair,ink,senior?.08:.29),beam=mix(beard,0xffdbad,senior?.36:.22)
-  const side=seed%2, shift=((seed>>>1)%3)-1
-  const lip=female?mix(skin,0x9b2037,.75):mix(skin,0x581e21,.76)
-  function rect(x,y,w,h,col,opacity=1){
-    if(!w || !h || !opacity)return
-    for(let j=Math.max(y,0);j<Math.min(y+h,SIZE);j++){
-      for(let i=Math.max(x,0);i<Math.min(x+w,SIZE);i++){
-        const k=(j*SIZE+i)*4
-        const under=data[k+3]/255*(1-opacity),a=under+opacity
-        data[k]  =Math.round((((col>>>16)&255)*opacity+data[k]*under)/a)
-        data[k+1]=Math.round((((col>>>8)&255)*opacity+data[k+1]*under)/a)
-        data[k+2]=Math.round(((col&255)*opacity+data[k+2]*under)/a)
-        data[k+3]=Math.round(a*255)
+// Clip a 2D polygon against half-plane x >= bound (side = 1) or x <= bound (side = -1).
+function clipHalfX(poly, bound, side) {
+  if (!poly.length) return []
+  const out = []
+  const inside = p => side > 0 ? p[0] >= bound - 1e-6 : p[0] <= bound + 1e-6
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length]
+    const ina = inside(a), inb = inside(b)
+    if (ina && inb) {
+      out.push(b)
+    } else if (ina && !inb) {
+      const t = (bound - a[0]) / (b[0] - a[0])
+      out.push([bound, a[1] + (b[1] - a[1]) * t])
+    } else if (!ina && inb) {
+      const t = (bound - a[0]) / (b[0] - a[0])
+      out.push([bound, a[1] + (b[1] - a[1]) * t], b)
+    }
+  }
+  return out
+}
+
+// Split a 2D polygon across the two vertical cheek creases x = -12 and x = +12
+// so every triangle hugs the faceted head surface with zero floating seams.
+function splitCreases(poly) {
+  const pieces = []
+  const left = clipHalfX(poly, -CREASE, -1)
+  if (left.length >= 3) pieces.push(left)
+  const mid = clipHalfX(clipHalfX(poly, -CREASE, 1), CREASE, -1)
+  if (mid.length >= 3) pieces.push(mid)
+  const right = clipHalfX(poly, CREASE, 1)
+  if (right.length >= 3) pieces.push(right)
+  return pieces
+}
+
+// Ensure CCW winding in guide (x right, y down) -> CW in 3D (x right, y up) so +Z faces outward.
+function orientFront(poly) {
+  let area2 = 0
+  for (let i = 0; i < poly.length; i++) {
+    const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % poly.length]
+    area2 += x0 * y1 - x1 * y0
+  }
+  // In guide coords (Y down), negative shoelace area gives +Z outward normal in 3D (Y up).
+  return area2 > 0 ? poly.slice().reverse() : poly
+}
+
+function mirrorX(poly, s) {
+  return s < 0 ? poly.map(([x, y]) => [-x, y]) : poly
+}
+
+function buildFaceGeometry(cfg) {
+  const pos = []
+  const colors = []
+  const v0 = new T.Vector3(), v1 = new T.Vector3(), v2 = new T.Vector3()
+  const e1 = new T.Vector3(), e2 = new T.Vector3(), n = new T.Vector3()
+
+  // Exact same baked directional facet shading as art/kagehisa-block/model.js.
+  function tri(hex, a, b, c, shade = true) {
+    v0.set(a[0], a[1], a[2])
+    v1.set(b[0], b[1], b[2])
+    v2.set(c[0], c[1], c[2])
+    e1.subVectors(v1, v0)
+    e2.subVectors(v2, v0)
+    n.crossVectors(e1, e2)
+    if (n.lengthSq() < 1e-10) return
+    n.normalize()
+    const col = new T.Color(hex)
+    if (shade) {
+      col.multiplyScalar(
+        1 + 0.2 * Math.max(0, n.y) + 0.035 * n.z
+          - 0.44 * Math.max(0, -n.y)
+          - 0.13 * Math.abs(n.x) - 0.045 * n.x
+      )
+    }
+    for (const p of [v0, v1, v2]) {
+      pos.push(p.x * UNIT, p.y * UNIT, p.z * UNIT)
+      colors.push(col.r, col.g, col.b)
+    }
+  }
+
+  const pt = (x, y, dz) => [x, HEAD_Y - y, cheekZ(x) + dz]
+
+  // Flush polygonal decal hugged tight against the head planes (no Z-fighting).
+  function flat(hex, poly2d, offsetZ = 0.35, shade = true) {
+    for (const piece of splitCreases(poly2d)) {
+      const p = orientFront(piece)
+      const p0 = pt(p[0][0], p[0][1], offsetZ)
+      for (let i = 2; i < p.length; i++) {
+        tri(hex, p0, pt(p[i - 1][0], p[i - 1][1], offsetZ), pt(p[i][0], p[i][1], offsetZ), shade)
       }
     }
   }
-  function lineTo(x,y,X,Y,col,alpha=1,bold=1){
-    const steps=Math.max(1,Math.abs(x-X),Math.abs(y-Y))
-    for(let i=0;i<=steps;i++){
-      const a=i/steps
-      rect(Math.round(x+(X-x)*a),Math.round(y+(Y-y)*a),bold,bold,col,alpha)
-    }
-  }
-  // Shade the temples only. The fringe leaves a small strip of skin above
-  // the decal, so a solid top edge would read as an extra forehead crease.
-  for(const x of [0,34])rect(x,0,6,5,ink,.055)
-  if(senior || age>41){
-    rect(12,2,16,1,dark,.48);rect(15,3,9,1,light,.57)
-    if(senior)rect(15,5,10,1,dark,.45)
-  }
-  const [outer,peak,inner,opening,slope]=glances[temper]||glances.stern
-  const closed=hurt || blink===2 || (soft&&(senior||temper==='warm'))
-  const eyeY=13+(seed%5===1?1:0)+(child?1:0)
-  for(let s=0;s<2;s++){
-    const pen=(x,y,w,h,c,a)=>rect(s?SIZE-x-w:x,y,w,h,c,a)
-    const high=(s===side)&&(smug||wary)
-    const top=eyeY+Number(s===side&&smug)-Number(child)
-    // Warm lower lid, nasolabial plane and rim of the cheekbone.
-    pen(0,5,2,16,dark,.18);pen(1,16,5,7,dark,.14)
-    pen(4,19,7,2,light,.52)
-    if(female||child||kind){
-      pen(2,21,8,2,blush,.29);pen(4,22,5,2,blush,.24)
-    }
-    if(senior || fierce){
-      pen(3,20,8,1,dark,.63);pen(1,18,3,1,dark,.64)
-      pen(3,19,6,1,light,.4)
-      pen(13,24,2,2,dark,.46);pen(12,26,2,3,dark,.44)
-      if(senior)pen(11,28,1,4,dark,.52)
-    }
-    if(mark==='paint'){
-      for(let k=0;k<8;k++){
-        pen(k+1,24-(k>>1),2,3,0xa92223,.87)
-        pen(k,29-(k>>1),1,2,0xb83222,.87)
+
+  // Sculpted 3D relief prism following the head contour (top highlight + dark underside!).
+  function relief(hex, poly2d, baseZ = 0.25, thickZ = 2.2) {
+    for (const piece of splitCreases(poly2d)) {
+      const p = orientFront(piece)
+      const topZ = baseZ + thickZ
+      const f0 = pt(p[0][0], p[0][1], topZ)
+      for (let i = 2; i < p.length; i++) {
+        tri(hex, f0, pt(p[i - 1][0], p[i - 1][1], topZ), pt(p[i][0], p[i][1], topZ), true)
+      }
+      for (let i = 0; i < p.length; i++) {
+        const a = p[i], b = p[(i + 1) % p.length]
+        const fa = pt(a[0], a[1], topZ), fb = pt(b[0], b[1], topZ)
+        const ba = pt(a[0], a[1], baseZ), bb = pt(b[0], b[1], baseZ)
+        tri(hex, fa, ba, bb, true)
+        tri(hex, fa, bb, fb, true)
       }
     }
-    if(mark==='freckles'){
-      for(const [x,y] of [[3,23],[6,21],[9,24],[11,22],[14,23],[7,25]])
-        pen(x,y+Number(s===side),1,1,line,.79)
-    }
-    if(mark==='mole'&&s===side)pen(7,22,2,2,0x4d2825,.88)
-    if(mark==='scar'&&seed===141&&s===1){
-      lineTo(10,1,9,9,0x8e362d,.88)
-      lineTo(11,2,10,8,light,.74)
-    }else if(mark==='scar'&&seed!==141&&s===side){
-      for(let y=1;y<=26;y++){
-        const x=13-Math.floor(y*.36)
-        pen(x,y,2,1,0x882627,.83);pen(x+2,y,1,1,light,.86)
-      }
-      pen(8,9,5,1,dark,.9);pen(3,21,5,1,dark,.9)
+  }
+
+  const {
+    temper = 'stern', mark = 'none', age = 30,
+    skin = 0xe2a47f, hair = 0x312933, sex = 'm',
+  } = cfg
+  const idStr = String(cfg.id ?? '')
+  const seed = (cfg.seed || 0) >>> 0
+  const female = sex === 'f'
+  const senior = age >= 54
+  const faceless = isFaceless(cfg)
+  const hasMask = cfg.style === 'mask' || idStr === '174'
+  const hasMoustache = mark === 'moustache' || mark === 'beard' || idStr === '138'
+  const hasBeard = mark === 'beard' || idStr === '138'
+  const hasPatch = mark === 'patch'
+
+  // Palette derived cleanly from character hair and skin (warm cohesive low-poly values).
+  const deepInk = mixHex(hair, 0x141016, 0.78)
+  const browCol = senior ? mixHex(hair, 0xeae5dc, 0.22) : mixHex(hair, 0x1b151a, 0.32)
+  const beardCol = senior ? mixHex(hair, 0xd8d1c7, 0.16) : mixHex(hair, 0x1a151b, 0.18)
+  const socketCol = mixHex(skin, 0x6b2c1a, female ? 0.11 : (temper === 'fierce' || senior ? 0.28 : 0.20))
+  const creaseCol = mixHex(skin, 0x5c2418, 0.18)
+  const mouthMaleCol = mixHex(skin, 0x3a1816, 0.56)
+  const mouthFemCol = senior ? mixHex(skin, 0x8f3a36, 0.58) : mixHex(skin, 0xa82e2b, 0.74)
+  const eyeCol = female ? mixHex(hair, 0x12151e, 0.82) : 0x151116
+
+  // 1) SCULPTED FACIAL HAIR / STUBBLE / WAR PAINT / SCARS / GLASSES (both Tier 1 & Tier 2)
+  if (!hasMask) {
+    if (hasBeard) {
+      // Bold Police-Chief faceted jaw & chin beard band wrapping cleanly across both cheeks.
+      relief(beardCol, [
+        [-47, 186], [-37, 206], [-18, 212], [18, 212], [37, 206], [47, 186],
+        [49, 214], [38, 231], [-38, 231], [-49, 214],
+      ], 0.3, 3.0)
+    } else if (mark === 'stubble') {
+      // Subtle warm-toned lower jaw bevel (zero grey mask edge or pixel dots).
+      const stubCol = mixHex(skin, 0x4b261c, 0.13)
+      flat(stubCol, [
+        [-43, 206], [-24, 211], [24, 211], [43, 206],
+        [45, 216], [36, 231], [-36, 231], [-45, 216],
+      ], 0.24, true)
     }
 
-    const left=3+shift,wide=child||female?13:12
-    // Independent stepped brush strokes keep the brow readable edge on.
-    const lift=(talk&&mouth===2&&s===side?1:0)+(high?2:0)
-    const thick=female&&!senior?2:fierce||senior?4:3
-    for(let i=0;i<15;i++){
-      const t=i/14
-      const a=hard?4:soft?8:outer,b=hard?5:soft?6:peak,c=hard?11:soft?7:inner
-      const y=Math.round(t<.32?a+(b-a)*t/.32:b+(c-b)*(t-.32)/.68)-lift
-      const h=Math.min(1+i,thick-Number(i===14))
-      const x=left-1+i
-      pen(x,y+h,1,2,dark,.39)
-      pen(x,y,1,h,brow)
-      if(senior&&i>3&&i<11)pen(x,y,1,1,beam)
+    if (hasMoustache) {
+      // Iconic Police Chief angular inverted-V chevron moustache with thick 3D bevel.
+      const mCol = mixHex(beardCol, 0x120f14, senior ? 0.06 : 0.12)
+      const drop = senior ? 213 : 207
+      const outer = senior ? 41 : 36
+      const topY = senior ? 184 : 186
+      const midY = senior ? 198 : 196
+      relief(mCol, [
+        [0, topY], [15, topY + 3], [outer, 201], [outer - 3, drop],
+        [16, midY + 3], [0, midY], [-16, midY + 3], [-outer + 3, drop],
+        [-outer, 201], [-15, topY + 3],
+      ], 0.6, 4.0)
     }
-    if(hard)pen(17,10,1,3,dark,.69)
-    if(mark==='patch'&&s===side)continue
-    const h=blink===1?1:Math.max(2,opening+Number(female)+Number(child)*2-Number(senior)-Number(hard)-Number(smug&&s!==side))
-    const k=hard?2:soft?0:slope
-    const gaze=wary||smug?(s===side?-1:1):0
-    const center=Math.floor((wide-1)/2)+gaze
-    const sclera=fierce||senior?0xf6dfba:0xfff4dc
-    const generous=child||female||kind
-    const width=generous?3:2
-    for(let i=0;i<wide;i++){
-      const x=left+i,t=i/(wide-1)
-      if(closed){
-        const y=top+3+Math.round((t-.5)**2*(soft?7:-5))+(hurt?Math.round(t*2)-1:0)
-        pen(x,y-1,1,1,dark,.45);pen(x,y,1,2,ink)
-        if(hurt && i>3&&i<10)pen(x,y+3,1,1,dark,.72)
-        continue
-      }
-      const rim=(i===0||i===wide-1)?1:0
-      const lid=top+Math.round(t*k)+rim+Number(blink===1)
-      const floor=top+k+h-rim
-      pen(x,lid-2,1,2,dark,.34)
-      pen(x,lid,1,Math.max(0,floor-lid)+1,sclera)
-      if(Math.abs(i-center)<=width){
-        pen(x,lid,1,floor-lid+1,ink)
-        if(Math.abs(i-center)<width&&h>1){
-          pen(x,floor-(h>=4?1:0),1,h>=4?2:1,eyes)
-          pen(x,floor,1,1,mix(eyes,ochreTone,.42))
+  }
+
+  // Sculpted battle paint (Kabuki kumadori slashes)
+  if (mark === 'paint' && !hasMask) {
+    for (const s of [-1, 1]) {
+      flat(0xa82824, mirrorX([[16, 178], [42, 172], [44, 181], [19, 186]], s), 0.36, true)
+      flat(0x9a2420, mirrorX([[21, 190], [43, 185], [44, 191], [24, 196]], s), 0.36, true)
+    }
+  }
+
+  // Sculpted diagonal scar (clean razor wedge sitting cleanly behind eye & brow layers)
+  if (mark === 'scar') {
+    const scarCol = mixHex(skin, 0x7b221e, 0.72)
+    if (idStr === '141') {
+      // Kagehisa's signature vertical brow/forehead scar on viewer's left (character right, x < 0)
+      flat(scarCol, [[-23, 129], [-19.5, 129], [-21.5, 152], [-25, 152]], 0.34, false)
+    } else if (!hasMask) {
+      const s = seed % 2 ? 1 : -1
+      flat(scarCol, mirrorX([[18, 146], [21.5, 146], [33.5, 196], [30, 196]], s), 0.33, false)
+    }
+  }
+
+  // 3D rectangular glasses (exact Police Chief detective/director style — open frames so eyes read cleanly!)
+  if (mark === 'glasses') {
+    const frameCol = 0x222026
+    // Nose bridge
+    relief(frameCol, [[-9, 159], [9, 159], [9, 163.5], [-9, 163.5]], 1.4, 2.8)
+    for (const s of [-1, 1]) {
+      // Open crisp rectangular frames (eyes & socket show cleanly inside, just like Police Chief director_m_2)
+      relief(frameCol, mirrorX([[8, 152], [41, 152], [41, 156.5], [8, 156.5]], s), 1.4, 3.0)
+      relief(frameCol, mirrorX([[8, 173], [41, 173], [41, 177.5], [8, 177.5]], s), 1.4, 3.0)
+      relief(frameCol, mirrorX([[8, 156], [12.5, 156], [12.5, 174], [8, 174]], s), 1.4, 3.0)
+      relief(frameCol, mirrorX([[36.5, 156], [41, 156], [41, 174], [36.5, 174]], s), 1.4, 3.0)
+      // Side temple arm wrapping toward ear
+      relief(frameCol, mirrorX([[40, 157], [50, 158], [50, 162.5], [40, 161.5]], s), 1.0, 2.2)
+    }
+  }
+
+  // Tier 2 faceless NPCs stop right here — crisp, clean, sculptural Police Chief silhouettes!
+  if (faceless) {
+    return finishGeo(pos, colors)
+  }
+
+  // 2) TIER 1 SCULPTED POLICE CHIEF FEATURES (Named Cast / Heroes / Officers / Bosses)
+  // Subtle forehead brow line only on seniors (clean minimal bar, no pixel clutter)
+  if (senior && !hasMask) {
+    flat(creaseCol, [[-17, 134], [17, 134], [15, 136.5], [-15, 136.5]], 0.30, true)
+  }
+
+  // Character-left eye is at x > 0 (s = +1), matching character.js 3D eyepatch at x = +26.
+  const glassesLift = mark === 'glasses' ? -3.5 : 0
+  for (const s of [-1, 1]) {
+    const underPatch = hasPatch && s === 1
+
+    // A) Eye socket shadow plane (starts cleanly at x = 12 to keep the center nose bridge crisp & bright!)
+    if (!underPatch && (!female || temper === 'fierce' || temper === 'stern')) {
+      const sockPoly = female
+        ? [[13, 154], [38, 153], [36, 169], [15, 170]]
+        : [[12, 150], [41, 148], [39, 174], [14, 172]]
+      flat(socketCol, mirrorX(sockPoly, s), 0.25, true)
+    }
+
+    // B) Minimal dark geometric eye — ZERO sclera, ZERO anime sparkle, ZERO blush!
+    if (!underPatch) {
+      let eyePoly
+      if (female) {
+        // Confident graceful Police Chief female polygon eye (director_w_1 / secretary_w_1)
+        if (temper === 'fierce' || temper === 'stern') {
+          eyePoly = [[15.5, 159.5], [32.5, 157.5], [34, 166], [17, 167.5]]
+        } else {
+          eyePoly = [[16, 159.5], [31.5, 158.5], [33, 166.5], [17, 167]]
         }
-        if(h>=4&&!fierce&&i===center+(s===1?1:-1))pen(x,lid+1,1,1,0xfff8da)
+      } else if (temper === 'fierce') {
+        // Deep-set narrow fierce predator wedge tucked right beneath heavy blade brow
+        eyePoly = [[15, 161.5], [31, 157.5], [31, 166.5], [16, 167.5]]
+      } else if (temper === 'smug') {
+        // Cool half-lidded sharp rectangle
+        eyePoly = [[16, 161], [31, 159.5], [31, 167], [16, 167.5]]
+      } else if (temper === 'wary') {
+        eyePoly = [[16, 160], [31, 160.5], [31, 168], [16, 167.5]]
+      } else {
+        // Stern / calm / warm male: compact resolute dark geometric block tucked under brow
+        eyePoly = [[16, 160], [30, 159], [30, 168], [16, 168]]
       }
-      pen(x,lid-1,1,female||i<4?2:1,ink)
-      if(i>=2&&i<=wide-3)pen(x,floor+1,1,1,line,.54)
+      flat(eyeCol, mirrorX(eyePoly, s), 0.44, false)
     }
-    if(!closed){
-      pen(left-1,top-1,3,2,ink)
-      if(female)pen(left-2,top-2,2,2,ink)
+
+    // C) Sculpted 3D beveled blade brow (the unmistakable silhouette of Police Chief heroes!)
+    let browPoly
+    if (female) {
+      if (temper === 'fierce' || temper === 'stern') {
+        // Clean katana-arch heroine brow with breathing room above eye (Chiyo / Aya / Shino)
+        browPoly = [[11, 150], [30, 143], [41, 147], [39.5, 151.5], [29.5, 148.5], [12, 154.5]]
+      } else {
+        // Graceful arched brow (Ine / Hatsu / Suzu — matches secretary_w_1)
+        browPoly = [[12, 149.5], [29, 143.5], [41, 148.5], [39, 152.5], [28.5, 148.5], [13, 153.5]]
+      }
+    } else if (temper === 'fierce') {
+      // Massive low-crushing V-blade boss brow (Kumazo / Genba — matches suspect_boss_m_2/5)
+      browPoly = [[7, 154], [39, 141], [43, 149], [10, 162]]
+    } else if (temper === 'smug') {
+      // Asymmetric cocky brow (Yoshitane / Genji)
+      browPoly = s === 1
+        ? [[10, 151], [32, 141], [43, 146], [41, 152], [31, 148.5], [11, 157]]
+        : [[9, 153.5], [39, 146.5], [42, 153], [11, 159.5]]
+    } else if (temper === 'wary') {
+      // Angular tense brow (Yashichi — sharp geometric structure, never droopy/cute)
+      browPoly = [[11, 149], [31, 147.5], [42, 152], [40, 157.5], [30, 154], [12, 155.5]]
+    } else if (temper === 'warm' || temper === 'calm') {
+      // Clean level-angled steady brow
+      browPoly = [[11, 149.5], [35, 146], [42, 149.5], [40, 155], [34, 152.5], [12, 156]]
+    } else {
+      // Stern samurai magistrate brow (Kagehisa / Genzo / Kurose — matches director_m_1/4)
+      browPoly = [[9, 152.5], [38, 143], [43, 150], [11, 159.5]]
     }
-  }
-  if(mark==='glasses'){
-    for(let side of [10,29])for(let a=0;a<44;a++){
-      const t=Math.PI*a/22
-      rect(Math.round(side+7*Math.cos(t)),Math.round(16+6*Math.sin(t)),1,1,0x69432d)
-    }
-    rect(17,15,5,1,0x714a2a);rect(0,14,4,1,0x835631);rect(36,14,4,1,0x835631)
-  }
-  if(mark==='patch'){
-    const patch=(x,y,w,h,c)=>rect(side?40-x-w:x,y,w,h,c)
-    for(let i=0;i<40;i++)patch(i,18-Math.floor(i*.406),1,2,ink)
-    patch(2,10,14,9,0x271f22);patch(4,19,10,2,0x271f22)
-    patch(3,11,11,6,0x443136);patch(4,11,9,1,0x785747)
-    patch(4,13,2,2,0xe1ae5e);patch(12,13,2,2,0xd29b4d)
+    if (glassesLift) browPoly = browPoly.map(([x, y]) => [x, y + glassesLift])
+    relief(browCol, mirrorX(browPoly, s), 0.35, female ? 1.5 : 2.3)
   }
 
-  // Nose has no separate billboard. Its warm underside bridges the planes.
-  rect(19,18,1,4,light,.77);rect(20,20,1,3,light,.72)
-  rect(18,23,4,1,dark,.85);rect(21,22,1,1,dark,.84)
-  if(!female&&!child)rect(18,24,3,1,line,.38)
+  // Subtle clean beauty mark mole (geometric diamond, never blurry)
+  if (mark === 'mole' && !hasMask) {
+    const s = seed % 2 ? 1 : -1
+    flat(deepInk, mirrorX([[24, 189], [27, 191.5], [24, 194], [21, 191.5]], s), 0.36, false)
+  }
 
-  if(mark==='moustache'||mark==='beard'){
-    for(let s=0;s<2;s++){
-      const pen=(x,y,w,h,c)=>rect(s?40-x-w:x,y,w,h,c)
-      for(let x=7;x<20;x++){
-        const y=25+Math.round((19-x)**2*.029)
-        pen(x,y,1,x<12?4:3,beard)
-        if(x>10&&x<18)pen(x,y,1,1,beam)
+  // D) Minimal Mouth — ZERO pixel nose, ZERO puffy male lips!
+  if (!hasMask && !hasMoustache) {
+    if (female) {
+      if (temper === 'warm' || temper === 'calm') {
+        // Graceful angular smile lip (Police Chief secretary_w_1 style)
+        flat(mouthFemCol, [
+          [-13, 197.5], [-6, 199.5], [6, 199.5], [13, 197.5],
+          [8.5, 204.5], [0, 206.5], [-8.5, 204.5],
+        ], 0.38, false)
+      } else {
+        // Resolute sculpted bow lip (Police Chief director_w_1 style)
+        flat(mouthFemCol, [
+          [-12, 200], [-4.5, 197.5], [0, 199], [4.5, 197.5], [12, 200],
+          [6.5, 205], [0, 205.5], [-6.5, 205],
+        ], 0.38, false)
       }
-      if(mark==='beard'){
-        for(let x=1;x<20;x++){
-          const y=Math.min(34,21+Math.round((x-1)*1.17))
-          pen(x,y,1,40-y,beard)
-          if(x%5===0)pen(x,y+2,1,4,beam)
-        }
+    } else {
+      // Stoic minimalist male mouth bar (Police Chief director_m_4 style)
+      const w = temper === 'fierce' ? 12 : 10.5
+      if (temper === 'smug') {
+        flat(mouthMaleCol, [[-w, 201], [w, 198.5], [w, 202], [-w, 204]], 0.36, false)
+      } else if (temper === 'fierce') {
+        flat(mouthMaleCol, [[-w, 202.5], [0, 199.5], [w, 202.5], [w, 205.5], [0, 202.8], [-w, 205.5]], 0.36, false)
+      } else {
+        flat(mouthMaleCol, [[-w, 200.5], [w, 200.5], [w - 1, 203.8], [-w + 1, 203.8]], 0.36, false)
       }
-    }
-  }else if(mark==='stubble'){
-    for(let i=0;i<36;i++){
-      const x=(i*19+seed)%36+2,y=36+((i*13+seed)%4)-Math.round((x-20)**2*.032)
-      rect(x,y,1,1+i%2,beard,.57)
     }
   }
 
-  const y=29-Number(child||female)+Number(mark==='moustache'||mark==='beard')
-  const width=(female?8:child?8:12)+2*Number(fierce)-2*Number((seed&8)!==0)
-  const x=20-width/2,gap=talk?[0,1,4,2][mouth%4]:battle?2:hurt?1:0
-  if(gap){
-    rect(x,y,width,gap+1,0x511c22)
-    if(gap>1)rect(x+1,y+1,width-2,1,0xffedc7)
-    if(gap>=3)rect(x+2,y+gap-1,width-4,2,0xd97862)
-    if(hard)rect(x-1,y+1,2,2,lip)
-  }else{
-    const lift=kind?2:smug?1:wary||fierce?-1:0
-    lineTo(x,y-lift,x+2,y,lip)
-    rect(x+2,y,width-4,1,lip)
-    lineTo(x+width-3,y,x+width-1,y-(smug?3:lift),lip)
-    if(female||fierce)rect(x+1,y-1,width-2,1,lip,.53)
-  }
-  rect(18,y+gap+1,4,1,female?0xf38879:light,.79)
-  if(mark!=='beard')rect(17,y+gap+3,6,1,dark,.36)
-  return {data,width:SIZE,height:SIZE}
+  return finishGeo(pos, colors)
 }
 
-const ochreTone=0xe49c53
-function stickerGeometry(){
-  const pos=[],uv=[],ix=[]
-  // Match the taper of the cheeks below the jaw hinge. Shared border vertices
-  // avoid little gaps on the diagonal facial planes, even at full profile.
-  for(const [y,half] of [[125,49],[214,49],[231,38]]){
-    for(const x of [-half,-12,12,half]){
-      const z=54-Math.max(0,Math.abs(x)-12)*.408
-      pos.push(.002*x,.002*(235-y),.002*(z+.47))
-      uv.push((x+49)/98,(y-125)/106)
-    }
-  }
-  for(let j=0;j<2;j++)for(let i=0;i<3;i++){
-    const a=j*4+i
-    ix.push(a,a+4,a+1,a+1,a+4,a+5)
-  }
-  const g=new T.BufferGeometry()
-  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
-  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  g.setIndex(ix)
+function finishGeo(pos, colors) {
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   g.computeVertexNormals()
   return g
 }
 
-export function attachFace(head,cfg){
-  const texture=new T.DataTexture(new Uint8Array(SIZE*SIZE*4),SIZE,SIZE,T.RGBAFormat)
-  texture.name='Face_'+(cfg.id||'Actor')
-  texture.colorSpace=T.SRGBColorSpace
-  texture.magFilter=texture.minFilter=T.NearestFilter
-  texture.flipY=false
-  texture.generateMipmaps=false
-  const mat=new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,alphaTest:.01})
-  mat.name='FaceInk'
-  const face=new T.Mesh(stickerGeometry(),mat)
-  face.name='FaceSticker'
-  face.renderOrder=1
-  head.add(face)
-  const cache=new Map(),offset=((cfg.seed||0)>>>0)%997/997*3.17
-  let last=''
-  function update(mood='idle',seconds=0){
-    const t=Math.max(0,seconds),phase=(t+offset)%3.6
-    const blink=(mood==='idle'||mood==='talk')&&phase>=3.44&&phase<3.59
-      ?(phase>=3.48&&phase<3.55?2:1):0
-    const mouth=mood==='talk'?voice[Math.floor(t*7.5)%voice.length]:0
-    const key=mood+'/'+blink+'/'+mouth
-    if(key===last)return
-    last=key
-    if(!cache.has(key))cache.set(key,facePixels(cfg,mood,blink,mouth).data)
-    texture.image.data.set(cache.get(key))
-    texture.needsUpdate=true
+const geoCache = new Map()
+// The cast driver still sends mood and time to static heads.
+/** @type {(mood?:string, seconds?:number)=>void} */
+const noop = () => {}
+
+export function attachFace(head, cfg) {
+  const key = String(cfg?.id ?? cfg?.seed ?? 'actor')
+  let geo = geoCache.get(key)
+  if (!geo) {
+    geo = buildFaceGeometry(cfg || {})
+    geoCache.set(key, geo)
   }
-  update()
-  return update
+  if (geo.attributes.position.count > 0) {
+    // Share the head's own vertex-colored Dyed cloth material for seamless shading & mud shader support!
+    const mat = head.material
+    const mesh = new T.Mesh(geo, mat)
+    mesh.name = 'FaceSculpt'
+    head.add(mesh)
+  }
+  return noop
 }
 
+// Preserved export signature for offline sticker tooling compatibility.
+export function facePixels(_cfg, _mood = 'idle', _blink = 0, _mouth = 0) {
+  return {data: new Uint8Array(40 * 40 * 4), width: 40, height: 40}
+}

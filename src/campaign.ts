@@ -57,15 +57,18 @@ export const buildings=places.map(place=>{
  const [name,style,x,z,staff,area]=place
  return {name,style,at:[x,z] as Point,yaw:0,staff,area}
 })
+export const horseCampAt:Point[]=[[.65,43.4],[.65,39.3]]
+export const campGate:Point=[-10,43.2]
+export const districtAt=(s:State,i:number):Point=>(i===13||i===14)&&s.land?.seals.includes(2)?horseCampAt[i-13]:buildings[i].at
 export const assistants:Partial<Record<number,Worker>>={0:worker('119'),4:worker('123')}
 type Kind='battle'|'boss'|'chest'|'loss'
 export type Checkpoint={area:number,at:Point,kind:Kind,label:string,gridId:number,adventure?:number}
 type Mark=[number,number,Kind?]
 // Order within each district matters. A cache can be collected later.
 const paths:Mark[][]=[
- [[-7,30],[1,30],[-1,34,'chest'],[-4,33],[-8,34,'boss']],
- [[-5,42],[-9,39],[-2,39],[-8,42,'chest'],[-9,46,'boss'],[-4,39,'boss']],
- [[-17,47,'loss'],[-21,46],[-15,44],[-16,40,'boss'],[-13,39,'chest']],
+ [[-8.4,29.25],[1,30],[-1,34,'chest'],[-4,33],[-8,34,'boss']],
+ [[-5,42],[-9,39],[-1,41],[-8,42,'chest'],[-9,46,'boss'],[-4,39,'boss']],
+ [[-14.9,42.96],[-21,46],[-15,44],[-16,40,'boss'],[-13,39,'chest']],
  [[-14,33],[-14,29],[-18,31,'chest'],[-21,34,'boss']],
  [[-27,31],[-30,31],[-33,31],[-33,29,'chest'],[-36,29,'boss']],
  [[-29,36],[-37,36],[-33,38],[-34,41,'chest'],[-36,39,'boss']],
@@ -79,7 +82,7 @@ const paths:Mark[][]=[
 // exits and non-interactive stops, including the trial between 304 and its chest.
 const firstGrid=[2,8,16,22,28,33,38,43,49,54,60]
 export const points:Checkpoint[]=paths.flatMap((rows,n)=>{
- let number=0
+ let number=n===2?-1:0
  return rows.map(([x,z,kind='battle'],i)=>({area:n+1,at:[x,z] as Point,kind,
   gridId:28330000+firstGrid[n]+i+(n===2&&kind==='chest'?1:0),
   adventure:n<3&&kind!=='chest'?(n+1)*100+i+1:undefined,
@@ -87,30 +90,41 @@ export const points:Checkpoint[]=paths.flatMap((rows,n)=>{
 })
 export function newCampaign(){
  return {cleared:0,opened:0,won:[] as number[],fixed:[] as number[],levels:{} as Record<number,number>,
-  workers:[] as number[],stored:{} as Record<number,number>,party:cityAt(axis,84.5),
+  workers:[] as number[],stored:{} as Record<number,number>,party:cityAt(axis,88.8),
   moving:null as {from:Point,to:Point,time:number,left:number,index:number}|null}
 }
 export type Campaign=ReturnType<typeof newCampaign>&{waitingWave?:'206'|'302',arrival?:number,ready?:number[]}
+const outerPosts=[0,1,3]
+const towerPosts=[5,6,7]
+export const postsTaken=(c:Campaign,area=1)=>(area===1?outerPosts:towerPosts).filter(i=>c.won.includes(i)).length
+// The stage count follows victories, not the direction chosen at the junction.
+export const battleStage=(c:Campaign,i:number)=>outerPosts.includes(i)?4+postsTaken(c):towerPosts.includes(i)?8+postsTaken(c,2):3+points.slice(0,i+1).filter(p=>p.kind!=='chest').length
 export const nextPoint=(c:Campaign)=>points.findIndex((p,i)=>p.area===c.opened&&p.kind!=='chest'&&!c.won.includes(i))
 export const isChestOpen=(c:Campaign,i:number)=>points[i]?.kind==='chest'&&points[i].area<=c.opened&&!c.won.includes(i)
-  &&points.slice(0,i).every((p,j)=>p.kind==='chest'||p.area!==points[i].area||c.won.includes(j))
+  &&(i===2?postsTaken(c)>=2:points.slice(0,i).every((p,j)=>p.kind==='chest'||p.area!==points[i].area||c.won.includes(j)))
 export function reveal(s:State){
  const c=s.campaign,zone=zones[c.cleared]
  if(!zone||c.opened>c.cleared||s.levels.castle<zone.gate||s.step<38)return ''
  const b=current(s)
  if(s.land?.active&&(s.scene!=='city'||b?.kind!=='explore'||b.index!==c.cleared+1||c.waitingWave||c.moving))return ''
  c.opened++
+ if(c.opened===3)c.party=[...campGate]
+ if(c.opened===2)c.party=[-4.4,37.65]
  return '迷雾已散 · '+zone.name
 }
 export function mayMarch(s:State,i:number){
  if(!s.land?.active)return true
  const b=current(s),c=s.campaign
  if(!b||c.waitingWave||s.scene!=='city')return false
- return isChestOpen(c,i)||b.kind==='battle'&&b.index===i&&i===nextPoint(c)
+ if(isChestOpen(c,i))return true
+ if(b.kind!=='battle'||!points[i]||c.won.includes(i))return false
+ if(c.opened===1&&outerPosts.includes(b.index!))return outerPosts.includes(i)
+ if(c.opened===2&&towerPosts.includes(b.index!))return towerPosts.includes(i)
+ return b.index===i&&i===nextPoint(c)
 }
 export function moveParty(s:State,i:number){
  const c=s.campaign
- if(c.moving||!points[i]||!mayMarch(s,i)||i!==nextPoint(c)&&!isChestOpen(c,i))return false
+ if(c.moving||!points[i]||!mayMarch(s,i))return false
  const to=points[i].at,time=Math.max(.65,Math.min(3.6,distance(c.party,to)/6))
  delete c.arrival
  c.moving={from:[...c.party],to,time,left:time,index:i}
@@ -138,7 +152,6 @@ export function resolvePoint(s:State,i:number,won:boolean){
   c.won.push(i);s.stock.jade+=25;s.stock.coin+=250
   return '秘藏 · 勾玉 +25　铜钱 +250'
  }
- if(i!==nextPoint(c))return ''
  if(!won&&p.kind!=='loss')return '整备家臣后可再战'
  c.won.push(i)
  if(p.kind==='loss')return '伏兵断后，绕道西侧'
@@ -151,13 +164,28 @@ export function production(i:number){
  const b=buildings[i]
  return b.style==='iron'?'iron':b.style==='farm'?'food':b.style==='lumber'?'wood':'coin'
 }
-export function produce(s:State,dt:number,bonusPercent?:(s:State,material:ReturnType<typeof production>)=>number){
+export const districtCost=(level:number)=>({coin:50*(level+1),wood:20*(level+1)})
+// New trades are shown on the receipt in this order. Only these three
+// worksites quote hourly output. Their level-one bins hold 504 units.
+export const fieldTrades=[
+ {site:1,bonus:16.8},{site:15,bonus:8.5},{site:18,bonus:8.5}
+]
+const tradeAt=(i:number)=>fieldTrades.find(job=>job.site===i)
+export const districtCapacity=(level:number,i=-1)=>(tradeAt(i)?504:180)*level
+type ProductionBonus=(s:State,material:ReturnType<typeof production>)=>number
+export function districtRate(s:State,i:number,level:number,bonusPercent?:ProductionBonus){
+ const workers=assistants[i]&&s.land?.seconds?.includes(String(i))?2:1
+ const bonus=bonusPercent?.(s,production(i))??0
+ const trade=tradeAt(i)
+ const rate=trade?Math.round(144*(1+trade.bonus/100))/3600:2
+ return level*rate*workers*(1+bonus/100)
+}
+export function produce(s:State,dt:number,bonusPercent?:ProductionBonus){
  const c=s.campaign
  for(const i of c.workers){
+  if((i===13||i===14)&&s.land?.camp?.includes(i))continue
   const lv=c.levels[i]||1
-  const workers=assistants[i]&&s.land?.seconds?.includes(String(i))?2:1
-  const bonus=bonusPercent?.(s,production(i))??0
-  c.stored[i]=Math.min(180*lv,(c.stored[i]||0)+dt*lv*2*workers*(1+bonus/100))
+  c.stored[i]=Math.min(districtCapacity(lv,i),(c.stored[i]||0)+dt*districtRate(s,i,lv,bonusPercent))
  }
 }
 export function develop(s:State,i:number,op:string){
@@ -167,8 +195,9 @@ export function develop(s:State,i:number,op:string){
  if(op==='修建'){
   if(i===0&&s.trial&&!s.trial.done&&!lv)return '先抓住铁山的朝仓义胤'
   if(lv>=s.levels.castle)return '请先升级天守阁'
-  if(s.stock.wood<20+lv*20||s.stock.coin<50+lv*50)return '请先收取木材和铜钱'
-  s.stock.wood-=20+lv*20;s.stock.coin-=50+lv*50
+  const cost=districtCost(lv)
+  if(s.stock.wood<cost.wood||s.stock.coin<cost.coin)return '请先收取木材和铜钱'
+  s.stock.wood-=cost.wood;s.stock.coin-=cost.coin
   c.ready??=[]
   c.ready.push(i)
   return b.name+' · 待确认'
@@ -176,7 +205,9 @@ export function develop(s:State,i:number,op:string){
  if(!lv)return ''
  if(op==='入驻'&&!c.workers.includes(i)){
   if(s.artisans<1)return '收复下一片街区可招募工匠'
-  c.workers.push(i);s.artisans--;c.stored[i]=10
+  c.workers.push(i);s.artisans--
+  if(tradeAt(i))c.stored[i]??=0
+  else c.stored[i]=10
   return b.name+' · '+appointment(b.staff)+'入驻'
  }
  if(op==='召回'&&c.workers.includes(i)){

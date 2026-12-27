@@ -56,8 +56,6 @@
 #play .h21 .x-body:has(.x-lines>div:nth-child(4)) .x-lines > div {height:6.95cqw}
 #play :is(#battle,#sheet) .h21 button.x-record {width:95%;justify-content:space-between;font-size:4.25cqw;padding:1cqw;border-bottom:1px solid var(--rank-line)}
 #play #sheet section:has(.pack-grid) .pack-tabs .pack-tab:not(.close) {flex:1;min-width:0}
-#play #sheet .pack-cell.x-token img,#play #sheet .pack-cell.x-token i {position:absolute;inset:5%;width:90%;height:90%;object-fit:cover;pointer-events:none;background:center/contain no-repeat}
-#play #sheet .pack-cell.x-token em {position:absolute;left:5%;top:5%;font:600 2.8cqw/1.3 var(--reading);padding:.2cqw .65cqw;color:#ffdc8e;background:#14202ad9}
 #play #battle .x-deck-rank {font:inherit;color:#fed178}
 #play #battle .x-loot {font:600 3cqw/1.3 var(--reading);color:#d7c49d}
 #play .h21 .x-feedback {

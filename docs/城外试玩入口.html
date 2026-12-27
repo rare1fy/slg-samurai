@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赤松奉行所 · 分段试玩</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ede6d6;color:#233438;font:16px/1.65 "Microsoft YaHei",sans-serif}header{background:linear-gradient(106deg,#112b32,#224448);color:#f6edda;border-bottom:4px solid #bf9152}header div,main{max-width:1080px;margin:auto;padding:30px 5vw}header b{letter-spacing:4px;color:#d7bc8a}h1,h2,strong{font-family:STKaiti,KaiTi,serif}h1{font-size:clamp(32px,6vw,52px);margin:4px 0;line-height:1.4}h2{font-size:25px;margin:0 0 12px}p{margin:6px 0 15px}nav{display:flex;flex-wrap:wrap;gap:9px}a{color:inherit;text-decoration:none}nav a{display:inline-block;padding:6px 15px;border:1px solid #e1cca3;border-radius:4px}nav a:first-child{background:#e6bf78;color:#182b2a;font-weight:bold}nav a:hover,nav a:focus{background:#fff8e6;color:#7d3125}section{margin-bottom:30px}article{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}article div{border:1px solid #c9b699;background:#fffaf0;border-radius:4px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 0 #a38c6626}article div:hover{border-color:#ae602c}article div a{padding:14px 17px;flex:auto}strong{color:#88372b;display:block;font-size:23px}article div a:last-child{border-top:1px solid #ded0b5;padding:7px 17px;flex:none;font-size:14px;color:#4d6667}article a:hover{background:#f9efd4}footer{font-size:14px;color:#546360;border-top:1px solid #b5aa90;padding:14px 0}footer a{text-decoration:underline}
+</style>
+<header><div><b>赤松奉行所　/　分段试玩</b><h1>从镇口到牧场关口</h1>
+<p>分段试玩的进度只在当前试玩页生效。刷新即可重来，正式存档不受影响。</p>
+<nav><a href="../dist/城外试玩.html?intro=off#blockade">试打探索第 12 关</a><a href="演出与交互核对.html#1096">查看实机操作</a><a href="../dist/index.html">正式版</a></nav></div></header>
+<main id="menu"></main>
+<script>
+const chapters=[
+['壹　城外探索与招募',[
+ ['gate','举旗出城','搜寻镇外雾区的第一队敌人。',506],
+ ['road','选择交战地点','点交叉刀查看敌情，布阵时跟随箭头升级。',526],
+ ['rescue','救下店主','点包围求救者的敌群，留意战后画面。',625],
+ ['inn','开店与翻牌','点锤子，等完工。派驻、关闭，再从酒屋入口招募。',668],
+ ['worker','大厅招工','到招工地框停稳，依次收下三张工牌。',708],
+ ['expand','扩建奉行所','点屋顶气泡进门，向走廊深处的四角框移动。',734],
+ ['flag','占领第一片地','点旗，等骑手到位和下一片雾散开。',770]]],
+['贰　烽火楼与押送',[
+ ['tower','塔前三队守卫','可先打远处的敌人，击败三队后查看金光。',806],
+ ['clinic','医治猎户','点奉行所，进医馆。先取药，再到伤员身旁停下。',844],
+ ['wolf','拦截黑狼','看悬赏后上阵，试着把猎户拖入空位。',866],
+ ['trial','核对两份证物','点审讯，上推展开卷宗，点朱签，划过右侧指印。',901],
+ ['beacon','修复烽火楼','点锤子，等完工后打开侦察图，选赤松町的押送令。',934],
+ ['escort','送往黑壁狱','跟押送队进关，在检查点核验后沿牢道交押。',948]]],
+['叁　牧场与训练场',[
+ ['riders','招两名守卫','从营地回大厅，领两张工牌。',987],
+ ['pasture','牧场派遣','点双车上方的气泡，派出两名骑手，看牛群入场。',1002],
+ ['ranch','追缉逃犯','等目标靠近再抛绳。圆环回满后可再次出手。',1021],
+ ['drill','开设训练场','用嘉奖令，走进训练场，到地框交付六百铜钱。',1039],
+ ['weights','搬铁片训练','在右侧取三片，送到左侧。完成两轮后回城。',1060],
+ ['castle','主城升到五级','点主城，查看升级按钮和前置条件。',1072],
+ ['area3','牧场路障','从第三片地的剧情进入，查看工地和拦路的车队。',1080]]],
+['肆　探索第 12 关与整备',[
+ ['blockade','铁甲车拦路','点交叉刀出击。战败后看输出和承伤，再去酒屋或重排。',1096],
+ ['squad','家臣修行','点玄次，消耗十二枚碎片，分六段升至一星。',1118],
+ ['camp','领取驻营物资','试玩档预存约二十六分钟的产出，点领取查看去向。',1314],
+ ['patrol','重返烽火楼','试点不同区域的事件标记，查看六级门槛。',1309],
+ ['fair','赤松骑马祭','选择套牛、驯马或绕桶。可看记录、换祭券。',1195]]],
+['附　奉行所与前段演出',[
+ ['hall','大厅经营','查看柜台和牢道的人员流动。',456,'奉行所试玩'],
+ ['cash','柜台收款','去柜台收钱，再返回原来的地框补交。',449,'奉行所试玩'],
+ ['clinic','医馆','取药后到伤员身旁包扎。',404,'奉行所试玩'],
+ ['staff','招工派驻','收下工牌，关窗后再选下一处。',472,'奉行所试玩'],
+ ['post','街头招贤','回看登场、试射与骑手入队。',37,'赤松招贤录'],
+ ['heir','赤松保卫战','回看远景、支援和守城演出。',275,'赤松保卫战'],
+ ['escort','押送少主','领取章节奖励后查看登车、行进与抵达。',304,'赤松保卫战']]]]
+const root=document.querySelector('#menu')
+for(const [name,items] of chapters){
+ const section=document.createElement('section')
+ section.innerHTML='<h2>'+name+'</h2><article>'+items.map(([key,label,desc,n,file='城外试玩'])=>'<div><a href="../dist/'+file+'.html?intro=off#'+key+'"><strong>'+label+'　›</strong>'+desc+'</a><a href="演出与交互核对.html#'+n+'">实机记录　'+String(n).padStart(3,'0')+'　↗</a></div>').join('')+'</article>'
+ root.append(section)
+}
+root.insertAdjacentHTML('beforeend','<footer>实测止于探索第 12 关。试玩使用预设资源和武士版数值，单段回看省略部分主线操作。<a href="区域推进实测.md">核对说明</a></footer>')
+</script></html>

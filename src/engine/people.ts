@@ -6,7 +6,7 @@ import {surface,type Transfer} from './custody'
 
 export type Role='lord'|'guard'|'inmate'|'bandit'|'clerk'|'farmer'|'elder'|'carpenter'|'genji'|'gang'|'archer'|'ronin'|'boss'|`${number}`|`${number}-cell`|`${number}-held`|`${number}-work`|'171-wood'
 type Side='L'|'R'
-type Mood='idle'|'talk'|'soft'|'battle'|'hurt'
+type Mood='idle'|'talk'|'soft'|'battle'|'hurt'|'angry'
 type Bones=Record<string,T.Object3D>
 const _v=new T.Vector3(),_goal=new T.Vector3(),_foreToGrip=new T.Vector3()
 const _pole=new T.Vector3(),_ay=new T.Vector3(),_ax=new T.Vector3(),_az=new T.Vector3(),_fn=new T.Vector3()
@@ -56,13 +56,19 @@ export class Person {
   this.root=group(parent)
   this.root.userData.castActor=true
   this.root.scale.setScalar(size)
+  model.root.traverse((o:T.Object3D)=>{
+   if(!(o instanceof T.Mesh)||o.name==='FaceInk')return
+   const mat=Array.isArray(o.material)?o.material[0]:o.material
+   if(mat&&'transparent' in mat&&mat.transparent)return
+   o.castShadow=true;o.receiveShadow=true
+  })
   this.root.add(model.root)
   this.rig={rotation:model.root.rotation,position:model.root.position,
    children:[n.Torso,n.Leg_R,n.Arm_R,n.Leg_L,n.Arm_L]}
   this.grip={R:group(n.Hand_R),L:group(n.Hand_L)}
   this.grip.R.position.copy(palm.R);this.grip.L.position.copy(palm.L)
   if(carrySpear||role==='guard'||role==='147'||role==='152')this.spear=yari(this.grip.L)
-  shade(this.root,0,0,1.33,.94,.026,.52)
+  shade(this.root,0,0,1.52,1.14,.048,.68)
  }
 
  // Counter-rotate a hand socket, leaving the object beneath it free for
@@ -232,6 +238,29 @@ export class Person {
    this.reach('L',v(.141,-.117,.305))
    this.reach('R',v(-.141,-.117,.305))
    if(depth>.71)this.face('soft',this.time)
+  }
+ }
+ // Asymmetric one-knee restraint pin: left knee drops to the mud, right foot
+ // braces forward, wrists pulled together in front of lower chest for tying.
+ pinKneel(struggle:number,amount=1,gather=0){
+  const n=this.nodes
+  n.Hips.position.lerp(v(0,.415,.04),amount)
+  const set=(part:string,side:Side,ax:number,ay=0,az=0)=>{
+   const r=n[part+'_'+side].rotation
+   r.set(r.x+(ax-r.x)*amount,r.y+(ay-r.y)*amount,r.z+(az-r.z)*amount)
+  }
+  // Left leg kneeling down onto mud; right leg planted forward bracing
+  set('Leg','L',-.28,0,.06);set('Shin','L',1.78,0,0);set('Foot','L',-1.42,0,0)
+  set('Leg','R',-1.26,0,-.12);set('Shin','R',1.48,0,0);set('Foot','R',-.22,0,0)
+  n.Torso.rotation.x+=(.34+.12*struggle)*amount
+  n.Torso.rotation.y+=.22*struggle*amount
+  n.Head.rotation.x-=.18*amount
+  n.Head.rotation.y-=.26*struggle*amount
+  if(amount>.15){
+   const wx=.19*(1-gather)+.065*gather
+   const wy=-.04-.04*gather,wz=.31+.05*gather
+   this.reach('L',v(wx,wy,wz))
+   this.reach('R',v(-wx,wy,wz))
   }
  }
  bound(){

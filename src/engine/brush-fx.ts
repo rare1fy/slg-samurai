@@ -23,6 +23,7 @@ export class BrushFX {
   parent.add(this.mesh)
  }
  begin(){this.count=0}
+ dispose(){this.mesh.removeFromParent();this.mesh.geometry.dispose()}
  end(){
   const n=Math.min(this.count,this.position.count)
   this.mesh.visible=n>0
@@ -106,4 +107,54 @@ export class BrushFX {
      dx*.12*size,(1-2*f)*size*.07,dz*.12*size,.032*size,0x643d29,0xd09052,1-f)
   }
  }
+ // Sheriff-Wars style room/building activation & upgrade celebration burst:
+ // expanding double golden rings, ascending light pillar sparkles & base dust settle.
+ upgradeBurst(x:number,y:number,z:number,age:number,radius=2.6,accent=0xffd86b){
+  if(age<0||age>=1.18)return
+  const u=age/1.18
+  const expand=1-(1-u)**3.2
+  const fade=1-u*u
+  // Ground golden glow wash
+  this.wash(x,y+.05,z,radius*(.55+.55*expand),radius*(.55+.55*expand),accent,.48*(1-u)**1.4,x+z,0,.22)
+  // Double expanding golden shockwave rings
+  const r1=radius*(.28+1.04*expand)
+  for(let j=0;j<4;j++)this.arc(x,y+.11,z,r1,.24*(1-u),j*Math.PI/2+u*.9,1.35,0xfff3be,.95*fade)
+  if(age>.12){
+   const u2=(age-.12)/1.06,e2=1-(1-u2)**2.8
+   const r2=radius*(.2+.92*e2)
+   for(let j=0;j<4;j++)this.arc(x,y+.14,z,r2,.16*(1-u2),j*Math.PI/2-u2*1.1,1.2,accent,.82*(1-u2*u2))
+  }
+  // Rising vertical light shafts around perimeter
+  for(let j=0;j<8;j++){
+   const a=j*Math.PI/4+u*.65,ringR=radius*(.52+.24*expand)
+   const lift=(.3+u*2.8)*(.82+.28*Math.sin(j*2.1))
+   const h=(.65+.55*(1-u))*Math.min(1,age*6)
+   const alpha=.78*(1-u)**1.3
+   this.stroke(x+Math.cos(a)*ringR,y+lift*.45,z+Math.sin(a)*ringR,0,h,0,.095*(1-.45*u),0xfffbe0,accent,alpha)
+  }
+  // Sparkling golden confetti fountain
+  for(let j=0;j<16;j++){
+   const v=Math.max(0,u*(1+.18*(j%3))-.04*(j%2))
+   if(v>=1)continue
+   const a=j*2.39996+u*.4,d=radius*(.24+(.68+(j%4)*.14)*(1-(1-v)**2.6))
+   const py=y+.22+v*(1-v)*(3.6+radius*.45+(j%5)*.32)+v*.55
+   const hot=j%3===0?0xffffff:j%3===1?0xffe896:0x8be8d8
+   const edge=j%3===2?0x26a69a:0xe38b24
+   this.stroke(x+Math.cos(a)*d,py,z+Math.sin(a)*d,
+    Math.cos(a)*.14,(1.2-2*v)*.24,Math.sin(a)*.14,.065*(1-.5*v),hot,edge,1-v**2.4)
+  }
+  // Crisp settling dust puff on early impact
+  if(age<.66)this.dust(x,y+.04,z,age,radius*.52,x*3+z)
+ }
+}
+// Juicy elastic pop-in scale curve matching Sheriff Wars RoomVisualPresenter live spawn.
+export function popScale(age:number){
+ if(age<0||age>=.52)return 1
+ const u=age/.52
+ if(u<.42){
+  const k=u/.42
+  return .76+.32*(1-(1-k)**3) // 0.76 -> 1.08
+ }
+ const k=(u-.42)/.58
+ return 1.08-.08*k-Math.sin(k*Math.PI)*.022 // gentle settle 1.08 -> 0.985 -> 1.0
 }

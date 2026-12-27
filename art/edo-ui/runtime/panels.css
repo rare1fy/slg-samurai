@@ -419,7 +419,9 @@
   inset:auto 0 0;
   width:100%;
   min-height:40.2cqw;
-  background:none;
+  z-index:2;
+  background:#f3e8cc;
+  background-clip:padding-box;
   border:0 solid transparent;
   border-image:var(--edo-paper-dialog) 24 fill / 2.8cqw / .3cqw 1.5cqw 2.8cqw;
   box-shadow:0 -1cqw 3cqw #0c132340;
@@ -439,19 +441,22 @@
 #play #speech .story-card,
 #play #story #edo-bust {
   position:absolute;
-  width:76cqw;
-  height:91.5cqw;
+  width:64cqw;
+  height:76cqw;
   right:1.6cqw;
   left:auto;
-  bottom:calc(100% - .55cqw);
+  bottom:calc(100% - 4.4cqw);
+  z-index:1;
   display:flex;
   justify-content:center;
   align-items:flex-end;
   pointer-events:none;
   object-fit:contain;
   object-position:center bottom;
+  clip-path:inset(0 0 4.5cqw 0);
   filter:drop-shadow(.1cqw .58cqw 1.48cqw #130d1480);
 }
+#play #speech .story-card { z-index:-1 }
 #play #story.left .story-card,
 #play #story.left #edo-bust { left:1.6cqw; right:auto }
 #play #story .story-card img {
@@ -461,7 +466,7 @@
   object-position:center bottom;
   transform:scaleX(var(--facing)) scale(min(var(--expression),1.01));
 }
-#play #story #edo-bust { bottom:39.65cqw }
+#play #story #edo-bust { bottom:35.8cqw }
 #play #story:has(#edo-bust[src]) .story-card { display:none }
 #play #story #speaker,
 #play #prologue [data-action="continue"] b {
@@ -798,39 +803,38 @@
 #play .bt-head small { color:#f4d598 }
 #play .bt-time { font:700 3.42cqw/1.22 var(--reading); color:#fff1ce }
 #play .bt-total {
-  height:10.6cqw;
-  margin-top:2.55cqw;
+  height:9.6cqw;
+  margin-top:1.15cqw;
+  padding:.45cqw 1cqw;
   background:linear-gradient(90deg,#376d84,#68acca 33%,#305970 50%,#a42d20 50%,#e77c63 67%,#9c3323);
   border:.25cqw solid #f3cf87;
   border-radius:1.12cqw;
   box-shadow:0 .54cqw .55cqw #21161577, inset 0 1.16cqw 1.32cqw #fff3d643,inset 0 -1.1cqw 1.6cqw #26131941;
 }
-#play .bt-total > div { display:block; width:44%; color:#fff6da; text-align:center; font:700 4.26cqw/1.4 var(--paper-brush) }
-#play .bt-total > div > span { white-space:pre }
-#play .bt-total > div::after, #play .bt-total > div > i {
+#play .bt-total .bt-side { width:44%; display:flex; align-items:center; gap:1.1cqw }
+#play .bt-total .bt-meter { flex:1; color:#fff6da; font:700 3.7cqw/1.25 var(--paper-brush); padding-bottom:2cqw }
+#play .bt-total .bt-meter > span { white-space:pre }
+#play .bt-total .bt-meter::after, #play .bt-total .bt-meter > i {
   position:absolute;
-  left:3%;
-  bottom:-2.36cqw;
-  width:38%;
-  height:1.65cqw;
-  border-radius:1.65cqw;
+  left:0;
+  bottom:0;
+  width:100%;
+  height:1.4cqw;
+  border-radius:1.4cqw;
   overflow:hidden;
 }
-#play .bt-total > div > i {
-  transform:scaleX(.38);
-  transform-origin:left center;
+#play .bt-total .bt-side-ally .bt-meter > i {
   background:linear-gradient(#9ce893,#4fb867);
 }
-#play .bt-total > div:last-child::after, #play .bt-total > div:last-child > i {
+#play .bt-total .bt-side-foe .bt-meter > i {
   left:auto;
-  right:3%;
-  transform-origin:right center;
+  right:0;
+  background:linear-gradient(#f99b78,#d44435);
 }
-#play .bt-total > div:last-child > i { background:linear-gradient(#f99b78,#d44435) }
 #play .bt-total em {
   display:block;
-  width:13cqw;
-  height:13cqw;
+  width:9.4cqw;
+  height:9.4cqw;
   border-radius:50%;
   position:absolute;
   left:50%;
@@ -842,44 +846,50 @@
   box-shadow:0 .4cqw .75cqw #37170660;
 }
 #play #battle .bt-cell {
-  width:16.7cqw;
-  height:9.1cqw;
+  width:16cqw;
+  height:13cqw;
   min-height:0;
-  border:.46cqw solid #a2f1ed;
+  border:0;
   border-radius:50%;
-  background:#2c969716;
-  box-shadow:0 .24cqw .2cqw #0a43588a;
+  background:transparent;
+  box-shadow:none;
 }
-#play #battle .bt-cell:has(i:not(:empty)) { border-color:#fff6df; background:#13232a73 }
+#play #battle .bt-cell.bt-occupied {
+  width:15cqw;
+  height:19cqw;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
 #play #battle .bt-cell.bt-selected {
-  border-color:#ffe483;
-  background:#f8bc3648;
-  box-shadow:0 0 1.5cqw #ffe198, inset 0 0 1.25cqw #fdb748;
+  border:0;
+  background:transparent;
+  box-shadow:none;
 }
-#play #battle .bt-cell::before { content:""; inset:-2.4cqw -.75cqw; background:none }
-#play #battle .bt-cell i { font:700 4.8cqw/1 Arial,sans-serif; text-shadow:0 0 .5cqw #130e0c,0 .26cqw .2cqw #311713 }
+#play #battle .bt-cell::before { content:none }
+#play #battle .bt-cell i { font:700 4.6cqw/1 Arial,sans-serif; text-shadow:0 0 .5cqw #130e0c,0 .26cqw .2cqw #311713 }
 #play #battle .bt-cell span {
-  inset:auto auto -1.95cqw -1.52cqw;
+  inset:auto auto .9cqw 1.8cqw;
   border-radius:50%;
-  width:5.05cqw;
-  height:5.05cqw;
+  width:4.4cqw;
+  height:4.4cqw;
   border:.2cqw solid #f6d893;
-  font:700 3cqw/4.65cqw Arial,sans-serif;
+  font:700 2.7cqw/4cqw Arial,sans-serif;
   background:#163d44;
 }
 #play #battle .bt-selected span { background:var(--paper-seal) }
 #play #battle .bt-deck {
   border-top:.49cqw solid var(--paper-gold);
-  padding:2.35cqw 3.4cqw 4.35cqw;
+  padding:1.4cqw 3.2cqw 2.4cqw;
   background:var(--paper-grain) 0 0 / 7.5cqw 3.8cqw,linear-gradient(168deg,#203845f5,#142a36 49%,#101b21);
 }
 #play #battle .bt-tip { font:700 3.65cqw/1.36 var(--paper-brush); color:var(--paper-ivory); margin:0 0 2.95cqw }
-#play #battle .bt-strip { gap:1.64cqw }
+#play #battle .bt-strip { gap:1.5cqw }
 #play #battle .bt-card {
   --card-art:var(--edo-card-rear);
   --card-bg:#163a46;
   position:relative;
-  padding:.51cqw;
+  padding:.48cqw;
   width:16.8cqw;
   border:0;
   border-radius:1cqw;
@@ -896,10 +906,27 @@
 #play #battle .bt-card.bt-active:is([data-battle$="-1"],[data-battle$="-4"]) {
   --card-art:var(--edo-card-front-selected);
 }
-#play #battle .bt-card img {
+#play #battle .bt-card .bt-thumb {
+  height:15.4cqw;
+  border:0;
+  border-radius:.88cqw;
+  margin:0;
+  background:var(--card-bg);
+}
+#play #battle .bt-card .bt-thumb img {
   background:var(--card-bg);
   width:100%;
-  height:18.35cqw;
+  height:100%;
+  border:0;
+  border-radius:.88cqw;
+  object-fit:cover;
+  object-position:50% 25%;
+  margin:0;
+}
+#play #battle .bt-card > img {
+  background:var(--card-bg);
+  width:100%;
+  height:15.4cqw;
   border:0;
   border-radius:.88cqw;
   object-fit:cover;
@@ -910,55 +937,68 @@
   content:"";
   position:absolute;
   inset:0 0 auto;
-  height:19.38cqw;
+  height:16.36cqw;
   border-image:var(--card-art) 19 / 2.1cqw;
   z-index:2;
   pointer-events:none;
 }
 #play #battle .bt-card strong {
-  height:7.35cqw;
-  margin:-7.35cqw 0 0;
+  position:relative;
+  z-index:2;
+  height:6.1cqw;
+  margin:-6.1cqw 0 0;
   width:100%;
   text-align:center;
-  padding-top:2.1cqw;
+  padding-top:1.7cqw;
   background:linear-gradient(transparent,var(--card-bg));
   border-radius:0 0 .88cqw .88cqw;
   text-shadow:0 .2cqw .18cqw #1c130f,0 0 .75cqw #1a1616;
-  font:700 3.57cqw/1.22 var(--paper-brush);
+  font:700 3.35cqw/1.2 var(--paper-brush);
 }
-#play #battle .bt-card small { font:700 2.71cqw/1.2 var(--reading); margin-top:1.36cqw; color:#f7da97 }
+#play #battle .bt-card small { font:700 2.58cqw/1.2 var(--reading); margin-top:.8cqw; color:#f7da97 }
+#play #battle .bt-card .bt-type {
+  left:.45cqw;
+  top:.45cqw;
+  z-index:3;
+  border-radius:.45cqw;
+}
 #play #battle .bt-card em {
   position:absolute;
-  inset:-.13cqw auto auto -.08cqw;
+  inset:.2cqw .2cqw auto auto;
   z-index:3;
-  padding:.87cqw .92cqw;
-  font:700 2.58cqw/1.2 var(--paper-brush);
-  min-width:5cqw;
+  padding:.35cqw .75cqw;
+  font:700 2.28cqw/1.18 var(--reading);
+  min-width:5.2cqw;
   text-align:center;
-  border:0;
-  border-image:var(--edo-seal) 16 fill / 1.55cqw;
-  background:none;
-  text-shadow:var(--paper-shadow);
-  color:var(--paper-ivory);
-  transform:rotate(-3deg);
+  border:.2cqw solid #a9f4c7;
+  border-image:none;
+  border-radius:.45cqw;
+  background:#238b52eb;
+  text-shadow:0 .16cqw .2cqw #0d2b1a;
+  color:#fff;
+  transform:none;
 }
-#play #battle .bt-card:not(.bt-active) em { border-image:var(--edo-tag) 11 fill / 1.2cqw }
-#play #battle .bt-deck .bt-actions { margin-top:3.55cqw; gap:1.88cqw }
+#play #battle .bt-card:not(.bt-active) em {
+  background:#1c2932d6;
+  border-color:#9e8d7188;
+  color:#d9ceb4;
+}
+#play #battle .bt-deck .bt-actions { margin-top:1.4cqw; gap:1.8cqw }
 #play #battle .bt-deck .bt-actions button {
-  padding:1.7cqw 2.55cqw;
+  padding:1.4cqw 2.4cqw;
   flex:1.1;
-  min-height:12.7cqw;
-  font-size:4.58cqw;
+  min-height:10.4cqw;
+  font-size:4.3cqw;
 }
-#play #battle .bt-deck .bt-actions [data-battle="train"] { flex:.51 }
+#play #battle .bt-deck .bt-actions [data-battle="train"] { flex:.55 }
 #play #battle .bt-deck .bt-actions button.bt-prompt { animation:edo-action .83s ease-in-out alternate infinite }
 /* Rear slots are projected to 68.8% of the live, 824:1464 field. Leave
    their whole rings and number chips available before the bottom rail. */
-#play #battle[data-phase=formation] .bt-deck { padding-block:.8cqw 1.65cqw }
+#play #battle[data-phase=formation] .bt-deck { padding-block:.95cqw 1.65cqw }
 #play #battle[data-phase=formation] .bt-tip { margin-bottom:1.04cqw }
-#play #battle[data-phase=formation] .bt-card small { margin-top:.74cqw }
-#play #battle[data-phase=formation] .bt-deck .bt-actions { margin-top:1.45cqw }
-#play #battle[data-phase=formation] .bt-deck .bt-actions button { min-height:11.44cqw }
+#play #battle[data-phase=formation] .bt-card small { margin-top:.65cqw }
+#play #battle[data-phase=formation] .bt-deck .bt-actions { margin-top:1.25cqw }
+#play #battle[data-phase=formation] .bt-deck .bt-actions button { min-height:10.2cqw }
 @keyframes edo-action { to { filter:drop-shadow(0 0 .83cqw #eac078c9) brightness(1.11) } }
 #play #battle .bt-hp > div { border-radius:1.42cqw; border:.22cqw solid #2d1c19 }
 #play #battle .bt-hp i { background:linear-gradient(#b0f07f,#5eb145) }

@@ -36,10 +36,11 @@ export const bounds=[
 
 const areas=bounds.map(([a,b,c,d])=>new Vector4((a+b)/2,(c+d)/2,(b-a)/2,(d-c)/2))
 export const wardAir={
- wardMap:{value:false},wardArea:{value:areas},wardDensity:{value:new Float32Array(bounds.length)}
+ wardMap:{value:false},wardArea:{value:areas},wardDensity:{value:new Float32Array(bounds.length)},wardPass:{value:0}
 }
 export const wardShader=driftColumn+`
  uniform bool wardMap;
+ uniform float wardPass;
  uniform vec4 wardArea[${bounds.length}];
  uniform float wardDensity[${bounds.length}];
  float wardMist(vec3 p){
@@ -56,6 +57,9 @@ export const wardShader=driftColumn+`
    if(open>0.)clearance=min(clearance,edge+(1.-open)*9.);
    inside=max(inside,-edge-10.*open);
   }
+  // A raised checkpoint reveals the road crew without opening the rest of
+  // the neighbouring district or exposing its enemies.
+  if(wardPass>0.)clearance=min(clearance,length((p.xz-vec2(-13.48,43.2))*vec2(.89,1.09))-5.48*wardPass);
   // Max warp is 2.205. The rim disappears below -1.24, with a further
   // 1.48 offset on the outer bank. Never discard a still-visible wisp.
   if(inside<= -5.||clearance<= -3.5)return 0.;

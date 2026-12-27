@@ -9,8 +9,8 @@ function shot(at?:Point,hold=.85,enter=0,panAt=enter):Shot{return {at,hold,enter
 export const shots:Record<string,Shot>={
  'a2-4':shot(undefined,0,1),'a1-1':shot(undefined,0,.5),'b3-3':shot(undefined,0,.4),
  0:shot(undefined,0,.9),2:shot([2.56,22.54]),3:shot(),
- 4:shot(),5:shot([1,18.4],1.7,1,1),6:shot(),7:shot([6.8,20.28],1.4,1.5,1),
- 9:shot([-5.9,-16.7],.85,.5,0),10:shot(undefined,0,1),11:shot(),
+ 4:shot(),5:shot([1,18.4],1.7,1.9,1.9),6:shot(),7:shot([6.8,20.28],1.4,1.5,1),
+ 9:shot([-5.9,-16.7],.85,1.9,1.9),10:shot(undefined,0,1),11:shot(),
  13:shot(),14:shot(),15:shot([-3.2,3.6],1.1,1.6,1),16:shot([-.65,18.72],1.05,1.5,.6),
  release:shot([-.9,-16.65],.85,.5,0),workers:shot(),20:shot(undefined,0,1),21:shot(undefined,0,.5),
  22:shot([6.7,20.6],1.1,1.5,1),28:shot([1.42,24.1],5,5,0),27:shot([-3.1,5.4]),
@@ -51,7 +51,7 @@ export function updateShot(s:State,dt:number){
  if(q&&s.beatTime<q.enter){s.phase='enter';return}
  s.lineTime+=s.beatTime-Math.max(prev,q?.enter||0)
  const at=s.beatTime-(q?.panAt||0)
- if(['7','9','22'].includes(s.dialogue)){s.phase='talk';return}
+ if(['7','9','22'].includes(s.dialogue)||s.dialogue==='16'&&s.line===0){s.phase='talk';return}
  s.phase=q?.at&&at>=0&&at<.9+q.hold?(at>.45+q.hold?'return':'pan'):'talk'
 }
 const smooth=(t:number)=>t*t*(3-2*t)
@@ -75,6 +75,13 @@ export function shotFocus(s:State):Point|null{
   const t=s.approach.time
   return blend(s.pos,posts.office.at,smooth(clamp(Math.min(t/1.5,(2-t)/.5))))
  }
+ if(s.office){
+  // Hold both sides of the desk in frame while the magistrate circles
+  // left and the prisoner walks right through the grille.
+  const {time,returning}=s.office
+  const pan=returning?(2.1-time)/1.05:(time-1.1)/1.05
+  if(pan>0)return blend(s.pos,[14.66,20.23],smooth(clamp(pan)))
+ }
  const q=currentShot(s)
  if(s.step===15&&(s.dialogue!=='15'||s.line>0)||s.dialogue==='16'&&s.beatTime<.6){
   // Hold the leak in view as the officer runs in, then wait for the tap.
@@ -83,9 +90,14 @@ export function shotFocus(s:State):Point|null{
  }
  if(!q?.at)return null
  const t=s.beatTime-q.panAt
- // Crowd and hearing-room shots stay on their target until the line ends.
+ // Crowd, hearing-room, and Chiyo's urgent Step 16 report hold on their speaker until the line advances.
  if(s.dialogue==='7'||s.dialogue==='22'||s.dialogue==='9'){
   return blend(s.pos,q.at,smooth(clamp(t/.5)))
+ }
+ if(s.dialogue==='16'){
+  if(s.line===0)return blend(s.pos,q.at,smooth(clamp(t/.5)))
+  const back=smooth(clamp(s.lineTime/.45))
+  return back>=1?null:blend(q.at,s.pos,back)
  }
  if(t<0||t>q.hold+.9)return null
  const mix=smooth(Math.max(0,Math.min(1,t/.45,(q.hold+.9-t)/.45)))

@@ -2,6 +2,7 @@ import './building-menu.css'
 import {wheelIcon} from './building-icons'
 import {levelPlate,constructionClock} from './scene-tags'
 import {lots} from './design'
+import {stage} from './viewport'
 import type {BuildingMenu} from './building-menu'
 import type {View} from './view'
 
@@ -96,16 +97,17 @@ export function buildingView(host:HTMLElement,select:(id:string)=>void){
   },
   position(view:View){
    if(!selected)return
+   boards.setAttribute('viewBox','0 0 824 '+stage.h)
    const [x,y]=view.project(selected.at)
    const extent=radius*Math.sin((selected.actions.length-1)/2*angle)
    const edge=Math.max(100,extent*1.045+66)
    const left=clamp(x,edge,824-edge)
-   const top=clamp(y-Math.min(130,(selected.at===lots.castle.at?70:101)/view.zoom),147,1126)
+   const top=clamp(y-Math.min(130,(selected.at===lots.castle.at?70:101)/view.zoom),stage.safeTop+147,stage.h-stage.safeBottom-338)
    group.style.left=left/8.24+'%'
-   group.style.top=top/14.64+'%'
+   group.style.top=top/stage.h*100+'%'
    const timer=selected.timer
    if(clock&&timer){
-    const percent=Math.floor(100*timer.left/timer.time)
+    const percent=Math.ceil(timer.left)
     if(lastProgress!==percent){clock.innerHTML=constructionClock(timer);lastProgress=percent}
    }
    // Project the small boards with their own buildings during camera travel.
@@ -114,7 +116,7 @@ export function buildingView(host:HTMLElement,select:(id:string)=>void){
     const a=Math.round(u),b=Math.round(v+Math.min(108,79/view.zoom))
     const clear=Math.abs(a-left)>edge||b<top-148||b>top+340
     const node=boards.children[i] as SVGGElement
-    node.style.display=clear&&a>32&&a<792&&b>28&&b<1436?'':'none'
+    node.style.display=clear&&a>32&&a<792&&b>28&&b<stage.h-28?'':'none'
     if(clear)node.setAttribute('transform','translate('+a+' '+b+')')
    })
   }

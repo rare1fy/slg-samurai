@@ -1,0 +1,246 @@
+@import './items.css';
+/* The player sees the map or battlefield behind the award, even in the offline build. */
+.structure-model{display:block;aspect-ratio:4/3;background:url('../art/shogun/buildings.webp') no-repeat;background-size:700% 600%}
+#play #sheet:has(.ceremony-view){padding:0;background:transparent}
+#play #sheet>section:has(>.ceremony-view){
+ width:100%;height:100%;max-height:100%;border:none;box-shadow:none;background:none;
+ overflow:hidden;padding:0;animation:none
+}
+#play #sheet>section:has(>.ceremony-view)::after{display:none}
+#play #battle .bt-mask:has(.bt-report){background:none}
+#battle:is([data-phase=won],[data-phase=lost]) :is(.bt-top,.bt-deck){visibility:hidden}
+#play :is(.ceremony-view,.bt-report){
+ position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ isolation:isolate;overflow:hidden;text-align:center;color:#fff9ec;
+ font:700 3.7cqw/1.4 var(--reading);background:
+  radial-gradient(ellipse at 50% 42%,#1c2a387d,#101f33c9 72%),linear-gradient(transparent,#0e1e30b5 52%,#1527417a);
+ animation:award-in .2s ease-out
+}
+#play .honor{
+ position:relative;flex:none;width:100%;isolation:isolate;pointer-events:none;
+ --rays:#ffd0574b;--shine:#ffb02f62;--rim:#ffd277;--silk:#b6321f;--fold:#651915;--foil:#ffcb4d;--edge:#652109
+}
+#play .honor.loss{
+ --rays:#c4e6ff3d;--shine:#91d0ff4d;--rim:#9bbfde;--silk:#395e89;--fold:#1d324f;--foil:#b1d3fa;--edge:#10253e
+}
+#play .honor.built{--silk:#237667;--fold:#0c4239}
+#play .honor::before,#play .sunburst{
+ content:"";position:absolute;left:50%;top:48%;width:140cqw;aspect-ratio:1;translate:-50% -50%;z-index:-1;
+ background:radial-gradient(closest-side,var(--shine),transparent 80%)
+}
+#play .sunburst{
+ background:repeating-conic-gradient(transparent 0deg 9deg,var(--rays) 9deg 12deg,transparent 14deg 21deg,var(--rays) 22deg 23deg);
+ mask-image:radial-gradient(closest-side,#000 8%,transparent 90%);animation:honor-spin 42s linear infinite
+}
+#play .loss .sunburst{opacity:.38}
+#play .edict-art{
+ display:block;margin:0 auto;width:61cqw;aspect-ratio:3/2;background:url('../art/shogun/ceremony.webp') no-repeat;
+ background-size:200% 200%;animation:honor-rise .32s cubic-bezier(.18,.8,.36,1.28) both
+}
+#play .loss .edict-art{background-position:100% 0}
+#play .chest .edict-art{background-position:0 100%;width:56cqw}
+#play .built .edict-art{background-position:100% 100%;width:56cqw}
+#play .honor-title{
+ position:relative;isolation:isolate;display:grid;place-items:center;width:100%;height:14cqw;margin-top:-5.5cqw;
+ animation:honor-rise .27s .15s cubic-bezier(.16,.88,.37,1.32) both
+}
+#play .honor-title::before{
+ content:"";position:absolute;inset:1.4cqw 4% 0;z-index:-1;
+ background:linear-gradient(90deg,transparent,var(--fold) 13%,var(--silk) 42% 58%,var(--fold) 87%,transparent);
+ clip-path:polygon(0 0,100% 0,93% 47%,100% 100%,0 100%,7% 47%)
+}
+#play .honor-title::after{
+ content:"";position:absolute;inset:1.4cqw 3% 0;z-index:-1;opacity:.94;
+ background:linear-gradient(90deg,transparent,var(--rim) 17% 83%,transparent);
+ mask:linear-gradient(black 0 .36cqw,transparent .36cqw calc(100% - .36cqw),black 0)
+}
+#play .honor-title strong{
+ font:1000 11cqw/1.22 var(--script);letter-spacing:.4cqw;transform:skewX(-6deg);padding:0 2cqw;translate:0 .8cqw;
+ background:linear-gradient(#fffde2 17%,#fff5c6 38%,var(--foil) 67%,#fffbea 90%);color:transparent;
+ -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 .56cqw var(--edge)) drop-shadow(0 -.2cqw var(--edge))
+}
+#play .honor-title strong::before,#play .honor-title strong::after{
+ content:"";display:inline-block;vertical-align:middle;width:2.2cqw;aspect-ratio:1;
+ background:var(--rim);transform:rotate(45deg);margin:0 4cqw
+}
+#play .prize-grid{
+ width:95cqw;display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;
+ gap:3cqw 1.5cqw;margin:0 auto
+}
+#play .prize{
+ width:17.3cqw;display:grid;justify-items:center;gap:1.3cqw;
+ animation:prize-in .27s calc(.22s + var(--delay)) both cubic-bezier(.17,.82,.42,1.32)
+}
+#play .prize-name,#play .edict-btn,#play .edict-next{
+ paint-order:stroke fill;-webkit-text-stroke:.62cqw #142032;font-weight:900;color:#fff
+}
+#play .prize-name{font-size:3.48cqw;line-height:1.28;overflow-wrap:anywhere}
+#play .prize-people{gap:6cqw}
+#play .prize-people .prize{width:31cqw}
+#play .prize-people .prize-frame{width:27cqw;aspect-ratio:4/5}
+#play .prize-people .prize-name{font-size:3.95cqw}
+#play .prize-people:has(.prize:nth-child(3)){flex-wrap:nowrap;gap:1.8cqw}
+#play .prize-people:has(.prize:nth-child(3)) .prize{width:28.3cqw}
+#play .prize-people:has(.prize:nth-child(4)) .prize{width:21cqw}
+#play .prize-people:has(.prize:nth-child(4)) .prize-frame{width:20cqw}
+#play #sheet .join-hire em{font:700 3.9cqw var(--reading);color:#b6ee99}
+#play .edict-body{
+ display:flex;flex-direction:column;gap:4cqw;align-items:center;justify-content:center;
+ margin:7cqw auto 0;width:100%;padding:5cqw 0;min-height:34cqw;
+ background:linear-gradient(90deg,transparent,#14233685 16% 84%,transparent)
+}
+#play .edict-line{width:82cqw;line-height:1.6;font-size:3.8cqw;color:#fff1cf}
+#play .edict-sub{color:#ffdf8a;font-size:4.55cqw}
+#play .edict-buttons{margin:7cqw auto 0;width:94cqw;display:flex;flex-wrap:wrap;justify-content:center;gap:3cqw}
+#play :is(.ceremony-view,.bt-report) .edict-btn{
+ font:900 4.2cqw/1.2 var(--reading);display:flex;align-items:center;justify-content:center;
+ width:39cqw;min-height:11.8cqw;padding:1cqw .5cqw;margin:0;border-radius:2cqw;
+ background:linear-gradient(#ffcb55,#efa532 81%,#db7a22);border:.38cqw solid #804324;
+ box-shadow:inset 0 .57cqw 0 #fff6ab,inset 0 -.55cqw 0 #c6641c,0 .4cqw 0 #17192f94;
+ -webkit-text-stroke:.57cqw #6e3519;transition:transform .12s
+}
+#play :is(.ceremony-view,.bt-report) .edict-btn.cool{
+ background:linear-gradient(#66c0ff,#408cdc 83%,#2771b5);border-color:#203e65;
+ box-shadow:inset 0 .54cqw 0 #ace6ff,inset 0 -.55cqw 0 #27609f,0 .4cqw 0 #17192f94;-webkit-text-stroke-color:#153562
+}
+#play :is(.ceremony-view,.bt-report) .edict-btn:active{transform:scale(.96)}
+#play :is(.ceremony-view,.bt-report) .edict-next{
+ margin:0;width:100%;border:0;box-shadow:none;background:none;font-size:3.82cqw;min-height:12cqw;
+ color:#e0e8f2;letter-spacing:.2cqw;animation:edict-pulse 1.6s infinite alternate
+}
+#play :is(.ceremony-view,.bt-report) .edict-next:disabled{visibility:hidden}
+#play .edict-next::before,#play .edict-next::after{content:"";width:1.5cqw;height:1.5cqw;transform:rotate(45deg);background:#d9bb79}
+#play .edict-btn:disabled{filter:grayscale(1)}
+@keyframes edict-pulse{from{opacity:.72}to{opacity:1}}
+@keyframes award-in{from{opacity:0}}
+@keyframes honor-spin{to{rotate:360deg}}
+@keyframes honor-rise{from{transform:scale(.7);opacity:0}}
+@keyframes prize-in{from{transform:translateY(2.3cqw) scale(.62);opacity:0}}
+
+/* A single result object supplies all three pages. Switching pages keeps the header and confirm timer alive. */
+#play #battle .bt-report{justify-content:start;padding-top:calc(12cqw + var(--sat,0px));background:linear-gradient(#101c2a85,#101c32dc 45%,#101e32da 80%,#14213688)}
+#play .bt-report .honor-title{animation-delay:.5s}
+#play .bt-report .honor{margin-bottom:2.6cqw}
+#play .bt-report .report-mission{
+ display:flex;align-items:center;justify-content:center;gap:3.3cqw;margin-bottom:5cqw;height:6cqw;font-size:3.8cqw;
+ color:#fff3d1;text-shadow:0 .32cqw #132237
+}
+#play #battle .report-mission b,#play #battle .score-line b{color:#fff5d8}
+#play #battle .report-stats:has(.score-line:nth-child(6)) .score-line{height:11cqw}
+#play #battle .report-stats:has(.score-line:nth-child(6)) img{width:10cqw;height:10cqw}
+#play .report-mission span{font-size:3.35cqw;color:#c5d8e9}
+#play .report-tabs{
+ display:flex;width:87cqw;gap:.7cqw;border-bottom:.43cqw solid #e7b766;
+ mask-image:none
+}
+#play #battle .report-tabs button{
+ color:#d9eaff;font-size:4.35cqw;gap:1.6cqw;flex:1;min-height:9.8cqw;padding:0;border:0;
+ border-radius:1.8cqw 1.8cqw 0 0;box-shadow:inset 0 .46cqw #6784a3;background:linear-gradient(#446281,#2a425f)
+}
+#play #battle .report-tabs [aria-selected=true]{
+ color:#fff9e8;background:linear-gradient(#d54e30,#a0261c);box-shadow:inset 0 .56cqw #ffba63;
+ text-shadow:0 .32cqw #751a11
+}
+#play #battle[data-phase=lost] .report-tabs [aria-selected=true]{background:linear-gradient(#56b8ff,#2574be);box-shadow:inset 0 .56cqw #99e2ff;text-shadow:0 .32cqw #174779}
+#play #battle[data-phase=lost] .report-tabs{border-bottom-color:#98cbef}
+#play .report-tabs svg{width:5cqw;height:5cqw}
+#play .report-content{
+ width:100%;height:69cqw;flex:none;background:linear-gradient(90deg,transparent,#14283f98 14% 86%,transparent);
+ display:grid;grid-template:100% / 100%;align-items:start
+}
+#play #battle .bt-report .bt-earn{
+ font-size:3.8cqw;color:#fff2d6;padding:9cqw 0 0;
+}
+#play #battle .bt-report .bt-earn .prize{animation-delay:calc(.48s + var(--delay))}
+#play .report-stats{padding-top:1.9cqw;margin:auto;width:83cqw;align-self:start}
+#play .score-line{height:13cqw;display:flex;align-items:center;gap:2.5cqw;text-align:left}
+#play .score-line img,#play .report-way img{
+ border-radius:1.5cqw;width:11.5cqw;height:11.5cqw;border:.38cqw solid #efb758;background:#d78735;object-fit:cover;object-position:50% 24%
+}
+#play .score-line>div{flex:1}
+#play .score-line strong{float:right;color:#ffe39d}
+#play .score-bar{
+ margin-top:.9cqw;border-radius:.85cqw;height:3.35cqw;overflow:hidden;
+ background:#0a1323;border:.29cqw solid #708191
+}
+#play .score-bar i{
+ display:block;height:100%;border-radius:.48cqw;background:linear-gradient(#ffe78b,#e7932b);
+ transform-origin:left;animation:bar-reveal .28s ease-out
+}
+#play [data-result=taken] .score-bar i{background:linear-gradient(#8aedff,#3586e4)}
+#play .report-story{padding:4cqw 10cqw;font-size:4.2cqw;line-height:1.68}
+#play .report-way{
+ display:flex;align-items:center;margin:auto;padding:2cqw 2.5cqw;width:87cqw;text-align:left;gap:2.6cqw;
+ background:linear-gradient(90deg,#365574a6,#334f6e,#365574a6);border-block:.28cqw solid #699dc18c
+}
+#play .report-way :is(img,.prize-art){width:14.8cqw;height:14.8cqw}
+#play .report-way>div{flex:1}
+#play .report-way b{display:block;color:#ffdb87;font-size:4.4cqw}
+#play .report-way span{display:block;color:#e0efff;font-size:3.34cqw;line-height:1.5}
+#play #battle .report-way .edict-btn{width:21.4cqw;min-height:10cqw;font-size:3.85cqw}
+#play .report-xp{display:flex;gap:1cqw;align-items:center;justify-content:center;margin-top:5cqw}
+#play .report-xp .prize-art{width:6.5cqw;height:6.5cqw}
+#play #battle .bt-report .edict-buttons{margin-top:3.5cqw}
+#play .ceremony-view .upgrade-gains{width:85cqw;background:#e4edf3;border:.4cqw solid #f7db9b;border-radius:1.5cqw;overflow:hidden}
+@keyframes bar-reveal{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){
+ #play :is(.ceremony-view,.bt-report),#play :is(.ceremony-view,.bt-report) *{animation:none!important}
+}
+
+/* A paid-out receipt has four columns. Claims and battle spoils keep their labels. */
+#play .ceremony-view:has(.resource-receipt){justify-content:start;padding-top:6.8cqw;animation:award-in .15s ease-out}
+#play .ceremony-view:has(.resource-receipt) .edict-body{padding:0;margin-top:7cqw;min-height:0;background:none}
+#play .ceremony-view:has(.resource-receipt) .edict-buttons{position:absolute;bottom:calc(11.5cqw + var(--sab,0px))}
+#play .resource-receipt{
+ width:100%;max-height:89.9cqw;padding:4cqw 0;overflow:auto;scrollbar-width:none;
+ background:linear-gradient(90deg,transparent,#13243655 20% 80%,transparent)
+}
+#play .resource-receipt .prize-grid{width:91cqw;gap:1cqw .7cqw}
+#play .resource-receipt .prize{width:21.3cqw;gap:.8cqw;cursor:pointer;animation:receipt-pop .8s var(--pop) both,receipt-lift .3s var(--pop) both}
+#play .resource-receipt .prize-frame{width:21.3cqw}
+#play .resource-receipt .prize-frame strong{font-size:3.8cqw}
+#play .resource-receipt .prize-name{font-size:3.47cqw}
+#play .ceremony-view .edict-body:has(.upgrade-gains){padding-inline:7.5cqw}
+#play .ceremony-view .edict-body .upgrade-gains{border:.38cqw solid #f5db98}
+#play .ceremony-view:has(.resource-receipt) .honor::after{
+ content:"";position:absolute;top:31%;left:10%;width:1.7cqw;height:1.7cqw;rotate:35deg;z-index:-1;background:#ffe8a6;
+ box-shadow:15cqw -19cqw #efbb58,29cqw -29cqw #fef3bf,48cqw -32cqw #ffe58d,58cqw -35cqw #efb45e,61cqw -25cqw #fff2aa,
+  69cqw -21cqw #ffca65,82cqw -17cqw #fff2aa,33cqw 24cqw #fbd06f,46cqw 30cqw #ffe79c,62cqw 9cqw #edaa50,
+  71cqw 13cqw #fff3ac,75cqw -.2cqw #e88a56,19cqw 27cqw #ffe79c,25cqw 10cqw #ffe49c,36cqw 17cqw #f1b066;
+ animation:prize-flakes 2.6s .35s ease-out both
+}
+@keyframes prize-flakes{
+ 0%{translate:0 -10cqw;opacity:0} 16%{opacity:.95} 65%{opacity:.85} 100%{translate:2cqw 28cqw;opacity:0}
+}
+@keyframes receipt-pop{
+ 0%{transform:scale(0)}25%{transform:scale(1.226)}
+ 46%{transform:scale(.963)}72%{transform:scale(1.047)}100%{transform:scale(1)}
+}
+
+@keyframes receipt-lift{0%,100%{translate:0 0}50%{translate:0 -2.66cqw}}
+#play .ceremony-view .campaign-record{width:80cqw;font-size:4.15cqw;text-align:left}
+#play .campaign-record>div{padding:2.1cqw 3cqw;border-bottom:.23cqw solid #adccdb66}
+#play .campaign-record strong{float:right;color:#ffe091}
+#play .honor:has(+ .edict-body .campaign-record) .honor-title strong{font-size:9.1cqw}
+
+#play .ceremony-view.merit-view{display:grid;place-items:center;isolation:isolate;background:#130f11a1;position:absolute;inset:0;overflow:hidden}
+#play .merit-rays{position:absolute;width:105cqw;aspect-ratio:1;top:39%;left:50%;translate:-50% -50%;z-index:-1;
+ background:radial-gradient(circle,#ffeeb8 3%,#f1ac3c70 38%,transparent 65%),repeating-conic-gradient(#ffdc8273 0deg 7deg,transparent 9deg 17deg);
+ mask-image:radial-gradient(circle,#000 16%,transparent 68%);animation:merit-spin 24s linear infinite}
+@keyframes merit-spin{to{transform:rotate(360deg)}}
+#play .merit-view .merit-claim,#play .merit-view>.merit-paper{position:absolute;top:39%;left:50%;transform:translate(-50%,-50%);width:54cqw;height:71cqw}
+#play .merit-view .merit-claim{background:none;box-shadow:none;border:none;padding:0;margin:0;overflow:visible}
+#play .merit-paper{display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;
+ width:100%;height:100%;gap:3cqw;background:linear-gradient(110deg,#e8c080,#ffedbd 45%,#edc989);color:#422718;
+ outline:.4cqw double #986032;outline-offset:-2cqw;border:1.1cqw solid #ba8146;box-shadow:0 .8cqw 2.5cqw #2515059e,inset 0 0 5cqw #be823e;
+ font:700 4.27cqw/1.22 var(--script);text-shadow:none}
+#play .merit-paper i{position:absolute;top:-8cqw;background:#203743;border:1cqw double #eecc75;border-radius:50%;color:#ffdf82;font:900 7.9cqw/13cqw var(--script);width:15cqw;text-align:center}
+#play .merit-paper strong{font:900 10cqw/1.18 var(--script);letter-spacing:1.2cqw;margin-left:1.2cqw;color:#492315}
+#play .merit-paper small{color:#8e5329;font-size:3.6cqw}
+#play .merit-paper b{border-block:.23cqw solid #a16b37;padding:1.05cqw 2.4cqw}
+#play .merit-paper em{font-style:normal}
+#play .merit-paper u{background:#942c1c;outline:.5cqw double #af3920;outline-offset:.45cqw;color:#ffdfab;font:700 4.5cqw/1 var(--script);text-decoration:none;padding:.66cqw;transform:rotate(-8deg)}
+#play .merit-claim>small{position:absolute;top:112%;left:0;width:100%;color:#fff3cb;font:700 4.3cqw var(--reading);text-shadow:0 .35cqw .32cqw #150c07}
+#play .merit-view .merit-use{position:absolute;top:76%;margin:0;width:51cqw;background:linear-gradient(#3381a7,#155779);border:.49cqw solid #e5c185;color:white;font:700 5cqw/1.28 var(--reading);padding:2.2cqw 0}
+#play .merit-use small{display:block;font-size:3.54cqw;color:#ffefc9}
+@media(prefers-reduced-motion:reduce){#play .merit-rays{animation:none}}

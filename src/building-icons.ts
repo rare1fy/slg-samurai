@@ -1,5 +1,9 @@
 // Original two-tone emblems. The same torii marks both routes into the office.
 const marks:Record<string,string>={
+ detail:'M5 8H18V20H5ZM24 8H59V20H24ZM5 26H18V38H5ZM24 26H59V38H24ZM5 44H18V56H5ZM24 44H59V56H24Z',
+ speed:'M3 15L13 5L37 32L13 59L3 49L18 32ZM29 15L39 5L63 32L39 59L29 49L44 32Z',
+ shield:'M32 2L58 13V29Q58 51 32 62Q6 51 6 29V13ZM14 19V29Q14 44 32 53Q50 44 50 29V19L32 11ZM17 29L32 17L47 29H44V42H35V34H29V42H20V29Z',
+ paint:'M10 25L33 2L58 27L35 50ZM23 25L35 37L46 26ZM11 24L5 31L12 38L3 49Q-1 57 7 61Q11 63 16 57L26 45L19 38L24 34ZM51 38Q37 56 51 59Q66 58 51 38Z',
  upgrade:'M3 31 32 3 61 31H45V47H19V31ZM19 52H45V61H19Z',
  build:'M17 15 28 4 59 35 48 46ZM4 52 26 30 35 39 13 61ZM12 14 25 1 21 0 8 13ZM47 51 61 37 64 41 51 55Z',
  ronin:'M4 25Q8 19 18 14L28 5H36L46 14Q56 19 60 25Q32 21 4 25ZM14 29Q31 26 50 29L44 39 32 45 20 39ZM18 43 32 52 46 43Q57 46 60 60H4Q7 46 18 43Z',
@@ -18,7 +22,7 @@ function symbol(key:string){
 export function wheelIcon(key:string){
  return '<svg viewBox="0 0 64 64" aria-hidden="true">'+symbol(key)+'</svg>'
 }
-export function guideBubble(key:'clinic'|'sword'){
+export function guideBubble(key:'clinic'|'sword'|'ronin'){
  return '<g pointer-events="none" class="build-harvest" stroke-linejoin="round">'+
   '<path fill="#efd29a" stroke="#40251a" stroke-width="4" d="M-34 26A45 45 0 1 1-8 38L-44 59Z"/>'+
   '<path fill="#ffedc5" d="M-32 23A42 42 0 1 1-9 34L-40 53Z"/>'+

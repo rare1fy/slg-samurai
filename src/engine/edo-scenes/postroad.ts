@@ -132,27 +132,72 @@ function road(root:T.Group,end=false){
  post(root,end)
 }
 
-// The second hold is after the jitte knocks the blade away, before tying the wrists.
-// Nothing in the road shot advances a hold by elapsed time or by a ground tap.
-export const mountAt=4.38,arrestAt=13.92
+// Full pre-mount robbery exchange (7.98s) synced to real Japanese voice rhythm,
+// followed by mounted pursuit, barrier arrow, mud disarm and unobstructed 3/4 binding.
+export const mountAt=7.98,arrestAt=17.38
 const openingKeys:Key[]=[
- [0,-.18,-3.02,21.5,30,12],[1.3,.64,-3.32,16,26,12],
- [2.43,1.73,-2.42,17,29,15],[4.04,2,.38,16.22,33,24],[5.3,2,.38,16.22,33,24],
- [6.35,11.39,-2.46,24.8,35,-18],[7.37,19.07,-7.57,23.635,35,-17],
- [8.51,27.79,-14.18,23.635,35,3],[9.54,32.77,-24.38,23.635,35,26.931],
- [10.49,33.09,-35.45,15.68,29,11],[11.18,33.75,-40.81,17.85,35,6.9],
- [11.68,34.11,-44.78,15.95,32,10],[12.43,35,-47.52,14.29,29,26],
- [12.86,35.54,-47.52,14.29,29,12],[13.41,35.81,-47.94,11.9,22,-11],
- [15.82,35.81,-47.94,11.9,24,-18]
+ [0,.1,-3.5,33,34,16],[1.25,.6,-3.0,15.8,26,12],
+ [2.75,.5,-1.9,15.4,27,15],[4.25,.8,-1.5,15.6,28,17],[6.5,1.5,-.4,15.9,31,21],
+ [7.98,1.9,.3,16.1,32,23],[8.9,2.1,.4,16.22,33,24],
+ [9.95,11.39,-2.46,24.8,35,-18],[10.97,19.07,-7.57,23.635,35,-17],
+ [12.11,27.79,-14.18,23.635,35,3],[13.14,32.77,-24.38,23.635,35,26.931],
+ [14.09,33.09,-35.45,15.68,29,11],[14.78,33.75,-40.81,17.85,35,6.9],
+ [15.28,34.11,-44.78,15.95,32,10],[16.03,35,-47.52,14.29,29,26],
+ [16.46,35.54,-47.52,14.29,29,12],[17.01,35.78,-47.82,11.2,22,12],
+ [17.75,35.80,-47.82,10.2,20,18],[21.8,35.82,-47.82,10.6,21,16]
 ]
-const horseKeys:Key[]=[[5.34,2.67,1.73],[6.35,8.18,1.34],[7.37,16.32,-3.57],[8.51,25.74,-10.71],
- [9.54,32.21,-21.19],[11.52,33.79,-40.58],[12.04,34.13,-44.38]]
-const banditKeys:Key[]=[[0,-.51,-4.89],[.84,.43,-3.49],[1.41,2.13,-2.17],[2.86,8.56,-.82],
- [5.34,13.6,-4.28],[6.64,19,-8.72],[8.6,30.76,-16.71],[9.54,33.67,-26.93],
- [11.32,34.81,-43.29],[11.49,34.97,-44.31],[11.7,35.83,-45.65],[12.06,35.48,-47.96]]
-const run:Key[]=[[0,-2.97,2.37],[1.78,-.56,-.17],[2.34,.58,-1.11],[4.38,.58,-1.11],[4.94,2.30,.95],[5.11,2.45,1],[5.34,2.67,1.73]]
-const arrest:Key[]=[[12.04,34.13,-44.38],[12.25,34.86,-44.47],[12.44,35.29,-44.61],[12.86,36.46,-46.95],[13.23,36.18,-47.46],[13.77,36.27,-47.76]]
-const keeperPath:Key[]=[[0,-.78,-4.42],[.73,-.72,-3.27],[1.53,.24,-2.51]]
+// Dismounted horse stops cleanly at (33.5,-44.2) outside the 3/4 binding camera foreground.
+const horseKeys:Key[]=[[8.94,3.15,2.25],[9.95,8.18,1.34],[10.97,16.32,-3.57],[12.11,25.74,-10.71],
+ [13.14,32.21,-21.19],[15.12,33.79,-40.58],[15.64,33.52,-44.18]]
+const banditKeys:Key[]=[[0,-.25,-6.15],[.55,.35,-3.6],[1.25,3.0,-1.8],[2.45,8.8,-.9],
+ [4.4,12.2,-3.2],[7.98,14.4,-4.9],[8.94,15.6,-5.8],[10.24,19.4,-8.9],[12.2,30.76,-16.71],[13.14,33.67,-26.93],
+ [14.92,34.81,-43.29],[15.09,34.97,-44.31],[15.3,35.83,-45.65],[15.66,35.48,-47.96]]
+// Two-step braking deceleration (2.70->3.12s) and deliberate stride toward horse after hearing direction (6.50->7.98s).
+const run:Key[]=[[0,-10.8,3.2],[1.45,-10.8,3.2],[2.45,-1.6,.3],[2.72,.08,-.72],[3.12,.58,-1.11],
+ [6.5,.58,-1.11],[7.15,1.35,-.15],[7.98,1.88,.85],[8.54,2.68,1.65],[8.71,2.88,1.88],[8.94,3.15,2.25]]
+// Akamatsu stays on Yashichi's east (+X) side: >=0.64 horizontal separation while wrists sit 0.35m from shoulder (exact IK reach!).
+const arrest:Key[]=[[15.64,33.52,-44.18],[15.85,34.55,-44.47],[16.04,35.15,-44.85],[16.46,36.46,-46.95],
+ [16.83,36.18,-47.46],[17.38,36.20,-47.64],[17.64,36.12,-47.76],[18.72,36.12,-47.76],[19.35,36.24,-47.72]]
+const keeperPath:Key[]=[[0,-.5,-6.05],[.42,-.5,-5.75],[1.05,-.38,-3.45],[1.85,.28,-2.35]]
+
+function shopBurst(root:T.Group){
+ // Animated doorway noren curtains + wobbling rice tub & fresh spilled rice when bandit bursts out
+ const z=-5.42
+ const panels=[-0.62,0,0.62].map(x=>{
+  const p=group(root,x,2.52,z)
+  box(p,blue,0,-.42,0,.56,.82,.04)
+  box(p,0xfff3d8,0,-.56,.025,.2,.2,.01)
+  return p
+ })
+ const tub=group(root,-1.15,.03,-4.45)
+ cyl(tub,wood,0,.38,0,.38,.76)
+ cyl(tub,0xffefc3,0,.74,0,.34,.06)
+ const grains=Array.from({length:18},(_,i)=>box(root,i%2?0xfff1c9:0xf2d99d,0,0,0,.05,.025,.055))
+ const skid=Array.from({length:10},(_,i)=>box(root,i%2?0xb89f80:0xd1ba97,0,0,0,.1,.08,.12))
+ return (t:number)=>{
+  // Noren flaps sharply as Yashichi (0.05s) and Hatsu (0.48s) burst through doorway
+  const w1=Math.exp(-Math.max(0,t-.05)*3.4)*Math.sin(Math.max(0,t-.05)*17)
+  const w2=t>.45?Math.exp(-(t-.45)*3.8)*Math.sin((t-.45)*16)*.72:0
+  panels.forEach((p,k)=>{p.rotation.x=-.95*(w1*(k===1?1:.7)+w2*(k===0?1:.6))})
+  // Tub wobbles when robber brushes past (0.22..1.05s)
+  const wob=t>.2&&t<1.4?Math.exp(-(t-.2)*4.2)*Math.sin((t-.2)*19)*.22:0
+  tub.rotation.z=wob;tub.rotation.x=-wob*.45
+  const u=clamp((t-.22)/.65)
+  grains.forEach((g,i)=>{
+   g.visible=u>0&&t<8.5
+   const a=i*.9+1.1,r=.32+(.45+i%5*.14)*u
+   g.position.set(-1.15+Math.cos(a)*r,.08+u*(1-u)*(.9+.25*(i%3)),-4.45+Math.sin(a)*r)
+   g.rotation.set(i+u*5,u*4,0)
+  })
+  // Brake dust puff as Akamatsu skids to a halt (2.68..3.35s)
+  const sk=clamp((t-2.68)/.55)
+  skid.forEach((d,i)=>{
+   d.visible=sk>0&&sk<1
+   d.position.set(.25+sk*(.55+i*.06),.08+sk*(1-sk)*(.45+(i%3)*.12),-.95+((i%4)-1.5)*.16)
+   d.scale.setScalar(1-sk*.85)
+  })
+ }
+}
 
 function disarm(root:T.Group){
  const dust=Array.from({length:32},(_,j)=>box(root,j%2?0x7d5439:0xbb8360,0,0,0,.09,.11,.19,.019))
@@ -165,7 +210,7 @@ function disarm(root:T.Group){
  b.flush(bag,'钱袋')
  return (t:number,thief:T.Group)=>{
   const {x,z}=thief.position
-  const slip=ease(11.78,12.2,t)
+  const slip=ease(15.38,15.80,t)
   bag.position.set(x-.49-.95*slip,.95+.051*Math.sin(t*18)*(1-slip)-.4*slip,z+.84*slip)
   bag.rotation.z=.25+1.66*slip
   const u=clamp((t-splashAt)/.62)
@@ -175,12 +220,12 @@ function disarm(root:T.Group){
    o.position.set(x+d*Math.cos(13*i),.199+u*(1-u)*(2+.58*(i%7)),z+d*Math.sin(13*i));o.rotation.set(i,u*6,u*3)
   })
   coins.forEach((o,i)=>{
-   const v=clamp((t-11.98-(i%7)*.034)/.5)
+   const v=clamp((t-15.58-(i%7)*.034)/.5)
    o.visible=v>0
    o.position.set(x-1.37+v*(i%5*.36-.81),.43-.15*v+v*(1-v)*(1+i%3),z+.75+v*(i%9*.18-.66))
    o.rotation.x=Math.PI*2*v*(1+i%3)
   })
-  const clash=clamp((t-13.23)/.26)
+  const clash=clamp((t-16.83)/.26)
   sparks.forEach((o,i)=>{
    o.visible=clash>0&&clash<1
    const a=i*2.4,d=clash*(.84+i%4*.179)
@@ -192,44 +237,58 @@ function disarm(root:T.Group){
 
 export const chase:Builder=(root,actor)=>{
  road(root)
- const lens=cameraTrack(openingKeys,[[0,'城外米铺'],[1.8,'呼救'],[mountAt,'备马'],[5.32,'上马'],[7.37,'出村'],
-  [9.54,'追及'],[10.01,'引弓'],[looseAt,'放箭'],[hitAt,'断绳'],[crashAt,'惊避'],
-  [splashAt,'泥潭'],[12.86,'对峙'],[13.23,'十手缴刀'],[arrestAt,'制服弥七'],[14.32,'擒拿']])
- const hero=actor(root,'hero',0,0,0),thief=actor(root,'bandit',0,0,0),keeper=actor(root,'elder',0,0,0)
- const horse=mount(root,actor),fx=disarm(root),dust=trail(root,15,0xb58c5e)
+ const lens=cameraTrack(openingKeys,[[0,'城外米铺'],[1.8,'呼救'],[mountAt,'备马'],[8.92,'上马'],[10.97,'出村'],
+  [13.14,'追及'],[13.61,'引弓'],[looseAt,'放箭'],[hitAt,'断绳'],[crashAt,'惊避'],
+  [splashAt,'泥潭'],[16.46,'对峙'],[16.83,'十手缴刀'],[arrestAt,'制服弥七'],[17.93,'擒拿']])
+ const thief=actor(root,'bandit',0,0,0),hero=actor(root,'hero',0,0,0),keeper=actor(root,'elder',0,0,0)
+ const horse=mount(root,actor),fx=disarm(root),burst=shopBurst(root),dust=trail(root,15,0xb58c5e)
  const shot=roadShot(root,hero,thief,horse.body,horseKeys)
  actor(root,'worker',-4.7,.09,1.54,1.21)
- // Keep the gate sentry off the arrow's sightline.
- actor(root,'guard',37.21,.108,-54.85,-.55)
+ // Keep the gate sentry far off both the arrow sightline and the binding background.
+ actor(root,'guard',39.2,.108,-55.8,-.55)
  const frame=(t:number)=>{
-  walk(keeper,keeperPath,t,.079,t<2.32?1.4:.47)
-  const dodge=ease(11.38,11.61,t)-ease(11.61,11.87,t)
-  walk(thief,banditKeys,t,.068+.147*ease(11.71,11.98,t)+.17*dodge,.72)
-  if(t>=11.32)thief.rotation.y=pi-.066-.47*dodge-(pi-.786)*ease(12.06,12.54,t)
-  thief.userData.fall=ease(11.78,12.045,t)*(1-ease(12.39,12.81,t))
-  thief.userData.detained=t>=14.32
-  horse.move(horseKeys,t,t<6?1.728:pi-.09)
-  if(t<5.34){
-   const lift=ease(4.94,5.34,t)
+  walk(keeper,keeperPath,t,.079,t<2.2?1.25:t<6.4?1.35:.47)
+  if(t>=.42&&t<1.85)keeper.userData.motion='run'
+  const dodge=ease(14.98,15.21,t)-ease(15.21,15.47,t)
+  walk(thief,banditKeys,t,.068+.147*ease(15.31,15.58,t)+.17*dodge,.72)
+  if(t<7.98)thief.userData.motion='run'
+  if(t>=14.92)thief.rotation.y=pi-.066-.47*dodge-(pi-.72)*ease(15.66,16.14,t)
+  thief.userData.fall=ease(15.38,15.645,t)*(1-ease(15.99,16.41,t))
+  // 5-phase real contact bind: pin (17.38..17.66), gather (17.66..17.93), wrap (17.93..18.68), yank (18.68..18.90), haul-up (18.90..19.45)
+  thief.userData.pin=ease(17.38,17.66,t)*(1-ease(18.92,19.42,t))
+  thief.userData.gather=ease(17.62,17.93,t)
+  thief.userData.bindProgress=ease(17.93,18.68,t)
+  thief.userData.detained=t>=18.73
+  horse.move(horseKeys,t,t<9.6?1.728:pi-.09)
+  if(t<8.94){
+   const lift=ease(8.54,8.94,t)
    walk(hero,run,t,.082+.511*lift+.367*Math.sin(pi*lift),1.68)
-   // Meet the shopkeeper's eye before turning to the horse she lends him.
-   watchPrisoner(hero,keeper,ease(1.94,2.56,t)-ease(3.82,4.38,t))
-   if(t>=4.94)hero.rotation.y=horse.body.rotation.y
-  }else if(t<12.04){
+   if(t>=1.45&&t<2.82)hero.userData.motion='run'
+   else if(t>=2.82&&t<3.12)hero.userData.motion='walk'
+   else if(t>=6.52&&t<7.96)hero.userData.motion='walk'
+   hero.userData.brake=ease(2.68,2.92,t)*(1-ease(2.96,3.26,t))
+   hero.userData.hide=t<1.45
+   // Face Hatsu while asking & listening to rice_path, turning to the horse ONLY after t=6.50s
+   watchPrisoner(hero,keeper,ease(2.35,2.85,t)-ease(6.48,7.02,t))
+   if(t>=8.54)hero.rotation.y=horse.body.rotation.y
+  }else if(t<15.64){
+   hero.userData.hide=false;hero.userData.brake=0
    hero.position.copy(horse.body.position);hero.position.y+=.537+.048*Math.sin(26*t)
    hero.rotation.y=horse.body.rotation.y;hero.userData.motion='ride'
   }else{
-   const drop=ease(12.04,12.44,t)
-   walk(hero,arrest,t,.094+.47*(1-drop)+.326*Math.sin(pi*drop)+.119*ease(12.58,12.84,t),-1.82)
-   if(t<12.44)hero.rotation.y=horse.body.rotation.y-.32*drop
-   watchPrisoner(hero,thief,ease(12.52,12.83,t))
+   hero.userData.hide=false;hero.userData.brake=0
+   const drop=ease(15.64,16.04,t)
+   walk(hero,arrest,t,.094+.47*(1-drop)+.326*Math.sin(pi*drop)+.119*ease(16.18,16.44,t),-1.82)
+   if(t<16.04)hero.rotation.y=horse.body.rotation.y-.32*drop
+   watchPrisoner(hero,thief,ease(16.12,16.43,t))
   }
-  dust(horse.body.position.x,horse.body.position.z,t,t>=5.34&&t<12?.82:0)
+  dust(horse.body.position.x,horse.body.position.z,t,t>=8.94&&t<15.6?.82:0)
+  burst(t)
   shot(t)
   fx(t,thief)
   return lens.shot(t)
  }
- return {shots:lens.shots,frame,duration:16.14,sky:0xb2c1c5,fog:[3,53],light:[-1,.77,.14]}
+ return {shots:lens.shots,frame,duration:21.8,sky:0xb2c1c5,fog:[3,53],light:[-1,.77,.14]}
 }
 export const escort:Builder=(root,actor)=>{
  road(root,true)

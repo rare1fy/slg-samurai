@@ -1,4 +1,5 @@
 import {trialLines,type TrialLine} from './trial-lines.ts'
+import {firstChapterPay} from './quest-payout.ts'
 import {escapeLine} from './lines.ts'
 import {fx} from './foley.ts'
 import {spokenLine,stopVoice} from './voice.ts'
@@ -9,7 +10,7 @@ import './judgment.css'
 
 type Phase='inspect'|'judge'|'pledge'|'scout'|'fight'|'repair'|'recruit'|'assign'|'collect'|'settled'
 export type CaseState={
-  phase:Phase, done:boolean, evidence:number, ruling:'escort'|'decoy'|'', lost:boolean, wrong:boolean, page?:number
+  phase:Phase, done:boolean, evidence:number, ruling:'escort'|'decoy'|'', lost:boolean, wrong:boolean, page?:number,chapterPaid?:boolean,mineStop?:import('./case-mine').MineStop
 }
 export function newCase():CaseState{
   return {phase:'inspect',done:false,evidence:0,ruling:'',lost:false,wrong:false}
@@ -39,6 +40,12 @@ export function caseAction(s:Player,act:string):boolean{
       t.phase='scout'
       break
     case 'scout':
+      if(act==='chapter'){
+        if(t.chapterPaid)return false
+        t.chapterPaid=true
+        for(const [k,v] of Object.entries(firstChapterPay))s.stock[k as keyof typeof firstChapterPay]+=v
+        return true
+      }
       if(act!=='bridge'&&act!=='tunnel')return false
       t.wrong=act!==(t.ruling==='escort'?'bridge':'tunnel')
       if(!t.wrong)t.phase='fight'
@@ -64,7 +71,7 @@ export function caseAction(s:Player,act:string):boolean{
       c.levels[0]=Math.max(1,c.levels[0]||0)
       if(!c.workers.includes(0))c.workers.push(0)
       c.stored[0]??=0
-      s.stock.iron+=120;s.stock.jade+=8
+      s.stock.iron+=1000;s.stock.jade+=8
       if(t.ruling==='escort')s.stock.wood+=30
       else s.stock.food+=30
       t.phase='settled';t.done=true
@@ -139,7 +146,7 @@ function choices(t:CaseState,page:ReturnType<typeof currentPage>){
     case 'repair':return ['清理碎石，修复矿道和水轮。',controls('repair','build','修好铁山')]
     case 'recruit':return ['铁山复工还缺一位矿师。',controls('recruit','hero','招募金山井助')]
     case 'assign':return ['派他去铁山，就能持续产出铁砂。',controls('assign','quest','派往铁山')]
-    case 'collect':return ['铁砂 +120　勾玉 +8　'+(t.ruling==='escort'?'木材':'稻米')+' +30',controls('collect','bag','收取首批铁砂')]
+    case 'collect':return ['铁砂 +1000　勾玉 +8　'+(t.ruling==='escort'?'木材':'稻米')+' +30',controls('collect','bag','收取首批铁砂')]
     case 'settled':return ['矿师已上工，可以在主城收取铁砂。',controls('exit','city','返回城中')]
   }
 }
@@ -218,7 +225,9 @@ function stage(t:CaseState,{place,beat}:Page,person:number){
     prop(1,'seal',pict('quest'),'悬赏令')+prop(2,'ledger',shot,'铅弹')
 }
 export function openCase(parent:HTMLElement,s:State,launch:(won:(success:boolean)=>void)=>void,save:()=>void,close:()=>void,
-  examine:(kind:'aya'|'marks'|'range',complete:()=>void)=>void):void{
+  examine:(kind:'aya'|'marks'|'range'|'writ'|'report'|'cuffs',complete:()=>void)=>void,
+  perform?:typeof import('./join-scene').openJoin,
+  mine?:(host:HTMLElement,t:CaseState,apply:(key:string)=>void,finish:(battle:boolean)=>void,checkpoint:()=>void)=>void):void{
   const layer=document.createElement('section')
   layer.className='judgment'
   layer.setAttribute('role','dialog')
@@ -227,6 +236,43 @@ export function openCase(parent:HTMLElement,s:State,launch:(won:(success:boolean
   let busy=false
   function paint(){
     const page=currentPage(t),{beat,place,line}=page
+    // Pages are also the save format of older builds. Use them as chapter
+    // markers only. Never replay the page dialogue over the 3D performance.
+    if(perform&&(t.phase==='inspect'&&page.index<3||t.phase==='pledge')){
+      busy=true;stopVoice('trial');layer.hidden=true
+      const start=t.phase==='inspect'?'entry':page.index<5?'pay':page.index<8?'post':page.index===8?'range':'join'
+      perform(parent,start,n=>{t.page=n;save()},key=>{
+        if(key==='inspect')t.page=3
+        else if(!caseAction(player,key))return
+        save();busy=false;layer.hidden=false;paint()
+      },page.index)
+      return
+    }
+    if(perform&&(t.phase==='inspect'||t.phase==='judge')){
+      busy=true;stopVoice('trial');layer.hidden=true
+      const action=t.phase==='judge'?'convict':(t.evidence&1)?'ledger':'seal'
+      const inspect=()=>examine(action==='seal'?'aya':action==='ledger'?'report':'cuffs',()=>{
+        if(!caseAction(player,action))return
+        save();busy=false;paint()
+      })
+      if(action==='seal'&&!t.evidence)examine('writ',inspect)
+      else inspect()
+      return
+    }
+    if(mine&&!['inspect','judge','pledge'].includes(t.phase)){
+      busy=true;stopVoice('trial');layer.hidden=true
+      mine(parent,t,key=>{if(caseAction(player,key))save()},battle=>{
+        if(!battle){layer.remove();close();return}
+        let returned=false
+        launch(success=>{
+          if(returned)return
+          returned=true
+          if(caseAction(player,success?'victory':'defeat'))save()
+          busy=false;paint()
+        })
+      },save)
+      return
+    }
     const {actor,who,zh}=trialLines[line]
     const body=dialogue(line,zh)
     const [hint,buttons]=choices(t,page)

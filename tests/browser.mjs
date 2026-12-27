@@ -84,7 +84,7 @@ try{
  await modal('关')
  await act('令')
  await modal('出阵-rice')
- await page.waitForFunction(()=>document.getElementById('markers').textContent.includes('行军至'))
+ await page.locator('#hud .expedition-hud').filter({hasText:/稻荷村00:\d{2}/}).waitFor({state:'visible'})
  await act('city')
  await page.waitForSelector('main[data-scene=city]')
  assert.equal(await page.locator('#hud [data-act="prison"]').count(),0)

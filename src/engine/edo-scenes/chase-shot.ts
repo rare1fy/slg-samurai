@@ -4,9 +4,8 @@ import {Person} from '../people'
 import {beam,wood,gold,red,pi,ease,clamp} from './joinery'
 import {path,type Key} from './procession'
 
-// All times are in the chase reel. The gate and arrow are sampled from
-// the same clock as the rider, including after a pause or a skipped frame.
-export const looseAt=10.72,hitAt=11.16,crashAt=11.55,splashAt=11.96
+// All times are in the chase reel (shifted +3.6s so pre-mount matches real Japanese voice rhythm).
+export const looseAt=14.32,hitAt=14.76,crashAt=15.15,splashAt=15.56
 type Bones=Person['nodes']
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const forward=v(0,0,1),up=v(0,1,0)
@@ -119,24 +118,24 @@ export function roadShot(root:T.Group,hero:T.Group,thief:T.Group,horse:T.Group,h
  const direction=target.clone().sub(start).normalize()
  start.addScaledVector(direction,.592)
  const hand=v(),aim=new T.Quaternion()
- const raise=(t:number)=>ease(9.47,10.3,t)-ease(10.99,11.69,t)
+ const raise=(t:number)=>ease(13.07,13.9,t)-ease(14.59,15.29,t)
  hero.userData.drawBow=(n:Bones,t:number)=>{
-  if(t>=4.94&&t<5.34)return stirrup(n,'R',ease(4.94,5.34,t))
-  if(t>=12.04&&t<12.44)return stirrup(n,'L',1-ease(12.04,12.44,t))
+  if(t>=8.54&&t<8.94)return stirrup(n,'R',ease(8.54,8.94,t))
+  if(t>=15.64&&t<16.04)return stirrup(n,'L',1-ease(15.64,16.04,t))
   const lift=raise(t)
   if(!lift)return
-  const release=ease(looseAt,10.81,t)*(1-ease(11.04,11.53,t))
+  const release=ease(looseAt,14.41,t)*(1-ease(14.64,15.13,t))
   n.Torso.rotation.set(.093-.149*lift,-.81*lift+.145*release,.071*lift,'YXZ')
   n.Head.rotation.set(-.069,.833*lift,-.046*lift,'YXZ')
   Person.poseArm(n,'L',v(),bow)
-  const ready=ease(9.57,10.22,t)-ease(11.12,11.64,t)
-  hand.set(-.042-.288*release,.07*release,-.205-.313*ease(10.01,10.59,t)-.105*release)
+  const ready=ease(13.17,13.82,t)-ease(14.72,15.24,t)
+  hand.set(-.042-.288*release,.07*release,-.205-.313*ease(13.61,14.19,t)-.105*release)
   hero.worldToLocal(bow.localToWorld(hand))
   Person.poseArm(n,'R',hand.lerp(v(-.188,.944,.384),1-ready),hero)
  }
  thief.userData.flinch=(n:Bones,t:number)=>{
-  const look=ease(hitAt,11.36,t)-ease(11.57,11.85,t)
-  const recoil=ease(11.37,11.58,t)-ease(11.68,11.93,t)
+  const look=ease(hitAt,14.96,t)-ease(15.17,15.45,t)
+  const recoil=ease(14.97,15.18,t)-ease(15.28,15.53,t)
   n.Head.rotation.y+=1.17*look
   n.Torso.rotation.y+=.39*look
   n.Torso.rotation.x-=.74*recoil
@@ -160,7 +159,7 @@ export function roadShot(root:T.Group,hero:T.Group,thief:T.Group,horse:T.Group,h
  return (t:number)=>{
   drop(t)
   const lift=raise(t)
-  const draw=ease(10.01,10.59,t)-ease(looseAt,10.79,t)
+  const draw=ease(13.61,14.19,t)-ease(looseAt,14.39,t)
   bow.position.lerpVectors(low,high,lift)
   bow.position.y+=lift*(hero.position.y-horse.position.y)
   const bearing=horse.worldToLocal(target.clone()).sub(bow.position).normalize()
@@ -173,7 +172,7 @@ export function roadShot(root:T.Group,hero:T.Group,thief:T.Group,horse:T.Group,h
    o.scale.y=Math.hypot(.83,.313*draw)
    o.rotation.x=side*Math.atan2(.313*draw,.83)
   })
-  arrow.visible=t>=9.66
+  arrow.visible=t>=13.26
   streak.visible=t>looseAt&&t<hitAt
   if(!arrow.visible)return
   if(t<looseAt){

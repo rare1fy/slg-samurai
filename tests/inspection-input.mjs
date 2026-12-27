@@ -48,8 +48,38 @@ export async function inspectObject(page,id){
   await page.mouse.move(...point(u,v),{steps:4})
   await page.mouse.up()
  }
- if(id==='aya'||id==='wolf'){
-  const face=id==='aya'?[.44,.39]:[.51,.245]
+ if(id==='aya'){
+  const state=name=>page.locator('#inspection[data-compare="'+name+'"]').waitFor()
+  const tapMark=async selector=>{
+   const rect=await layer.locator(selector).boundingBox()
+   assert.ok(rect&&rect.width>0&&rect.height>0,selector)
+   await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2)
+  }
+  await state('hold')
+  await click(.5,.48)
+  assert.equal(await layer.getAttribute('data-compare'),'hold')
+  await page.mouse.move(...point(.5,.48))
+  await page.mouse.down()
+  try{await state('unwrap')}finally{await page.mouse.up()}
+  await tapMark('.sasuke-hood')
+  await state('match')
+  await layer.locator('.sasuke-sheet').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)).then(()=>true))
+  await tapMark('.sasuke-live [data-trait=scar]')
+  assert.equal(await layer.getAttribute('data-progress'),'0%','only the portrait should accept matches')
+  await tapMark('.sasuke-sketch [data-trait=scar]')
+  await tapMark('.sasuke-sketch [data-trait=scar]')
+  assert.equal(await layer.getAttribute('data-progress'),'50%')
+  assert.equal(await layer.locator('[data-trait=scar][data-ok]').count(),2)
+  await tapMark('.sasuke-sketch [data-trait=seam]')
+  assert.equal(await layer.locator('[data-trait][data-ok]').count(),4)
+ }else if(id==='scroll'){
+  await slide(.49,.71,.49,.265)
+  await page.waitForTimeout(600)
+  await click(.5,.672)
+ }else if(id==='dust'){
+  for(const y of [.414,.468,.514])await slide(.526,y,.812,y)
+ }else if(id==='wolf'){
+  const face=[.51,.245]
   await click(...face)
   await click(...face)
   assert.equal(await layer.getAttribute('data-progress'),'50%')
@@ -67,9 +97,7 @@ export async function inspectObject(page,id){
    assert.match(await layer.locator('p').textContent(),/不同/)
   }
  }else{
-  assert.ok(['left','right'].includes(id))
-  const x=id==='left'?.8:.2
-  await slide(x,.52,1-x,.52)
+  assert.fail('Unexpected inspection: '+id)
  }
  await layer.waitFor({state:'detached'})
 }

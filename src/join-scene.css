@@ -1,0 +1,40 @@
+#land-scene[data-scene=join] [data-land-action=next],
+#land-scene[data-scene=join] footer button{
+ font:700 3.85cqw/1.25 var(--script);color:#ffedc5;background:#172936e8;border:.27cqw solid #e6bd77;
+ border-radius:.55cqw;box-shadow:0 .47cqw 1.08cqw #1f17199a
+}
+#land-scene[data-scene=join] footer{
+ position:absolute;inset:auto 0 0;display:flex;justify-content:center;gap:3cqw;
+ padding:14cqw 3cqw calc(9cqw + var(--sab,0px));background:linear-gradient(transparent,#181720cd)
+}
+#land-scene[data-scene=join] footer:empty{display:none}
+#land-scene[data-scene=join] footer button{
+ font-size:5cqw;min-width:40cqw;padding:2.64cqw 4.67cqw;letter-spacing:.35cqw;
+ outline:.2cqw solid #edc98580;outline-offset:-1cqw;background:linear-gradient(#9f3e25,#62231a)
+}
+#land-scene[data-scene=join] footer button+button{background:linear-gradient(#355061,#1d2f3e)}
+#land-scene[data-scene=join] footer button:active{transform:translateY(.6cqw)}
+#land-scene[data-scene=join] .siege-bubble{max-width:55cqw}
+
+.join-hire{display:grid;justify-items:center;gap:1.6cqw;padding:1cqw 0 3cqw;font:700 4.45cqw KaiTi,"West Gate Kai",serif}
+.join-hire img{width:40cqw;height:43cqw;object-fit:contain;border-bottom:.32cqw solid #b0874b}
+#play #sheet .join-hire span{font-size:3.7cqw;color:#ffe4b9}
+.join-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw;padding:2cqw}
+.join-slots span{position:relative;display:grid;place-items:center;height:16cqw;background:#5944321f;border:.32cqw solid #b19568;color:#57794b;font:bold 6cqw serif}
+.join-slots img{width:100%;height:16cqw;object-fit:contain}
+#play #sheet .join-slots span small{position:absolute;inset:auto 0 0;margin:0;background:#142631f5;color:#fff0ca;text-align:center;font:700 3cqw/1.35 KaiTi,"West Gate Kai",serif;white-space:nowrap}
+#land-scene[data-scene=join] .join-cut{position:absolute;inset:0;display:grid;place-items:center;color:#fff4d6;font:700 5.3cqw var(--script);letter-spacing:.4cqw;pointer-events:none}
+#land-scene[data-step=post] footer:has(button[data-case=reveal]){inset:0;padding:0;background:none;align-items:end}
+#land-scene[data-step=post] footer button[data-case=reveal]{width:100%;height:100%;background:none;box-shadow:none;border:0;outline:0;display:grid;align-items:end;padding-bottom:12cqw;color:#fff2bd;text-shadow:0 .34cqw .91cqw #241511,0 0 3cqw #180d09}
+#land-scene[data-step=join] footer:has(.aya-card){inset:0;background:#10285c;padding:0;overflow:hidden;z-index:4}
+.aya-card{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 46% 26%,#d0f7fd 0,#54b0e2 24%,#2459a3 51%,#112751 84%);color:#fff7d5;text-align:center;font:700 6cqw var(--script)}
+.aya-flare{position:absolute;inset:-80%;background:repeating-conic-gradient(from -7deg,#c0e9ff29 0deg,transparent 4deg,transparent 14deg);transform:translateY(-6%);z-index:-1}
+.aya-card img{position:absolute;top:8%;left:5%;width:90%;height:58%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1.2cqw 2cqw #0c1d3b4f);mask-image:linear-gradient(black 0% 73%,transparent);animation:aya-in .34s ease-out both}
+.aya-title{position:absolute;inset:6% auto auto 5.5%;font-size:9cqw;color:#fff5ce;text-shadow:0 .38cqw .46cqw #142250,0 .47cqw 2.1cqw #0c264c;writing-mode:vertical-rl;letter-spacing:1.2cqw}
+.aya-title small{font-size:3.7cqw;color:#fff;letter-spacing:.3cqw}
+.aya-skills{position:absolute;inset:auto 0 26%;display:flex;justify-content:center;gap:4.3cqw;font-size:3.8cqw;color:#effcff}
+.aya-skills span{display:grid;justify-items:center;gap:1cqw}
+.aya-skills svg{width:14.5cqw;height:14.5cqw;padding:1.4cqw;background:linear-gradient(153deg,#102252,#1769ca 53%,#54cbff);border:.48cqw solid #a3e4ff;outline:.4cqw solid #12336e;box-shadow:0 .7cqw 1.2cqw #122249;border-radius:1.8cqw}
+.aya-skills path{stroke:#eeffff;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#land-scene[data-scene=join] .aya-card button[data-case=pledge]{position:absolute;bottom:14%;left:27%;width:46%;color:#41240f;border:.56cqw solid #ffe7a1;background:linear-gradient(#ffe097,#f4ab37);box-shadow:0 .83cqw #9d491b,0 .9cqw 4cqw #10284f;font-size:5.8cqw}
+@keyframes aya-in{from{scale:1.23;opacity:.2}to{scale:1;opacity:1}}

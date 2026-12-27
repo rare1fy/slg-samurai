@@ -16,7 +16,7 @@ function run(id){
  openLandScene(host,id,result=>{score('');document.body.dataset.result=result})
 }
 const titles=['赤松保卫战','押解朝仓义胤','少主收押 · 返衙','火场救出猎户','二审 · 黑狼','押解水野源太','黑狼收押 · 返衙','牢中暴动 · 追逃','空甲疑阵 · 追车']
-const actions=['鸣锣','验押','交接','破锁','判决','验押','交接','抛绳','查验']
+const actions=['守城','押送','交接','破锁','判决','验押','交接','抛绳','查验']
 for(const [i,id] of ${JSON.stringify(order)}.entries()){
  const b=document.createElement('button')
  b.innerHTML='<em>0'+(i+1)+'</em><strong>'+titles[i]+'</strong><small>'+actions[i]+'　›</small>'
@@ -26,7 +26,7 @@ for(const [i,id] of ${JSON.stringify(order)}.entries()){
 const id=location.hash.slice(1)||${process.argv.includes('--siege')?"'heir'":"''"}
 if(document.querySelector('[data-open="'+id+'"]'))run(id)
 `
-const script=(await build({stdin:{contents:entry,resolveDir:process.cwd()},bundle:true,minify:true,write:false,plugins:[{name:'replay-audio',setup(build){build.onLoad({filter:/audio-bank\.ts$/},()=>({contents:audioSource(true),loader:'js'}))}}],loader:{'.css':'empty','.png':'dataurl'}})).outputFiles[0].text
+const script=(await build({stdin:{contents:entry,resolveDir:process.cwd()},bundle:true,minify:true,write:false,plugins:[{name:'replay-audio',setup(build){build.onLoad({filter:/cast-art\.ts$/},()=>({contents:'export const busts='+JSON.stringify(Object.fromEntries([133,137,139,141,155,162,170,176].map(id=>[id,'data:image/webp;base64,'+readFileSync('art/edo-cast/busts/'+id+'.webp').toString('base64')]))),loader:'js'}));build.onLoad({filter:/audio-bank\.ts$/},()=>({contents:audioSource(true),loader:'js'}))}}],loader:{'.css':'empty','.png':'dataurl'}})).outputFiles[0].text
 const font=readFileSync('src/fonts/land.woff').toString('base64')
 const license=readFileSync('src/fonts/OFL.txt','utf8').replaceAll('--','—')
 const css=['game','land-scenes','engine/roadside','inspection/inspection'].map(k=>readFileSync('src/'+k+'.css','utf8')).join('\n').replace('./fonts/land.woff','data:font/woff;base64,'+font)
@@ -65,16 +65,17 @@ try{
  }
  await snap('menu')
  assert(await p.locator('main>footer').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
- const required={heir:['intercept','bind'],escort:['warrant','depart'],rescue:['beam','shackle'],wolf:['inspect','verdict'],
-  return:['warrant','depart'],receipt:['dispatch','handoff'],receiptWolf:['dispatch','handoff'],ranch:['prepare','swing','miss','swing'],cart:['inspect']}
- for(const [index,id] of [...order,'wolf'].entries()){
-  const expected=id==='wolf'?index<order.length?'confess':'track':'done'
+ const required={heir:[],escort:['claim'],rescue:['beam','shackle'],wolf:['inspect'],
+  return:[],receipt:[],receiptWolf:[],ranch:['swing'],cart:['inspect']}
+ for(const id of order){
+  const expected=id==='wolf'?'confess':id==='ranch'?'1':'done'
   await p.locator('[data-open="'+id+'"]').tap()
   const seen=[]
   for(let guard=0;guard<20;guard++){
    const status=await p.evaluate(()=>{
     const layer=document.getElementById('land-scene')
     if(!layer)return {result:document.body.dataset.result}
+    if(document.getElementById('inspection'))return {current:'inspect'}
     const current=layer.dataset.step
     const next=layer.querySelector('[data-land-action=next]')
     if(!next.hidden){next.click();return {fast:true}}
@@ -85,25 +86,24 @@ try{
    const step=status.current
    seen.push(step)
    if(step==='swing'){
-    if(seen.includes('miss')){
-     await p.waitForFunction(()=>{
-      const el=document.querySelector('#land-scene[data-ready=true]')
-      if(!el)return false
-      el.querySelector('[data-land-action=throw]').click()
-      return true
-     })
-    }else await act('throw').evaluate(el=>el.click())
+    await p.waitForFunction(()=>{
+     const el=document.querySelector('#land-scene[data-ready=true]')
+     if(!el)return false
+     el.querySelector('[data-land-action=throw]').click()
+     return true
+    })
+    await p.locator('#land-scene[data-step=swing]').waitFor({state:'detached'})
+   }else if(id==='wolf'){
+    await inspectObject(p,'scroll')
+    await inspectObject(p,'dust')
    }else{
-    const token=step==='verdict'?expected:step==='miss'?'retry':step
+    const token=step
     const btn=act(token)
     const box=await btn.boundingBox()
     assert.ok(box&&box.x+box.width/2>1&&box.x+box.width/2<359&&box.y+box.height/2>1&&box.y+box.height/2<639,id+' '+step)
     if(!seen.slice(0,-1).length||step==='verdict'||step==='miss'||step==='bind')await snap(id+'-'+step)
     await btn.tap()
-    if(id==='wolf'&&step==='inspect'){
-     await inspectObject(p,'wolf')
-     await inspectObject(p,'prints')
-    }
+
    }
   }
   assert.deepEqual(seen,required[id])

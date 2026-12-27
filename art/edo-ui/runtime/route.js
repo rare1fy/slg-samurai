@@ -51,13 +51,21 @@ export function makeTrail(parent,dotUrl){
   last=id
   const fade=T.MathUtils.clamp((Math.hypot(a[0]-b[0],a[1]-b[1])-.58)/1.15,0,1)
   dots.count=arrows.count=0
+  // Walk uniformly along cumulative arc length so corners never create weird gaps or doubled arrows
+  let total=0
+  const segs=[]
   for(let i=1;i<route.length;i++){
-   const [x,z]=route[i-1],dx=route[i][0]-x,dz=route[i][1]-z
-   const length=Math.hypot(dx,dz)
-   const end=length-(priced&&i===route.length-1?1.02:.36)
-   for(let d=.58;d<end;d+=.5){
-    put(d<.6?arrows:dots,x+d*dx/length,z+d*dz/length,Math.atan2(-dx,-dz))
-   }
+   const [x,z]=route[i-1],dx=route[i][0]-x,dz=route[i][1]-z,len=Math.hypot(dx,dz)
+   if(len>.001){segs.push({x,z,dx,dz,len,start:total,end:total+len});total+=len}
+  }
+  const end=total-(priced?1.02:.38)
+  let stepIndex=0
+  for(let s=.56;s<end;s+=.52,stepIndex++){
+   const seg=segs.find(g=>s>=g.start&&s<=g.end)
+   if(!seg)continue
+   const u=(s-seg.start)/seg.len
+   const isArrow=stepIndex===0||(stepIndex%5===0&&arrows.count<7)
+   put(isArrow?arrows:dots,seg.x+seg.dx*u,seg.z+seg.dz*u,Math.atan2(-seg.dx,-seg.dz))
   }
   for(const m of [dots,arrows]){
    m.material.opacity=fade

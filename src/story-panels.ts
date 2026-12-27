@@ -73,22 +73,13 @@ export function wantedBoard(s:State,pict:Pict,beat?:Beat){
 export type CommendationKind='heir'|'wolf'
 export function commendationPanel(kind:CommendationKind,mode:'claim'|'use',pict:Pict){
  const heir=kind==='heir'
- const merit=heir?'带领赤松官民击溃鬼头玄蕃夜袭，生擒赤鬼众少主「朝仓义胤」并押入黑壁狱。':
-  '深入烽火台连破山砦，生擒赤鬼六恶之「黑狼」水野源太并押赴黑壁狱。'
- const facility=heir?'奉行所 · 疗伤所（救治保卫战负伤捕吏）':'奉行所 · 武道训练场（系统操练捕吏、压制牢房暴动）'
- const title=mode==='claim'?'幕府嘉奖令 · 颁授':'幕府嘉奖令 · 启用'
- const body=mode==='claim'
-  ?'<div class="sp-decree"><span class="sp-decree-badge">幕府嘉奖</span><h2>嘉 奖 令</h2>'+
-   '<div class="sp-decree-seal">嘉<br>奖</div>'+
-   '<p>赤松奉行赤松景久'+merit+'<br>特颁「幕府嘉奖令」一纸，返抵奉行所后可凭此令获批兴建要害馆舍！</p>'+
-   '<div class="sp-decree-who"><img src="'+faces[140]+'" alt=""><div><b>幕府特使 · 风间铃</b><br>先将嘉奖令妥善收好，待回奉行所视察后再行启用。</div></div></div>'+
-   btn('嘉奖-收','收下嘉奖令','','gift',pict)
-  :'<div class="sp-decree"><span class="sp-decree-badge">凭令动工</span><h2>启用幕府嘉奖令</h2>'+
-   '<div class="sp-decree-seal">准<br>建</div>'+
-   '<p>已凭此令向幕府申报获批，可立即兴建：<b>'+facility+'</b></p>'+
-   '<div class="sp-decree-who"><img src="'+faces[139]+'" alt=""><div><b>老牢番 · 大场源藏</b><br>'+(heir?'弟兄们挂了彩等着用药，快用嘉奖令动工建疗伤所吧！':'捕吏必须受正规操练，快用嘉奖令建起武道训练场！')+'</div></div></div>'+
-   btn('嘉奖-用','使用嘉奖令 · 批准动工','','build',pict)
- return header(pict,'gift',title,false)+'<div class="sp-view">'+body+'</div>'
+ const use=mode==='use'
+ const label=heir?'平定赤鬼众':'擒获黑狼'
+ const action=use?'使用嘉奖令':'收下嘉奖令'
+ const document='<span class="merit-paper"><i>桐</i><small>幕 府 御 赐</small><strong>嘉奖令</strong><b>赤松奉行　景久</b><em>'+label+'</em><u>奉行<br>之印</u></span>'
+ return '<div class="ceremony-view merit-view" role="group" aria-label="'+action+'"><div class="merit-rays"></div>'+
+  (use?document+'<button data-act="嘉奖-用" class="merit-use">'+action+'<small>开设'+(heir?'疗伤所':'武道训练场')+'</small></button>':
+   '<button data-act="嘉奖-收" class="merit-claim" aria-label="'+action+'">'+document+'<small>轻触收下</small></button>')+'</div>'
 }
 
 export function interphonePanel(b:Beat,cursor:number,pict:Pict){

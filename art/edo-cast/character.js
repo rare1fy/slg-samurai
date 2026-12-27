@@ -102,10 +102,9 @@ function haircut(h,c){
      }
    }
  }
- if(c.mark==='moustache'||(c.id==='138')){
-  for(const s of [-1,1])tube(m,[1,192,56],[s*42,205,48],8,5,6)
- }
- if(c.mark==='beard'||c.id==='138')loft(m,[214,0,34,39,54,4],[234,0,31,21,55,6],[c.age>55?276:249,0,8,30,45,3])
+ // Sculpted chevron moustaches and jaw beards now live in face.js; keep the
+ // lower chin drop beard loft here for bearded elders/generals and the 3D eyepatch.
+ if(c.mark==='beard'||c.id==='138')loft(m,[218,0,36,39,54,4],[235,0,32,21,55,6],[c.age>55?274:248,0,10,30,45,3])
  if(c.mark==='patch'){
   tube(ink,[26,162,46],[26,162,56],17,16,9)
   chain(ink,3,[-43,115,49],[27,161,54],[56,167,37])

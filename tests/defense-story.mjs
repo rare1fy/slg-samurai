@@ -29,18 +29,35 @@ page.setDefaultTimeout(30000)
 const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 const read=()=>page.evaluate(keys=>keys.map(k=>JSON.parse(localStorage.getItem(k))),keys)
-const scene=step=>page.locator('#land-scene[data-scene="heir"][data-step="'+step+'"]')
+const scene=(step,id='heir')=>page.locator('#land-scene[data-scene="'+id+'"][data-step="'+step+'"]')
 const next=async(...steps)=>{
  for(const step of steps)await scene(step).locator('button[data-land-action="next"]').click()
 }
-const battle=(phase,action)=>page.locator('#battle[data-phase="'+phase+'"] [data-battle="'+action+'"]')
+const warrant=scene('warrant','escort')
+const receipts=['alarm','allies','panic','routed']
+const firstStep=async expected=>{
+ const layer=page.locator('#land-scene')
+ await layer.waitFor()
+ assert.equal(await layer.getAttribute('data-step'),expected)
+}
+const resume=async(state,battle=roster)=>{
+ // Apply both fixtures after pagehide saves the previous frame.
+ await page.evaluate(data=>{sessionStorage.resumeStory=JSON.stringify(data)},[state,battle])
+ await page.reload()
+}
 try{
  await page.addInitScript(({keys,seed,roster})=>{
-  // Monitor the whole hand-off, including a dialogue shown for just one frame.
-  new MutationObserver(()=>{
-   const talk=document.querySelector('main')?.dataset.talk
-   if(['alarm','allies','panic','routed'].includes(talk))throw Error('Replayed city dialogue '+talk)
-  }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-talk']})
+  // Catch transient battle screens and city dialogue even between assertions.
+  new MutationObserver(records=>{
+   for(const record of records){
+    if(record.type==='childList'){
+     for(const node of record.addedNodes)if(node.id==='battle')throw Error('Unexpected defense battle')
+    }else{
+     const talk=record.target.dataset.talk
+     if(['alarm','allies','panic','routed'].includes(talk))throw Error('Replayed city dialogue '+talk)
+    }
+   }
+  }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-talk']})
   // Keep gameplay, DOM events and camera projection, skip software rasterization.
   for(const gl of [WebGLRenderingContext,WebGL2RenderingContext])
    for(const op of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])
@@ -51,97 +68,94 @@ try{
    sessionStorage.seeded='1'
   }
   if(sessionStorage.resumeStory){
-   localStorage.setItem(keys[0],sessionStorage.resumeStory)
+   JSON.parse(sessionStorage.resumeStory).forEach((value,i)=>localStorage.setItem(keys[i],JSON.stringify(value)))
    sessionStorage.removeItem('resumeStory')
   }
  },{keys,seed,roster})
  await page.goto(pathToFileURL(process.env.SAMURAI_HTML||'dist/index.html').href+'?intro=off')
- await scene('order').waitFor()
- const [opening]=await read()
+ await firstStep('order')
+ const [opening,openingRoster]=await read()
+ assert.equal(opening.land.cursor,cursor)
  assert.equal(opening.dialogue,'')
- assert.ok(!opening.seen.includes('alarm')&&!opening.seen.includes('allies'))
- await next('order')
- await scene('intercept').getByRole('button',{name:'鸣锣迎敌'}).click()
- await next('pursuit','halt','answer')
- await scene('bind').getByRole('button',{name:'接应乡亲'}).click()
- await next('rice','timber','arrest')
- await battle('formation','start').waitFor()
- const [rallied]=await read()
- assert.equal(rallied.land.cursor,cursor)
- assert.equal(rallied.land.rallied,true)
- assert.ok(!rallied.land.defended)
- assert.ok(rallied.seen.includes('alarm')&&rallied.seen.includes('allies'))
- assert.ok(!rallied.seen.includes('panic')&&!rallied.seen.includes('routed'))
- assert.equal(await page.locator('#land-scene').count(),0)
- await page.reload()
- await battle('formation','start').waitFor()
- assert.equal(await page.locator('#land-scene').count(),0)
- await battle('formation','start').click()
- await battle('fighting','skip').click()
- const payout=await page.locator('#battle[data-phase="won"] .bt-earn').innerText()
- const [beforeConfirm]=await read()
- console.log('Stage 0',payout)
- await battle('won','confirm').click()
- await scene('counter').waitFor()
- const [victory,paid]=await read()
- assert.equal(victory.land.cursor,cursor)
- assert.equal(victory.land.defended,true)
- assert.ok(!victory.seen.includes('panic')&&!victory.seen.includes('routed'))
- assert.deepEqual(paid.wins,[...roster.wins,0])
- assert.equal(paid.experience,roster.experience+116)
+ assert.ok(!receipts.some(id=>opening.seen.includes(id)))
+ assert.deepEqual(openingRoster,roster)
 
- // Leave midway through the retreat, then verify it restarts at its first line.
- await next('counter')
- await scene('breach').waitFor()
- await page.reload()
+ // Every shot is timed. Only the normal fast-forward button is needed
+ // from the initial order through the retreat.
+ await next('order','pursuit','halt','answer','rice','timber','arrest')
  await scene('counter').waitFor()
+ const [defense,during]=await read()
+ assert.equal(defense.land.cursor,cursor)
+ assert.ok(!defense.seen.includes('panic')&&!defense.seen.includes('routed'))
+ assert.deepEqual(during,roster)
  assert.equal(await page.locator('#battle').count(),0)
- const [resumed,restored]=await read()
- assert.equal(resumed.land.cursor,cursor)
- assert.equal(resumed.land.defended,true)
- assert.deepEqual(restored,paid)
  await next('counter','breach','flee','rout')
- const warrant='#land-scene[data-scene="escort"][data-step="warrant"]'
- await page.waitForSelector(warrant)
+
+ // The wagon and the briefing precede the chapter reward. The escort
+ // cannot depart until the player explicitly claims it.
+ await scene('brief','escort').locator('[data-land-action="next"]').click()
+ const claim=scene('claim','escort')
+ await claim.waitFor()
  assert.equal(await page.locator('#land-scene[data-scene="heir"]').count(),0)
- const [escort,finalRoster]=await read()
+ assert.equal(await claim.locator('[data-land-action="next"]:visible').count(),0)
+ const [escort,beforeClaim]=await read()
  assert.equal(escort.dialogue,'')
  assert.equal(escort.land.cursor,cursor+1)
  assert.equal(escort.land.rallied,undefined)
  assert.equal(escort.land.defended,undefined)
- for(const id of ['alarm','allies','panic','routed'])
-  assert.equal(escort.seen.filter(key=>key===id).length,1,id)
- assert.deepEqual(finalRoster,paid)
+ assert.ok(!escort.land.defensePaid)
+ for(const id of receipts)assert.equal(escort.seen.filter(key=>key===id).length,1,id)
+ assert.deepEqual(beforeClaim,roster)
+ await claim.locator('[data-land-action="claim"]').click()
+ await warrant.waitFor()
+ const [paid,finalRoster]=await read()
+ assert.equal(paid.land.cursor,cursor+1)
+ assert.equal(paid.land.defensePaid,true)
+ for(const [resource,amount] of Object.entries({wood:2000,food:2000,iron:2000,jade:75}))
+  assert.equal(paid.stock[resource]-escort.stock[resource],amount,resource)
+ assert.deepEqual(finalRoster,roster)
+
+ // A reload at the warrant must skip both the briefing and the reward.
+ await page.reload()
+ await firstStep('warrant')
+ const [continued,afterReload]=await read()
+ assert.equal(continued.land.defensePaid,true)
+ assert.equal(continued.stock.jade,paid.stock.jade)
+ assert.deepEqual(afterReload,roster)
 
  // A pre-bubble save may have stopped on the old post-victory speech.
  // It already advanced to escort, so the next input must be the warrant.
- const resume=async saved=>{
-  // Apply the fixture on the next navigation, after pagehide saves the last frame.
-  await page.evaluate(s=>{sessionStorage.resumeStory=JSON.stringify(s)},saved)
-  await page.reload()
- }
- await resume({...escort,dialogue:'routed',line:3,seen:escort.seen.filter(id=>id!=='routed')})
- await page.waitForSelector(warrant)
+ await resume({...paid,dialogue:'routed',line:3,seen:paid.seen.filter(id=>id!=='routed')})
+ await firstStep('warrant')
  const [legacy,afterLegacy]=await read()
  assert.equal(legacy.dialogue,'')
  assert.equal(legacy.land.cursor,cursor+1)
  assert.equal(legacy.seen.filter(id=>id==='routed').length,1)
- assert.deepEqual(afterLegacy,paid)
- // Battle rewards persist as soon as the report opens. Restoring that
- // exact story checkpoint must never start a second fight or pay again.
- await resume(beforeConfirm)
- await scene('counter').waitFor()
+ assert.deepEqual(afterLegacy,roster)
+
+ // Older saves can have an explicit victory checkpoint, or just the
+ // stage-zero win written moments before the player closed the old report.
+ const rallied={...opening,land:{...opening.land,rallied:true}}
+ await resume({...rallied,land:{...rallied.land,defended:true}})
+ await firstStep('counter')
+ await next('counter')
+ await scene('breach').waitFor()
+ await page.reload()
+ await firstStep('counter')
+ const [resumed,restored]=await read()
+ assert.equal(resumed.land.cursor,cursor)
+ assert.equal(resumed.land.defended,true)
+ assert.ok(resumed.seen.includes('alarm')&&resumed.seen.includes('allies'))
+ assert.ok(!resumed.seen.includes('panic')&&!resumed.seen.includes('routed'))
+ assert.deepEqual(restored,roster)
+ const oldRoster={...roster,wins:[...roster.wins,0]}
+ await resume(rallied,oldRoster)
+ await firstStep('counter')
  const [fromReport,afterReport]=await read()
  assert.equal(fromReport.land.defended,true)
- assert.deepEqual(afterReport,paid)
+ assert.deepEqual(afterReport,oldRoster)
  assert.deepEqual(errors,[])
- // Stage zero has no preceding hero index. Check both the receipt and the inventory.
- assert.doesNotMatch(payout,/undefined|NaN/)
- assert.match(payout,/SR\s*通用\s*\+6\s+弥七专属\s*\+6/)
- assert.deepEqual(paid.pieces,roster.pieces.map((n,i)=>i===5?n+6:n))
- assert.deepEqual(paid.wild,{...roster.wild,SR:roster.wild.SR+6})
- assert.equal(paid.books,roster.books+300)
- console.log('Defense passed: rally, stage 0, retreat after reload, one reward and escort')
+ console.log('Continuous defense, one chapter reward, escort and legacy checkpoints passed')
 }catch(error){
  console.error(errors,await page.evaluate(()=>['main','#land-scene','#battle'].map(id=>document.querySelector(id)?.dataset)))
  throw error
