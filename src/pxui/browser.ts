@@ -1,4 +1,6 @@
+import {gestureRenderer} from '../guide-art'
 import {stage} from '../viewport'
+import {fontCSS,textStyle,type Face} from './typography'
 
 export type TextEntry={edit:(value:string,numeric:boolean,update:(text:string)=>void,submit:()=>void)=>void,close:()=>void}
 function keyboard(host:HTMLElement):TextEntry{
@@ -41,21 +43,44 @@ export function surface(play:HTMLElement,canvas:HTMLCanvasElement) {
  resize()
  let receive=(ev:Touch):boolean=>false
  // Only glyphs are rasterised offscreen. Layout, outlines and batching stay in pxui.
- const glyph=typeof OffscreenCanvas==='function'?new OffscreenCanvas(1,1):null
- const ctx=glyph?.getContext('2d')
- function glyphTexture(ch:string,w:number,height:number){
-  if(!ctx||!glyph)return null
+ // A detached DOM canvas shares the loaded document fonts on mobile WebViews too.
+ const glyph=document.createElement('canvas')
+ const ctx=glyph.getContext('2d')
+ function glyphTexture(ch:string,w:number,height:number,face:Face){
+  if(!ctx)return null
   glyph.width=w;glyph.height=height
-  const size=Math.floor(height*(height>26?.86:.96))
-  ctx.font='bold '+size+'px Arial, "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif'
+  // The layout gives the close mark a half-width slot. Keep the two arms equal.
+  if(ch==='×'){
+   const radius=Math.min(w*.4,height*.25)
+   ctx.translate(w/2,height/2)
+   ctx.strokeStyle='#fff'
+   ctx.lineWidth=Math.max(1,height*.096)
+   ctx.beginPath()
+   ctx.moveTo(-radius,-radius);ctx.lineTo(radius,radius)
+   ctx.moveTo(-radius,radius);ctx.lineTo(radius,-radius)
+   ctx.stroke()
+   return glyph
+  }
+  const size=Math.round(height*(face==='kai'?.98:face==='digits'?.94:.925))
+  ctx.font=fontCSS(face,size)
   ctx.fillStyle='#fff'
   ctx.textAlign='center'
   ctx.textBaseline='alphabetic'
-  const m=ctx.measureText('奉')
+  // Center ink, including the asymmetric bearings of East Asian punctuation.
+  if(face==='status'){
+   const mark=ch==='！'?'!':ch
+   ctx.font=fontCSS(face,height)
+   const bounds=ctx.measureText(mark)
+   const x=(w+bounds.actualBoundingBoxLeft-bounds.actualBoundingBoxRight)/2
+   const y=(height+bounds.actualBoundingBoxAscent-bounds.actualBoundingBoxDescent)/2
+   ctx.fillText(mark,x,y)
+   return glyph
+  }
+  const m=ctx.measureText(face==='digits'?'0':'奉')
   ctx.fillText(ch,w/2,Math.round((height+m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2),w)
   return glyph
  }
- const platform={glyphTexture,
+ const platform={glyphTexture,textStyle,drawSprite:gestureRenderer(canvas),
   canvas,canvasSize,safeArea:()=>({top:stage.safeTop/2,bottom:stage.safeBottom/2}),
   loadImage:(src:string)=>new Promise<HTMLImageElement>((resolve,reject)=>{
    const im=new Image()

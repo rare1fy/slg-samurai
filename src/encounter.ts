@@ -1,23 +1,24 @@
-import './encounter.css'
-import './items.css'
+import {gradeTag} from './pxui/grade.ts'
+import {roadPay,roadPrizeItems,prizeAsset} from './battle/road-pay'
 import * as T from 'three'
 import {roster as cast} from '../art/edo-cast/roster.js'
 import {init as initGrowth} from '../art/edo-ui/runtime/progression.mjs'
 import {points,battleStage} from './campaign'
 import {createRoster,power,reward,Skirmish,type Challenge} from './battle/combat'
 import {battleSlot,validRoster} from './saves'
-import {busts} from './cast-art'
-import {itemFrame,relief,resources,type Prize} from './items'
+import {busts,raiderFaces} from './cast-art'
+import {itemNumber,relief,resources,type Prize} from './items'
 import {opponents} from './engine/districts'
 import {Person,type Role} from './engine/people'
 import {stage} from './viewport'
 import type {State} from './game'
 import type {View} from './view'
 
-// Use the field costume even for raiders who have no painted dialogue bust.
+// Square enemy art is scoped to this card. Keep story busts transparent.
 // A small offscreen portrait is rendered once per role on the existing GL context.
 const portraits=new Map<Role,string>()
 function portrait(view:View,role:Role){
+ if(raiderFaces[Number(role)])return raiderFaces[Number(role)]
  if(busts[Number(role)])return busts[Number(role)]
  const cached=portraits.get(role)
  if(cached)return cached
@@ -55,7 +56,7 @@ function portrait(view:View,role:Role){
 // opening, closing or double tapping a target never writes a first win.
 export function encounterPreview(s:State,i:number,demo=false){
  const point=points[i],loss=point.kind==='loss',boss=point.kind==='boss'||loss
- const challenge:Challenge={stage:battleStage(s.campaign,i),title:point.label,force:0,road:i<=14,
+ const challenge:Challenge={stage:battleStage(s.campaign,i),opponent:opponents[point.label],title:point.label,force:0,road:i<=14,
   guided:!!s.land?.active,boss,scriptedLoss:loss}
  const roster=createRoster()
  initGrowth(roster,demo)
@@ -67,7 +68,8 @@ export function encounterPreview(s:State,i:number,demo=false){
  const enemies=new Skirmish(challenge,roster).units.filter(u=>!u.ally)
  const strength=enemies.reduce((n,u)=>n+power(u.max,u.attack),0)
  const drops:Prize[]=[]
- if(!loss){
+ if(!loss&&challenge.road) drops.push(...roadPrizeItems(reward(roster,challenge,true),roadPay(s,i)))
+ else if(!loss){
   const {xp,seals}=reward(roster,challenge,true)
   const last=points.every((p,j)=>j===i||p.area!==point.area||p.kind==='chest'||s.campaign.won.includes(j))
   if(seals)drops.push({name:'朱印',art:relief('wanted'),tone:'gold',amount:seals})
@@ -77,69 +79,58 @@ export function encounterPreview(s:State,i:number,demo=false){
  return {strength,drops,role:opponents[point.label]??(boss?'boss':'bandit')}
 }
 
-export function createEncounter(play:HTMLElement,getView:()=>View,act:(id:string)=>void){
- let sheet:HTMLDivElement|undefined,card:HTMLElement|undefined,index=-1
- const close=()=>{
-  if(!sheet)return
-  sheet.remove()
-  getView().encounterAim(null)
-  sheet=undefined
-  card=undefined
-  index=-1
+// Project the card into the same pxui surface as the HUD. Only a fresh tap
+// on the action button may start a march. A tap on the map merely closes it.
+export function bindEncounter(ui:any,act:(id:string)=>void,preview:(p:Prize)=>void){
+ const node=(k:string)=>ui.node('road_target_'+k)
+ const set=(k:string,v:number|string)=>node(k).set({vars:{v}})
+ const card=ui.world('road_target_card')
+ let index=-1,view:View|undefined,drops:Prize[]=[],height=232,arrow=0
+ node('outside').on('tap',()=>act('关'))
+ node('go').on('tap',()=>{if(index>=0)act('进军-'+index)})
+ for(let j=0;j<10;j++)node('drop'+j).on('tap',()=>{if(drops[j])preview(drops[j])})
+ card.follow(()=>{
+  if(!view||index<0)return null
+  const [x,y]=view.project(points[index].at)
+  const left=Math.max(242,Math.min(stage.w-242,x))
+  const bottom=Math.max(stage.safeTop+height*2+38,Math.min(stage.h-stage.safeBottom-168,y-105))
+  const next=Math.round(Math.max(13,Math.min(193,103+(x-left)/2)))
+  if(next!==arrow){arrow=next;node('arrow').set({x:arrow})}
+  return {nx:2*left/stage.w-1,ny:1-2*bottom/stage.h}
+ })
+ function close(){
+  if(view)view.encounterAim(null)
+  index=-1;drops=[];view=undefined
  }
- function draw(){
-  if(!card)return
-  const view=getView(),[x,y]=view.project(points[index].at)
-  const [u,v]=view.project(view.encounter.rider)
-  // Leave the rider beside the card when the party approaches from above.
-  const shift=v<y-38&&v>y-615?Math.sign(x-u)*Math.max(0,Math.min(145,267-Math.abs(x-u))):0
-  const left=Math.min(594,Math.max(230,x+shift))
-  // The triangle tracks the character during the pan, including a target
-  // initially near the edge of a very tall phone.
-  card.style.left=left/stage.w*100+'%'
-  card.style.top=Math.max(stage.safeTop+465,Math.min(stage.h-stage.safeBottom-147,y-165))/stage.h*100+'%'
-  card.style.setProperty('--tip',Math.max(-21,Math.min(21,(x-left)*100/stage.w))+'cqw')
- }
- function open(s:State,i:number,demo=false){
-  close()
-  const view=getView(),{strength,drops,role}=encounterPreview(s,i,demo)
-  const name=cast.get(role)?.fullName??(points[i].kind==='boss'?'赤鬼头领':'赤鬼浪人')
-  const face=portrait(view,role),rescue=['1-4','2-4'].includes(points[i].label)
-  index=i
+ function open(s:State,i:number,demo:boolean,camera:View){
+  view=camera;index=i
+  const info=encounterPreview(s,i,demo)
+  drops=info.drops
+  const p=points[i],rescue=p.label==='1-4'||p.label==='2-4'
   view.encounterAim(i)
-  sheet=document.createElement('div')
-  sheet.className='encounter-layer'
-  sheet.dataset.point=String(i)
-  card=document.createElement('div')
-  card.className='encounter'
-  card.setAttribute('role','dialog')
-  card.setAttribute('aria-label',name+' · 战前情报')
-  card.innerHTML=`<div class="enc-body">
-   <header><img src="${face}" alt="" draggable="false">
-    <div><h3>${name}</h3><small>赤鬼众　${points[i].label}</small>
-     <b>敌方战力　${strength.toLocaleString('en-US')}</b></div>
-   </header>
-   ${drops.length?`<h4>战利品</h4><div class="enc-drops" style="--tile:${drops.length>4?7.42:10.25}cqw">
-    ${drops.map(v=>itemFrame(v,'aria-label="'+v.name+' × '+v.amount+'" title="'+v.name+'"')).join('')}
-   </div>`:'<p>山路有伏兵，护住后队！</p>'}
-   <button type="button" data-act="进军-${i}">${rescue?'救人':'出战'}</button>
-  </div>`
-  sheet.append(card)
-  for(const event of ['pointerdown','pointerup','pointercancel'])sheet.addEventListener(event,e=>e.stopPropagation())
-  // A touch that opened the panel can produce a synthetic click on
-  // the new backdrop. Only a fresh press on the panel may activate it.
-  let armed=false
-  sheet.addEventListener('pointerdown',()=>{armed=true})
-  sheet.addEventListener('pointercancel',()=>{armed=false})
-  sheet.addEventListener('click',e=>{
-   e.stopPropagation()
-   if(!armed&&!(e.target instanceof Element&&e.target.closest('button')&&e.detail===0))return
-   armed=false
-   if(e.target===sheet)act('关')
-   else if(e.target instanceof Element&&e.target.closest('button'))act('进军-'+i)
-  })
-  play.append(sheet)
-  draw()
+  set('name',cast.get(info.role)?.fullName??(p.kind==='boss'?'赤鬼头领':'赤鬼浪人'))
+  set('power','敌方战力　'+info.strength.toLocaleString('en-US'))
+  set('clan','赤鬼众　'+p.label)
+  node('portrait').set({src:portrait(view,info.role)})
+  set('caption',drops.length?'战利品':'伏兵')
+  node('warning').set({visible:!drops.length})
+  const rows=drops.length>5?2:1,cols=Math.max(1,Math.ceil(drops.length/rows))
+  height=rows===2?232:189
+  node('card').set({h:height})
+  node('rim').set({h:height-12})
+  node('sheet').set({h:height-16})
+  node('go').set({y:height-57,act:'进军-'+i,vars:{v:rescue?'救人':'出战'}})
+  node('arrow').set({y:height-19})
+  for(let j=0;j<10;j++){
+   const k='drop'+j,v=drops[j]
+   node(k).set({visible:!!v})
+   if(!v)continue
+   const row=Math.floor(j/cols),count=Math.min(cols,drops.length-row*cols)
+   node(k).set({frame:'item_'+(v.tone||'silver'),x:96+43*(j%cols-(count-1)/2),y:87+row*43})
+   node(k+'_art').set({src:prizeAsset(v)})
+   set(k+'_count',v.amount?itemNumber(v.amount):'')
+   node(k+'_rank').set(gradeTag(v.rank))
+  }
  }
- return {open,close,draw}
+ return {open,close}
 }

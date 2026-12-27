@@ -111,6 +111,9 @@ try{
     if(b.transfer==='warden'||b.transfer==='report'){press();return false}
     const [x,z]=d.position.split(',').map(Number),[u,v]=({outer:[0,11.7],warden:[-1.4,-2.3],special:[0,-9.5]})[d.stop]??b.at
     if(b.transfer==='cell'&&!d.stop&&z>-11.95){press('w');return false}
+    // The ledger desks form a solid row. Cross south of the chairs.
+    if(b.id===60&&x<3.19){press(z<3.65?'s':'d');return false}
+    if(b.id===61&&x>1.06){press(z<3.65?'s':'a');return false}
     const dx=(b.post&&Math.abs(z-v)>.42?0:u)-x,dz=v-z
     if(Math.abs(dx)>.39)press(dx>0?'d':'a')
     else if(Math.abs(dz)>.39)press(dz>0?'s':'w')

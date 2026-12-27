@@ -1,0 +1,122 @@
+[
+ {
+  "id": "b_hero_list",
+  "name": "家臣名册",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_list"
+  ]
+ },
+ {
+  "id": "b_hero_attr",
+  "name": "家臣属性 · 奉行武艺",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_attr"
+  ]
+ },
+ {
+  "id": "b_hero_gear",
+  "name": "装备 · 穿戴与卸下",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_attr"
+  ]
+ },
+ {
+  "id": "b_hero_rank",
+  "name": "家臣升星 · 碎片合用",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_rank"
+  ]
+ },
+ {
+  "id": "b_hero_tip",
+  "name": "星级页 · 技能说明",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_tip"
+  ]
+ },
+ {
+  "id": "b_hero_skill",
+  "name": "技能修习",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_skill"
+  ]
+ },
+ {
+  "id": "b_hero_locked",
+  "name": "技能 · 解锁条件",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_skill"
+  ]
+ },
+ {
+  "id": "b_hero_awake",
+  "name": "满星觉醒",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_awake"
+  ]
+ },
+ {
+  "id": "b_hero_pub",
+  "name": "赤松酒屋 · 家臣招募",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_pub"
+  ]
+ },
+ {
+  "id": "b_hero_worker",
+  "name": "赤松酒屋 · 工匠招募",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_pub"
+  ]
+ },
+ {
+  "id": "b_hero_dialog",
+  "name": "家臣招募详情",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_dialog"
+  ]
+ },
+ {
+  "id": "b_hero_artisan",
+  "name": "工匠招募详情",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_dialog"
+  ]
+ },
+ {
+  "id": "b_hero_deal",
+  "name": "每日特惠",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_dialog"
+  ]
+ },
+ {
+  "id": "b_hero_box",
+  "name": "累计招募宝箱",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_dialog"
+  ]
+ },
+ {
+  "id": "b_hero_result",
+  "name": "十连招募 · 碎片入袋",
+  "group": "家臣与酒屋",
+  "covers": [
+   "hero_dialog"
+  ]
+ }
+]

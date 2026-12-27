@@ -1,10 +1,12 @@
 import * as T from 'three'
 import {battlePortrait} from '../engine/portraits'
 import {missile,soldier} from './soldier'
-import {BattleEffects} from './effects'
+import {BattleEffects,flightEnd} from './effects'
 import {bake,box,cyl,group,pi,rng,shade,torus} from '../engine/kit'
 import {Carpenter,beam,blue,ink,gold,red,wood} from '../engine/edo-scenes/joinery'
 import {daylight} from '../engine/edo-scenes/daylight'
+import {drawWarm,releaseWarm} from '../engine/warm-render'
+import {mobile,sizeScene,adjustScene} from '../engine/frame-budget'
 import {liveWeather} from '../engine/edo-scenes/weather'
 import {drum} from '../engine/edo-scenes/battle'
 import {wall} from '../engine/edo-scenes/landscape'
@@ -13,11 +15,12 @@ import {heroes,slots,step,type Arrow,type Skirmish,type Unit} from './combat'
 import {battleLens,battleScale,blendDuration} from './camera'
 import {BattleMotion,displayPoint} from './motion'
 import {ironRoad} from './iron-pass'
-import {rescueScene,hingeZ,latchZ,innkeeper,type RescueTarget} from './sake-yard'
-import {hunter} from './hunter-post'
+import {rescueScene,type RescueTarget} from './sake-yard'
+import {buildSite,type BattleSite} from './sites'
 import {arakiId,wolfRoad} from './wolf-relief'
 import {blackSteed} from './black-steed'
 import {warCart} from './war-cart'
+import {dropStaff} from './wolf-disarm'
 import {ids as castIds} from '../../art/edo-cast/roster.js'
 
 // The plaster meets the back half of each round gatepost. Both side
@@ -60,7 +63,7 @@ function approach(ground:T.Group,garden:Carpenter){
  ])garden.tree(x,z,h,kind)
 }
 
-function courtyard(root:T.Group,boss:boolean,rescue:RescueTarget){
+function courtyard(root:T.Group,boss:boolean){
  const ground=group(root),garden=new Carpenter(47),random=rng(47),trim=boss?0x712729:0x943c2e
  box(ground,0x746c50,0,-.26,0,56,.5,64)
  box(ground,0xc6ae89,0,-.064,.6,9,.12,24,0)
@@ -89,12 +92,7 @@ function courtyard(root:T.Group,boss:boolean,rescue:RescueTarget){
   lamp(post,-.79*s,2.74,.055,.78)
   flag(post,-1.25*s,3.4,.23,trim)
   const lastPost=12.52
-  if(s<0&&rescue===innkeeper){
-   for(const y of [.32,1.05]){
-    box(ground,wood,-5.18,y,(wallZ+hingeZ)/2,.12,.19,hingeZ-wallZ)
-    box(ground,wood,-5.18,y,(latchZ+lastPost)/2,.12,.19,lastPost-latchZ)
-   }
-  }else if(s<0){
+  if(s<0){
    for(const y of [.32,1.05])box(ground,wood,5.18*s,y,(wallZ+lastPost)/2,.12,.19,lastPost-wallZ)
   }else{
    for(const y of [.32,1.05]){
@@ -104,16 +102,14 @@ function courtyard(root:T.Group,boss:boolean,rescue:RescueTarget){
   }
   for(let i=-3;i<=4;i++){
    const z=i===4?lastPost:i*3.6
-   if(rescue===hunter&&s<0&&i===0)continue
    box(ground,beam,5.18*s,.73,z,.26,1.52,.26)
    box(ground,ink,5.18*s,1.48,z,.31,.16,.31)
    box(ground,gold,5.18*s,1.34,z,.27,.074,.27)
    if(i===4)continue
-   if(Math.abs(i)===1&&!(rescue&&s<0&&i<0))garden.banner(s*5.19,z+.28,s<0?.74:pi-.74,i<0?trim:blue,.77)
+   if(Math.abs(i)===1)garden.banner(s*5.19,z+.28,s<0?.74:pi-.74,i<0?trim:blue,.77)
    for(let j=0;j<4;j++){
     const sx=s*(5.51+random()*.91),sz=z+random()*3.6-1.8,w=.48+random()*.46,h=.28+random()*.52
     if(s>0&&sz>-.4&&sz<4)continue
-    if(rescue&&s<0&&sz>-5.5&&sz<-.76)continue
     garden.scrub(sx,sz,w,h,.06,0xc2b691)
    }
   }
@@ -124,10 +120,6 @@ function courtyard(root:T.Group,boss:boolean,rescue:RescueTarget){
   [-6.68,-10,.98,4],[-6.23,-7.54,.93,0],[-6.48,-3.09,.74,3],[-6.14,.34,.83,1],[-6.78,5.36,.77,0],
   [6.56,-9.81,.87,3],[6.27,-6.81,.9,1],[6.78,-4.27,.8,4],[6.32,-.57,.88,0],[6.38,4.02,.7,3]
  ]){
-  if(rescue&&x<0&&z>-5.5&&z<1){
-   if(kind===1){garden.tree(-8.38,z,size,kind);shade(root,-8.38,z,3.8*size,4*size)}
-   continue
-  }
   garden.tree(x,z,size,kind)
   shade(root,x,z,3.8*size,4*size)
   if(kind===1)for(let i=0;i<26;i++){
@@ -157,18 +149,22 @@ function portrait(_renderer:T.WebGLRenderer,id:number){
 function projectile(scene:T.Scene){
  const root=group(scene)
  const props={arrow:missile(root,'arrow'),bomb:missile(root,'bomb')}
- return {root,props}
+ const tip=new T.Box3().setFromObject(props.arrow).max.z
+ return {root,props,tip}
 }
 
 export class Field {
  private r:T.WebGLRenderer
  private scene=new T.Scene()
  private yard=group(this.scene)
+ private terrain?:ReturnType<typeof buildSite>
  private camera=new T.PerspectiveCamera(32.1,9/16,.1,1000)
  private actors=group(this.scene)
  private pads=group(this.scene)
- private allyPads:{root:T.Group,disc:T.Mesh,ring:T.Mesh,inner:T.Mesh}[]=[]
+ private allyPads:{root:T.Group,disc:T.Mesh,ring:T.Mesh,inner:T.Mesh,empty:T.Mesh}[]=[]
  private enemyPads:{root:T.Group,disc:T.Mesh,ring:T.Mesh}[]=[]
+ private landing?:T.Mesh<T.CylinderGeometry,T.MeshBasicMaterial>
+ private landedAt=0
  private selectedPad=-1
  private dragPad=-1
  private slotHeroes:number[]=[-1,-1,-1,-1,-1]
@@ -177,7 +173,7 @@ export class Field {
  private particles:ReturnType<typeof projectile>[]=[]
  private origins=new WeakMap<Arrow,T.Vector3>()
  private endedAt?:number
- private effects=new BattleEffects(this.scene)
+ private effects=new BattleEffects(this.scene,this.camera)
  private point=new T.Vector3()
  private blendTime=0
  private hitAge=1
@@ -187,13 +183,15 @@ export class Field {
  private iron:boolean
  private rescue?:ReturnType<typeof rescueScene>
  private horse?:ReturnType<typeof blackSteed>
+ private disarm?:ReturnType<typeof dropStaff>
  private cart?:ReturnType<typeof warCart>
  private driver?:Unit
  private ridingLine=false
+ private farmTalk?:{speaker:number,at:number,start:number}
  portraits:string[]
- constructor(canvas:HTMLCanvasElement,boss:boolean,iron=false,rescue:RescueTarget=0,private wolf=false){
+ constructor(canvas:HTMLCanvasElement,boss:boolean,iron=false,rescue:RescueTarget=0,private wolf=false,private road=false,site?:BattleSite){
   this.iron=iron
-  this.r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
+  this.r=new T.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'high-performance'})
   this.portraits=heroes.map((_,i)=>portrait(this.r,i))
   this.r.setClearColor(0xedd6b0)
   this.syncViewport()
@@ -204,7 +202,8 @@ export class Field {
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias=-.00024;sun.shadow.normalBias=.022
   if(iron)ironRoad(this.yard)
-  else courtyard(this.yard,boss,rescue)
+  else if(site&&site.label!=='drill')this.terrain=buildSite(this.yard,site,!!rescue)
+  else courtyard(this.yard,boss)
   if(rescue)this.rescue=rescueScene(this.yard,rescue)
   this.buildPads()
   this.positionCamera(0,true)
@@ -217,10 +216,11 @@ export class Field {
    const disc=new T.Mesh(new T.CircleGeometry(.88,36),new T.MeshBasicMaterial({color:0x36869e,transparent:true,opacity:.14,depthTest:true,depthWrite:false}))
    const ring=new T.Mesh(new T.RingGeometry(.83,.97,40),new T.MeshBasicMaterial({color:0x79d3dc,transparent:true,opacity:.78,depthTest:true,depthWrite:false}))
    const inner=new T.Mesh(new T.RingGeometry(.65,.71,32),new T.MeshBasicMaterial({color:0xf3d48c,transparent:true,opacity:.48,depthTest:true,depthWrite:false}))
-   disc.rotation.x=ring.rotation.x=inner.rotation.x=-pi/2
+   const empty=new T.Mesh(new T.RingGeometry(1.26,1.41,4,1,pi/4),new T.MeshBasicMaterial({color:0xfffbed,transparent:true,opacity:.96,depthWrite:false}))
+   disc.rotation.x=ring.rotation.x=inner.rotation.x=empty.rotation.x=-pi/2
    disc.renderOrder=-2;ring.renderOrder=inner.renderOrder=-1
-   root.add(disc,ring,inner)
-   this.allyPads.push({root,disc,ring,inner})
+   root.add(disc,ring,inner,empty)
+   this.allyPads.push({root,disc,ring,inner,empty})
   }
   for(let i=0;i<5;i++){
    const root=group(this.pads,0,.028,0)
@@ -241,15 +241,21 @@ export class Field {
    const heroId=this.slotHeroes[i]??-1
    const sel=i===this.selectedPad||i===this.dragPad,has=heroId>=0
    if(this.iron)pad.root.visible=has
+   pad.empty.visible=this.road&&!has
+   pad.ring.visible=pad.disc.visible=!pad.empty.visible
    const dm=pad.disc.material as T.MeshBasicMaterial
    const rm=pad.ring.material as T.MeshBasicMaterial
    const im=pad.inner.material as T.MeshBasicMaterial
-   if(sel){
+   if(pad.empty.visible){
+    pad.inner.visible=false
+    const mat=pad.empty.material as T.MeshBasicMaterial
+    mat.color.setHex(sel?0xffc444:0xfffbed)
+   }else if(sel){
     dm.color.setHex(0xf09b32);dm.opacity=.32
     rm.color.setHex(0xffe896);rm.opacity=1
     pad.inner.visible=true;im.color.setHex(0xe64a2e);im.opacity=.95
    }else if(has){
-    const [dc,rc,ic]=this.iron?[0x1d759c,0x87ebff,0x95dcff]:tierColor(heroId)
+    const [dc,rc,ic]=this.iron||this.road?[0x1d759c,0x87ebff,0x95dcff]:tierColor(heroId)
     dm.color.setHex(dc);dm.opacity=.2
     rm.color.setHex(rc);rm.opacity=.92
     pad.inner.visible=true;im.color.setHex(ic);im.opacity=.55
@@ -261,21 +267,42 @@ export class Field {
    pad.root.scale.setScalar(1)
   })
  }
+ // A successful placement briefly lights the footprint under the actor.
+ flashPlacement(index:number){
+  if(!this.road)return
+  if(!this.landing){
+   const shape=new T.CylinderGeometry(1.36,1.36,2.25,4,1,true,pi/4)
+   const pos=shape.getAttribute('position'),rgba=[]
+   for(let j=0;j<pos.count;j++)rgba.push(.1,.8,1,pos.getY(j)>0?0:.50)
+   shape.setAttribute('color',new T.Float32BufferAttribute(rgba,4))
+   const mat=new T.MeshBasicMaterial({transparent:true,vertexColors:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide})
+   this.landing=new T.Mesh(shape,mat)
+   this.pads.add(this.landing)
+  }
+  this.landing.position.copy(this.allyPads[index].root.position)
+  this.landedAt=performance.now()
+  this.landing.visible=true
+ }
  setDragTarget(index:number){
   if(this.dragPad===index)return
   this.dragPad=index
   this.applyPadStyle()
  }
  setFormation(visible:boolean,slotHeroes:number[],selected:number,enemies:Unit[]=[]){
-  if(this.iron&&!visible)return
+  if((this.iron||this.road)&&!visible)return
   this.pads.visible=visible
   this.selectedPad=selected
   this.dragPad=-1
   this.slotHeroes=slotHeroes.length===5?slotHeroes.slice():[-1,-1,-1,-1,-1]
   this.applyPadStyle()
   const p={x:0,z:0}
+  if(this.road)this.allyPads.forEach((pad,i)=>{
+   displayPoint(p,slots[i][0],slots[i][1])
+   pad.root.position.set(p.x,.028,p.z)
+   pad.root.visible=true
+  })
   this.enemyPads.forEach((pad,i)=>{
-   const u=visible?(this.iron?enemies.find(u=>u.slot===i):enemies[i]):undefined
+   const u=visible?(this.iron||this.road?enemies.find(u=>u.slot===i):enemies[i]):undefined
    pad.root.visible=!!u
    if(!u)return
    displayPoint(p,u.x,u.z)
@@ -290,7 +317,7 @@ export class Field {
   const aspect=cw/ch
   const width=Math.floor(Math.min(840,Math.max(480,cw*devicePixelRatio)))
   this.camera.aspect=aspect
-  this.r.setSize(width,Math.round(width/aspect),false)
+  sizeScene(this.r,width,Math.round(width/aspect))
  }
  private positionCamera(dt:number,preview:boolean){
   this.syncViewport()
@@ -298,7 +325,9 @@ export class Field {
   const baseFov=battleLens(this.blendTime,this.camera.position,this.camera.quaternion,true)
   // Keep the hostage's call below the formation controls, then ease
   // back to the combat framing when the command panel slides away.
-  if(this.rescue||this.wolf)this.camera.translateY(1.52*(1-T.MathUtils.smoothstep(this.blendTime,0,blendDuration)))
+  // The expedition tray extends higher than the tutorial deck. The shorter
+  // header already leaves this call in view and the fifth slot needs its room.
+  if(!this.road&&(this.rescue||this.wolf))this.camera.translateY(1.52*(1-T.MathUtils.smoothstep(this.blendTime,0,blendDuration)))
   const refAspect=9/16
   const fov=this.camera.aspect<refAspect?2*Math.atan(Math.tan(baseFov*pi/360)*refAspect/this.camera.aspect)*180/pi:baseFov
   if(Math.abs(fov-this.camera.fov)>.005){
@@ -319,21 +348,26 @@ export class Field {
   this.hitAge=0;this.hitDirection=direction<0?-1:1
  }
  reset(){
+  if(this.landing)this.landing.visible=false
   this.cart?.dispose();this.cart=undefined;this.driver=undefined
-  this.horse?.dispose();this.horse=undefined;this.ridingLine=false
+  this.horse?.dispose();this.horse=undefined;this.ridingLine=false;this.disarm=undefined
   this.rigs.clear();this.actors.clear()
   this.motion.reset()
   this.effects.reset()
-  this.endedAt=undefined
+  this.endedAt=undefined;this.farmTalk=undefined
   this.rescue?.speak(-1,0)
   this.hitAge=1;this.positionCamera(0,true)
  }
- speak(id:number,t:number){this.rescue?.speak(id,t);this.ridingLine=id===arakiId}
+ speak(id:number,t:number,farm=false){
+  this.rescue?.speak(id,t)
+  this.ridingLine=id===arakiId
+  if(farm)this.farmTalk={speaker:id,at:t,start:this.farmTalk?.start??t}
+ }
  speakerHead(id:number){
   if(id===this.rescue?.id)return this.headPosition(this.rescue.owner.head)
   for(const {actor,body} of this.rigs.values()){
-   if(!actor.root.visible||this.rescue&&(!body.ally||!body.hp))continue
-   const role=this.rescue?actor.role:body.role
+   if(!actor.root.visible||(this.rescue||this.farmTalk)&&(!body.ally||!body.hp))continue
+   const role=this.rescue?actor.role:body.model??body.role
    if((Number(role)||castIds[role as keyof typeof castIds])!==id)continue
    return this.headPosition(actor.head)
   }
@@ -372,7 +406,7 @@ export class Field {
   const time=sim.time+(sim.result===null?subframe:tail)
   const bodies=this.motion.sample(sim.units,time,sim.result===null?subframe:step)
   this.effects.begin(time,sim.events.map(e=>e.impact?
-   {...e,impact:this.motion.impact(e.unit,e.impact)}:e))
+   {...e,impact:this.motion.impact(e.unit,e.impact)}:e),this.driver)
   for(const u of sim.units){
    let rig=this.rigs.get(u)
    if(!rig){
@@ -392,40 +426,53 @@ export class Field {
     this.horse.draw(rig.body,time,t,tail,this.ridingLine)
    }else if(u.role==='166'&&!u.hp&&wolfRoad(sim.options)){
     const captive=rig.actor
-    captive.grip.R.visible=false
+    this.disarm??=dropStaff(this.actors,rig.weapon)
+    this.disarm(tail)
     captive.pose(rig.body.x,rig.body.z,0,t,0,0,.053,'hurt')
     captive.pinKneel(.21*Math.sin(t*4),T.MathUtils.smoothstep(tail,0,.66),1)
     if(tail>.77)captive.bound()
+   }else if(this.farmTalk&&sim.result&&u.ally&&u.hp&&(u.role==='lord'||u.role==='ronin')){
+    const role=u.role==='lord'?'ronin':'lord'
+    const other=bodies.find(b=>b.ally&&b.hp&&b.role===role)
+    const {speaker,at,start}=this.farmTalk
+    rig.draw(t,time,preview,true,tail,{other,elapsed:t-start,age:t-at,speaking:speaker===castIds[u.role]})
    }else rig.draw(t,time,preview,sim.result,tail)
    if(u===this.driver)this.cart?.draw(rig.body,time)
    if(this.rescue&&sim.result&&u.ally&&u.hp)this.rescue.cheer(rig.actor,u,tail,t)
   }
-  const shots=sim.arrows.filter(a=>a.start<=time&&time<a.end)
+  const shots=sim.arrows.filter(a=>a.start<=time&&time<flightEnd(a))
   while(this.particles.length<shots.length)this.particles.push(projectile(this.scene))
-  this.particles.forEach(({root,props},i)=>{
+  this.particles.forEach(({root,props,tip},i)=>{
    const a=shots[i];root.visible=!!a
    if(!a)return
-   const {muzzle,missileKind:kind}=this.rigs.get(a.from)!
+   const {muzzle,missileKind:kind,body:from}=this.rigs.get(a.from)!
    let origin=this.origins.get(a)
    if(!origin){
     origin=muzzle.getWorldPosition(new T.Vector3())
     this.origins.set(a,origin)
    }
-   const f=(time-a.start)/(a.end-a.start)
+   const f=(time-a.start)/(flightEnd(a)-a.start)
    const to=this.rigs.get(a.to)!.body
-   const x=to.x-origin.x,z=to.z-origin.z,y=(a.to===this.driver?2.09:to.boss?1.55:1.16)-origin.y
-   const peak=kind==='bomb'?1.52:kind==='arrow'?.31:.68
-   root.position.set(origin.x+x*f,origin.y+y*f+4*peak*f*(1-f),origin.z+z*f)
-   root.rotation.set(-Math.atan2(y+4*peak*(1-2*f),Math.hypot(x,z)),Math.atan2(x,z),0,'YXZ')
    props.arrow.visible=kind==='arrow'
    props.bomb.visible=kind==='bomb'
    props.bomb.rotation.x=f*pi*2
-   root.scale.setScalar(a.special?1.33:1.08)
-   this.effects.flight({...a,to},origin,f,peak,y)
+   this.effects.projectile(root,a,origin,from,to,this.driver,f,kind,tip)
   })
   this.effects.end(t)
-  if(this.iron){
+  if(this.landing?.visible){
+   const f=Math.min(1,(performance.now()-this.landedAt)/440)
+   this.landing.visible=preview&&f<1
+   this.landing.material.opacity=1-f*f
+   this.landing.scale.y=.65+.35*f
+   this.landing.position.y=.028+1.125*this.landing.scale.y
+  }
+  if(this.iron||this.road&&!preview){
+   if(this.road){
+    for(const p of this.allyPads)p.root.visible=false
+    for(const p of this.enemyPads)p.root.visible=false
+   }
    for(const u of bodies){
+    if(u.hero===arakiId)continue
     const pad=(u.ally?this.allyPads:this.enemyPads)[u.slot].root
     pad.visible=u.hp>0
     pad.position.set(u.x,.028,u.z)
@@ -438,17 +485,19 @@ export class Field {
     pad.root.scale.setScalar(pulse)
    })
   }
-  // This is a dry courtyard like the district streets, without the bridge's river mist.
+  this.terrain?.draw(t,sim.result===true?tail:0)
   liveWeather(this.yard,'frontier',t)
-  this.r.render(this.scene,this.camera)
+  if(mobile)adjustScene(this.r,performance.now())
+  drawWarm(this.r,this.scene,this.camera,'battle')
  }
  destroy(){
+  this.terrain?.dispose()
   this.cart?.dispose()
   this.horse?.dispose()
   this.pads.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();(o.material as T.Material).dispose()}})
   this.yard.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
   this.scene.traverse(o=>{if(o instanceof T.DirectionalLight&&o.castShadow)o.shadow.dispose()})
-  this.effects.dispose();this.r.dispose();this.r.forceContextLoss()
+  this.effects.dispose();releaseWarm(this.r);this.r.dispose();this.r.forceContextLoss()
  }
 }
 

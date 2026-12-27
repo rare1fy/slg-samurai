@@ -4,6 +4,9 @@
 // status | shot | pause | resume | tap 180 410 | key w 300 | px nodeId | stop
 // --restore=<file> restores an unmodified autosave captured from a prior run.
 // Timeout stops the operator, not the game. Manual input leaves the operator paused.
+// NATURAL_ROOT sets the output folder. NATURAL_UNTIL stops at a playable
+// step. NATURAL_SAVES and NATURAL_FRAMES capture unmodified autosaves and
+// extra samples of the live scene, respectively.
 import {chromium} from 'playwright-core'
 import {appendFileSync,mkdirSync,readFileSync,writeFileSync,accessSync} from 'node:fs'
 import {join,resolve} from 'node:path'
@@ -12,10 +15,20 @@ import {setTimeout as sleep} from 'node:timers/promises'
 import {posts,story} from '../src/design.ts'
 import {washMud} from './inspection-input.mjs'
 
-const entry=resolve('dist/index.html')
+const entry=resolve(process.env.SAMURAI_HTML||'dist/index.html')
+// --gate replays a real cold save through the first city dialogue and
+// rice field victory. Record both ends of the cut, including renderer time.
+const gateTest=process.argv.includes('--gate')
+// --street ends at the first gate reply. --slow-street exercises late
+// audio starts on that same route, still with the real clock and decoder.
+const slowStreet=process.argv.includes('--slow-street')
+const streetTest=slowStreet||process.argv.includes('--street')
+const cover=gateTest||streetTest||!!process.env.NATURAL_FRAMES,frames=new Set()
+const stopAt=gateTest?33:Number(process.env.NATURAL_UNTIL||38)
+if(!Number.isInteger(stopAt)||stopAt<1||stopAt>38)throw Error('NATURAL_UNTIL must be 1–38')
 accessSync(entry)
 const start=Date.now()
-const root=resolve('.local/natural-38'),dir=join(root,new Date(start).toISOString().replace(/[:.]/g,'-'))
+const root=resolve(process.env.NATURAL_ROOT||'.local/natural-38'),dir=join(root,new Date(start).toISOString().replace(/[:.]/g,'-'))
 mkdirSync(dir,{recursive:true})
 const control=join(root,'control.txt')
 appendFileSync(control,'')
@@ -30,8 +43,10 @@ const log=(kind,data={})=>{
 }
 log('start',{entry,dir,control})
 const browser=await chromium.launch({channel:'chrome',headless:process.argv.includes('--headless'),args:['--enable-unsafe-swiftshader','--mute-audio']})
-const page=await browser.newPage({viewport:{width:360,height:740},hasTouch:true})
-const restore=process.argv.find(k=>k.startsWith('--restore='))?.slice(10)
+const viewport=gateTest?{width:320,height:568}:{width:360,height:740}
+const recording=process.env.NATURAL_VIDEO?{dir,size:viewport}:undefined
+const page=await browser.newPage({viewport,hasTouch:true,recordVideo:recording})
+const restore=gateTest?'tests/fixtures/edo-cast/bridge-32.json':process.argv.find(k=>k.startsWith('--restore='))?.slice(10)
 if(restore){
  const automatic=JSON.parse(readFileSync(restore,'utf8'))
  await page.addInitScript(save=>{if(location.protocol==='file:')for(const [key,data] of Object.entries(save))localStorage.setItem(key,data)},automatic)
@@ -39,10 +54,19 @@ if(restore){
 }
 async function checkpoint(){
  const save=await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('akamatsu-'))))
- if(save['akamatsu-story-v2'])writeFileSync(join(dir,'auto.json'),JSON.stringify(save))
+ if(!save['akamatsu-story-v2'])return
+ const content=JSON.stringify(save)
+ writeFileSync(join(dir,'auto.json'),content)
+ if(process.env.NATURAL_SAVES){
+  const s=JSON.parse(save['akamatsu-story-v2'])
+  const file=['step',s.step,s.phase,s.dialogue||s.scene,s.line,s.leg].join('-').replace(/[^a-z0-9_-]/gi,'_')
+  mkdirSync(join(dir,'saves'),{recursive:true})
+  try{writeFileSync(join(dir,'saves',file+'.json'),content,{flag:'wx'})}catch(e){if(e.code!=='EEXIST')throw e}
+ }
 }
 page.setDefaultTimeout(12000)
 const voices=[],errors=[],cues=[],gates=new Set(),wins=new Set()
+const streetEdges=new Map()
 page.on('pageerror',e=>{errors.push(e.message);log('error',{message:e.message})})
 page.on('console',m=>{if(m.type()==='error')log('console',{message:m.text().slice(0,300)})})
 try{
@@ -52,13 +76,88 @@ try{
  await cdp.detach()
 }catch(e){log('graphics-unknown',{message:e.message})}
 
+// Optional voice-only recording of the street exchange, taken from the
+// browser's live media tracks. Do not route music, game effects or the mic.
+const captureStreet=streetTest&&!!process.env.NATURAL_VOICE_CAPTURE
+if(captureStreet)await page.addInitScript(()=>{
+ let ctx,mix,recorder
+ const chunks=[],taps=[]
+ document.addEventListener('pointerdown',()=>{
+  ctx=new AudioContext()
+  mix=ctx.createMediaStreamDestination()
+  recorder=new MediaRecorder(mix.stream,{mimeType:'audio/webm;codecs=opus'})
+  recorder.ondataavailable=e=>chunks.push(e.data)
+  ctx.resume()
+ },{once:true,capture:true})
+ const play=HTMLMediaElement.prototype.play
+ HTMLMediaElement.prototype.play=function(...args){
+  if(recorder&&/^(arrival_street_[012]|arrival_gate_0)$/.test(this.dataset.voice)){
+   if(recorder.state==='inactive')recorder.start()
+   const stream=this.captureStream()
+   const connect=()=>{
+    if(!stream.getAudioTracks().length)return
+    const input=ctx.createMediaStreamSource(stream)
+    input.connect(mix)
+    taps.push(input)
+   }
+   if(stream.getAudioTracks().length)connect()
+   else stream.addEventListener('addtrack',connect,{once:true})
+  }
+  return play.apply(this,args)
+ }
+ window.streetRecording=async()=>{
+  if(!recorder||recorder.state!=='recording')return null
+  await new Promise(resolve=>{recorder.onstop=resolve;recorder.stop()})
+  const url=await new Promise(resolve=>{
+   const reader=new FileReader()
+   reader.onload=()=>resolve(reader.result)
+   reader.readAsDataURL(new Blob(chunks))
+  })
+  await ctx.close()
+  return {url,count:taps.length}
+ }
+})
 // Voice players are off-DOM. Listen without changing the request, its promise,
 // the player's clock, the volume or the application's own handlers.
 await page.exposeFunction('recordNaturalVoice',event=>{
  voices.push(event)
  log('voice',event)
 })
-await page.addInitScript(()=>{
+await page.exposeFunction('recordStoryInput',event=>log('input',event))
+// Observe the main thread through the first street reveal without touching
+// the game's clock. Stop sampling once the street sequence is over.
+if(process.env.NATURAL_RAID_TIMING)await page.addInitScript(()=>{
+ const frames=window.raidIntervals=[],longFrames=window.raidLongFrames=[]
+ let previous=0,start=0
+ if(globalThis.PerformanceObserver?.supportedEntryTypes.includes('long-animation-frame')){
+  new PerformanceObserver(list=>{
+   for(const entry of list.getEntries()){
+    if(!start||entry.startTime<start||entry.duration<100||!frames.length||entry.startTime>start+frames.at(-1)[0]+50)continue
+    const scripts=entry.scripts.filter(s=>s.duration>10).map(s=>[s.invoker,s.sourceFunctionName,s.sourceCharPosition,Math.round(s.duration)])
+    longFrames.push({at:Math.round(entry.startTime-start),duration:Math.round(entry.duration),scripts})
+   }
+  }).observe({type:'long-animation-frame'})
+ }
+ const record=()=>{
+  const now=performance.now(),active=document.querySelector('main')?.dataset.phase==='raid'
+  if(active){
+   if(!start)start=now
+   if(previous)frames.push([Math.round(now-start),Math.round(now-previous)])
+   previous=now
+  }else if(start)return
+  requestAnimationFrame(record)
+ }
+ requestAnimationFrame(record)
+})
+await page.addInitScript(delays=>{
+ for(const kind of ['pointerdown','pointerup','pointercancel','click'])document.addEventListener(kind,e=>{
+  const story=document.querySelector('#story:not([hidden])'),target=e.target
+  window.recordStoryInput({event:kind,ms:Math.round(performance.now()),pointer:e.pointerId,
+   stamp:Math.round(e.timeStamp),step:document.querySelector('main')?.dataset.step,
+   control:target.id||target.getAttribute('data-act')||target.tagName,
+   xy:[Math.round(e.clientX),Math.round(e.clientY)],cue:story?.dataset.cue,ready:story?.classList.contains('ready'),
+   glyphs:story?.querySelector('#say')?.textContent.length}).catch(()=>{})
+ },true)
  const watched=new WeakSet(),media=HTMLMediaElement.prototype
  const play=media.play,pause=media.pause
  function record(a,event,reason){
@@ -73,7 +172,11 @@ await page.addInitScript(()=>{
    for(const type of ['playing','waiting','ended','error'])this.addEventListener(type,()=>record(this,type))
   }
   record(this,'request')
-  const result=play.apply(this,args)
+  const delay=delays?.[this.dataset.voice]
+  const result=delay?new Promise((resolve,reject)=>setTimeout(()=>{
+   if(!this.getAttribute('src'))return reject(new DOMException('Source cleared','AbortError'))
+   play.apply(this,args).then(resolve,reject)
+  },delay)):play.apply(this,args)
   result?.catch(e=>record(this,'failed',e.name))
   return result
  }
@@ -81,7 +184,7 @@ await page.addInitScript(()=>{
   if(watched.has(this)&&!this.paused&&!this.ended)record(this,'early-pause')
   return pause.apply(this,args)
  }
-})
+},slowStreet?{arrival_street_0:1700,arrival_street_1:3250,arrival_street_2:3900}:null)
 
 // Only read rendered controls and data-* attributes. Position is used for
 // movement but excluded from the phase signature so a blocked route times out.
@@ -185,6 +288,7 @@ async function pxTap(key){
  await drive()
  if(lastPress===key&&Date.now()-pressedAt<1100)return false
  const coords=await page.evaluate(k=>{
+  if(k==='home_quest_action'&&document.querySelector('main').dataset.phase!=='play')return
   const b=document.querySelector('#pxui'),r=b.getBoundingClientRect()
   for(const {sid,rect:t} of PXUI._ed.hits()){
    if(k!==sid&&PXUI.node(sid)._get('act')!==k)continue
@@ -217,6 +321,10 @@ async function walk(s){
 async function operate(s){
  const i=Number(s.step),q=story[i]
  if(s.opening||s.stage){
+  if(streetTest&&s.pgLine==='arrival_gate_0'){
+   finished=voices.some(v=>v.id===s.pgLine&&v.event==='ended')
+   return
+  }
   if(s.gate==='talk'&&Date.now()-changed>2500){
    const v=voices.findLast(x=>x.event!=='waiting')
    if(v&&['request','playing'].includes(v.event)&&Date.now()-changed<18000)return
@@ -252,7 +360,7 @@ async function operate(s){
   }
   return
  }
- if(i>=38&&s.phase!=='enter'&&!s.talk&&!s.reading){
+ if(i>=stopAt&&s.phase!=='enter'&&!s.talk&&!s.reading){
   finished=true
   return
  }
@@ -311,15 +419,86 @@ try{
     if(last.step!=null&&!last.opening)await checkpoint()
     if(last.cue&&last.cue!==cues.at(-1))cues.push(last.cue)
    }
+   if(streetTest&&last.stage==='arrival'&&!last.gate){
+    const visible=await page.evaluate(()=>{
+     const film=document.querySelector('.pg-film')
+     if(!film)return []
+     const frame=film.getBoundingClientRect()
+     return Array.from(film.querySelectorAll('.street-talk:not([hidden])')).flatMap(b=>{
+      if(Number(b.style.opacity)<.35)return []
+      const r=b.getBoundingClientRect()
+      return [[b.dataset.line||b.dataset.resident,Math.floor(Math.min(r.left-frame.left,frame.right-r.right))]]
+     })
+    })
+    for(const [key,edge] of visible)streetEdges.set(key,Math.min(edge,streetEdges.get(key)??Infinity))
+   }
    if(await commands(last))continue
    if(paused&&Date.now()-changed>600000){log('timeout',{reason:'10 minutes without input'});break}
    if(!paused&&Date.now()-changed>45000)await hold('no phase change in 45 seconds')
+   // Sample only what the player can see, without advancing or freezing
+   // the scene. Capture both the approach and the reply in a cutaway.
+   if(cover&&!paused&&!finished&&!held&&(last.step||last.pgLine)&&!last.loading&&!last.wipe){
+    const age=Date.now()-changed
+    let id=''
+    if(last.pgLine&&age>=440){
+      id='opening-'+last.pgLine+'-'+(age>=1650?2:1)
+     }else if(last.cue&&last.reading&&age>=630){
+     const part=age>=4900?3:age>=2530?2:1
+     id='dialog-'+last.cue+'-'+part
+    }else if(last.battle==='fighting'||last.phase==='enter'||last.phase==='bridge'||last.phase==='raid'){
+     id='action-'+[last.step,last.phase,last.battle||'',Math.floor(age/(last.battle?950:440))].join('-')
+    }else if(last.phase==='play'||last.modal||last.inspection||last.battle){
+     id='view-'+[last.step,last.phase,last.post,last.leg,last.scene,last.modal,last.battle,last.inspection,last.panels].filter(Boolean).join('-').replace(/[^\w\u4e00-\u9fff-]/g,'_')
+    }
+    if(id&&!frames.has(id)){frames.add(id);await shot(id)}
+   }
    if(!paused&&!finished)await operate(last)
    if(finished&&!paused){
+    if(process.env.NATURAL_RAID_TIMING){
+     const [frames,long]=await page.evaluate(()=>[window.raidIntervals,window.raidLongFrames])
+     if(long.length)log('street-long',{frames:long.slice(0,12)})
+     const gaps=frames.map(([,n])=>n).sort((a,b)=>a-b)
+     log('street-frames',{count:frames.length,elapsed:frames.at(-1)?.[0],median:gaps[Math.floor(gaps.length*.5)],max:gaps.at(-1),over100:frames.filter(([,n])=>n>100).slice(0,12)})
+    }
     await shot('complete')
     log('complete',{step:last.step,gates:[...gates],wins:[...wins].map(i=>i+1),cues,
      ended:voices.filter(v=>v.event==='ended').length,
      review:voices.filter(v=>['early-pause','failed','error'].includes(v.event)),errors})
+    if(captureStreet){
+     const take=await page.evaluate(()=>window.streetRecording())
+     log('capture',{voices:take?.count})
+     if(take)writeFileSync(join(dir,'arrival.webm'),Buffer.from(take.url.split(',')[1],'base64'))
+     if(take?.count!==4)process.exitCode=1
+    }
+    if(streetTest||(!restore&&gates.has('capture'))){
+     const street=['arrival_street_0','arrival_street_1','arrival_street_2','arrival_gate_0']
+     let previous=0
+     const intervals=street.map(id=>{
+      const take=voices.filter(v=>v.id===id)
+      const start=take.find(v=>v.event==='request'),play=take.find(v=>v.event==='playing'),end=take.find(v=>v.event==='ended')
+      const complete=start?.ms>=previous&&play?.ms>=start.ms&&end?.ms>=play.ms&&
+       take.filter(v=>v.event==='request').length===1&&take.filter(v=>v.event==='ended').length===1&&
+       !take.some(v=>['early-pause','failed','error'].includes(v.event))
+      const gap=previous?start?.ms-previous:null
+      previous=end?.ms
+      return {id,complete,gap,lag:play?.ms-start?.ms,duration:end?.duration}
+     })
+     log('arrival',{slowStreet,intervals,minMargin:Object.fromEntries(streetEdges)})
+     if(streetTest&&(!street.slice(0,3).every(id=>streetEdges.has(id))||[...streetEdges.values()].some(n=>n<0)))process.exitCode=1
+     if(!intervals.every(v=>v.complete)||!gates.has('horse')||!gates.has('capture')||errors.length)process.exitCode=1
+    }
+    if(gateTest){
+     const at=(id,event)=>voices.find(v=>v.id===id&&v.event===event)
+     const end=at('bridge_5','ended'),request=at('32_0','request'),play=at('32_0','playing')
+     const cuts=voices.filter(v=>['early-pause','failed','error'].includes(v.event))
+     const complete=Array.from({length:7},(_,i)=>'32_'+i).concat(Array.from({length:6},(_,i)=>'bridge_'+i),'farm_0').every(id=>at(id,'ended'))
+     const gap=play?.ms-end?.ms,lag=play?.ms-request?.ms
+     log('gate',{gap,lag,start:play?.at,complete,interruptions:cuts.length})
+     // Report hardware-sensitive delays for visual review, independently
+     // of missing lines, overlaps and failures in the interaction sequence.
+     if(gap>250||play?.at>.1)log('gate-timing-review',{gap,start:play?.at})
+     if(!(gap>=0&&lag>=0&&complete&&wins.has(32))||cuts.length||errors.length)process.exitCode=1
+    }
     if(!process.argv.includes('--hold'))break
     paused=true
    }
@@ -333,5 +512,12 @@ try{
 }finally{
  log('stop',{finished,step:last?.step})
  if(!finished)process.exitCode=1
- await browser.close()
+ const video=page.video()
+ try{
+  if(video){
+   if(!page.isClosed())await page.close()
+   await video.saveAs(join(dir,'play.webm'))
+   await video.delete()
+  }
+ }finally{await browser.close()}
 }

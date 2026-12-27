@@ -1,5 +1,5 @@
 import {directive} from './quest-book.ts'
-import {current} from './landRoute.ts'
+import {current,towerDeparture} from './landRoute.ts'
 import {task,names,type State} from './game.ts'
 import {story} from './design.ts'
 import {materials} from './deposit.ts'
@@ -26,7 +26,7 @@ const actions:Record<number,string>={
 }
 const sceneActions:Record<string,string>={
  heir:'赤松保卫战',escort:'押送朝仓义胤',rescue:'营救山冈甚六',wolf:'二审黑狼',
- return:'押送水野源太',ranch:'抛绳追缉逃犯',cart:'追赶蛮牛的车',receipt:'接回囚车',receiptWolf:'接回囚车'
+ return:'押送水野源太',ranch:'骑马追缉逃犯',cart:'追赶蛮牛的车',receipt:'接回囚车',receiptWolf:'接回囚车'
 }
 const counted=new Set([2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,45,46,47,48,57,65,66,67,68,96,97,113])
 type Item={text:string,mode:'task'|'claim'|'short'|'done'|'timer',action:string,goal:string}
@@ -46,6 +46,7 @@ export function taskBanner(s:State,now=performance.now()):Item|null{
   if(!b.id&&b.kind==='letter'&&b.action)title=b.action
   if(!b.id&&b.kind==='scene')title=sceneActions[b.scene||'']||b.title
   if(b.kind==='flag')title='开放第'+b.index+'片街区'
+  if(towerDeparture(b)||b.before==='tower')title='探索第 6 关'
   if(id===67||id===68)title=b.title
  }
  if(!b&&!wing&&s.step>=story.length){
@@ -60,7 +61,7 @@ export function taskBanner(s:State,now=performance.now()):Item|null{
  const live:Item={text:label(value),mode:'task',action:d.claim||'令',goal:label(total)}
  const prev=history.get(s)
  if(!prev||prev.step!==s.step){
-  const done=prev&&prev.step+1===s.step&&!wing?{...prev.last,mode:'done' as const,text:prev.last.goal}:undefined
+  const done=prev&&prev.step+1===s.step&&!wing&&!towerDeparture(b)?{...prev.last,mode:'done' as const,text:prev.last.goal}:undefined
   history.set(s,{step:s.step,at:now,last:live,done})
  }
  const state=history.get(s)!
@@ -70,9 +71,8 @@ export function taskBanner(s:State,now=performance.now()):Item|null{
  const cost:import('./deposit').Tariff|undefined=wing?wingTask(s.wings)?.cost:d.cost
  if(deposit?.short&&cost&&(wing||d.paid)){
   const short=materials(cost).find(m=>(cost[m]||0)-deposit.paid[m]>s.stock[m])
-  if(short==='coin'&&s.scene==='room'&&b?.cost&&['office','clinic','east','west'].includes(b.hall!)){
-   const aisle=b.hall==='east'||b.hall==='west'
-   return {...live,text:aisle?'沿白点回放行桌收钱':'回走廊收钱',mode:'short',action:aisle?'令':'回廊收钱'}
+  if(short==='coin'&&s.scene==='room'&&b?.cost&&['office','clinic','east','west','dojo'].includes(b.hall!)){
+   return {...live,text:'沿白点回放行桌收钱',mode:'short',action:'令'}
   }
   if(short)return {...live,text:names[short]+'不足，前往补给',mode:'short',action:'资材-'+short}
  }

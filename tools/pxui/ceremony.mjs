@@ -38,9 +38,9 @@ function create(area) {
     ])
   }
   function grid(y, battle=false) {
-    const icons = battle ? ['star','hero-face-0','wild','book','hero-face-0'] : ['coin','gem','food','iron','herb','wood']
-    const labels = battle ? ['修行经验','景久专属碎片','通用碎片','技能书','景久觉醒碎片'] : ['铜钱','勾玉','稻米','铁砂','药草','木材']
-    const tones = battle ? ['green','gold','gold','green','gold'] : ['silver','purple','silver','green','silver','silver']
+    const icons = battle ? ['star','hero-face-0','wild','book','hero-face-0','mono-hammer','hero-face-5','wild','book','hero-face-4'] : ['coin','gem','food','iron','herb','wood']
+    const labels = battle ? ['修行经验','景久专属碎片','通用碎片','技能书','景久觉醒碎片','工匠','弥七专属碎片','通用碎片','技能书','玄次碎片'] : ['铜钱','勾玉','稻米','铁砂','药草','木材']
+    const tones = battle ? ['green','gold','gold','green','gold','blue','blue','blue','green','gold'] : ['silver','purple','silver','green','silver','silver']
     const size = battle ? 67 : 83, width = size + 7
     return group('prizes_grid',10,y,392,225,many(icons.length, i => {
       const k = 'prize_'+i
@@ -49,7 +49,7 @@ function create(area) {
           art(k+'_icon',4,4,size-8,size-8,icons[i]),
           value(k+'_rank',4,0,size-8,16,battle&&(i===1||i===2)?'UR':'',12,cream,{align:'left'}),
           value(k+'_mark',4,size-19,28,16,battle&&i===1?'专属':''),
-          value(k+'_qty',4,size-19,size-9,16,battle?[151,6,6,300,10][i]:[300,10,120,300,10,500][i],12,cream,{align:'right'}),
+          value(k+'_qty',4,size-19,size-9,16,battle?[151,6,6,300,10,3,6,6,300,12][i]:[300,10,120,300,10,500][i],12,cream,{align:'right'}),
         ],{frame:'item_'+tones[i]}),
         value(k+'_label',0,size+5,width,26,labels[i],12,cream,{wrap:true,valign:'top'}),
       ],{pe:true,visible:i<(battle?4:2)})
@@ -99,21 +99,37 @@ function create(area) {
     value('mission',20,245,372,43,'宿场街 · 1-4　7.6 秒',12,cream,{wrap:true}),
     ...['prizes','stats','taken'].map((name,i)=>btn(name,20+i*124,296,123,47,[win?'奖励':'变强','输出','承伤'][i],i?'nav':win?'red':'blue')),
     block('tabs_edge',20,341,371,1,'#dfbd7f'),
-    ...(win?[grid(378,true)]:[
-      group('improve',22,378,368,86,[
-        art('teacher',12,9,66,66,'hero'),
-        text('train_title',88,11,160,31,'家臣修行',24,gold,{align:'left'}),
-        value('prompt',88,44,162,34,'提升家臣等级和技能',12,pale,{wrap:true,align:'left'}),
-        btn('train',259,19,98,47,'前往','blue'),
-      ],{frame:'nav'}),
-      value('xp',24,477,364,36,'修行经验 +24',12,cream),
+    ...(win?[
+      grid(378,true),
+      // A noninteractive row requests the reward textures while the opening
+      // report shows the rider's damage. Hidden again on the first tab press.
+      value('prizes_preload',0,0,120,12,'',12,cream,{opacity:0,visible:false,outline:null}),
+    ]:[
+      group('options',22,368,368,188,[
+        group('tavern',0,0,368,86,[
+          tint('tavern_band',1,2,366,82,'hero-band','#b4701a'),
+          art('host',1,-9,85,94,'ceremony-aya'),
+          text('recruit_title',88,12,164,62,'酒屋招募',24,cream,{align:'left'}),
+          btn('recruit',259,19,98,47,'前往','gold',{visible:true}),
+        ],{frame:'nav'}),
+        group('improve',0,0,368,86,[
+          art('teacher',12,9,66,66,'star'),
+          text('train_title',88,11,160,31,'家臣修行',24,gold,{align:'left'}),
+          value('prompt',88,44,162,34,'提升家臣等级和技能',12,pale,{wrap:true,align:'left'}),
+          btn('train',259,19,98,47,'前往','blue'),
+        ],{frame:'nav'}),
+      ],{layout:{dir:'column',gap:8}}),
+      value('xp',24,477,364,36,'修行经验 +24',12,cream,{visible:false}),
       value('story',32,376,348,116,'伏兵截断去路，先退回城内。',24,pale,{wrap:true,visible:false}),
     ]),
     group('scores',30,351,352,284,many(6,i=>group('score_'+i,0,i*46,352,45,[
-      art('face_'+i,0,1,43,43,'hero-face-'+i,{fill:'#b87723'}),
+      block('grade_'+i,0,1,43,43,'',{frame:'item_'+['gold','purple','purple','blue','gold','blue'][i]}),
+      art('face_'+i,2,3,39,39,'hero-face-'+i,{fill:'#00000000'}),
+      value('level_'+i,0,27,43,16,'Lv.1',12,cream),
       value('name_'+i,51,0,172,24,'景久',12,cream,{align:'left'}),
       value('points_'+i,231,0,120,24,1535,12,gold,{align:'right'}),
       box('bar_'+i,'bar',51,26,300,12,{max:1535,value:1535-i*200,showValue:false,bg:'#08141f',fill:'#eda12f',fillLo:'#bd7622',fillHi:'#ffdc79'}),
+      box('taken_bar_'+i,'bar',51,26,300,12,{max:1535,value:1535-i*200,showValue:false,bg:'#08141f',fill:'#3892e9',fillLo:'#216bb2',fillHi:'#80c8ff',visible:false}),
     ],{pe:true})),{visible:false}),
     ...(win?[next('点击空白处继续')]:[
       group('footer',20,25,372,57,[

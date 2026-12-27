@@ -178,13 +178,14 @@ export function trade(actor:Person,style:string){
 // section of the barricade. Wood fragments start at the actual blow.
 export function raider(a:Person,lane:number,fx:BrushFX){
  const parent=a.root.parent!,frame=a.nodes.Hips.parent!,reach=hands(a)
- const tool=hammer(a,'iron'),x=lane*1.24
+ const tool=hammer(a,'iron')
  const scale=a.root.scale.x,depth=frame.scale.z*scale
- const rail=group(parent,x,0,2.13)
+ const rail=group(parent,0,0,2.13)
  box(rail,oak,0,.491,0,1.246,.193,.23)
  for(const s of [-1,1])box(rail,cedar,s*.463,.213,0,.139,.426,.147)
  bake(rail)
- return (arrival:number,t:number)=>{
+ return (arrival:number,t:number,farm:boolean)=>{
+  const x=rail.position.x=lane*1.24+(farm?0:1.05)
   const impact=arrival-1.73
   const run=1-T.MathUtils.clamp(arrival/1.24,0,1)
   rail.visible=impact<=0
@@ -193,8 +194,17 @@ export function raider(a:Person,lane:number,fx:BrushFX){
   const lift=ready*(1-ease(impact,-.188,0)),hit=ease(impact,-.182,0)*(1-ease(impact,.072,.42))
   const idle=1-ready+ease(impact,.046,.46)
   const breath=turn*Math.sin(t*3.9+lane)
-  const z=2.13+.87*depth+run*5.23
-  a.pose(x-.22*depth,z,pi-(pi+.24*lane)*turn,t,+!!run,0,0,'battle',5.23*(1-run))
+  // In the mill yard the three attackers file in past the gate on the
+  // right. The paddy has a direct approach, ending before the warehouse.
+  // Keep the same rail, hammer contact and impact clock in both scenes.
+  const endX=x-.22*depth,endZ=2.13+.87*depth
+  const dx=farm?0:(lane<0?1.12:lane===0?2.16:2.47)-endX
+  const dz=farm?2.69:(lane<0?3.05:lane===0?3.57:4.16)-endZ
+  const length=Math.hypot(dx,dz),travel=length*(1-run)
+  const angle=pi+Math.atan2(dx,dz)*(1-ease(arrival,1.06,1.34))
+  const face=farm?-.24*lane:-2.24
+  const z=endZ+run*dz
+  a.pose(endX+run*dx,z,angle+(farm?face-pi:face+pi)*turn,t,+!!run,0,0,'battle',travel)
   if(!run){
    a.plant(.193,-.125,.671-.082*hit+.053*lift+.016*breath,.068*hit,.075)
    a.nodes.Torso.rotation.set(.151-.192*lift+.382*hit,.244*hit-.34*lift+.073*breath,-.134*lift)
@@ -206,9 +216,9 @@ export function raider(a:Person,lane:number,fx:BrushFX){
   fragments(fx,x,.5875,2.13,impact,'rail')
   fx.dust(x,.025,2.13,impact,.61,lane)
   if(arrival>0&&arrival<1.52){
-   const step=1.01*depth,travel=5.23*(1-run)
-   const age=travel%step/(5.23/1.24)+Math.max(0,arrival-1.24)
-   fx.dust(x-.22*depth,.03,z+travel%step,age*2.41,.32,lane+1)
+   const step=1.01*depth,back=travel%step/length
+   const age=back*1.24+Math.max(0,arrival-1.24)
+   fx.dust(endX+(run+back)*dx,.03,z+back*dz,age*2.41,.32,lane+1)
   }
  }
 }

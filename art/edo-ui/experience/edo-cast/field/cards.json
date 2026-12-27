@@ -1,0 +1,870 @@
+{
+  "url": "file:///E:/GameProtos/slg-samurai/dist/%E5%9F%8E%E5%A4%96%E8%AF%95%E7%8E%A9.html?pxinspect=1#blockade",
+  "events": [
+    {
+      "name": "p3-0-last",
+      "elapsed": 54.045
+    },
+    {
+      "name": "01-target",
+      "elapsed": 61.976,
+      "preview": "敌方战力　2,923",
+      "foe": 2923
+    },
+    {
+      "name": "01",
+      "elapsed": 61.99,
+      "slots": [
+        3,
+        4,
+        153,
+        170,
+        -1
+      ],
+      "total": 3688
+    },
+    {
+      "name": "山冈甚六",
+      "elapsed": 63.278,
+      "slot": 2,
+      "attack": 339,
+      "hp": 2306,
+      "power": 837,
+      "skill": "连珠箭　Lv.1",
+      "detail": "招式伤害+0%　就绪8秒　冷却6.66秒"
+    },
+    {
+      "name": "重信",
+      "elapsed": 64.465,
+      "slot": 0,
+      "attack": 333,
+      "hp": 3288,
+      "power": 1043,
+      "skill": "燕返斩　Lv.1",
+      "detail": "招式伤害+0%　就绪5.5秒　冷却6秒"
+    },
+    {
+      "name": "玄次",
+      "elapsed": 65.663,
+      "slot": 1,
+      "attack": 322,
+      "hp": 3069,
+      "power": 1021,
+      "skill": "赤鬼斩　Lv.1",
+      "detail": "招式伤害+0%　就绪5.7秒　冷却6.33秒"
+    },
+    {
+      "name": "关口绫",
+      "elapsed": 66.871,
+      "slot": 3,
+      "attack": 323,
+      "hp": 2127,
+      "power": 787,
+      "skill": "穿云矢　Lv.1",
+      "detail": "招式伤害+0%　就绪8.2秒　冷却6.99秒"
+    },
+    {
+      "name": "drag",
+      "elapsed": 68.288,
+      "a": 0,
+      "b": 1,
+      "slots": [
+        4,
+        3,
+        153,
+        170,
+        -1
+      ]
+    },
+    {
+      "name": "drag",
+      "elapsed": 69.38,
+      "a": 2,
+      "b": 0,
+      "slots": [
+        153,
+        3,
+        4,
+        170,
+        -1
+      ]
+    },
+    {
+      "name": "drag",
+      "elapsed": 70.477,
+      "a": 3,
+      "b": 1,
+      "slots": [
+        153,
+        170,
+        4,
+        3,
+        -1
+      ]
+    },
+    {
+      "name": "02",
+      "elapsed": 70.488,
+      "slots": [
+        153,
+        170,
+        4,
+        3,
+        -1
+      ],
+      "total": 3688
+    },
+    {
+      "name": "山冈甚六",
+      "elapsed": 71.718,
+      "slot": 0,
+      "attack": 339,
+      "hp": 2306,
+      "power": 837,
+      "skill": "连珠箭　Lv.1",
+      "detail": "招式伤害+0%　就绪7.6秒　冷却6秒"
+    },
+    {
+      "name": "重信",
+      "elapsed": 72.916,
+      "slot": 3,
+      "attack": 333,
+      "hp": 3288,
+      "power": 1043,
+      "skill": "燕返斩　Lv.1",
+      "detail": "招式伤害+0%　就绪6.1秒　冷却6.99秒"
+    },
+    {
+      "name": "玄次",
+      "elapsed": 74.123,
+      "slot": 2,
+      "attack": 322,
+      "hp": 3069,
+      "power": 1021,
+      "skill": "赤鬼斩　Lv.1",
+      "detail": "招式伤害+0%　就绪5.9秒　冷却6.66秒"
+    },
+    {
+      "name": "关口绫",
+      "elapsed": 75.299,
+      "slot": 1,
+      "attack": 323,
+      "hp": 2127,
+      "power": 787,
+      "skill": "穿云矢　Lv.1",
+      "detail": "招式伤害+0%　就绪7.8秒　冷却6.33秒"
+    },
+    {
+      "name": "03-target",
+      "elapsed": 78.87,
+      "preview": "敌方战力　2,923",
+      "foe": 2923
+    },
+    {
+      "name": "03",
+      "elapsed": 78.877,
+      "slots": [
+        153,
+        170,
+        4,
+        3,
+        -1
+      ],
+      "total": 3688
+    },
+    {
+      "name": "山冈甚六",
+      "elapsed": 80.112,
+      "slot": 0,
+      "attack": 339,
+      "hp": 2306,
+      "power": 837,
+      "skill": "连珠箭　Lv.1",
+      "detail": "招式伤害+0%　就绪7.6秒　冷却6秒"
+    },
+    {
+      "name": "重信",
+      "elapsed": 81.328,
+      "slot": 3,
+      "attack": 333,
+      "hp": 3288,
+      "power": 1043,
+      "skill": "燕返斩　Lv.1",
+      "detail": "招式伤害+0%　就绪6.1秒　冷却6.99秒"
+    },
+    {
+      "name": "玄次",
+      "elapsed": 82.515,
+      "slot": 2,
+      "attack": 322,
+      "hp": 3069,
+      "power": 1021,
+      "skill": "赤鬼斩　Lv.1",
+      "detail": "招式伤害+0%　就绪5.9秒　冷却6.66秒"
+    },
+    {
+      "name": "关口绫",
+      "elapsed": 83.693,
+      "slot": 1,
+      "attack": 323,
+      "hp": 2127,
+      "power": 787,
+      "skill": "穿云矢　Lv.1",
+      "detail": "招式伤害+0%　就绪7.8秒　冷却6.33秒"
+    },
+    {
+      "name": "04-opening",
+      "elapsed": 84.205,
+      "time": "0.0 秒",
+      "speed": "1 ×",
+      "timers": [
+        "7.6秒",
+        "7.8秒",
+        "5.9秒",
+        "6.1秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        3069,
+        3288
+      ],
+      "hp": [
+        2306,
+        2127,
+        3069,
+        3288
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "04-combat",
+      "elapsed": 85.088,
+      "time": "0.1 秒",
+      "speed": "1 ×",
+      "timers": [
+        "7.6秒",
+        "7.8秒",
+        "5.9秒",
+        "6.1秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        3069,
+        3288
+      ],
+      "hp": [
+        2306,
+        2127,
+        3069,
+        3288
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "04-combat",
+      "elapsed": 86.1,
+      "time": "1.1 秒",
+      "speed": "1 ×",
+      "timers": [
+        "6.6秒",
+        "6.8秒",
+        "4.9秒",
+        "5.1秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        3069,
+        3288
+      ],
+      "hp": [
+        644,
+        785,
+        3069,
+        3288
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "04-combat",
+      "elapsed": 87.107,
+      "time": "2.1 秒",
+      "speed": "1 ×",
+      "timers": [
+        null,
+        null,
+        "3.9秒",
+        "4.1秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        3069,
+        3288
+      ],
+      "hp": [
+        0,
+        0,
+        1954,
+        3288
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "04-combat",
+      "elapsed": 88.121,
+      "time": "3.1 秒",
+      "speed": "1 ×",
+      "timers": [
+        null,
+        null,
+        "2.8秒",
+        "3.0秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        3069,
+        3288
+      ],
+      "hp": [
+        0,
+        0,
+        1159,
+        2490
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "04-combat",
+      "elapsed": 89.107,
+      "time": "4.1 秒",
+      "speed": "1 ×",
+      "timers": [
+        null,
+        null,
+        "1.9秒",
+        "2.1秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        3069,
+        3288
+      ],
+      "hp": [
+        0,
+        0,
+        44,
+        1309
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "05-loss",
+      "elapsed": 90.976,
+      "mission": "刀锻冶坊 · 3-0　4.9 秒"
+    },
+    {
+      "name": "05-stats",
+      "elapsed": 91.478,
+      "重信": 201,
+      "玄次": 128,
+      "山冈甚六": 68,
+      "关口绫": 65
+    },
+    {
+      "name": "05-taken",
+      "elapsed": 91.98,
+      "重信": 3288,
+      "玄次": 3069,
+      "山冈甚六": 2306,
+      "关口绫": 2127
+    },
+    {
+      "name": "flip",
+      "elapsed": 93.966,
+      "draws": 1,
+      "drop": {
+        "id": 153,
+        "amount": 10,
+        "seen": true
+      },
+      "books": 0,
+      "tickets": 5
+    },
+    {
+      "name": "flip",
+      "elapsed": 94.666,
+      "draws": 2,
+      "drop": {
+        "id": -1,
+        "amount": 190,
+        "seen": true
+      },
+      "books": 0,
+      "tickets": 4
+    },
+    {
+      "name": "flip",
+      "elapsed": 95.363,
+      "draws": 3,
+      "drop": {
+        "id": 170,
+        "amount": 1,
+        "seen": true
+      },
+      "books": 0,
+      "tickets": 3
+    },
+    {
+      "name": "flip",
+      "elapsed": 96.071,
+      "draws": 4,
+      "drop": {
+        "id": 4,
+        "amount": 1,
+        "seen": true
+      },
+      "books": 0,
+      "tickets": 2
+    },
+    {
+      "name": "flip",
+      "elapsed": 96.771,
+      "draws": 5,
+      "drop": {
+        "id": -2,
+        "amount": 100,
+        "seen": true
+      },
+      "books": 100,
+      "tickets": 1
+    },
+    {
+      "name": "rank",
+      "elapsed": 98.603,
+      "i": 1,
+      "preview": [
+        348,
+        3315,
+        1103
+      ],
+      "actual": [
+        348,
+        3315,
+        1103
+      ],
+      "shards": 11
+    },
+    {
+      "name": "rank",
+      "elapsed": 98.962,
+      "i": 2,
+      "preview": [
+        374,
+        3560,
+        1185
+      ],
+      "actual": [
+        374,
+        3560,
+        1185
+      ],
+      "shards": 9
+    },
+    {
+      "name": "rank",
+      "elapsed": 99.321,
+      "i": 3,
+      "preview": [
+        399,
+        3806,
+        1266
+      ],
+      "actual": [
+        399,
+        3806,
+        1266
+      ],
+      "shards": 7
+    },
+    {
+      "name": "rank",
+      "elapsed": 99.674,
+      "i": 4,
+      "preview": [
+        425,
+        4051,
+        1348
+      ],
+      "actual": [
+        425,
+        4051,
+        1348
+      ],
+      "shards": 5
+    },
+    {
+      "name": "rank",
+      "elapsed": 100.037,
+      "i": 5,
+      "preview": [
+        451,
+        4297,
+        1430
+      ],
+      "actual": [
+        451,
+        4297,
+        1430
+      ],
+      "shards": 3
+    },
+    {
+      "name": "rank",
+      "elapsed": 100.402,
+      "i": 6,
+      "preview": [
+        477,
+        4542,
+        1581
+      ],
+      "actual": [
+        477,
+        4542,
+        1581
+      ],
+      "shards": 1
+    },
+    {
+      "name": "training",
+      "elapsed": 102.265,
+      "before": {
+        "attack": 322,
+        "hp": 3069,
+        "power": 1021
+      },
+      "after": {
+        "attack": 477,
+        "hp": 4542,
+        "power": 1588
+      },
+      "beforeSkill": "招式伤害+40%　常规就绪4.41秒　冷却6.66秒",
+      "afterSkill": "招式伤害+44%　常规就绪4.41秒　冷却6.66秒"
+    },
+    {
+      "name": "10-target",
+      "elapsed": 106.164,
+      "preview": "敌方战力　2,923",
+      "foe": 2923
+    },
+    {
+      "name": "10",
+      "elapsed": 106.193,
+      "slots": [
+        153,
+        170,
+        4,
+        3,
+        -1
+      ],
+      "total": 4255
+    },
+    {
+      "name": "山冈甚六",
+      "elapsed": 107.592,
+      "slot": 0,
+      "attack": 339,
+      "hp": 2306,
+      "power": 837,
+      "skill": "连珠箭　Lv.1",
+      "detail": "招式伤害+0%　就绪7.6秒　冷却6秒"
+    },
+    {
+      "name": "重信",
+      "elapsed": 108.785,
+      "slot": 3,
+      "attack": 333,
+      "hp": 3288,
+      "power": 1043,
+      "skill": "燕返斩　Lv.1",
+      "detail": "招式伤害+0%　就绪6.1秒　冷却6.99秒"
+    },
+    {
+      "name": "玄次",
+      "elapsed": 109.992,
+      "slot": 2,
+      "attack": 477,
+      "hp": 4542,
+      "power": 1588,
+      "skill": "赤鬼斩　Lv.2",
+      "detail": "招式伤害+44%　就绪5.9秒　冷却6.66秒"
+    },
+    {
+      "name": "关口绫",
+      "elapsed": 111.202,
+      "slot": 1,
+      "attack": 323,
+      "hp": 2127,
+      "power": 787,
+      "skill": "穿云矢　Lv.1",
+      "detail": "招式伤害+0%　就绪7.8秒　冷却6.33秒"
+    },
+    {
+      "name": "11-opening",
+      "elapsed": 111.712,
+      "time": "0.0 秒",
+      "speed": "1 ×",
+      "timers": [
+        "7.6秒",
+        "7.8秒",
+        "5.9秒",
+        "6.1秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        4542,
+        3288
+      ],
+      "hp": [
+        2306,
+        2127,
+        4542,
+        3288
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "11-combat",
+      "elapsed": 112.648,
+      "time": "0.1 秒",
+      "speed": "1 ×",
+      "timers": [
+        "7.6秒",
+        "7.8秒",
+        "5.9秒",
+        "6.1秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        4542,
+        3288
+      ],
+      "hp": [
+        2306,
+        2127,
+        4542,
+        3288
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "11-combat",
+      "elapsed": 113.675,
+      "time": "1.1 秒",
+      "speed": "1 ×",
+      "timers": [
+        "6.5秒",
+        "6.7秒",
+        "4.8秒",
+        "5.0秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        4542,
+        3288
+      ],
+      "hp": [
+        644,
+        785,
+        4542,
+        3288
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "11-combat",
+      "elapsed": 114.628,
+      "time": "2.1 秒",
+      "speed": "1 ×",
+      "timers": [
+        null,
+        null,
+        "3.9秒",
+        "4.1秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        4542,
+        3288
+      ],
+      "hp": [
+        0,
+        0,
+        3427,
+        3288
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "11-combat",
+      "elapsed": 115.71,
+      "time": "3.1 秒",
+      "speed": "1 ×",
+      "timers": [
+        null,
+        null,
+        "2.8秒",
+        "3.0秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        4542,
+        3288
+      ],
+      "hp": [
+        0,
+        0,
+        2632,
+        2490
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "11-combat",
+      "elapsed": 116.64,
+      "time": "4.1 秒",
+      "speed": "1 ×",
+      "timers": [
+        null,
+        null,
+        "1.9秒",
+        "2.1秒"
+      ],
+      "max": [
+        2306,
+        2127,
+        4542,
+        3288
+      ],
+      "hp": [
+        0,
+        0,
+        1517,
+        1309
+      ],
+      "phase": "fighting"
+    },
+    {
+      "name": "12-loss",
+      "elapsed": 118.416,
+      "mission": "刀锻冶坊 · 3-0　4.9 秒"
+    },
+    {
+      "name": "12-stats",
+      "elapsed": 118.929,
+      "重信": 201,
+      "玄次": 190,
+      "山冈甚六": 68,
+      "关口绫": 65
+    },
+    {
+      "name": "12-taken",
+      "elapsed": 119.457,
+      "玄次": 4542,
+      "重信": 3288,
+      "山冈甚六": 2306,
+      "关口绫": 2127
+    },
+    {
+      "name": "PASS",
+      "elapsed": 120.319,
+      "initial": 3688,
+      "saved": 4255,
+      "slots": [
+        153,
+        170,
+        4,
+        3,
+        -1
+      ]
+    }
+  ],
+  "shots": [
+    "01-target",
+    "01-deploy",
+    "01-153-stats",
+    "01-153-skill",
+    "01-3-stats",
+    "01-3-skill",
+    "01-4-stats",
+    "01-4-skill",
+    "01-170-stats",
+    "01-170-skill",
+    "02-deploy",
+    "02-153-stats",
+    "02-153-skill",
+    "02-3-stats",
+    "02-3-skill",
+    "02-4-stats",
+    "02-4-skill",
+    "02-170-stats",
+    "02-170-skill",
+    "03-target",
+    "03-deploy",
+    "03-153-stats",
+    "03-153-skill",
+    "03-3-stats",
+    "03-3-skill",
+    "03-4-stats",
+    "03-4-skill",
+    "03-170-stats",
+    "03-170-skill",
+    "04-start",
+    "04-t0",
+    "04-t1",
+    "04-t2",
+    "04-t3",
+    "04-t4",
+    "05-loss",
+    "05-stats",
+    "05-taken",
+    "06-house",
+    "06-sealed",
+    "06-books",
+    "07-before",
+    "07-fragments",
+    "08-promoted",
+    "09-technique-1",
+    "09-technique-2",
+    "09-after",
+    "10-target",
+    "10-deploy",
+    "10-153-stats",
+    "10-153-skill",
+    "10-3-stats",
+    "10-3-skill",
+    "10-4-stats",
+    "10-4-skill",
+    "10-170-stats",
+    "10-170-skill",
+    "11-start",
+    "11-t0",
+    "11-t1",
+    "11-t2",
+    "11-t3",
+    "11-t4",
+    "12-loss",
+    "12-stats",
+    "12-taken"
+  ],
+  "errors": []
+}

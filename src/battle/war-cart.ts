@@ -3,7 +3,7 @@ import {bake,box,cyl,group,pi,shade} from '../engine/kit'
 import {wheel} from '../engine/edo-scenes/procession'
 import {interiorKit as f} from '../engine/edo-scenes/interior'
 import type {Person} from '../engine/people'
-import type {Unit} from './combat'
+import {cartBurst,type Unit} from './combat'
 
 const {ink,iron,red,cedar,oak,brass,ivory}=f
 const ease=T.MathUtils.smoothstep
@@ -91,8 +91,16 @@ export function warCart(root:T.Group,archer:Person){
   const ratio=u.hp/u.max,fall=ease(time-u.death,0,.49)*Number(!u.hp)
   const hit=Math.max(0,time-(u.hit?.at??-10)),shot=Math.max(0,time-(u.strike?.at??-10))
   const shock=Math.sin(hit*29)*Math.exp(-hit*9)
-  const recoil=Math.sin(shot*21)*Math.exp(-shot*8)
-  const aim=u.windup>0?1-ease(u.windup,0,.31):1-ease(shot,.016,.27)
+  // Let each release push back against the previous spring's return.
+  // The front plates must stay open until the last arrow has cleared.
+  let recoil=0
+  const releases=u.strike?.volley?cartBurst:[0]
+  for(const delay of releases){
+   const age=shot-delay
+   if(age>0&&age<.75)recoil+=Math.sin(age*31)*Math.exp(-age*13)
+  }
+  const lastShot=shot-releases[releases.length-1]
+  const aim=u.windup>0?1-ease(u.windup,0,.31):1-ease(lastShot,.016,.27)
   travel+=u.z-(lastZ??u.z);lastZ=u.z
   ground.position.set(u.x,0,u.z)
   ground.rotation.y=-.13

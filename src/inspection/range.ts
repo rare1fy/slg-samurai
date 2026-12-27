@@ -42,9 +42,11 @@ export function ridingField(root:T.Group,rail=false){
 }
 
 function onlookers(root:T.Group){
- const roles:Role[]=['carpenter','farmer','elder','guard','139','141','guard','farmer']
+ // The stable hands and the two different constables watch alongside the
+ // villagers. Using both 'elder' and '139' would put Genzo at two posts.
+ const roles:Role[]=['149','135','121','132','139','141','147','120']
  const watchers=roles.map((role,i)=>{
-  const actor=new Person(root,role,1,i*.43)
+  const actor=new Person(root,role,1,i*.43,role==='132')
   if(role==='139'||role==='141')actor.head.name=role==='139'?'骑射·大场源藏':'骑射·赤松景久'
   const z=[-10.1,-8.9,-1.6,5.3,7.66,8.89,10.5,13.76][i]
   return {actor,x:-3.67+(i%3)*.15,z}
@@ -75,7 +77,7 @@ function onlookers(root:T.Group){
 // Travel drives the gait. Each grounded hoof travels backward the same distance
 // as the body moves forward, then clears the soil on a bent knee.
 function steed(root:T.Group){
- const {body,trunk,legs}=mount(root,parent=>group(parent))
+ const {body,trunk,legs,breathe}=mount(root,parent=>group(parent))
  shade(body,0,0,1.46,2.8,.028,.56)
  const dust=Array.from({length:16},(_,i)=>box(root,i%3?0xeec185:0xffdb99,0,0,0,.104,.086,.131,0))
  const stride=2.08,speed=3.42,turn=6.6,stop=8.27,radius=1.44
@@ -107,6 +109,7 @@ function steed(root:T.Group){
    hip.rotation.x=-Math.atan2(dz,drop)-Math.atan2(lower*Math.sin(bend),upper+lower*Math.cos(bend))
    shin.rotation.x=bend
   }
+  breathe(t,gait,phase,-.16*Math.sin(pi*ease(turn,stop,t)))
   dust.forEach((o,i)=>{
    const age=(t+.181*i)%.71,then=locate(along(t-age)),side=i%2?1:-1
    o.visible=t-age<stop-.2
@@ -172,6 +175,7 @@ export function ridingTrial(root:T.Group,camera:T.PerspectiveCamera,impact:(hits
  ridingField(root)
  const spectators=onlookers(root)
  const horse=steed(root)
+ horse.body.userData.castActor=true
  const rider=new Person(horse.trunk,'170')
  rider.head.name='骑射·关口绫'
  // Only the horse casts a ground contact shadow while mounted.
@@ -299,13 +303,17 @@ export function ridingTrial(root:T.Group,camera:T.PerspectiveCamera,impact:(hits
   function shot(px:number,py:number,pz:number,tx:number,ty:number,tz:number,width:number){
    camera.position.set(px,py+.053*shake,pz)
    const aim=v(tx,ty+.021*shake,tz)
-   camera.fov=T.MathUtils.radToDeg(2*Math.atan(width*.5/(Math.min(.65,camera.aspect)*aim.distanceTo(camera.position))))
+   const distance=aim.distanceTo(camera.position)
+   camera.userData.focusDistance=distance
+   camera.fov=T.MathUtils.radToDeg(2*Math.atan(width*.5/(Math.min(.65,camera.aspect)*distance)))
    camera.updateProjectionMatrix()
    camera.lookAt(aim)
   }
   if(t<1.874){
    const u=ease(.12,1.84,t)
-   shot(2.3-.395*u,1.4+.915*u,z+5.1-2*u,.153,1.4+.445*u,z+.09,3.05-1.13*u)
+   // Stay on the rider's trailing shoulder through the first release.
+   // Pull to the side enough to read the arrow's line to the target.
+   shot(-1.18-1.94*u,2.89+.245*u,z-3.92+1.53*u,.5,1.46+.17*u,z+.36-.29*u,3.05-.67*u)
   }else if(t<2.655){
    const u=ease(1.87,2.32,t),q=targets[0].end
    shot(.77+.68*u,2.2,q.z+1.55,q.x-.57+.44*u,q.y,q.z,2.58-.65*u)

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {attackType,type Arrow,type Event,type Impact,type Unit} from './combat'
+import {attackType,step,type Arrow,type Event,type Impact,type Unit} from './combat'
 import type {Person} from '../engine/people'
 
 const {sin,cos,PI:pi}=Math
@@ -119,27 +119,41 @@ class Strokes {
 type StepDust={x:number,z:number,at:number,size:number}
 type StrokePath={tip:T.CatmullRomCurve3,inside:T.CatmullRomCurve3,last:number}
 const vec=()=>new T.Vector3()
+// The shaft starts at the nock. Both the last point of the flight and the
+// impact use the surface facing the shooter, including the elevated driver.
+const targetHeight=(unit:Unit,driver?:Unit)=>unit===driver?2.09:unit.boss?1.55:1.16
+// Simulation resolves the arrow on the first tick at or after a.end. Keep
+// the tip visible right up to that tick without changing combat timestamps.
+export function flightEnd(a:Arrow){
+ if(attackType(a.from)!=='arrow')return a.end
+ const n=Math.round(a.end/step),tick=n*step
+ return tick>=a.end?tick:(n+1)*step
+}
+function arrowContact(point:T.Vector3,x:number,z:number,angle:number,blocked:boolean,height:number){
+ const reach=blocked?.59:.264
+ return point.set(x+sin(angle)*reach,blocked?Math.max(height,1.28):height,z+cos(angle)*reach)
+}
 export class BattleEffects {
  private paint:Strokes
  private time=0
- private impacts=new Set<Impact>()
+ private impacts=new Map<Impact,number>()
  private footprints:StepDust[]=[]
  private airborne=new Map<Unit,number>()
  private paths=new Map<Unit,StrokePath>()
  private point=vec()
  private inside=vec()
- constructor(root:T.Object3D){this.paint=new Strokes(root)}
+ constructor(root:T.Object3D,private camera?:T.Camera){this.paint=new Strokes(root)}
  reset(){
   this.paths.clear();this.airborne.clear()
   this.footprints=[];this.impacts.clear()
  }
  dispose(){this.paint.dispose()}
- begin(time:number,events:Event[]){
+ begin(time:number,events:Event[],driver?:Unit){
   if(time<this.time)this.reset()
   this.time=time
   this.paint.clear()
   // Preserve simultaneous impacts on one victim, including delayed volleys.
-  for(const e of events)if(e.impact&&time-e.impact.at<.8)this.impacts.add(e.impact)
+  for(const e of events)if(e.impact&&time-e.impact.at<.8)this.impacts.set(e.impact,targetHeight(e.unit,driver))
  }
  private flash(x:number,y:number,z:number,angle:number,size:number,c:T.Color,a:number){
   if(a<.02)return
@@ -249,11 +263,33 @@ export class BattleEffects {
   }
   this.airborne.set(u,feet)
  }
- flight(a:Arrow,origin:T.Vector3,f:number,peak:number,y:number){
-  const kind=attackType(a.from),dx=a.to.x-origin.x,dz=a.to.z-origin.z
+ projectile(root:T.Group,a:Arrow,origin:T.Vector3,from:Unit,to:Unit,driver:Unit|undefined,
+            f:number,kind:string,tip:number){
+  const peak=kind==='bomb'?1.52:kind==='arrow'?.31:.68
+  const height=targetHeight(a.to,driver)
+  const d=this.point
+  root.scale.setScalar(a.special?1.33:1.08)
+  if(kind==='arrow'){
+   const angle=Math.atan2(from.x-to.x,from.z-to.z)
+   // Guard counts down in whole ticks. A draw just before the guard
+   // expires must still aim where the next damage tick will land.
+   const ticks=Math.max(0,Math.ceil((flightEnd(a)-this.time)/step-1e-7))
+   arrowContact(d,to.x,to.z,angle,to.guard>ticks*step,height).sub(origin)
+   // The path derivative at landing is d - (0,4*peak,0). Shorten the
+   // nock's path along that tangent so that the tip, not the tail, arrives.
+   this.inside.copy(d).y-=4*peak
+   d.addScaledVector(this.inside.normalize(),-tip*root.scale.z)
+  }else d.set(to.x-origin.x,height-origin.y,to.z-origin.z)
+  root.position.copy(origin).addScaledVector(d,f)
+  root.position.y+=4*peak*f*(1-f)
+  root.rotation.set(-Math.atan2(d.y+4*peak*(1-2*f),Math.hypot(d.x,d.z)),Math.atan2(d.x,d.z),0,'YXZ')
+  this.flight(a,origin,f,peak,d.y,d.x,d.z)
+ }
+ flight(a:Arrow,origin:T.Vector3,f:number,peak:number,y:number,dx=a.to.x-origin.x,dz=a.to.z-origin.z){
+  const kind=attackType(a.from)
   const bomb=kind==='bomb',arrow=kind==='arrow',fire=kind==='fire'||bomb
   const edge=fire?scarlet:a.from.ally?indigo:smoke,hot=fire?flame:a.special?gold:a.from.ally?water:sand
-  const length=Math.min(f,(bomb?.082:arrow?.055:.084)/(a.end-a.start))
+  const length=Math.min(f,(bomb?.082:arrow?.055:.084)/(flightEnd(a)-a.start))
   const r=Math.max(.01,Math.hypot(dx,dz))
   for(let i=0;i<=10;i++){
    const t=i/10,k=f-length*(1-t),wave=sin(12*k+this.time*23)
@@ -276,12 +312,14 @@ export class BattleEffects {
    this.paint.cloud(x+sin(angle)*r,.097+t*.47,z+cos(angle)*r,(.112+speed*.135)*size,i,dust,sand,.52*a)
   }
  }
- private hit(e:Impact){
+ private hit(e:Impact,height:number){
   const t=this.time-e.at,dx=sin(e.angle),dz=cos(e.angle)
   const {attack,blocked,heavy}=e
   const burn=attack==='bomb'||attack==='fire',arrow=attack==='arrow'
   const melee=attack==='spear'||attack==='sword'
-  const r=blocked?.59:melee?.18:.264,x=e.x+dx*r,z=e.z+dz*r,y=blocked?1.28:1.145
+  const r=blocked?.59:melee?.18:.264
+  const {x,y,z}=arrow?arrowContact(this.point,e.x,e.z,e.angle,blocked,height):
+   this.point.set(e.x+dx*r,blocked?1.28:1.145,e.z+dz*r)
   const size=(heavy?1.29:1)*(arrow?.84:1)
   const edge=blocked?indigo:burn?scarlet:smoke,hot=blocked||attack==='spirit'?water:burn?flame:gold
   const drag=1-Math.exp(-10*t),fade=1-ease(t,.045,.33)
@@ -319,12 +357,18 @@ export class BattleEffects {
   const angle=Math.atan2(-dz*.79,dx)+(attack==='sword'?.85:.18)
   // Bias the short contact flash toward the fixed camera. The sparks and
   // smoke remain depth tested and can pass behind armour and weapons.
-  this.flash(x,y+(melee?.18:.43),z+(melee?.135:.34),angle,(burn?1.64:blocked?.87:1.13)*size*(.74+.26*drag),hot,flash)
+  const scale=(burn?1.64:blocked?.87:1.13)*size*(.74+.26*drag)
+  if(arrow){
+   // A fixed world-space offset pulls the flash away from the arrow tip
+   // during the deployment camera blend. Move it along the view ray only.
+   if(this.camera)this.point.addScaledVector(this.inside.subVectors(this.camera.position,this.point).normalize(),.56)
+   this.flash(this.point.x,this.point.y,this.point.z,angle,scale,hot,flash)
+  }else this.flash(x,y+(melee?.18:.43),z+(melee?.135:.34),angle,scale,hot,flash)
  }
  end(clock:number){
-  for(const e of this.impacts){
+  for(const [e,height] of this.impacts){
    if(this.time-e.at>.8)this.impacts.delete(e)
-   else this.hit(e)
+   else this.hit(e,height)
   }
   for(let i=this.footprints.length-1;i>=0;i--){
    const d=this.footprints[i],age=this.time-d.at

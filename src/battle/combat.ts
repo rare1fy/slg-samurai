@@ -1,22 +1,29 @@
 import type {Role} from '../engine/people.ts'
-import {roster as cast} from '../../art/edo-cast/roster.js'
+import {ids,roster as cast} from '../../art/edo-cast/roster.js'
+import {roadCombatant} from './road.ts'
 import {commanders} from './commanders.ts'
 import {araki,arakiId,breakLine,ride,rideIn,takeWolf,wolfRoad} from './wolf-relief.ts'
 
 export interface Challenge {
+ // Enemy strength follows cleared posts. The location follows the selected map point.
+ checkpoint?:import('../campaign.ts').Checkpoint
  stage:number
  title:string
  boss:boolean
  force:number
+ study?:readonly {attack:number,defense:number}[]
  drill?:boolean
  scriptedLoss?:boolean
  guided?:boolean
  road?:boolean
+ opponent?:Role
+ roadRewards?:import('./road-pay.ts').RoadPay
  demo?:boolean
  onCancel?:()=>void
  onRecruit?:()=>void
 }
 export type Roster = {
+ ironEnding?:import('./iron-save.ts').IronEnding
  experience:number
  seals:number
  levels:number[]
@@ -40,6 +47,9 @@ export const heroes:Hero[]=[
 // and never occupies a seventh position in the permanent growth tables.
 export const ironPass=(o:Challenge)=>o.stage===3&&!!o.guided&&!o.drill
 export const ayaId=170,hunterId=153
+// The original swordsman receives the first promotion. These shards are
+// distinct from permanent retainer pieces. Never remap a saved inventory.
+export const wolfShards={hero:3,amount:12} as const
 const hunter:Hero={role:'153',name:'山冈甚六',skill:'连珠箭',description:'向同一目标连射两箭。',front:false,hp:925,attack:136,period:1.18}
 const aya:Hero={role:'170',name:'关口绫',skill:'穿云矢',description:'一箭直取敌将。',front:false,hp:790,attack:120,period:1.16}
 const swordsman:Hero={...heroes[3],front:true,skill:'燕返斩',description:'架住敌刃，反手劈向面前的敌人。'}
@@ -117,7 +127,8 @@ export function reward(r:Roster,o:Challenge,won:boolean){
  if(first)r.wins.push(o.stage)
  if(first&&o.road&&r.road&&o.stage===12){
   const fragments=r.road.shards??={}
-  fragments[4]=(fragments[4]??0)+12
+  const {hero,amount}=wolfShards
+  fragments[hero]=(fragments[hero]??0)+amount
  }
  if(o.guided&&!o.road&&o.stage===8){
   // A defeat, unlike the later story retreat, sends the player back to
@@ -135,14 +146,16 @@ export function reward(r:Roster,o:Challenge,won:boolean){
 }
 
 export type Unit={
- abilityReady?:boolean,technique?:number,
+ abilityReady?:boolean,technique?:number,incoming?:number,ability?:number,
  id:number,hero:number,slot:number,role:Role,ally:boolean,front:boolean,boss:boolean,
  name:string,hp:number,max:number,attack:number,period:number,
  x:number,z:number,angle:number,walking:boolean,guard:number,damage:number,taken:number,healed:number,
  swing:number,flash:number,death:number,skill:number,cooldown:number,next:number,windup:number,aim:number,target:number
+ // A substitute for an escort's appearance only. The role still owns its weapon.
+ model?:Role
  // Render samples only. Never feed these back into range, AI or damage.
  prevX?:number,prevZ?:number
- strike?:{at:number,angle:number,special:boolean,high:boolean,target:number}
+ strike?:{at:number,angle:number,special:boolean,high:boolean,target:number,volley?:boolean}
  hit?:Impact
  mended?:number
 }
@@ -157,8 +170,36 @@ export function attackType(u:Unit):Attack{
  return u.boss&&u.role!=='174'?'fire':'arrow'
 }
 const dt=1/40
-export const windup=.22,burstInterval=.105
+export const windup=.22
+// Both the archer's hands and the delayed projectiles use these release
+// offsets. The road version of Shigenobu fights with a blade instead.
+const triple=[0,.105,.21] as const,pair=[0,.22] as const
+export const cartBurst=triple
+export const bowBurst=(u:Unit)=>u.front?undefined:u.hero===3?triple:u.hero===hunterId?pair:undefined
+export const skillReady=(u:Unit,after=0)=>(u.boss||u.ally&&u.abilityReady!==false)&&u.skill<=after+1e-6
+// A bow in the vanguard still needs its full draw. Formation only staggers the opening.
+export function skillClock(slot:number,blockade=false,front=slot<2){
+ const skill=blockade?((front?55:76)+2*slot)/10:3.45+slot*.48
+ return {skill,cooldown:6+slot*.33}
+}
+const isBlockade=(o:Challenge)=>o.road===true&&o.stage===13
 const dist=(a:Unit,b:Unit)=>Math.hypot(a.x-b.x,a.z-b.z)
+
+// Reserve the commander first, even when he is spawned behind his escorts.
+// Numeric and named roles can resolve to the same face (bandit = 171).
+// Each spare uses the same build as the original for hand and foot placement.
+const alternate:Partial<Record<number,Role>>={171:'163',155:'154'}
+const actorId=(role:Role)=>ids[role as keyof typeof ids]??Number(role)
+function dressEscorts(enemies:Unit[]){
+ const lead=enemies.find(u=>u.boss)??enemies[0]
+ const seen=new Set([actorId(lead.role)])
+ for(const u of enemies){
+  if(u===lead)continue
+  const id=actorId(u.role),spare=alternate[id]
+  if(seen.has(id)&&spare)u.model=spare
+  seen.add(actorId(u.model??u.role))
+ }
+}
 
 export class Skirmish{
  units:Unit[]=[]
@@ -182,20 +223,14 @@ export class Skirmish{
   const hpMul=1+buff.hpPct/100,atkMul=1+buff.atkPct/100
   for(const [slot,id] of lineup.entries()){
    if(id<0)continue
+   if(o.road){this.spawn(slot,id,roadCombatant(r,o,id,buff));continue}
    const hero=fighter(o,id)
-   if((iron||o.road)&&(id===ayaId||id===hunterId)){
-    const m=iron?1:1+(((id===hunterId?r.road?.hunter:r.road?.aya)??1)-1)*.095+Math.max(0,Math.min(480,o.force-70))*.001
-    this.spawn(slot,id,{...hero,hp:Math.round(hero.hp*hpMul*m),attack:Math.round(hero.attack*atkMul*m)})
+   if(iron&&id===ayaId){
+    this.spawn(slot,id,{...hero,hp:Math.round(hero.hp*hpMul),attack:Math.round(hero.attack*atkMul)})
     continue
    }
    const base=stats(r,id,o.force)
    this.spawn(slot,id,{...hero,...base,hp:Math.round(base.hp*hpMul*(hero===swordsman?1.62:1)),attack:Math.round(base.attack*atkMul)})
-  }
-  if(o.road)for(const u of this.units){
-   u.abilityReady=(u.hero===ayaId?r.road?.aya??1:u.hero===hunterId?r.road?.hunter??1:r.levels[u.hero])>=10
-   const bonus=meritBonus(r,u.hero)
-   u.hp=u.max=Math.round(u.hp*bonus);u.attack=Math.round(u.attack*bonus)
-   u.technique=techniqueBonus(r,u.hero)
   }
   const wolf=wolfRoad(o)
   const layout=o.road&&o.stage<=11?o.stage===4?[0,2,4]:[0,1,3]:o.stage===1||o.stage===2||iron?[0,1,3]:[0,1,2,3,4]
@@ -207,32 +242,47 @@ export class Skirmish{
    const scale=o.road?([1.04,1.15,1.24,1.35,1.82,1.92,2.03,1.58,1.68,2.05,2.1,2.21,2.22][o.stage-4]??1):(o.stage<=3?[.91,.78,.86,.92][o.stage]:1+(o.stage-4)*.032)*(o.boss?1.08:1)*(o.guided&&o.stage===8?2.225:1)
    const road=o.road&&o.stage<12
    // The cart is the protected archer. The escort and wagon have separate health and attacks.
-   const blockade=o.road&&o.stage===13
+   const blockade=isBlockade(o)
    const durability=blockade?(i===3?2.28:1.01):o.road&&o.stage>=13?1.93:road?(o.stage===7?1.42:o.stage<8?1.74:o.stage===11?2.56:2.22):1
    const threat=blockade?1.30:o.road&&o.stage>=13?1.46:road?(o.stage<8?.76:o.stage===11?1.31:1.13):1
    const hp=(boss?1670:front?922:645)*(wolf?1.72:scale)*durability*(o.scriptedLoss?7:1)
    const attack=(boss?112:front?74:80)*scale*threat*(o.scriptedLoss&&!o.guided?1.55:1)
-   const leader=boss&&(o.guided||wolf)?commanders[o.stage]:undefined
+   const leader=(boss&&(o.guided||wolf)||blockade&&i===0)?commanders[o.stage]:undefined
    const name=blockade&&i===3?'铁甲弓车':leader?cast.get(leader.role)!.fullName:boss?'赤鬼大将':iron?'赤鬼众':front?'浪人':'野伏'
-   const enemy=this.spawn(i,-1,{name,role:leader?.role??(iron&&front?(i===0?'155':'162'):boss?'bandit':front?'genji':'bandit'),
+   // Post order is chosen by the player. Use the tapped post's face, even
+   // when the same combat difficulty was reached via a different route.
+   const head=leader?.role??o.opponent
+   const first=!o.boss&&!o.scriptedLoss&&!wolf&&i===0
+   const escort:Role=i===0?'155':i===1?(head==='162'?'155':'162'):i===2?'171':'127'
+   const archer:Role=i===2?'archer':i===4&&head!=='174'?'174':'bandit'
+   const role:Role=boss?head??'boss':first&&head?head:front?escort:archer
+   const enemy=this.spawn(i,-1,{name,role,
       hp:Math.round(hp),attack:Math.round(attack),period:front?1.24:1.33,front},!!boss)
    if(wolf)enemy.guard=takeWolf+1
-   if(blockade)enemy.guard=5
+   if(blockade){
+    enemy.guard=5
+    if(!front&&i!==3){
+     // The flank archers start with arrows nocked.
+     enemy.windup=.1
+     enemy.period=1.15
+    }
+   }
   }
+  dressEscorts(this.units.filter(u=>!u.ally))
  }
  private spawn(slot:number,hero:number,spec:Pick<Hero,'hp'|'attack'|'period'|'name'|'role'|'front'>,boss=false){
   const [x,z]=slots[slot],ally=hero>=0
   const u:Unit={...spec,hero,id:this.units.length,slot,boss,ally,max:spec.hp,x,z:ally?z:-z-.8,
    angle:ally?Math.PI:0,walking:false,damage:0,taken:0,healed:0,guard:0,
-   swing:0,flash:0,death:0,skill:3.45+slot*.48,cooldown:6+slot*.33,next:.18+slot*.1,windup:0,target:-1,aim:0}
+   swing:0,flash:0,death:0,...skillClock(slot,ally&&isBlockade(this.options),spec.front),next:.18+slot*.1,windup:0,target:-1,aim:0}
   this.units.push(u)
   return u
  }
  private impact(a:Unit,b:Unit,mul:number,crit:boolean,special:boolean){
   if(!b.hp)return
   const ironWall=b.guard>0&&!b.ally&&wolfRoad(this.options)
-  const plate=!b.ally&&b.guard>0&&this.options.road&&this.options.stage===13
-  const base=a.attack*mul*(crit?1.6:1)*(ironWall?.023:plate?.154:b.guard>0?.48:1)
+  const escort=!b.ally&&isBlockade(this.options)
+  const base=a.attack*mul*(special?(a.ability??1):1)*(b.incoming??1)*(crit?1.6:1)*(ironWall?.023:escort&&b.guard>0?.2:b.guard>0?.48:1)
   const amount=Math.min(b.hp,Math.round(base*(special?a.technique??1:1)))
   b.hp-=amount
   a.damage+=amount;b.taken+=amount
@@ -244,22 +294,33 @@ export class Skirmish{
   this.events.push({kind:crit||special?'crit':'hit',text:(crit?'会心 ':'−')+amount,unit:b,impact:b.hit,critical:crit,direction:b.x-a.x})
  }
  private shoot(a:Unit,b:Unit,multiplier:number,special:boolean,delay=0){
-  const crit=++this.attackCount%8===0
+  // Each bolt already has a fixed weight. Don't advance party criticals for it.
+  const escort=!a.ally&&isBlockade(this.options)
+  const crit=!escort&&++this.attackCount%8===0
   if(a.front){this.impact(a,b,multiplier,crit,special);return}
   const start=this.time+delay
-  this.arrows.push({from:a,to:b,start,end:start+dist(a,b)/20,x:a.x,z:a.z,multiplier,crit,special})
+  this.arrows.push({from:a,to:b,start,end:start+dist(a,b)/(escort?25:20),x:a.x,z:a.z,multiplier,crit,special})
  }
  private strike(u:Unit,target:Unit){
   u.swing=.29;u.next=u.period
-  const special=u.skill<=0&&(u.ally||u.boss)&&(!this.options.road||u.boss||!!u.abilityReady)
+  const special=skillReady(u)
   u.strike={at:this.time,angle:u.angle,special,high:u.strike?!u.strike.high:u.slot%2===0,target:target.id}
   // The wagon fires three volleys under cover. While the crew reloads
   // the guard drops, leaving the convoy vulnerable to a counterattack.
-  if(!u.ally&&u.slot===3&&this.options.road&&this.options.stage===13){
-   this.volleys++
-   u.next=this.volleys%3===0?10.5:1.5
-   if(this.volleys%3===1)this.events.push({kind:'skill',unit:u,text:'连弩齐射'})
-   for(const foe of this.units)if(foe.ally&&foe.hp)this.shoot(u,foe,3.5,false)
+  if(!u.ally&&isBlockade(this.options)){
+   // Guards chasing archers past the front rank leave the cart's cover.
+   if(!u.guard||u.front&&target.z>slots[0][1]+1){
+    this.shoot(u,target,.31,false)
+   }else if(u.slot===3){
+    u.strike.volley=true
+    this.volleys++
+    u.next=this.volleys===3?10.5:1.325
+    if(this.volleys===1)this.events.push({kind:'skill',unit:u,text:'连弩齐射'})
+    for(const delay of cartBurst)this.shoot(u,target,1.5,false,delay)
+   }else{
+    if(u.guard<=1.5)u.next=3
+    this.shoot(u,target,u.front?(u.slot===0?4.6:3.4):6.3,false)
+   }
    return
   }
   if(!special){this.shoot(u,target,1,false);return}
@@ -286,10 +347,12 @@ export class Skirmish{
     const weak=foes.sort((a,b)=>a.hp-b.hp)[0]
     u.strike.angle=Math.atan2(weak.x-u.x,weak.z-u.z)
     u.strike.target=weak.id
-    for(let i=0;i<3;i++)this.shoot(u,weak,1.03,true,i*burstInterval)
+    for(const delay of triple)this.shoot(u,weak,1.03,true,delay)
     break
    }
-   case hunterId:this.shoot(u,target,1.56,true);this.shoot(u,target,1.56,true,.22);break
+   case hunterId:
+    for(const delay of pair)this.shoot(u,target,1.56,true,delay)
+    break
    case ayaId:{
     const leader=foes.find(b=>b.boss)??target
     u.strike.angle=Math.atan2(leader.x-u.x,leader.z-u.z)
@@ -313,7 +376,17 @@ export class Skirmish{
   let target:Unit|undefined=this.units[u.target]
   u.aim-=dt
   if(!target?.hp||u.aim<=0&&u.windup<=0){
-   const score=(b:Unit)=>dist(u,b)*(b.id===u.target?.8:1)
+   const escort=!u.ally&&isBlockade(this.options)
+   // Each flank has a firing lane. The archer can shoot through a gap
+   // even if the other side of the front rank is still holding.
+   const flank=escort&&!u.front&&u.slot!==3
+   const screen=flank?this.units.find(b=>b.ally&&b.slot===(u.slot===2?0:1)):undefined
+   const score=(b:Unit)=>{
+    const range=dist(u,b)*(b.id===u.target?.8:1)
+    if(!escort)return range
+    if(b.slot>1&&(!flank||screen?.hp))return range+12
+    return range+(flank?Math.abs(u.x-b.x):0)
+   }
    target=this.units.filter(b=>b.ally!==u.ally&&b.hp>0).sort((a,b)=>score(a)-score(b))[0]
    if(!target)return
    u.target=target.id;u.aim=.55
@@ -334,7 +407,7 @@ export class Skirmish{
    }
   }else if(u.windup>0){
    u.windup-=dt
-   if(u.windup<=0)this.strike(u,target)
+   if(u.windup<=1e-8){u.windup=0;this.strike(u,target)}
   }else if(u.next<=0)u.windup=windup
  }
  // Both playback and skip advance this exact simulation, including delayed shots.

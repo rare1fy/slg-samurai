@@ -62,7 +62,7 @@ export function gainRows(s:State,id:string,from:number,compare=true){
   if(staffed||![600,1900,1904,2003,2101,2102,2200].includes(siteId??-1)){
    const hourly=fieldTrades.some(t=>t.site===index)
    row((staffed?'':'派工后')+names[production(index)]+'产量',n=>districtRate(s,index,n,researchPercent)*(hourly?3600:1),hourly?'/时':'/秒')
-   row('暂存上限',n=>districtCapacity(n,index))
+   row('暂存上限',n=>districtCapacity(n,index,s))
   }
  }
  return lines

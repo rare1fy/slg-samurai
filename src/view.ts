@@ -1,10 +1,16 @@
 import {daylight} from './engine/edo-scenes/daylight'
+import {drawWarm} from './engine/warm-render'
+import {mobile,sizeScene} from './engine/frame-budget'
 import {liveWeather} from './engine/edo-scenes/weather'
 import * as T from 'three'
 import {portraitSpeech} from './engine/panels-film'
 import {speakingDots} from './engine/comic'
 import {pi,bake,group,put,box,cyl,puff,shade,gold,teal,cream,ink} from './engine/kit'
-import {city,plot,wheel,terrain,token} from './engine/outdoors'
+import {city,plot,wheel,terrain,token,keepWorks} from './engine/outdoors'
+import {speakFace} from '../art/edo-cast/face.js'
+import {roster} from '../art/edo-cast/roster.js'
+import {aperture} from './articulation.ts'
+import {expression} from './expressions.ts'
 import {protectView} from './engine/occlusion'
 import {Person} from './engine/people'
 import {muddyClothes} from './engine/mud'
@@ -25,6 +31,7 @@ import {releaseEscort} from './engine/release-escort'
 import {workbench} from './engine/workshop'
 import {prisonActions,register,releaseWindow} from './engine/prison-actions'
 import {createPrisonIdle} from './engine/prison-idle'
+import {GroundedStride} from './engine/grounded-stride'
 import {portraits} from './engine/portraits'
 import {scenes} from './story'
 import {districts} from './engine/districts'
@@ -34,21 +41,26 @@ import {trade,raider} from './engine/trades'
 import {fire} from './engine/fire'
 import {BrushFX,popScale} from './engine/brush-fx'
 import {capacity} from './game'
-import {onPlot} from './land'
+import {envoyReplyAt,onPlot} from './land'
+import {stationOrigin,toStation,fromStation,stationFrame,practiceOpen} from './station-floor'
 import {blackwall} from './engine/blackwall'
+import {officeGround,recordSeat,tableX} from './report-office'
+import {buildings} from './campaign'
+import {stationTrail} from './engine/station-trail'
 import {clinicCare,landHall,prisonPlots} from './engine/land-hall'
-import {dojoCare} from './engine/dojo'
+import {dojoCare,dojoClerk} from './engine/dojo'
 import './road-shout.css'
 import {current} from './land'
 import {wingHall} from './engine/wingHall'
 import {shotFocus,cityShot} from './timeline'
 import {tariff,workDuration} from './deposit'
 import {officePose} from './office'
-import {courtHandoff,EscortTrail} from './path'
+import {officeGuide} from './engine/office-guide'
+import {courtHandoff,EscortTrail,floor,slide} from './path'
 import {tether} from './engine/tether'
 import {raid} from './engine/raid'
 import {bridge} from './engine/bridge'
-import {streetAt} from './incident'
+import {streetAt,streetPreviews} from './raid-cues'
 import {axis,cityAt,cityUnit,cityWidth,lotYaw as angles} from './city-plan'
 import {precinct} from './engine/edo-scenes/street'
 function batch(p:T.Group,fn:(g:T.Group)=>void,x=0,y=0,z=0,yaw=0){
@@ -77,15 +89,29 @@ function returnToGaol(root:T.Group){
   for(let i=10;i<17;i++)box(g,i%2?0x716b72:0x7e7678,0,-.143,24.847+i*1.131,23,.253,1.129)
  })
  const pairs=[-1,1].map((side,index)=>{
-  const guard=new Person(stage,index?'150':'147',.932,index)
-  const captive=new Person(stage,index?'149-held':'142-held',.917,index+.38)
+  // The two officers who ran out first bring the fugitives back. Soji stays at his post.
+  const guard=new Person(stage,index?'watch-18':'watch-17',.932,index)
+  if(!index&&guard.spear)guard.spear.visible=false
+  let captive:Person|undefined
   const rope=tether(stage,'平乱押送绳',index?'R':'L')
   const path:Point[]=[[side*.37,38.7],[side*.33,30.5],[side*.42,24.39],[side*.87,21.6],[side*2.91,18.6],[side*3.34,12.15]]
   const length=path.slice(1).reduce((sum,p,j)=>sum+distance(path[j],p),0)
   return (s:State,t:number,dt:number)=>{
    const d=(s.beatTime+.43-index*2.52)*3.18
-   guard.root.visible=captive.root.visible=d>0
-   if(d<=0)return
+   // Old saves recorded the total only. Use unnamed escapees for those slots.
+   const ids=s.land?.rioterIds
+   const role=`escape-${ids===undefined?index:ids[index]}` as const
+   if(d<=0||index>=(s.land?.rioters??0)||!roster.has(role)){
+    guard.root.visible=false
+    if(captive)captive.root.visible=false
+    rope();rope.draw(dt)
+    return
+   }
+   if(captive?.role!==role){
+    captive?.root.removeFromParent()
+    captive=new Person(stage,role,.917,index+.38)
+   }
+   guard.root.visible=captive.root.visible=true
    travel(guard,path,Math.min(1,d/length),t,.051)
    travel(captive,path,T.MathUtils.clamp((d-1.92)/length,0,1),t,.051)
    rope(guard,captive);rope.draw(dt)
@@ -96,18 +122,26 @@ function returnToGaol(root:T.Group){
   if(stage.visible)pairs.forEach(draw=>draw(s,t,dt))
  }
 }
-function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<string,[number,number,number]>,inmateProgress?:Map<string,number>){
+export type CaseFrame={
+ at:Point,scale:number,repair?:number,
+ stage?:(lord:Person,elder:Person,heir:Person)=>void
+}
+function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<string,[number,number,number]>,inmateProgress?:Map<string,number>,jailerAt?:Point){
  const set=jailSet(root),plots=prisonPlots(root)
  let escorts:ReturnType<typeof returnToGaol>|undefined
  const [lord]=actor(root,'lord',1.05),[elder]=actor(root,'elder',.932)
  const lineup=(roles:Role[],size:number)=>roles.map((role,i)=>new Person(root,role,size,i*1.37))
- const guards=lineup(['147','guard','152','150'],.872),clerks=lineup(['clerk','123','151'],.877)
+ const guards=lineup(['147','guard','152','163'],.872),clerks=lineup(['clerk','123','151'],.877)
  const [yachi]=actor(root,'149-held',.934),[genji]=actor(root,'142-held',.95)
  const mud=muddyClothes(yachi)
  let prints:ReturnType<typeof mudTracks>|undefined,printState:State|undefined
- const inmates=lineup(['145','164-cell','151-cell','171-cell','148-cell','165-cell','162-cell','160-cell','156-cell','115-cell','131-cell','159-cell'],.92)
+ // Slots 1–6 can all be escorted across the court to the four occupied
+ // benches. Keep their faces separate from the staff and workers there.
+ // 7 is Chiyo's escort, 9 is the story farmer, 10–11 wait in the pen.
+ // None of them can already be sawing at one of the four benches.
+ const inmates=lineup(['145','164-cell','127-cell','155-cell','159-cell','160-cell','162-cell','120-cell','156-cell','115-cell','102-cell','161-cell'],.92)
  const captives=lineup(['133-held','166-held'],.93)
- const workers=lineup(['149-work','142-work','146','171-wood','148-work','162-work'],.92)
+ const workers=lineup(['149-work','142-work','146','171-wood','131-work','165-work'],.92)
  const headVec=new T.Vector3()
  const benches=[
   workbench(root,-6,-24.75,'西一工位',.19),
@@ -120,14 +154,17 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
  const interview=interrogation(root,lord)
  const [marked]=actor(root,'genji',.947)
  const [visitor]=actor(root,'farmer',.929)
+ // The farm hire is the former occupant of the holding pen, not the headwoman.
+ const [releasedFarmer]=actor(root,riceHand.role,.92)
  const [shop]=actor(root,'144',.93)
  const pulse=group(root)
  ring(pulse,1.01,0xfff2bd,.083);ring(pulse,1.12,0xffae21,.046)
  const disk=put(pulse,new T.Mesh(new T.CircleGeometry(.988,36),new T.MeshBasicMaterial({transparent:true,color:0xfaaa31,opacity:.47,depthWrite:false})))
  disk.rotation.x=-pi/2
  const mark=ring(root,.867,0xffda68,.061)
- const crew=[...captives,...inmates,...workers,...guards,...clerks,yachi,genji,marked,visitor,shop,elder,lord]
+ const crew=[...captives,...inmates,...workers,...guards,...clerks,yachi,genji,marked,visitor,releasedFarmer,shop,elder,lord]
  const facing=new Map<Person,number>()
+ const guardFeet=new Map([...guards,clerks[2]].map(a=>[a,new GroundedStride(a)] as const))
  const pos=(a:Person):Point=>[a.root.position.x,a.root.position.z]
  const unit=(v:number)=>Math.max(0,Math.min(v,1))
  const rope=tether(root,'押送绳','R'),rope2=tether(root,'连押绳','L'),dutyRope=tether(root,'值勤押送绳','R')
@@ -142,8 +179,9 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
  let lordTravel=0,escortTravel=0
  let priorTail:Person|undefined,priorBack:Point|undefined,priorDuty=-1
  let strideOrigin:Point|undefined,bearing=0,steerTime=0
- let last:Point=[0,0],yaw=-.32,prior=-1,followed=false,age=0,afterTalk=0,elderWalk=0,chiyoExitAge=0
- return (s:State,t:number,dt:number,working:boolean)=>{
+ const guide=officeGuide()
+ let last:Point=[0,0],yaw=-.32,prior=-1,followed=false,age=0,afterTalk=0,chiyoExitAge=0
+ return (s:State,t:number,dt:number,working:boolean,frame?:CaseFrame)=>{
   plots(s,t)
   const i=s.step,pt:Point=s.dialogue==='drill'?[1.51,30.68]:s.pos,job=s.workTime
   const newlyLoaded=prior<0||i<prior||i>prior+1
@@ -155,7 +193,7 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
   }
   if(newlyLoaded){
    yaw=-.32;followed=false;facing.clear()
-   elderWalk=i>0?4:0;lastMarkedPos=undefined;kickStart=undefined;chiyoExitAge=0
+   lastMarkedPos=undefined;kickStart=undefined;chiyoExitAge=0
   }
   if(i!==17)lastMarkedPos=undefined
   if(i!==prior&&prior>=0&&(i===5||i===9))kickStart=priorBack?[...priorBack]:undefined
@@ -167,14 +205,14 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
   const escortBreak=i===6&&s.dialogue==='6'&&s.line>=4
   const offDuty=i===3&&s.dialogue==='3'&&s.line>=2
   afterTalk=escortBreak||offDuty?s.beatTime:s.dialogue?0:afterTalk+dt
-  const shift=s.dialogue==='28'?.14+.34*Math.min(1,s.beatTime/5):s.idle/(i>=32?8:16)
+  const shift=s.idle/(i>=32?8:16)
   const moved=distance(last,pt),moving=moved>.001&&!newlyLoaded&&moved<2
   if(moving)lordTravel+=moved
   const target=targetPost(s)
   if(moving)yaw=heading(last,pt)
   else if(working&&target)yaw=heading(pt,posts[target].at)
   else if(!s.dialogue)yaw+=Math.atan2(Math.sin(-.34-yaw),Math.cos(-.34-yaw))*Math.min(1,dt*2.7)
-  pulse.visible=!!target&&!s.office&&!s.dialogue&&!tariff(s)&&i!==15&&!working
+  pulse.visible=!!target&&!s.office&&!s.dialogue&&!tariff(s)&&i!==15&&!working&&current(s)?.id!==110
   if(target){
    const [x,z]=posts[target].gate;pulse.position.set(x,.119,z)
    pulse.scale.setScalar(.954+Math.sin(t*4)*.069)
@@ -183,6 +221,10 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
   for(const a of crew)a.root.visible=false
   rope();rope2();dutyRope()
   const idleSignals=idleLoop(s,t,dt,newlyLoaded)
+  if(jailerAt&&s.dialogue==='28'){
+   const p=guards[2].root.position
+   jailerAt[0]=p.x;jailerAt[1]=p.z
+  }
   const chiyoPatrolReady=i>7&&i!==16||i===7&&!s.dialogue&&afterTalk>=2.4
   set(s,dt,working,age,
    i===6&&(!s.dialogue||escortBreak)&&afterTalk<1.53||chiyoPatrolReady&&shift>=.31&&shift<.56,
@@ -207,34 +249,44 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
    if(age<.9)walk(elder,[[-1.45,23.82],[-1.45,21.02]],age/.9)
    else show(elder,-1.45,21.02,heading([-1.45,21.02],pt))
    lord.root.rotation.y=heading(pt,pos(elder))
-  }else{
-   elderWalk+=dt
-   if(elderWalk<3.23)walk(elder,[[-1.45,21.02],[-6.78,16.25],[-6.85,13.45],[-6.207,13.143]],elderWalk/3.23)
   }
-  stamp(t,i>0&&elderWalk>=3.23,working&&target==='exit'?job:idleSignals.elderStampJob)
+  const guidePose=guide(s,dt,newlyLoaded)
+  if(guidePose){
+   elder.root.visible=true
+   elder.pose(...guidePose.at,heading(guidePose.at,guidePose.face),t,+guidePose.walking,0,.06,'idle',guidePose.travel)
+  }
+  const atDesk=i>0&&!guidePose
+  stamp(t,atDesk,working&&target==='exit'?job:idleSignals.elderStampJob)
+  // Stay inside the opening: the right lantern post at x=2.354 blocks
+  // a recruit standing directly behind the payment marker.
+  const gateStand:Point=[1.04,23.5],gateExit:Point=[1.04,30.47]
   if(i===2||i===3&&s.dialogue&&!offDuty){
-   show(guards[0],2.34,23.5,heading([2.34,23.5],pt))
+   show(guards[0],...gateStand,heading(gateStand,pt))
    const rise=i===3?unit(age/.46):0
    guards[0].waiting(t,rise)
    if(i===3&&rise===1)guards[0].bow(.68*Math.sin(pi*unit((age-.46)/.72)))
   }else if(i===3&&afterTalk<2.76){
-   walk(guards[0],[[2.34,23.5],[1.22,23.58],[1.22,30.47],[3.79,30.47]],afterTalk/2.76)
+   walk(guards[0],[gateStand,gateExit,[3.79,30.47]],afterTalk/2.76)
   }
   // Step 6-7: Chiyo visibly awaits recruitment at the entrance, introduces herself & bows at 7_0/7_1, then marches onto patrol!
+  const chiyoArrival=escortBreak&&s.line===6
   const chiyoIntro=i===6&&!s.dialogue||i===7&&s.dialogue==='7'&&s.line<2
   const chiyoMarch=i===7&&(s.dialogue==='7'&&s.line>=2||!s.dialogue&&afterTalk<2.4)
-  if(chiyoIntro){
-   show(guards[1],2.34,23.5,heading([2.34,23.5],pt))
+  if(chiyoArrival&&s.lineTime<2.2)walk(guards[1],[gateExit,gateStand],s.lineTime/2.2)
+  else if(chiyoIntro||chiyoArrival){
+   show(guards[1],...gateStand,heading(gateStand,pt))
    if(i===7&&s.dialogue==='7'){
     guards[1].bow(.55*Math.sin(pi*unit(age/.78)))
    }
   }else if(chiyoMarch){
    chiyoExitAge+=dt
-   walk(guards[1],[[2.34,23.5],[1.22,23.58],[1.22,30.47]],chiyoExitAge/2.2)
+   walk(guards[1],[gateStand,gateExit],chiyoExitAge/2.2)
   }
   // First arrest: wait until the cell is shut. The pair then enter at 4 u/s
   // and stop together in the lobby before the confrontation can take place.
-  const lobby:Point=posts.lobby.at,suspect:Point=[1.26,19.06],holding:Point=[6.697,20.653]
+  // Stand the suspect on the gate side of the officer, so his speech
+  // marker clears the officer's face while the tether still reaches both.
+  const lobby:Point=posts.lobby.at,suspect:Point=[2.87,19.06],holding:Point=[6.697,20.653]
   const arrest=i===5||i===6&&!!s.dialogue&&!escortBreak
   if(arrest){
    const u=s.dialogue==='5'?(age-1)/1.7:1
@@ -248,15 +300,19 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
     }
     dutyRope(guards[0],genji)
    }
-  }else if(i===6&&afterTalk<2.1){
+  }else if(escortBreak&&s.line===4){
    if(afterTalk<.75)walk(guards[0],[lobby,[3.74,18.41]],afterTalk/.75)
    else if(afterTalk<1.18)show(guards[0],3.74,18.41,heading([3.74,18.41],[5.01,19.77]))
-   else walk(guards[0],[[3.74,18.41],[3.15,22.47]],(afterTalk-1.18)/.92)
+   else if(afterTalk<1.81)walk(guards[0],[[3.74,18.41],lobby],(afterTalk-1.18)/.63)
+   else show(guards[0],...lobby,heading(lobby,pt))
    if(afterTalk<1.53)walk(genji,[suspect,[4.36,19.77],[5.65,19.77],holding],afterTalk/1.53)
    else show(genji,...holding,-.53)
    if(afterTalk<.9)dutyRope(guards[0],genji)
   }else if(i>=6&&i!==16){
-   show(guards[0],3.15,22.47,-.82)
+   // Finish the report before returning to the gate. Keep the officer
+   // visible and facing the magistrate throughout his own turn.
+   if(escortBreak&&s.line===5&&s.lineTime<1.57)walk(guards[0],[lobby,[3.15,22.47]],s.lineTime/1.57)
+   else show(guards[0],3.15,22.47,-.82)
    if(i<=8&&!s.escorting)show(genji,...holding,-.53)
   }
   if(i>=2&&i<=4&&!s.escorting)show(yachi,...holding,-.53)
@@ -291,16 +347,43 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
    // The guard steps aside before the prisoner enters the cage. A single
    // shared approach clock prevents overtaking while they are still tied.
    const stand:Point=[3.94,18.34],wait:Point=[3.66,19.77]
+   const steer=(r:Point[],f:number)=>{
+    const t0=unit(f)
+    // Fixed west/east bypass side for the whole patrol leg (zero corner flips).
+    const side=pt[0]>=1.35?-1:1
+    const vx=pt[0]-side*.28,vz=pt[1]
+    const M=1.52,R=2*M
+    const shift=(q:Point):Point=>{
+     const fade=1-T.MathUtils.smoothstep(q[1],21.6,23.2)
+     if(fade<=0||distance(floor(...q),q)>.01)return q
+     const dx=q[0]-vx,dz=q[1]-vz,d=Math.hypot(dx,dz)
+     if(d>=R||d<1e-4)return q
+     const push=M*(1-d/R)**2*fade
+     const out:Point=[...q]
+     slide(out,(dx/d)*push,(dz/d)*push,true)
+     return out
+    }
+    const raw=along(r,t0),pA=along(r,Math.max(0,t0-.025)),pB=along(r,Math.min(1,t0+.025))
+    const pos=shift(raw),a=shift(pA),b=shift(pB)
+    let len=0
+    for(let k=1;k<r.length;k++)len+=distance(r[k-1],r[k])
+    return {pos,yaw:distance(a,b)>1e-4?heading(a,b):heading(pA,pB),len:len*t0,walking:t0<1}
+   }
+   const patrolWalk=(a:Person,r:Point[],f:number)=>{
+    const m=steer(r,f)
+    a.root.visible=true
+    a.pose(m.pos[0],m.pos[1],m.yaw,t,+m.walking,0,.06,'idle',m.len)
+   }
    if(u<.47){
-    walk(guards[1],[[1.42,28.6],[1.42,19.24],[3.94,19.24],stand],u/.47)
-    walk(inmates[7],[[1.42,30.1],[1.42,19.77],wait],u/.47)
+    patrolWalk(guards[1],[[1.42,28.6],[1.42,19.24],[3.94,19.24],stand],u/.47)
+    patrolWalk(inmates[7],[[1.42,30.1],[1.42,19.77],wait],u/.47)
     dutyRope(guards[1],inmates[7])
    }else{
     if(u<.56){
      show(guards[1],...stand,heading(stand,holding))
      walk(inmates[7],[wait,[5.4,19.77],[7.76,19.96]],(u-.47)/.09)
      inmates[7].bound()
-    }else walk(guards[1],[stand,[1.25,19.39],[1.25,28.6]],(u-.56)/.44)
+    }else patrolWalk(guards[1],[stand,[1.25,19.39],[1.25,28.6]],(u-.56)/.44)
    }
   }
   for(const j of [0,1]){
@@ -403,7 +486,7 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
    show(inmates[11],8.12,18.905,-.69)
    for(const a of inmates.slice(8))if(a.root.visible&&(a===inmates[11]||(i<28)))a.restless()
    if(i===31)releaseEscort(s,clerks[2],inmates[9],t,afterTalk)
-   if(i===34)show(visitor,-5.465,16.194,.61)
+   if(i===34)show(releasedFarmer,-5.465,16.194,.61)
   }
   const escort=i<2&&!s.office||s.escorting||free(s)&&s.duty>0
   if(!escort||!working||target!=='intake'||newlyLoaded)intakeMove=undefined
@@ -616,16 +699,22 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
    const speaker=roles[active as keyof typeof roles]
    if(speaker?.root.visible){
     talking(speaker.head)
-    speaker.reply(s.lineTime)
-    const other=speaker===lord?(i===0?elder:i===1?yachi:s.dialogue==='6'?genji:i===3?guards[0]:i===7&&s.line<2?guards[1]:i===11?inmates[0]:i===14?marked:undefined):speaker
+    // The seated registrar's two hands are already bound to the seal
+    // and ledger. Preserve both grips and the alignment of his stool.
+    const seated=atDesk&&speaker===elder&&s.dialogue!=='complaint'&&s.dialogue!=='drill'
+    if(seated){
+     elder.head.rotation.y+=.26*Math.sin(s.lineTime*2.62)
+     elder.head.rotation.x-=.19+.12*Math.cos(s.lineTime*3.1)
+    }else speaker.reply(s.lineTime)
+    const other=speaker===lord?(i<=2||offDuty||escortBreak||s.dialogue==='15'&&s.line>0?elder:s.dialogue==='6'?genji:i===3?guards[0]:i===7&&s.line<2?guards[1]:i===11?inmates[0]:i===14?marked:undefined):speaker
     if(other?.root.visible&&distance(pt,pos(other))<6){
      lord.root.rotation.y=heading(pt,pos(other))
-     if(!workers.includes(other))other.root.rotation.y=heading(pos(other),pt)
+     if(!workers.includes(other)&&!seated)other.root.rotation.y=heading(pos(other),pt)
     }
    }
   }
   for(const a of crew){
-   if(!a.root.visible){facing.delete(a);continue}
+   if(!a.root.visible){facing.delete(a);guardFeet.get(a)?.reset();continue}
    const before=facing.get(a)
    if(before!==undefined){
     const delta=a.root.rotation.y-before
@@ -633,6 +722,12 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
     a.root.rotation.y=before+(escort&&a===priorTail&&!moving?T.MathUtils.clamp(angle,-2*pi*dt,2*pi*dt):angle)
    }
    facing.set(a,a.root.rotation.y)
+   // Solve after the final facing is known, before the hand ropes are drawn.
+   const feet=guardFeet.get(a)
+   if(feet){
+    if(newlyLoaded)feet.reset()
+    feet.update(t)
+   }
   }
   benches.forEach(({sawWood,yaw},j)=>{
    const a=onShift[j],arrived=i===(j===1?13:j===2?15:-1)?age-1.56:2
@@ -641,7 +736,15 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
   })
   const prisoner=free(s)?inmates[8]:i>=13?marked:inmates[0]
   const hearing=interview(s,t,dt,prisoner,entryPoint,working&&target==='court'&&(i===12||i===14),active)
-  if(hearing?.mix)mark.visible=pulse.visible=false
+  if(hearing?.mix){
+   mark.visible=pulse.visible=false
+   // The prisoner can be hidden during the escort-to-chair handoff. The
+   // seated actor is authoritative after the hearing has placed both heads.
+   if(s.dialogue==='11'||s.dialogue==='14'){
+    if(hearing.speaker===1)talking(lord.head)
+    if(hearing.speaker===2)talking(prisoner.head)
+   }
+  }
   if(hearing&&escort){rope();rope2()}
   rope.draw(dt);rope2.draw(dt);dutyRope.draw(dt)
   ropeJailer.draw(dt);ropeCourt.draw(dt);ropeRelease.draw(dt)
@@ -657,9 +760,14 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
     actor.head.getWorldPosition(headVec)
     inmateHeads.set(key,[headVec.x,headVec.y+.52,headVec.z])
    }
+   if(current(s)?.id===110)track('register-elder',elder)
    if(i>=5&&(i<10||i===10&&!s.escorting))track('cell-0',inmates[0])
    if(i>=9&&(i<13||i===13&&!s.escorting))track('cell-1',marked)
-   if(i>=22)for(let j=0;j<Math.min(s.cells,cells.length);j++)if(idleSignals.occupiedCells.has(j))track('exp-cell-'+j,inmates[j+1])
+   if(i>=22)for(let j=0;j<Math.min(s.cells,cells.length);j++)if(idleSignals.occupiedCells.has(j)){
+    const key='exp-cell-'+j,ratio=idleSignals.cellProgress.get(j)
+    track(key,inmates[j+1])
+    if(ratio!==undefined)inmateProgress?.set(key,ratio)
+   }
    if(i===17&&!s.escorting){track('wait-0',inmates[0]);track('wait-1',marked)}
    onShift.forEach((a,j)=>{
     if(!a)return
@@ -670,6 +778,15 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
     inmateHeads.set(cb.key,[cb.x,cb.y,cb.z])
     inmateProgress?.set(cb.key,cb.ratio)
    }
+  }
+  if(s.scene==='wing'||s.scene==='room'&&!onPlot(s)){
+   lord.root.visible=false
+   if(s.land?.hall==='office'||s.land?.hall==='dojo'&&(current(s)?.id===112||!!s.dialogue))elder.root.visible=false
+   mark.visible=pulse.visible=false
+  }
+  if(frame?.stage){
+   pulse.visible=mark.visible=false
+   frame.stage(lord,elder,captives[0])
   }
   followed=escort;prior=i;last=[...pt];priorDuty=s.duty
   return hearing
@@ -738,18 +855,32 @@ function town(root:T.Group){
  const breach=group(root)
  const veteran=new Person(root,'138',.69),senior=new Person(root,'elder',.61)
  const effects=new BrushFX(breach,2850),foam=new BrushFX(frame,112)
- const enemies=(['126','127','137'] as const).map((role,i)=>raider(new Person(breach,role,.71,i*1.37),i-1,effects))
+ const enemies=(['155','162','171'] as const).map((role,i)=>raider(new Person(breach,role,.71,i*1.37),i-1,effects))
  const site=group(root),worker=new Person(site,builder.role,.793),build=trade(worker,'build')
- const [carpenter]=actor(root,millHand.role,.702)
+ let repairs:ReturnType<typeof keepWorks>|undefined
+ const [carpenter]=actor(root,millHand.role,.702),[genji]=actor(root,'gang',.728)
+ // The sawyer at the fire is already at the mill. Yahichi is in custody.
+ const [sawyer]=actor(root,'104',.69)
  const loop:Point[]=[cityAt(axis+1.1,19),cityAt(axis+1.1,26),cityAt(-15.1,26),cityAt(-15.1,13),
   cityAt(-17.1,13),cityAt(-17.1,28),cityAt(axis-1.1,28),cityAt(axis-1.1,19)]
+ // The first group stands beyond the lanterns. The next meeting is on
+ // the keep stairs, with the two listeners on the paving to either side.
+ function atGate(t:number){
+  const guest:Point=[gx+.7,gz+4.21]
+  for(const [a,dx,dz] of [[senior,-1.26,2.63],[lord,-.12,2.62],[guard[1],1.06,2.56]] as const){
+   const at:Point=[gx+dx,gz+dz]
+   a.root.visible=true;a.pose(...at,heading(at,guest),t,0,0,.075)
+  }
+  veteran.root.visible=true
+  veteran.pose(...guest,heading(guest,[gx-.12,gz+2.62]),t,0,0,.075)
+ }
  const limit=(v:number)=>Math.max(0,Math.min(1,v))
- function draw(s:State,t:number,dt=.016,film=false,encounter?:EncounterStage){
+ function draw(s:State,t:number,dt=.016,film=false,encounter?:EncounterStage,chapter?:CaseFrame){
   let voice:T.Object3D|undefined
   veteran.root.visible=senior.root.visible=false
   landscape(t)
   castleShield(s)
-  const outdoorVoice=drawDistricts(s,t,dt,encounter,s.dialogue&&s.phase!=='enter'?scenes[s.dialogue]?.lines[s.line]?.[0]:undefined)
+  const outdoorVoice=drawDistricts(s,t,dt,encounter,s.dialogue&&s.phase!=='enter'?scenes[s.dialogue]?.lines[s.line]?.[0]:undefined,chapter?.repair)
   plots.forEach(fn=>fn(s,dt));frame.visible=s.levels.mill>0
   townFx.begin()
   for(let k=townBursts.length-1;k>=0;k--){
@@ -778,21 +909,27 @@ function town(root:T.Group){
   supervise(t,s.assigned.farm||s.step===35)
   reap(t,s.assigned.farm,rice)
   gather(t,s.assigned.farm&&!!s.land?.seconds.includes('farm'),rice)
-  cut(t,open||s.step===19,open&&wood)
+  cut(t,open,open&&wood)
   split(t,open&&!!s.land?.seconds.includes('mill'),wood)
-  farmer.root.visible=carpenter.root.visible=false
+  farmer.root.visible=carpenter.root.visible=genji.root.visible=sawyer.root.visible=false
   const q=task(s),invasion=q.action==='defend'&&s.dialogue!=='32',u=t/24%1
   const [x,z]=invasion?lots[q.where as Lot].at:lots.mill.at
   const yaw=invasion?angles[q.where as Lot]:0
   const local=(a:number,b:number):Point=>[x+a*Math.cos(yaw)+b*Math.sin(yaw),z+b*Math.cos(yaw)-a*Math.sin(yaw)]
+  const farmRaid=invasion&&q.where==='farm'
   const staged=invasion&&(s.dialogue==='mill'||s.dialogue==='farm')
   const since=staged?s.beatTime-(q.where==='mill'?2:1):10
   const hit=since-1.73
   if(staged&&since<2.81){
-   const civilian=q.where==='mill'?carpenter:farmer
+   const civilian=q.where==='mill'?sawyer:farmer
    const flee=Math.max(0,since-.59)
    civilian.root.visible=true
-   civilian.pose(...local(-3.18-3.22*flee,1.26+2.19*flee),yaw+(flee?-1.01:1.16),t,+!!flee,0,.074,'hurt',3.89*flee)
+   // The former diagonal crossed the keep. The service path runs along
+   // the left edge of both plots, away from the incoming defence party.
+   const turn=T.MathUtils.smoothstep(since,.36,.59)
+   const run=farmRaid?pi:pi-.226
+   const path=(farmRaid?3.89:3.58)*flee
+   civilian.pose(...local((farmRaid?-2.99:-3.32)+path*Math.sin(run),1.26+path*Math.cos(run)),yaw+1.16+(run-1.16)*turn,t,+!!flee,0,.035,'hurt',path)
    if(flee){
     civilian.rig.children[2].rotation.x=-2.43+.39*Math.sin(13*t)
     civilian.rig.children[4].rotation.x=-2.11-.37*Math.sin(13*t)
@@ -801,6 +938,7 @@ function town(root:T.Group){
   }
   breach.visible=invasion
   lord.root.visible=!film&&!s.campaign.opened
+  const gateTalk=!film&&(s.dialogue==='32'||farmRaid&&since<1.18)
   if(invasion){
    breach.position.set(x,.064,z)
    breach.rotation.y=yaw
@@ -811,14 +949,28 @@ function town(root:T.Group){
      fire(effects,(j-2)*.64,.163,j%2?.34:-.58,t,size,j*.697,j%2===1)
     }
    }
-   enemies.forEach((strike,j)=>strike(since-j*.136,t))
+   enemies.forEach((strike,j)=>strike(since-j*.136,t,farmRaid))
    const rushing=1-limit((since-1.18)/1.19)
-   lord.pose(...local(-2.45-rushing*2,3.65+rushing*6.42),yaw+2.67+rushing*.52,t,+!!rushing,0,.083,'battle',6.72*(1-rushing))
-   guard[0].pose(...local(-3.53-rushing*2.76,2.58+rushing*6.81),yaw+1.97+rushing*.71,t,+!!rushing,0,.079,'battle',7.35*(1-rushing))
+   const turn=T.MathUtils.smoothstep(since,2.22,2.58)
+   function rush(a:Person,dx:number,dz:number,sx:number,sz:number,face:number){
+    const run=Math.atan2(sx,-sz)
+    const change=Math.atan2(Math.sin(face-run),Math.cos(face-run))
+    a.pose(...local(dx-sx*rushing,dz+sz*rushing),yaw+run+change*turn,t,+!!rushing,0,.035,'battle',Math.hypot(sx,sz)*(1-rushing))
+   }
+   // Run along the road, not through the warehouse behind the paddy or
+   // the precinct wall west of the mill.
+   const lead:Point=farmRaid?[-.12,4.49]:[-2.99,.12]
+   const flank:Point=farmRaid?[-1.65,4.72]:[-3.78,1.29]
+   rush(lord,...lead,farmRaid?-4.03:3.91,farmRaid?-.19:.09,farmRaid?pi:.84)
+   rush(guard[0],...flank,farmRaid?-3.91:3.05,.06,farmRaid?2.98:1.07)
+   if(farmRaid&&since>=1.18){
+    veteran.root.visible=true
+    rush(veteran,1.37,4.85,-3.59,-.13,-2.96)
+   }
    if(!rushing){
     const stop=since-2.37,k=Math.sin(pi*limit(stop/.48))
-    effects.dust(-.17,.091,4.38,stop,.463)
-    effects.dust(-1.66,.071,4.04,stop+.047,.35,3)
+    effects.dust(lead[0],.091,lead[1],stop,.463)
+    effects.dust(flank[0],.071,flank[1],stop+.047,.35,3)
     lord.plant(.189,-.111,.704-.135*k,.047*k,.053)
     lord.nodes.Torso.rotation.x+=.107+.33*k
     lord.nodes.Forearm_R.rotation.x=-1.16-.14*k
@@ -832,44 +984,79 @@ function town(root:T.Group){
    else guard[0].root.visible=true
    if(s.dialogue&&s.phase!=='enter'){
     const who=scenes[s.dialogue]?.lines[s.line]?.[0]
-    const speaker=who==='lord'?lord:who==='guard'?guard[0]:who==='farmer'?farmer:who==='carpenter'?carpenter:null
+    const speaker=who==='lord'?lord:who==='guard'?guard[0]:who==='veteran'?veteran:who==='farmer'?farmer:who==='carpenter'?carpenter:null
     if(speaker?.root.visible){speaker.reply(s.lineTime);voice=speaker.head}
    }
   }else{
-   guard[0].root.visible=!film&&!s.incident?.rescue
+   guard[0].root.visible=!film&&!s.incident?.rescue&&!gateTalk
    travel(lord,loop,u,t,.101)
-   guard[0].pose(gx-1.12,gz+1.21,.425,t,0,0,.07)
+   guard[0].pose(gx-.78,gz+1.74,.425,t,0,0,.04)
   }
-  if(!film&&!invasion&&s.dialogue&&s.phase!=='enter'){
+  // Two released men arrive, but only the assigned worker operates the
+  // saw. Keep the speaker on the apron even before the mill is rebuilt.
+  if(!film&&!invasion&&s.step>=18&&s.step<=20){
+   carpenter.root.visible=!open
+   if(!open)carpenter.pose(x+.82,z-4.35,-pi/2,t,0,0,.08)
+   genji.root.visible=true
+   genji.pose(x-.98,z-4.35,open?-.71:pi/2,t,0,0,.08)
+  }
+  if(gateTalk)atGate(t)
+  if(!film&&!invasion&&s.dialogue&&(s.phase!=='enter'||s.dialogue==='37')){
    const who=scenes[s.dialogue]?.lines[s.line]?.[0]
    const where=scenes[s.dialogue]?.lines[s.line]?.[2]??scenes[s.dialogue]?.look
+   if(s.dialogue==='17'||s.dialogue==='21'){
+    lord.pose(x+.82,z-4.35,-pi/2,t,0,0,.09)
+    senior.root.visible=true
+    senior.pose(x-.98,z-4.35,pi/2,t,0,0,.09)
+   }
    if(where&&['33','34','37','respect'].includes(s.dialogue)){
     const [x,z]=where,field=s.dialogue==='33'||s.dialogue==='34'
     const pos=(a:Person,dx:number,dz:number,yaw:number)=>{
      a.root.visible=true
      a.pose(x+dx,z+dz,yaw,t,0,0,.09)
     }
-    pos(lord,-2.62,2.76,2.96)
-    pos(senior,-2.7,1.46,.14)
-    pos(field?veteran:guard[1],-1.7,2.45,-1.73)
+    if(s.dialogue==='37'){
+     // Height of tread 9 in the level-one keep, including the plot base.
+     const toElder=s.line<3?0:s.line===3?T.MathUtils.smoothstep(s.lineTime,0,.49):1
+     // Both listeners stand on the apron. Stagger them along the
+     // diagonal sight line so neither disappears behind the gate eaves.
+     const left=1.60,right=1.90,near=3.46,far=2.74,stair=2.79
+     const toGuard=Math.atan2(right,far-stair),toClerk=Math.atan2(-left,near-stair)
+     lord.pose(x,z+stair,toGuard+(toClerk-toGuard)*toElder,t,0,0,.05+9*.61*1.28*.333/3)
+     senior.root.visible=guard[1].root.visible=true
+     senior.pose(x-left,z+near,toClerk+pi,t,0,0,.018)
+     guard[1].pose(x+right,z+far,toGuard-pi,t,0,0,.018)
+    }else if(field){
+     pos(lord,.1,2.94,-2.06)
+     pos(senior,-2.7,1.46,1.03)
+     pos(veteran,-1.67,2.63,-2.41)
+    }else{
+     pos(lord,-2.62,2.76,2.96)
+     pos(senior,-2.7,1.46,.14)
+     pos(guard[1],-1.7,2.45,-1.73)
+    }
    }
-   const speaker=who==='lord'?lord:who==='guard'?guard[0]:who==='soji'?guard[1]:who==='veteran'?veteran:who==='elder'?senior:null
-   if(speaker?.root.visible){speaker.reply(s.lineTime);voice=speaker.head}
+   const speaker=who==='carpenter'?carpenter:who==='gang'?genji:who==='lord'?lord:who==='guard'?guard[0]:who==='soji'?guard[1]:who==='veteran'?veteran:who==='elder'?senior:null
+   if(s.phase!=='enter'&&speaker?.root.visible){speaker.reply(s.lineTime);voice=speaker.head}
   }
   men.forEach((a,j)=>{
-   a.root.visible=!film&&!invasion
+   a.root.visible=!film&&!invasion&&!gateTalk
    travel(a,loop,(u+1-(j+1)*.048)%1,t,.103)
   })
   guard[1].root.visible=!film
-  if(!['37','respect'].includes(s.dialogue))guard[1].pose(gx+1.12,gz+1.21,-.431,t,0,0,.07)
+  if(!gateTalk&&!['37','respect'].includes(s.dialogue))guard[1].pose(gx+.78,gz+1.74,-.431,t,0,0,.04)
   site.visible=!!s.order&&s.order.left>0
   if(s.order&&s.order.left>0){
    const k=s.order.lot,[x,z]=lots[k].at
    site.position.set(x,.079,z);site.rotation.y=angles[k]
+   const showWorks=k==='castle'&&current(s)?.id===117
+   if(showWorks)repairs??=keepWorks(site)
+   if(repairs)repairs.visible=showWorks
    const upgrade=k==='mill'&&s.levels.mill>0
    worker.pose(k==='castle'?2.67:upgrade?-.14:.53,k==='castle'?3.41:upgrade?4.63:3.02,-pi/2,t)
    build(s.order.time-s.order.left)
   }
+  if(chapter)lord.root.visible=false
   return outdoorVoice??voice
  }
  return {draw,slide}
@@ -918,6 +1105,7 @@ export class View{
  camera=new T.OrthographicCamera(-8,8,14,-14,.1,140)
  focus:Point=[0,19]
  faces=portraits()
+ private jailerAt:Point=[.48,5.73]
  private speaker?:T.Object3D
  private prisonSpeech:ReturnType<typeof portraitSpeech>
  private dots:ReturnType<typeof speakingDots>
@@ -931,9 +1119,12 @@ export class View{
  compound=new T.Group()
  keep=new T.Group()
  annex?:ReturnType<typeof landHall>
+ trail?:ReturnType<typeof stationTrail>
  warden?:Person
  roomTravel=0
+ dojoFacing=pi
  priorRoomPos:Point=[0,4.7]
+ practice=new T.Group()
  wing?:ReturnType<typeof wingHall>
  crossing=new T.Group()
  bridgeDraw?:ReturnType<typeof bridge>
@@ -945,6 +1136,10 @@ export class View{
  projected=new T.Vector3();ndc=new T.Vector2()
  raidBg=new T.Color(0xbcc5c8);raidFog=new T.Fog(0xbcc5c8,85,210)
  cityAim(p:Point,zoom=1){this.cityGoal=[...p];this.zoom=zoom}
+ private plotLook?:{cursor:number,from:Point,to:Point,elapsed:number}
+ showPlot(s:State,at:Point){
+  this.plotLook={cursor:s.land!.cursor,from:[...s.wingPos],to:[...at],elapsed:0}
+ }
  readonly encounter=new EncounterStage()
  private lastCityClock=0
  private closingOnWolf=false
@@ -953,23 +1148,61 @@ export class View{
  raiseFlag(s:State,area:number,done:()=>void){return this.encounter.raiseFlag(s,area,done)}
  get herding(){return !!this.encounter.herd}
  startHerd(s:State,done:()=>void){return this.encounter.startHerd(s,done)}
- jail:ReturnType<typeof indoor>
+ private jailStage?:ReturnType<typeof indoor>
+ get jail(){
+  return this.jailStage??=indoor(this.root.prison,head=>this.speaker=head,this.inmateHeads,this.inmateProgress,this.jailerAt)
+ }
  inmateHeads=new Map<string,[number,number,number]>()
  inmateProgress=new Map<string,number>()
  hearing:CourtView|null=null
  courtZoom=0
  town?:ReturnType<typeof town>
+ private prepareTown(){return this.town??=town(this.root.city)}
+ // The first visible street frame builds the whole market, the wagon and
+ // the fire effects. Do this once under the loader on early saves only.
+ // Keep it independent of the incident controller and the audio timeline.
+ prepareStreet(s:State){
+  if(this.streetDraw)return
+  const kind=this.kind,light=this.sun.position.clone(),aim=this.sun.target.position.clone()
+  const layers=[...Object.values(this.root),this.crossing,this.street]
+  const visible=layers.map(layer=>layer.visible)
+  try{
+   for(const t of streetPreviews){
+    this.draw({...s,incident:{time:streetAt+t,from:[...s.pos]}},0,false)
+   }
+  }finally{
+   this.renderer.clear()
+   this.kind=kind
+   this.sun.position.copy(light);this.sun.target.position.copy(aim)
+   layers.forEach((layer,i)=>layer.visible=visible[i])
+  }
+ }
+ prepareGate(s:State){
+  // A warm mesh cache alone doesn't cover shader compilation and the first
+  // district draw. Do a single, silent, zero-delta pass while loading.
+  // No story action, audio or timer sees the preview state.
+  // Use the real canvas under the opaque loading screen. A render target
+  // selects a different output color space and compiles different programs.
+  const kind=this.kind,width=this.width,focus=this.focus
+  this.focus=[...focus]
+  try{
+   this.draw({...s,scene:'city',incident:undefined,dialogue:'32',phase:'enter',line:0,beatTime:0,lineTime:0},0,false)
+  }finally{
+   this.renderer.clear()
+   this.kind=kind;this.width=width;this.focus=focus
+  }
+ }
  cityForOpening(s:State){
-  const root=this.root.city,stage=this.town??=town(root)
+  const root=this.root.city,stage=this.prepareTown()
   return {root,slide:stage.slide,draw(t:number){
    stage.draw(s,t,.016,true)
    liveWeather(root,'frontier',t)
   }}
  }
  map?:ReturnType<typeof map>
- constructor(canvas:HTMLCanvasElement){
+ constructor(canvas:HTMLCanvasElement,private readTake?:typeof import('./voice.ts').voiceClock){
   this.canvas=canvas
-  const r=this.renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
+  const r=this.renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'})
   const gl=r.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info')
   this.software=!!info&&/SwiftShader|llvmpipe|Microsoft Basic/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
   r.setClearColor(0xedd193)
@@ -979,19 +1212,21 @@ export class View{
   Object.assign(sun.shadow.camera,{left:-20,right:20,top:23,bottom:-23,near:.2,far:56})
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias=-.00022;sun.shadow.normalBias=.029
-  this.root.room.add(this.compound,this.keep)
+  this.root.room.add(this.keep)
+  const [practiceX,practiceZ]=stationOrigin('practice')
+  this.practice.position.set(practiceX,0,practiceZ)
+  this.root.prison.add(this.compound,this.practice)
   this.scene.add(...Object.values(this.root),this.street,this.crossing)
   this.scene.background=new T.Color(0x849c9a)
   this.prisonSpeech=portraitSpeech(canvas)
   this.dots=speakingDots(canvas)
-  this.jail=indoor(this.root.prison,head=>this.speaker=head,this.inmateHeads,this.inmateProgress)
   this.resize()
  }
  resize(){
   syncStage(this.canvas.parentElement??this.canvas)
   const h=stage.h,aspect=W/h
   const w=Math.min(Math.max(this.canvas.clientWidth*devicePixelRatio,this.software?486:686),this.software?720:1152)
-  this.renderer.setSize(w,Math.round(w*h/W),false)
+  sizeScene(this.renderer,w,Math.round(w*h/W))
   this.perspective.aspect=aspect
   this.perspective.fov=2*Math.atan(45/228.34474*h/W)*180/pi
   this.perspective.updateProjectionMatrix()
@@ -999,7 +1234,14 @@ export class View{
   this.streetCam.fov=2*Math.atan(Math.tan(42*pi/360)*(h/BASE_H))*180/pi
   this.streetCam.updateProjectionMatrix()
  }
+ private stationHall?:string
+ private shadowAge=0
+ private shadowAim=new T.Vector3()
+ private shadowMode=''
  project(pt:Point,y=0):Point{
+  return this.stationProject(this.stationHall?toStation(pt,this.stationHall):pt,y)
+ }
+ stationProject(pt:Point,y=0):Point{
   const v=this.projected.set(pt[0],y,pt[1]).project(this.kind==='prison'?this.perspective:this.camera)
   if(v.z>1||v.z< -1)return [-5000,-5000]
   return [(1+v.x)*W/2,(1-v.y)*stage.h/2]
@@ -1007,29 +1249,37 @@ export class View{
  unproject(x:number,y:number):Point{
   this.ray.setFromCamera(this.ndc.set(2*x/W-1,1-2*y/stage.h),this.kind==='prison'?this.perspective:this.camera)
   const v=this.ray.ray.intersectPlane(this.plane,this.projected)
-  return v?[v.x,v.z]:[...this.focus]
+  const point:Point=v?[v.x,v.z]:[...this.focus]
+  return this.stationHall?fromStation(point,this.stationHall):point
  }
- draw(s:State,dt:number,work:boolean){
+ draw(s:State,dt:number,work:boolean,chapter?:CaseFrame){
   this.speaker=undefined
   if(s.incident||!s.dialogue)this.dots(this.camera)
-  const kind=s.scene,t=s.clock,prison=kind==='prison'||onPlot(s),city=kind==='city'
+  const kind=s.scene,t=s.clock,city=kind==='city'
+  const attached=kind==='room'&&!!s.land&&s.land.hall!=='blackwall'&&!onPlot(s)
+  this.stationHall=attached?stationFrame(s):kind==='wing'?'practice':undefined
+  const prison=kind==='prison'||kind==='wing'||onPlot(s)||attached
   const k=(prison?'prison':kind)!==this.kind||this.width===16?1:1-Math.exp(-dt*(city?11:8.5))
   this.kind=prison?'prison':kind
   for(const id of keys(this.root))this.root[id].visible=this.kind===id
   this.crossing.visible=!!s.incident?.bridge
+  // On phones the raid set is not built for a fresh save. Use the opening
+  // hold before the cut to assemble it, without simulating three preview shots.
+  if(mobile&&s.incident&&!this.crossing.visible&&!s.incident.rescue&&!this.streetDraw)this.streetDraw=raid(this.street)
   this.street.visible=!!s.incident&&!this.crossing.visible&&!s.incident.rescue&&s.incident.time>=streetAt
   if(this.crossing.visible){
    this.root.prison.visible=false
    this.sun.position.set(-12,18,-4);this.sun.target.position.set(0,0,0)
    ;(this.bridgeDraw??=bridge(this.crossing))(s.incident!.time,this.streetCam)
    this.scene.fog=null;liveWeather(this.crossing,'battle',t)
-   this.renderer.render(this.scene,this.streetCam)
+   drawWarm(this.renderer,this.scene,this.streetCam,'outdoor',this.streetCam.userData.focusDistance)
    return
   }
   if(this.street.visible){
    for(const id of keys(this.root))this.root[id].visible=false
    this.sun.position.set(-40,76,36);this.sun.target.position.set(0,0,0)
-   ;(this.streetDraw??=raid(this.street))(s.incident!.time-streetAt,this.streetCam)
+   const {time,captionAt}=s.incident!
+   ;(this.streetDraw??=raid(this.street))(time-streetAt,this.streetCam,(captionAt??time)-streetAt,this.readTake)
    const c=this.sun.shadow.camera,{left,right,top,bottom,far}=c,bias=this.sun.shadow.normalBias
    const {background,fog}=this.scene,{fogNear,fogFar}=this.streetCam.userData
    Object.assign(c,{left:-55,right:55,top:55,bottom:-55,far:170})
@@ -1039,7 +1289,7 @@ export class View{
    this.scene.fog=this.raidFog
    try{
     liveWeather(this.street,'raid',t)
-    this.renderer.render(this.scene,this.streetCam)
+    drawWarm(this.renderer,this.scene,this.streetCam,'outdoor',this.streetCam.userData.focusDistance)
    }finally{
     Object.assign(c,{left,right,top,bottom,far});c.updateProjectionMatrix()
     this.sun.shadow.normalBias=bias
@@ -1049,19 +1299,23 @@ export class View{
    return
   }
   const beat=scenes[s.dialogue],line=beat?.lines[s.line]
-  this.hearing=prison?this.jail(s,t,dt,work):null
-  const aim:Point|null=prison?(s.dialogue==='drill'?[1.04,30.16]:shotFocus(s)):null
+  this.hearing=prison?this.jail(s,t,dt,work,chapter):null
+  if(prison&&(s.land||this.annex))(this.annex??=landHall(this.root.prison))(s,t)
+  if(prison&&(s.land||this.trail||kind==='wing'))(this.trail??=stationTrail(this.root.prison))(s,work)
+  const aim:Point|null=prison&&!attached?(s.dialogue==='drill'?[1.04,30.16]:shotFocus(s,this.jailerAt)):null
   const close=this.hearing?.mix??0
   const latch=prison&&s.dialogue==='11'&&line?.[0]==='elder'?T.MathUtils.smoothstep(s.lineTime,0,.72):0
   const statement=close&&(s.dialogue==='11'||s.dialogue==='14')?T.MathUtils.smoothstep(s.beatTime,0,.48):0
   this.courtZoom+=(close*(1-latch)*(1-.24*statement)-this.courtZoom)*(prison?k:1)
   const zoom=this.courtZoom
-  const shot=city?cityShot(s):null
+  const framing=city?cityShot(s):null
+  const shot=framing?.focus?{...framing,at:framing.focus}:framing
   if(city){
    this.lastCityClock=t
    this.encounter.update(s)
    const incoming=s.campaign.moving
-   const cut=incoming?.index===10&&incoming.left<.207&&!s.dialogue
+   const firstPatrol=current(s)?.id===100&&s.seen.includes('p2-1')
+   const cut=!!incoming&&(incoming.index===10||firstPatrol)&&incoming.left<.207&&!s.dialogue
    if(cut&&!this.closingOnWolf&&this.canvas.parentElement)wolfBattleCut(this.canvas.parentElement)
    this.closingOnWolf=cut
   }
@@ -1070,66 +1324,148 @@ export class View{
   const report=kind==='room'&&s.land?.hall==='office'&&(current(s)?.transfer==='report'||!!s.land?.commendationUse||current(s)?.kind==='letter')
   const ward=kind==='room'&&s.land?.hall==='clinic'
   const dojo=kind==='room'&&s.land?.hall==='dojo'
-  const wTarget=ward?10.25:dojo?10.88:report?7.86:atKeep?(s.workTime?6.7:9.6):prison?23.8*45/114.17237:city?cityWidth*(shot?.scale??field?.scale??this.zoom):kind==='wing'||kind==='room'?14.2:20.43
-  this.width+=(wTarget-this.width)*(shot?1:k)
+  const intake=kind==='room'&&s.land?.hall==='office'&&!report
+  const wTarget=prison?23.8*45/114.17237:atKeep?(s.workTime?6.7:9.6):city?cityWidth*(chapter?.scale??shot?.scale??field?.scale??this.zoom):kind==='room'?14.2:20.43
+  this.width+=(wTarget-this.width)*(chapter||shot?1:k)
   this.pitch=prison?(55-22*zoom)*pi/180:city?37*pi/180:.771
-  const direction=city&&beat&&free(s)&&s.dialogue!=='38'?(line?.[2]||beat.look):null
+  // The order to work on the next building is delivered over the site
+  // just completed. Let landFocus move the camera after the exchange.
+  const site=s.dialogue==='fortify'?buildings[3]:s.dialogue==='keep'?buildings[6]:undefined
+  const direction=city&&beat&&free(s)&&s.dialogue!=='38'?(site?.at||line?.[2]||beat.look):null
   const centre=this.hearing?.focus
   const court:Point|null=centre&&close?[s.pos[0]+(centre[0]-s.pos[0])*close,s.pos[1]+(centre[1]-s.pos[1])*close]:null
   const east=prison&&s.pos[1]>12?T.MathUtils.smoothstep(s.pos[0],8.64,13):0
   const indoor:Point=east?[s.pos[0],s.pos[1]+Math.min(2.1,Math.max(0,18.6-s.pos[1]))*east]:[...s.pos]
-  if(prison&&s.pos[0]>14&&s.pos[1]<-7){
-   indoor[0]=17.6+.35*(s.pos[0]-17.6)
-   indoor[1]=Math.max(-25.25,s.pos[1]-1.35)
+  // Blend across the opening. Crossing a hard x boundary used to switch
+  // both zoom and framing in one frame on the walk to the cash desk.
+  const aisle=onPlot(s)&&s.pos[1]<-7?T.MathUtils.smoothstep(s.pos[0],11.9,15.05)*
+   (1-T.MathUtils.smoothstep(s.pos[0],20.65,24.1)):0
+  if(aisle){
+   const across=s.land?.hall==='west'
+   indoor[0]+=(across?.54:-.18)*aisle
+   indoor[1]+=(Math.max(-25.25,s.pos[1]-(across?.32:.14))-s.pos[1])*aisle
+  }
+  const peek=this.plotLook
+  if(peek){
+   if(!onPlot(s)||s.dialogue||peek.cursor!==s.land?.cursor||distance(s.wingPos,peek.from)>.04||peek.elapsed>=2.13)this.plotLook=undefined
+   else{
+    peek.elapsed+=dt
+    const k=T.MathUtils.smoothstep(peek.elapsed,0,.48)*(1-T.MathUtils.smoothstep(peek.elapsed,1.52,2.13))
+    indoor[0]+=(peek.to[0]-indoor[0])*k
+    indoor[1]+=(peek.to[1]-indoor[1])*k
+   }
+  }
+  if(prison&&current(s)?.id===58&&Math.abs(s.pos[0])<4){indoor[0]=.56*s.pos[0];indoor[1]=s.pos[1]+.24}
+  if(prison&&!attached&&(targetPost(s)==='claim'||s.dialogue==='sendRiders')){
+   const w=(1-T.MathUtils.smoothstep(Math.abs(s.pos[0]-posts.claim.gate[0]),4.7,6.2))*
+    T.MathUtils.smoothstep(s.pos[1],8.8,11.2)*(1-T.MathUtils.smoothstep(s.pos[1],21.5,24))
+   indoor[0]+=(posts.claim.gate[0]-indoor[0])*.44*w
+   indoor[1]+=(posts.claim.gate[1]-indoor[1])*.32*w
   }
   if(prison&&s.dialogue==='complaint'){indoor[0]=.05;indoor[1]=20.99}
-  const survey=s.land?.survey
-  if(prison&&survey!==undefined){
-   const u=t-survey
-   const pan=T.MathUtils.smoothstep(u,.96,1.46)-T.MathUtils.smoothstep(u,4.82,5.32)
-   indoor[0]=s.pos[0]+(7.42-s.pos[0])*pan
-   indoor[1]=s.pos[1]+(20.25-s.pos[1])*pan
-  }
+  // At both hires the officer is on the near side of the player.
+  // Frame both above the portrait until the exchange changes speaker.
+  if(prison&&(s.dialogue==='3'||s.dialogue==='7')&&s.line<2)indoor[1]=25.57
+  // Frame the working holding pen until the two speakers finish. The
+  // wall is at the other end of the building, so cut back without flying
+  // through the intervening rooms when control returns to the player.
+  const pen=onPlot(s)&&s.dialogue==='east'
+  const leavePen=onPlot(s)&&this.focus[1]>12&&s.pos[1]<-8
+  if(pen){indoor[0]=6.82;indoor[1]=20.04}
   const inCell=atKeep?T.MathUtils.smoothstep(-s.wingPos[1],9,11.1):0
-  const goal:Point=atKeep?[s.wingPos[0]*(.42+.58*inCell)+.32*inCell,s.wingPos[1]+(s.workTime&&(s.land?.prisonStop==='warden'||current(s)?.transfer==='warden')?.92:-.88)]:prison?aim??court??indoor:city?shot?.at??field?.at??direction??this.cityGoal:
-   kind==='wing'||kind==='room'?[beat?beat.look[0]*.6:s.wingPos[0]*.61,0]:[0,-.631]
+  const goal:Point=chapter?[...chapter.at]:attached?[...s.wingPos]:atKeep?[s.wingPos[0]*(.42+.58*inCell)+.32*inCell,s.wingPos[1]+(s.workTime&&(s.land?.prisonStop==='warden'||current(s)?.transfer==='warden')?.92:-.88)]:prison?aim??court??indoor:city?shot?.at??field?.at??direction??this.cityGoal:
+   kind==='room'?[beat?beat.look[0]*.6:s.wingPos[0]*.61,0]:[0,-.631]
+  // The elder is pointing out the mud on the prisoner. Keep his whole
+  // body clear of the portrait, then ease back along the existing pan.
+  if(prison&&s.step===0&&(s.dialogue==='0'||s.approach)){
+   goal[1]+=3.26*(1-T.MathUtils.smoothstep(s.approach?.time??0,0,1.5))
+  }
   // Leave space in the lower half of the shot for the dialogue portrait.
   if(court){
    court[1]+=3.03*statement
    court[0]+=(1.23-court[0])*latch;court[1]+=(-19.43-court[1])*latch
   }
-  if(ward){goal[0]=s.wingPos[0]*.86;goal[1]=s.wingPos[1]-.7}
-  if(dojo){goal[0]=s.wingPos[0]*.75-.36;goal[1]=s.wingPos[1]-.75}
+  if(ward&&s.wingPos[0]>=-7&&s.wingPos[0]<=5){
+   // After the shutters open keep the stool and the dispensary in frame
+   // together as the player walks from the admission marker to the cabinet.
+   const [x,z]=s.wingPos
+   const open=s.land!.done.includes(102)
+   goal[0]=open?Math.min(.92*x,-2.04+Math.max(0,x-.56)*.87):.68*x-.41
+   if(current(s)?.id===66&&!s.dialogue)goal[0]=Math.max(goal[0],-2.31)
+   goal[1]=z+(s.dialogue==='recover'?1.32:-.7)
+   if(s.dialogue==='doctor'){
+    // Frame the cross-traffic above the elder's portrait. Ease back to
+    // the normal player view as the hiring marker becomes actionable.
+    goal[0]=-2.32
+    goal[1]=z+3.96
+   }
+  }
+  if(dojo&&Math.abs(s.wingPos[0])<4.1&&s.wingPos[1]<5.5){
+   const [x,z]=s.wingPos,lock=1-T.MathUtils.smoothstep(z,2.2,5.5)
+   goal[0]=x*(1-.38*lock);goal[1]=z-.38*lock
+   if(s.dialogue==='dojoOpen'||s.dialogue==='coach')goal[1]=z+.86
+  }
   if(report){goal[0]=0;goal[1]=4.1}
-  if(kind==='room'&&s.land?.hall==='office'&&s.dialogue==='petition'){
-   goal[0]=s.line<3?-2.4:1.85;goal[1]=s.line<3?3.15:5.28
+  if(intake&&Math.abs(s.wingPos[0])<7&&s.wingPos[1]>-4.8&&s.wingPos[1]<8.1){
+   goal[0]=.69*s.wingPos[0]+.59;goal[1]=s.wingPos[1]-.52
+   // On standing up, keep the south desk and the hiring price in
+   // the same shot. The player still has to walk around the furniture.
+   if(current(s)?.id===61)goal[0]=Math.min(goal[0],.43*s.wingPos[0]+.17)
+   if(s.dialogue==='witness'){goal[0]=.76;goal[1]=3.04}
+   if(s.dialogue==='petition'){
+    goal[0]=s.line<3?tableX:2.47
+    goal[1]=s.line<3?4.42:5.72
+   }
+  }
+  if(attached){
+   const [ox,oz]=stationOrigin(this.stationHall)
+   goal[0]+=ox;goal[1]+=oz
   }
   const tracking=!!field&&(this.encounter.crossing||!!s.campaign.moving)
-  const rate=aim&&!s.office||shot||survey!==undefined?1:field&&k<1?1-Math.exp(-dt*(tracking?12:this.encounter.selected!==null?7.5:5.6)):k
+  const backToEscort=prison&&s.step===31&&!s.dialogue&&this.focus[1]>7&&s.pos[1]<-10
+  const rate=chapter||aim&&!s.office||shot||pen||leavePen||backToEscort?1:field&&k<1?1-Math.exp(-dt*(tracking?12:this.encounter.selected!==null?7.5:5.6)):k
   this.focus[0]+=(goal[0]-this.focus[0])*rate;this.focus[1]+=(goal[1]-this.focus[1])*rate
   const cam=prison?this.perspective:this.camera,w=this.width/2,h=w*stage.h/W
   if(!prison)Object.assign(cam,{left:-w,right:w,top:h,bottom:-h})
-  const r=prison?23.8-12.61*zoom:65,y=prison?1-.14*zoom:city?.5:0,yaw=city?-pi/4:0
+  const r=prison?(23.8+2.8*aisle)-12.61*zoom:65,y=prison?1-.14*zoom:city?.5:0,yaw=city?-pi/4:0
   const shake=s.dialogue==='15'&&s.line>0&&s.beatTime>=1?.28*Math.max(0,1-(s.beatTime-1)/.52):0
   const x=this.focus[0]+shake*Math.sin(t*70),z=this.focus[1]+shake*Math.sin(t*63)
   cam.position.set(x+r*Math.sin(yaw)*Math.cos(this.pitch),y+r*Math.sin(this.pitch),z+r*Math.cos(yaw)*Math.cos(this.pitch))
   cam.lookAt(x,y,z);cam.updateProjectionMatrix();cam.updateMatrixWorld()
-  if(kind==='city')this.speaker=(this.town??=town(this.root.city)).draw(s,t,dt,false,this.encounter)
+  if(kind==='city')this.speaker=this.prepareTown().draw(s,t,dt,false,this.encounter,chapter)
   if(kind==='world')(this.map??=map(this.root.world))(s,t)
-  this.keep.visible=atKeep;this.compound.visible=!atKeep
+  this.keep.visible=atKeep;this.compound.visible=attached
   if(atKeep)(this.jailWing??=blackwall(this.keep))(s,t)
-  else if(kind==='room'&&!prison){
+  else if(attached){
+   const [ox,oz]=stationOrigin(this.stationHall)
+   this.compound.position.set(ox,0,oz)
    const hero=this.warden??=new Person(this.compound,'lord',1.03,0)
-   ;(this.annex??=landHall(this.compound))(s,t)
    const [x,z]=s.wingPos,[a,b]=this.priorRoomPos,moving=x!==a||z!==b
    const interview=s.land?.hall==='office'&&s.dialogue==='petition'&&s.line<3
-   const atDesk=interview||s.land?.hall==='office'&&s.dialogue==='witness'
+   const writing=interview||intake&&current(s)?.id===60&&s.workTime>0
    if(moving)this.roomTravel+=Math.min(.7,Math.hypot(x-a,z-b))
-   hero.pose(interview?-2.4:x,interview?0:z,moving?Math.atan2(x-a,z-b):report?s.workTime>=2.55?-1.65:1.12:work||atDesk?pi:.39,t,+moving,0,.062,'idle',this.roomTravel)
-   if(ward)clinicCare(hero,s,t)
-   else if(interview){
+   const yaw=writing?-pi/2:moving?Math.atan2(x-a,z-b):report?s.workTime>=2.55?-1.65:1.12:intake&&s.dialogue==='witness'?-.14:intake&&s.dialogue==='petition'?2.61:work?pi:.39
+   hero.pose(writing?recordSeat[0]:x,writing?recordSeat[1]:z,yaw,t,+moving,0,intake&&z<6.15&&x<4&&x>0?officeGround(z):.062,'idle',this.roomTravel)
+   if(dojo){
+    // Retain the last walking direction on release, including when carrying
+    // straw targets. Face the clerk during the instruction at the training door.
+    if(moving)this.dojoFacing=Math.hypot(x-a,z-b)>1.28?pi:yaw
+    if(s.dialogue==='coach'||s.dialogue==='dojoOpen'){
+     const turn=Math.atan2(dojoClerk[0]-x,dojoClerk[1]-z)-this.dojoFacing
+     this.dojoFacing+=Math.atan2(Math.sin(turn),Math.cos(turn))*k
+     if(line?.[0]==='lord')hero.reply(s.lineTime)
+    }
+    else if(s.land?.weights&&s.workTime>0)this.dojoFacing=-pi/2
+    else if(s.workTime>0)this.dojoFacing=pi
+    hero.root.rotation.y=this.dojoFacing
+   }
+   if(ward)clinicCare(hero,s,t,moving)
+   else if(writing){
     hero.sit()
-    if(s.line===1)hero.reply(s.lineTime)
+    if(interview&&s.line===1)hero.reply(s.lineTime)
+    if(!interview&&s.workTime<2.5)hero.head.rotation.y=-.54
+   }else if(intake&&s.dialogue==='witness'){
+    hero.reply(s.lineTime)
    }else if(report){
     if(s.workTime>=2.55&&s.workTime<5.01)hero.reply(s.workTime-2.55)
    }else if(work&&!moving){
@@ -1137,10 +1473,11 @@ export class View{
     else hero.bow(.29+.13*Math.sin(t*3.1))
    }
    dojoCare(hero,s,t)
-   if(line)this.speaker=line[0]==='lord'?hero.head:s.land?.hall==='office'?this.compound.getObjectByName('office-'+line[0]):ward?this.compound.getObjectByName('clinic-'+line[0]):dojo?this.compound.getObjectByName('dojo-'+line[0]):undefined
+   if(line)this.speaker=line[0]==='lord'?hero.head:s.land?.hall==='office'?this.root.prison.getObjectByName('office-'+line[0]):ward?this.root.prison.getObjectByName('clinic-'+line[0]):dojo?this.root.prison.getObjectByName('dojo-'+line[0]):undefined
    this.priorRoomPos=[x,z]
   }
-  if(kind==='wing')(this.wing??=wingHall(this.root.wing))(s,t,work)
+  this.practice.visible=prison&&practiceOpen(s)
+  if(this.practice.visible)(this.wing??=wingHall(this.practice))(s,t,work&&kind==='wing',kind==='wing')
   const outdoor=city||kind==='world'
   this.sun.target.position.set(this.focus[0],0,this.focus[1])
   this.sun.position.set(city?-20:outdoor?-13:-11,city?15:18,city?-5.2:outdoor?7:8.1).add(this.sun.target.position)
@@ -1151,26 +1488,58 @@ export class View{
    fog.color.copy(color)
   }else this.scene.fog=null
   liveWeather(this.root[this.kind],outdoor?'frontier':'interior',t,city)
-  const focusPoint=prison&&!court&&!aim?s.pos:kind==='wing'||kind==='room'?s.wingPos:this.focus
-  protectView(this.root[this.kind],cam,[focusPoint[0],1,focusPoint[1]],dt,outdoor?5.8:.48)
-  this.renderer.render(this.scene,cam)
+  const followingHire=s.dialogue==='28'&&!s.line&&s.lineTime<3.1
+  const focusPoint=followingHire?this.jailerAt:prison&&!court&&!aim?s.pos:kind==='wing'||kind==='room'?s.wingPos:this.focus
+  // The office lintel crosses the belt rather than the face at this mark.
+  // Probe the lower torso as well as the heads of both actors in the doorway.
+  const atDoor=prison&&s.step===1&&Math.abs(s.pos[0]-posts.office.gate[0])<1.05
+  // At the north gate the horizontal beam crosses the jailer's belt
+  // and rope. Test that sight line while the camera is following him.
+  const aimHeight=followingHire?.46:atDoor?.58:1
+  if(this.speaker&&line&&s.phase!=='enter'){
+   const cue=s.dialogue+'_'+s.line
+   const opening=aperture(cue,this.readTake?.(cue))
+   const tone=expression(line[0],s.dialogue,s.line)??(s.dialogue==='11'&&line[0]==='carpenter'?'soft':'talk')
+   // Silent dialogue still has the existing speaking gesture during typing.
+   const fallback=s.lineTime<line[1].length/25?.63*Math.max(0,Math.sin(17*s.lineTime)):0
+   speakFace(this.speaker,tone,t,opening??fallback)
+  }
+  // Occlusion already updates all world matrices in this set. Run it after
+  // the last change of pose and share that result with the mobile renderer.
+  const updatedRoot=this.root[this.kind]
+  protectView(updatedRoot,cam,[focusPoint[0],aimHeight,focusPoint[1]],dt,outdoor?5.8:.48)
+  const light=prison?'station':city?'city':outdoor?'outdoor':atKeep||dojo?'courtyard':ward?'clinic':'indoor'
+  // A steady key can reuse the previous depth map for one frame. Invalidate
+  // on a camera jump, a scene cut or a long frame. Combat has its own sun.
+  const shadow=this.sun.shadow
+  if(mobile){
+   this.shadowAge+=dt
+   const redraw=!shadow.map||!dt||this.shadowMode!==light||this.shadowAge>=.031||
+    this.shadowAim.distanceToSquared(this.sun.target.position)>.16
+   shadow.autoUpdate=redraw
+   if(redraw){
+    this.shadowAge=0;this.shadowMode=light;this.shadowAim.copy(this.sun.target.position)
+   }
+  }
+  try{drawWarm(this.renderer,this.scene,cam,light,city?undefined:r,updatedRoot)}
+  finally{if(mobile)shadow.autoUpdate=true}
   const chief=atKeep&&s.land?.prisonStop==='warden'
   const grant=atKeep&&current(s)?.transfer==='warden'
-  const speaking=(chief||grant||report)&&s.workTime>0
+  const speaking=(chief||grant||report)&&s.workTime>0&&!s.land?.commendationClaim
   const clinic=current(s)?.actor===133
   this.prisonSpeech(cam,s.workTime,!speaking?[]:report?[
-   [0,139,this.compound.getObjectByName('office-elder'),'大场源藏',clinic?'大人，伤员还在等大夫！':'大人，牢里又闹起来了。'],
+   [0,139,this.root.prison.getObjectByName('office-elder'),'大场源藏',clinic?'大人，伤员还在等大夫！':'大人，牢里又闹起来了。'],
    [2.55,141,this.warden?.head,'赤松景久','幕府赐了嘉奖令。'],
-   [5.01,139,this.compound.getObjectByName('office-elder'),'大场源藏',clinic?'那就开间疗伤所！':'用它开训练场吧！']
+   [5.01,139,this.root.prison.getObjectByName('office-elder'),'大场源藏',clinic?'那就开间疗伤所！':'用它开训练场吧！']
   ]:chief?[
    [0,141,this.keep.getObjectByName('lord'),'赤松景久','奉命押解重犯。'],
    [2.01,150,this.keep.getObjectByName('warden'),'典狱长','北门开了。送去右手边的专牢。']
   ]:[
    [0,140,this.keep.getObjectByName('envoy'),'幕府特使','重犯已收押，请接嘉奖令！'],
-   [2.9,141,this.keep.getObjectByName('lord'),'赤松景久','替赤松百姓谢过了。']
+   [envoyReplyAt,141,this.keep.getObjectByName('lord'),'赤松景久','替赤松百姓谢过了。']
   ])
   this.canvas.parentElement?.toggleAttribute('data-keep-talk',speaking)
-  this.dots(cam,this.speaker,s.phase==='enter'||court&&this.hearing?.progress!==null?'':line?.[0],s.lineTime)
-  if(line&&s.phase!=='enter')this.faces(this.renderer,line[0],t,(line[0]==='carpenter'?s.step>=5:s.step>=9)&&s.step<18&&s.dialogue!=='first',s.lineTime<line[1].length/25?s.lineTime:-1)
+  this.dots(cam,this.speaker,s.phase==='enter'?'':line?.[0],s.lineTime)
+  if(line&&s.phase!=='enter')this.faces(this.renderer,line[0],t,(line[0]==='carpenter'?s.step>=5:s.step>=9)&&s.step<18&&s.dialogue!=='first',s.lineTime<line[1].length/25?s.lineTime:-1,s.dialogue,s.line)
  }
 }

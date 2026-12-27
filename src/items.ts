@@ -8,7 +8,7 @@ export type Prize={
 const descriptions:Record<Stock,string>={
  food:'练兵与扩建所需的军粮。',wood:'修建屋敷和修复街区所需的木料。',
  iron:'冶炼兵器的原料，可从收复的铁山取得。',coin:'城内营造、雇人和修习武艺都要用钱。',
- herb:'消耗 5 份药草，恢复最多 40 点体力。',jade:'每次用 3 枚勾玉，可换稻米、木材各 60。'
+ herb:'消耗 5 份药草，恢复最多 40 点体力。',jade:'3 枚勾玉可换稻米、木材各 60。'
 }
 
 export function relief(key:string){

@@ -9,6 +9,7 @@ import {cells,posts,keys} from '../design'
 import type {State} from '../game'
 import type {Person} from './people'
 import {targetPost} from '../game'
+import {atFirstShutter,practiceOpen} from '../station-floor'
 import type {Point} from '../design'
 const {iron,brass,oak,cedar,charcoal:dark,ivory:cream,ink,red:rust,gold,teal,amber:plank}=f
 const tile=0x354459
@@ -84,7 +85,7 @@ function corridor(p:G){
   for(let i=1;i<4;i++){
    const z=-rowEnd+i*pitch
    const height=i===3?1.99:1.26
-   span(p,[s*6.721,z],[s*(i===3?hallWall:cellWall),z],height-.107,'wood')
+   span(p,[s*6.721,z],[s*(i===3&&s>0?hallWall:cellWall),z],height-.107,'wood')
    span(p,[s*aisle,z],[s*6.721,z],height,'bars')
    upright(p,s*aisle,z,2.161)
   }
@@ -107,6 +108,14 @@ function corridor(p:G){
 }
 function hall(p:G){
  f.boards(p,0,(rowEnd+24.55)/2,22.221,24.55-rowEnd,.026,true)
+ // The west intake opens onto the training mats beside the first jail row.
+ f.boards(p,-16.66,(rowEnd+24.55)/2,11.1,24.55-rowEnd,.026,true)
+ span(p,[-22.21,rowEnd],[-22.21,south],2.51)
+ span(p,[-22.21,south],[-15.13,south],.895,'wood')
+ span(p,[-11.06,south],[-hallWall,south],.895,'wood')
+ for(const x of [-15.13,-11.06]){upright(p,x,south,2.36);lamp(p,x,1.88,south+.22)}
+ f.stoneFloor(p,-13.09,25.11,4.1,1.8,.006)
+ box(p,0xaf865c,-16.7,-.226,30.62,11.24,.31,12.2)
  const lacquer=0x873d30
  f.rug(p,0,16.249,2.717,16.19,.027,lacquer,0xd0b084)
  for(const z of [9.14,15.5,20.23,23.36])f.crest(group(p,0,.064,z).rotateX(-pi/2),0,0,0,.332,0xdbba80,lacquer)
@@ -116,8 +125,7 @@ function hall(p:G){
  f.swordRack(p,3.72,23.592)
  f.bamboo(p,9.827,23.385,1.094)
  for(const s of [-1,1]){
-  if(s<0)span(p,[-hallWall,rowEnd],[-hallWall,south],2.51)
-  else{
+  if(s>0){
    span(p,[hallWall,rowEnd],[hallWall,14.725],2.51)
    span(p,[hallWall,17.465],[hallWall,south],2.51)
   }
@@ -155,13 +163,13 @@ function hall(p:G){
  box(d,teal,0,.36,-.991,.598,.071,.523)
  for(const i of [-1,1])upright(d,i*1.64,0,2.03)
  for(const j of [-1,1])lamp(d,j*1.641,1.663,.31,.87)
- f.archive(p,-7.63,9.414)
- f.scrolls(p,-8.027,1.612,9.41)
- f.bamboo(p,-9.965,12.569)
- for(const i of [-1,1])crate(p,-7.31+i*.831,21.856)
+ f.archive(p,-19.69,8.48)
+ f.scrolls(p,-20.04,1.612,8.48)
+ f.bamboo(p,-21.67,22.97)
+ for(const i of [-1,1])crate(p,-18.67+i*.831,22.86)
  // The lintel sits beyond the hand-over so both prisoners are visible on approach.
  const lintel=group(p,0,0,2.35)
- for(let i=0;i<10;i++)box(p,i%2?0x716b72:0x7e7678,0,-.143,24.847+i*1.131,23,.253,1.129)
+ for(let i=0;i<15;i++)box(p,i%2?0x716b72:0x7e7678,0,-.143,24.847+i*1.131,23,.253,1.129)
  for(const s of [-1,1]){
   upright(lintel,s*2.898,26.461,3.887)
   lamp(lintel,s*2.898,2.801,26.793,.912)
@@ -170,6 +178,9 @@ function hall(p:G){
   for(let j=0;j<4;j++){upright(p,s*4.705,25.497+j*2.657,1.021)}
   box(p,rust,s*4.705,.853,29.345,.167,.187,8.694)
  }
+}
+// Bake the roof separately so the whole sign and beam cut away together.
+function southRoof(lintel:G){
  box(lintel,dark,0,3.849,26.461,7.234,.568,.619)
  box(lintel,tile,0,4.188,26.461,7.833,.265,1.124)
  for(let j=-9;j<=9;j++)cyl(lintel,0x58516c,j*.414,4.324,26.466,.107,1.222).rotation.x=pi/2
@@ -180,11 +191,11 @@ function prisonSign(p:G){
  const canvas=document.createElement('canvas')
  canvas.width=512;canvas.height=160
  const ctx=canvas.getContext('2d')!
- ctx.font='bold 110px KaiTi, STKaiti, serif';ctx.textAlign='center'
- ctx.fillStyle='#ffda8c';ctx.fillText('赤松大牢',256,123)
+ ctx.font='bold 94px "West Gate Kai",KaiTi,STKaiti,SimSun,serif';ctx.textAlign='center'
+ ctx.fillStyle='#ffda8c';ctx.fillText('赤松奉行所',256,116)
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
  const plate=new T.Mesh(new T.PlaneGeometry(3.367,.988),new T.MeshBasicMaterial({map,transparent:true}))
- plate.position.set(0,3.735,26.939+2.35)
+ plate.position.set(0,3.735,26.939)
  p.add(plate)
 }
 function north(p:G){
@@ -277,6 +288,7 @@ function workshopDoor(p:G){
 }
 export function jailSet(p:G){
  baked(p,hall);baked(p,corridor);baked(p,north)
+ const west=baked(p,g=>span(g,[-hallWall,rowEnd],[-hallWall,south],2.51))
  const shutters=[1,-1].map(side=>baked(p,g=>{
   span(g,[side*courtWall,-12.28],[side*courtWall,-9.44],2.71,'wood')
   for(const d of [-1,1])box(g,oak,side*(courtWall-.14),1.34,-10.86,.13,.21,3.41).rotation.x=d*.63
@@ -285,7 +297,10 @@ export function jailSet(p:G){
  grounds(p,true)
  baked(p,g=>office(g,true))
  partition(p,'奉行间门楣',officeEntrance)
- prisonSign(p)
+ const roof=partition(p,'奉行所南门门楣',southRoof,0,2.35)
+ // Multiple overlapping courses of tile otherwise darken each other.
+ roof.userData.cutOpacity=.024
+ prisonSign(roof)
  // Doors retain their own moving origins. Keep masonry and the ceiling beam
  // separate so the foreground system can fade one structural piece at a time.
  for(const s of [-1,1]){
@@ -331,9 +346,11 @@ export function jailSet(p:G){
    const cleaning=targetPost(s)===key&&work&&dirty.visible
    dirty.scale.setScalar(cleaning?Math.max(.01,1-(s.workTime/1.5)**2):1)
    const kick=age<1.88&&((s.step===5&&j===0)||(s.step===9&&j===1))
+    // Hold only the cell the escort is leaving while the prisoner clears it.
+    const departing=s.escorting&&((s.step===10&&j===0)||(s.step===13&&j===1))
    const open=targetPost(s)===key&&work||kick||autoOpen
       ||(s.step===16&&j===0&&age<.58)
-      ||s.escorting&&Math.abs(s.pos[1]-z)<1.16&&s.step===(j===0?10:13)
+      ||departing&&Math.abs(s.pos[1]-z)<1.16
    const targetZ=(open?-1.9:0)+z
    if(kick&&age<.06)door.position.z=targetZ
    else door.position.z+=(targetZ-door.position.z)*(1-Math.exp(-dt*(open?16:9)))
@@ -359,7 +376,8 @@ export function jailSet(p:G){
  })
  let holdTime=0,fetchTime=0
  function animate(s:State,dt:number,work:boolean,age:number,handover:boolean,autoOpenCells?:Set<number>,autoFetch=false){
-  shutters.forEach((wall,j)=>wall.visible=!s.land?.done.includes(j?93:44))
+  west.visible=!(s.land?.done.includes(59)||s.scene==='room'&&['office','dojo'].includes(s.land?.hall??''))
+  shutters.forEach((wall,j)=>wall.visible=j===1||!s.land?.done.includes(44)&&!atFirstShutter(s)&&!practiceOpen(s))
   rooms.forEach((a,j)=>a(s,work,dt,age,!!autoOpenCells?.has(j)))
   courts[0](s.step>=10,dt);courts[1](s.step>=27,dt)
   const target=targetPost(s)

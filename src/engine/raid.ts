@@ -1,22 +1,29 @@
 import * as T from 'three'
+import {raidCue} from '../raid-cues'
+import {aperture} from '../articulation'
+import {speakFace} from '../../art/edo-cast/face.js'
 import {group} from './kit'
 import {Person,type Role} from './people'
 import {raid as longStreet} from './edo-scenes/street'
 import {ease} from './edo-scenes/joinery'
 import type {Actor} from './edo-scenes/stage'
 
-const crowd:Role[]=['102','109','135','151','120','117','153','158']
+// Eleven stalls and four customers. Keep the later recruits out of the street.
+const crowd:Role[]=['102','109','113','107','120','117','106','112','118','122','108','114','103','105','116']
 const rad=Math.PI/180
 
 // Retain the live game's actor rig and rendering context. The long-street
 // director owns camera keys, crowd paths, vehicles and the seven impacts.
 export function raid(root:T.Group){
  let extra=0
+ let speech:ReturnType<typeof raidCue>,opening:number|undefined
  const actors:((t:number)=>void)[]=[]
  const actor:Actor=(parent,role,x,y,z,yaw=0)=>{
   const civilian=parent===root&&role!=='hero'&&role!=='elder'
-  const id:Role=civilian?crowd[extra++%crowd.length]:role==='hero'?'141':role==='elder'?'147':
-   role==='captain'?'163':role==='bandit'?'162':'172'
+  // 'elder' is the generic messenger slot in the shared street director.
+  const speaker=civilian?'':role==='hero'?'lord':role==='elder'?'spokesman':role==='captain'?'gang':''
+  const id:Role=civilian?crowd[extra++]:role==='hero'?'141':role==='elder'?'130':
+   role==='captain'?'cart-leader':role==='bandit'?'162':'172'
   const body=group(parent,x,y,z,yaw)
   const man=new Person(body,id,1,extra*.277)
   body.name=role
@@ -27,9 +34,10 @@ export function raid(root:T.Group){
   const draw=(t:number)=>{
    const {motion,release}=body.userData
    const running=motion==='run'||!civilian&&parent===root&&motion==='walk'
-   const talk=role==='hero'&&(t<1.85||t>7.82&&t<8.77)||role==='elder'&&t>11.83||
-    role==='captain'&&t>5.28&&t<7.82
+   const talk=speech?.speaker===speaker
+   body.userData.speaking=talk
    man.pose(0,0,0,t,running?1:motion==='walk'?.56:0,0,0,talk?'talk':civilian?'hurt':'battle')
+   if(talk)speakFace(man.head,speaker==='spokesman'?'alarmed':speaker==='lord'?'command':'angry',t,opening)
    if(civilian){
     if(motion==='run'||motion==='walk'){
      n.Head.rotation.y=.72*Math.sin(4*t)
@@ -72,7 +80,7 @@ export function raid(root:T.Group){
     n.Hips.position.y-=.32*crouch
     n.Torso.rotation.x+=.75*crouch
     n.Head.rotation.y+=.22*Math.sin(t*5)
-    if(role==='elder'&&t>11.83){
+    if(role==='elder'&&speech?.id==='street_4'){
      n.Arm_R.rotation.x=-1.51
      n.Arm_R.rotation.z=-.89
      n.Forearm_R.rotation.x=-.046
@@ -85,7 +93,9 @@ export function raid(root:T.Group){
  }
  const stage=longStreet(root,actor)
  const target=new T.Vector3()
- return (t:number,camera:T.PerspectiveCamera)=>{
+ return (t:number,camera:T.PerspectiveCamera,captionTime=t,readTake?:typeof import('../voice').voiceClock)=>{
+  speech=raidCue(captionTime)
+  opening=speech?aperture(speech.id,readTake?.(speech.id,'incident')??{playing:true,time:t-speech.at}):undefined
   const shot=stage.frame?.(t)||stage.shots[0]
   actors.forEach(draw=>draw(t))
   const distance=shot.distance!
@@ -95,6 +105,7 @@ export function raid(root:T.Group){
   camera.rotation.set(-shot.pitch*rad,shot.yaw*rad,0,'YXZ')
   camera.position.set(0,0,distance).applyQuaternion(camera.quaternion).add(target.fromArray(shot.at))
   camera.userData.aim=shot.at
+  camera.userData.focusDistance=distance
   camera.userData.fogNear=distance+12
   camera.userData.fogFar=distance+138
   camera.userData.shot=shot.name

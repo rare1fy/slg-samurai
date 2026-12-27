@@ -1,0 +1,233 @@
+/* 浮世朱印. The scene controllers still own timing, hit targets, portraits,
+   expression changes and the projected speaker. Leave the checkpoint shout
+   in its torn comic panel, outside the regular dialogue rules. */
+#play {
+ /* Share one edge with the flowing paper. Hide the transparent canvas
+    margin and the cut across the shoulders under the opaque top trim. */
+ --bust-bleed:5.2cqw;
+ --talk-ink:#332011;
+ --talk-gilt:#ffe09c;
+ --talk-shadow:drop-shadow(.44cqw -.23cqw .12cqw #ffd6938f) drop-shadow(1cqw .6cqw 2cqw #01192770);
+ --talk-bottom:calc(4.54cqw + var(--sab,0px));
+}
+#play #story:not([data-cue="p3-0_9"]){
+ background:linear-gradient(#22140670,transparent 14%,transparent 61%,#20130d45 84%,#1d130d77)
+}
+
+/* The original plate is 824 × 284. Keep both gilded edges the same
+   thickness even when a long line or a translated caption wraps. */
+#play :is(#story:not([data-cue="p3-0_9"]) #speech,#prologue button.pg-talk,
+ .film-speech>div,#battle .bt-exchange>span,.judgment .jc-page) {
+ box-sizing:border-box;inset:auto 0 0;width:100%;min-height:var(--talk-min,calc(32.77cqw + var(--sab,0px)));
+ margin:0;padding:var(--talk-pad,8.05cqw 6.56cqw calc(7.8cqw + var(--sab,0px)));
+ border:none;border-radius:0;background:none;
+ border-image:var(--edo-b-mine-dialog) 25 20 18 fill / 3.04cqw 2.43cqw 2.19cqw;
+ box-shadow:0 -1cqw 4.9cqw #08171c52;
+ color:var(--talk-ink);text-shadow:none;text-align:left;
+ font:800 4.5cqw/1.62 var(--script);letter-spacing:.084cqw;line-break:strict;
+ overflow-wrap:anywhere;white-space:normal
+}
+#play #story:not([data-cue="p3-0_9"]) #speech::before,
+#play #prologue button.pg-talk::before,#play .judgment .jc-page::before{content:none}
+#play :is(#story:not([data-cue="p3-0_9"]) #say,#prologue button.pg-talk>span,
+ .film-speech>div>p,.judgment .jc-tale) {
+ color:var(--talk-ink);text-shadow:none;padding:0;min-height:0;margin:0;
+ font:800 4.5cqw/1.62 var(--script);letter-spacing:.084cqw;text-align:left;
+ line-break:strict;overflow-wrap:anywhere
+}
+#play #prologue button.pg-talk{justify-content:flex-start;align-items:stretch;overflow:visible}
+#play #story:not([data-cue="p3-0_9"]) .story-card,
+#play #prologue button.pg-talk>img {
+ left:auto;right:1.4cqw;bottom:calc(100% - var(--bust-bleed));clip-path:inset(-4cqw -1.4cqw var(--bust-bleed));
+ object-position:center bottom;transform-origin:50% 100%;
+ width:70.88cqw;height:min(82.8cqw,calc(100dvh - 52cqw - var(--sat,0px) - var(--sab,0px)));object-fit:contain;filter:var(--talk-shadow)
+}
+#play #story:not([data-cue="p3-0_9"]).left .story-card,
+#play #prologue button.pg-talk:not(.right)>img{left:1.4cqw;right:auto}
+#play:is([data-talk="11"],[data-talk="14"]) #story:not([data-cue="p3-0_9"]) .story-card{
+ width:44cqw;height:55.8cqw;bottom:calc(100% - var(--bust-bleed));clip-path:inset(-4cqw -1.4cqw var(--bust-bleed))
+}
+
+/* Lay out the whole line once. Unrevealed text occupies its final inline
+   position but is never drawn or added to the accessible transcript. */
+#play #story:not([data-cue="p3-0_9"]) #say[data-unread]::after,
+#play .film-speech>div>p[data-unread]::after,
+#play #battle button.bt-exchange>span[data-unread]::after{
+ content:attr(data-unread);display:inline;position:static;visibility:hidden;
+ font:inherit;letter-spacing:inherit;pointer-events:none;animation:none
+}
+#play #battle button.bt-exchange>span:not([data-unread])::after{content:none}
+#play #story:not([data-cue="p3-0_9"]) #speech .story-card img{
+ object-position:center bottom;transform-origin:center bottom
+}
+
+/* A flowing second grid row keeps film and battle portraits aligned with
+   the paper on all phone heights. Inline transforms remain on the actor. */
+#play :is(.film-speech,#battle .bt-exchange):not([hidden]){
+ display:grid;grid-template: minmax(0,1fr) auto / 100%;gap:0;
+ align-items:end;justify-items:stretch;padding:0;
+}
+#play #battle button.bt-exchange:not([hidden]){
+ --talk-rail:relative;
+ border:0;border-image:none;box-shadow:none;background:linear-gradient(transparent 65%,#1f140b40);
+ text-shadow:none;scale:none;transform:none
+}
+#play :is(.film-speech,#battle .bt-exchange)>img{
+ grid-area:1/1;align-self:end;justify-self:end;position:relative;
+ inset:auto 1.4cqw calc(-1 * var(--bust-bleed)) auto;max-width:none;width:70.88cqw;height:82.8cqw;max-height:calc(100% - 16cqw);min-height:0;min-width:0;
+ object-fit:contain;object-position:center bottom;transform-origin:center bottom;filter:var(--talk-shadow);pointer-events:none
+}
+#play :is(.film-speech[data-actor="141"],#battle .bt-exchange[data-side=left])>img {
+ justify-self:start;inset:auto auto calc(-1 * var(--bust-bleed)) 1.4cqw
+}
+#play :is(.film-speech>div,#battle .bt-exchange>span){position:relative;grid-area:2/1;z-index:1}
+#play .film-speech.bt-wolf-talk[data-actor="137"]>img{max-width:61cqw}
+#play #land-scene[data-scene=bridge] .film-speech>img{max-width:50cqw}
+
+/* Preserve the two diamonds by slicing the fixed ends of the name ribbon.
+   The actor's job remains present in the reading order for assistive tech. */
+#play :is(#story:not([data-cue="p3-0_9"]) #speaker,#prologue button.pg-talk>b,
+ .film-speech>div>strong,#battle .bt-exchange>strong,.judgment .jc-line>strong) {
+ position:var(--talk-rail,absolute);inset:-5.58cqw 3.16cqw auto auto;z-index:3;
+ display:flex;align-items:center;justify-content:center;
+ gap:0;box-sizing:border-box;width:max-content;min-width:30.98cqw;max-width:93cqw;height:9.26cqw;
+ margin:0;padding:0 7.52cqw .12cqw;transform:none;white-space:nowrap;
+ color:var(--talk-gilt);background:none;border:0;box-shadow:none;
+ border-image:var(--edo-b-mine-name) 0 64 fill / 0 7.8cqw;
+ font:900 4.86cqw/1 var(--script);letter-spacing:.44cqw;text-indent:.44cqw;
+ text-shadow:0 .57cqw .75cqw #4e100d,0 .21cqw .21cqw #581410
+}
+#play #story:not([data-cue="p3-0_9"]) #speaker::before,
+#play #prologue button.pg-talk>b::before{content:none}
+#play #story:not([data-cue="p3-0_9"]) #who,#play #prologue button.pg-talk>b strong{
+ font:inherit;letter-spacing:inherit;flex:none;min-width:0;color:inherit
+}
+#play #story:not([data-cue="p3-0_9"]) #office,#play #prologue button.pg-talk>b em,
+#play #story:not([data-cue="p3-0_9"]) #counter,#play #prologue button.pg-talk small i {
+ position:absolute;width:1px;height:1px;min-width:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+ padding:0;border:0
+}
+#play #battle button.bt-exchange>strong{
+ grid-area:2/1;align-self:start;justify-self:end
+}
+#play :is(#story.left:not([data-cue="p3-0_9"]) #speaker,#prologue button.pg-talk:not(.right)>b,
+ .film-speech[data-actor="141"]>div>strong,#battle .bt-exchange[data-side=left]>strong,
+ .judgment:not(:has(:is(.jc-right,.jc-solo).jc-speaking)) .jc-line>strong){
+ left:3.16cqw;right:auto;justify-self:start
+}
+
+/* The downstroke replaces the two-line footer. Keep typing, click-to-
+   complete, tap-anywhere and skip logic entirely in the existing controls. */
+#play :is(#story:not([data-cue="p3-0_9"]) #story-footer,#prologue button.pg-talk>small){
+ position:absolute;inset:auto 0 0;display:block;padding:0;margin:0;
+ width:100%;height:7.4cqw;border:0;font-size:0;text-shadow:none;pointer-events:none
+}
+#play #story-footer::before,#play #prologue button.pg-talk>small::before{content:none}
+#play #story:not([data-cue="p3-0_9"]) #more{font-size:0}
+#play :is(#story:not([data-cue="p3-0_9"]) #more,#prologue button.pg-talk>small,
+ .bt-wolf-talk>div,#wolf-office .film-speech>div,#wanted-intro .film-speech.wi-next>div)::after,
+#play #battle button.bt-exchange>span::before{
+ content:"";display:block;position:absolute;inset:auto 5.34cqw var(--talk-bottom) auto;
+ width:3.89cqw;height:2.92cqw;margin:0;border:0;
+ background:var(--edo-b-mine-arrow) center/contain no-repeat;pointer-events:none;opacity:1
+}
+#play #story:not(.ready) #more::after{opacity:.42}
+@media(prefers-reduced-motion:no-preference){
+ #play #story.ready #more::after,#play #prologue button.pg-talk>small::after,
+ #play #battle .bt-exchange>span::before{animation:story-nod .64s ease-in-out alternate infinite}
+}
+
+/* On-set chapter and skip tabs use the same dark brushwork as the city.
+   Leave their original text intact so a skip never masquerades as pause. */
+#play :is(#story:not([data-cue="p3-0_9"]) #episode,#prologue .pg-title,
+ #land-scene:has(.film-speech:not([hidden])) header) {
+ inset:calc(5.32cqw + var(--sat,0px)) auto auto 0;
+ display:flex;align-items:center;gap:1.23cqw;width:max-content;max-width:69cqw;min-height:9.23cqw;
+ padding:1.03cqw 4.15cqw 1.05cqw 3.92cqw;background:var(--edo-b-tag) center/100% 100% no-repeat;
+ color:#fff1cc;font:800 4.37cqw/1.18 var(--script);letter-spacing:.17cqw;text-shadow:0 .42cqw .58cqw #170a05
+}
+#play #story:not([data-cue="p3-0_9"]) #episode::before,
+#play #prologue .pg-title::before,#play #land-scene:has(.film-speech:not([hidden])) header>b {
+ content:"";display:block;flex:none;margin:0;padding:0;transform:none;border:0;box-shadow:none;outline:none;
+ width:5.37cqw;height:5.37cqw;font-size:0;background:var(--edo-cast-mon) center/contain no-repeat
+}
+#play :is(#story #pass,#prologue button[data-action=skip],#land-scene:has(.film-speech:not([hidden])) [data-land-action=next]) {
+ display:flex;gap:1.27cqw;align-items:center;justify-content:center;
+ top:calc(5.32cqw + var(--sat,0px));right:3.4cqw;
+ border:none;border-image:none;min-width:18.7cqw;width:max-content;min-height:8.05cqw;
+ color:#fff3cf;font:700 3.23cqw/1.2 var(--reading);letter-spacing:.16cqw;
+ padding:.94cqw 2.53cqw;background:var(--edo-b-tag) center/100% 100% no-repeat;
+ text-shadow:0 .3cqw .5cqw #241108;box-shadow:none
+}
+#play #story #pass::after{
+ content:"";background:currentColor;color:inherit;width:3cqw;height:2.31cqw;
+ clip-path:polygon(0 0,50% 40%,50% 0,100% 50%,50% 100%,50% 60%,0 100%)
+}
+
+/* The actor projection, reveal order and animated dot count remain intact. */
+#play .actor-talking{
+ width:10.42cqw;filter:drop-shadow(0 .42cqw .12cqw #231607d9) drop-shadow(0 .47cqw .52cqw #22120e72)
+}
+#play .actor-talking svg {display:block;overflow:visible}
+#play .actor-talking path{
+ d:path("M25 2 H63 Q86 2 86 26 V31 Q86 54 63 54 H54 L44 72 L34 54 H25 Q2 54 2 31 V26 Q2 2 25 2 Z");
+ fill:#fff8e8;stroke:#342011;stroke-width:2.4
+}
+#play .actor-talking circle{fill:#342011;r:4.4px}
+/* Leave a faint printed guide under the animated ink, including the brief
+   zero-dot beat. It travels with the same projected, scaled SVG. */
+#play .actor-talking::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 27.27% 40.28%,#3420113b 5%,transparent 6%),
+  radial-gradient(circle at 50% 40.28%,#3420113b 5%,transparent 6%),
+  radial-gradient(circle at 72.73% 40.28%,#3420113b 5%,transparent 6%)
+}
+#play :is(#battle,.bt-wolf-talk) .bt-speaking{
+ width:10.25cqw;height:6.95cqw;background:#fff8e7;border:.32cqw solid #342011;
+ border-radius:2.79cqw;box-shadow:inset 0 -.6cqw #eed6a9;filter:drop-shadow(0 .56cqw .36cqw #26180c7a)
+}
+#play :is(#battle,.bt-wolf-talk) .bt-speaking i{background:#342011;width:.95cqw}
+#play :is(#battle,.bt-wolf-talk) .bt-speaking::after{
+ top:calc(100% - 1.55cqw);width:2.64cqw;height:2.64cqw;background:#fff8e7;
+ border-color:#342011;transform:scaleY(1.36) rotate(45deg)
+}
+#play #prologue .pg-bubble:not([data-effect=bang]){
+ color:var(--talk-ink);font:700 3.79cqw/1.34 var(--reading);
+ padding:1.24cqw 3.35cqw 1.9cqw;border-radius:6cqw;
+ background:linear-gradient(155deg,#fff 0%,#fff5d9);border:.28cqw solid #362212;
+ box-shadow:inset 0 -.63cqw #eed6a9;filter:drop-shadow(0 .66cqw .52cqw #27150791)
+}
+#play #prologue .pg-bubble:not([data-effect=bang])::after{
+ content:"";width:2.61cqw;height:2.61cqw;bottom:-1.1cqw;
+ background:#fff6de;border-color:#342011;border-width:0 .32cqw .32cqw 0;
+ transform:translateX(-50%) scaleY(1.38) rotate(45deg)
+}
+
+/* The trial page also hosts choices and evidence. Its height must follow
+   the decision controls. Position the ribbon towards the speaking witness. */
+#play .judgment .jc-page{--talk-min:0px;--talk-pad:7cqw 5.5cqw calc(4.5cqw + var(--sab,0px))}
+#play .judgment .jc-line{padding:0;border:none}
+#play .judgment .jc-line b{display:none}
+#play .judgment .jc-note,#play .judgment .jc-page:has(.jc-choices:empty) .jc-note {
+ color:#843b25;text-shadow:none;font:600 3.35cqw/1.38 var(--reading);padding:1.6cqw 0 2.2cqw
+}
+
+/* One 412 x 142 rail for all spoken lines. A choice panel reserves
+   its own action row. Neither the name nor the cast follows the text. */
+#play :is(#story:not([data-cue="p3-0_9"]) #speech,#prologue button.pg-talk,
+ .film-speech>div,#battle button.bt-exchange>span) {
+ height:calc(34.47cqw + var(--sab,0px));min-height:0;
+ padding:7.05cqw 6.56cqw calc(6.92cqw + var(--sab,0px));
+}
+#play :is(#story:not([data-cue="p3-0_9"]) #say,#prologue button.pg-talk>span,
+ .film-speech>div>p,#battle button.bt-exchange>span,.judgment .jc-tale) {
+ font-size:var(--line-size,4.5cqw);line-height:1.48;
+}
+#play #prologue button.pg-talk>span{display:block;width:100%;flex:none}
+#play .judgment .jc-tale{height:20.5cqw}
+#play .judgment .jc-line>i{display:none}
+#play .judgment .jc-note{box-sizing:border-box;min-height:8.5cqw}
+#play .judgment .jc-choices{min-height:12cqw}
+#play :is(#story:not([data-cue="p3-0_9"]) #more,#prologue button.pg-talk>small,
+ .bt-wolf-talk>div,#wolf-office .film-speech>div,#wanted-intro .film-speech.wi-next>div)::after,
+#play #battle button.bt-exchange>span::before{bottom:calc(2.75cqw + var(--sab,0px))}

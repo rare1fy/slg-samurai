@@ -299,7 +299,7 @@ for(const [cursor,b] of beats.entries()){
     checkpoint()
    }
    if(b.id===113){
-    assert.equal(landRoom(s,b),'已取铁片')
+    assert.equal(landRoom(s,b),'已取草靶')
     assert.equal(s.land.weights,3)
     assert.equal(current(s),b);checkpoint()
    }
@@ -441,7 +441,24 @@ for(const [cursor,b] of beats.entries()){
     assert.equal(probe.land.cursor,cursor+(b.kind==="camp"?2:1))
    }
    const previous=copy(s.stock)
+   if(b.before==='recover'){
+    assert.ok(!s.land.members.includes(153),'treatment is separate from accepting the hunter')
+    const legacy=copy(s)
+    legacy.land.members.push(153)
+    assert.ok(landAct(legacy,cursor))
+    assert.equal(legacy.land.members.filter(id=>id===153).length,1)
+    const ward=copy(s)
+    ward.scene='room'
+    ward.land.hall='clinic'
+    assert.ok(landAct(ward,cursor))
+    assert.equal(ward.scene,'room')
+    assert.equal(current(ward).id,106)
+    assert.equal(ward.land.members.filter(id=>id===153).length,1)
+    assert.equal(ward.land.bounties.filter(id=>id===2).length,1)
+    assert.equal(landAct(ward,cursor),'')
+   }
    const result=landAct(s,cursor)
+   if(b.before==='recover')assert.equal(s.land.members.filter(id=>id===153).length,1)
    assert(result,b.title)
    if(b.id===129)assert.deepEqual(s.stock,previous,'牧场重修不能重复发放铁山拨款')
    assert.equal(landAct(s,cursor),'')

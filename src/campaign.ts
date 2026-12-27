@@ -164,6 +164,13 @@ export function production(i:number){
  const b=buildings[i]
  return b.style==='iron'?'iron':b.style==='farm'?'food':b.style==='lumber'?'wood':'coin'
 }
+export const guidedGateTime=(s:State,i:number)=>i===6&&current(s)?.id===56&&s.campaign.levels[i]===1?5:0
+// Keep the five-second timer on the guided mine, storehouse and gate.
+// Unguided construction still needs the hammer.
+export function guidedDistrictTime(s:State,i:number){
+ const b=current(s)
+ return b?.kind==='build'&&b.index===i&&b.id>=71&&b.id<=73&&s.campaign.levels[i]===b.level!-1?5:guidedGateTime(s,i)
+}
 export const districtCost=(level:number)=>({coin:50*(level+1),wood:20*(level+1)})
 // New trades are shown on the receipt in this order. Only these three
 // worksites quote hourly output. Their level-one bins hold 504 units.
@@ -171,7 +178,22 @@ export const fieldTrades=[
  {site:1,bonus:16.8},{site:15,bonus:8.5},{site:18,bonus:8.5}
 ]
 const tradeAt=(i:number)=>fieldTrades.find(job=>job.site===i)
-export const districtCapacity=(level:number,i=-1)=>(tradeAt(i)?504:180)*level
+// A keeper extends the main producer's protected buffer, never the rate.
+export const keeperBonus=1.3
+export const warehouses=[
+ {site:4,resource:'木材',bonus:keeperBonus},
+ {site:5,resource:'铁砂',bonus:keeperBonus},
+ {site:3,resource:'稻米',bonus:2.5},
+]
+export function warehouseProtection(s:State,site:number){
+ if(!s.campaign.workers.includes(site))return 0
+ const bonus=warehouses.find(w=>w.site===site)?.bonus??0
+ return bonus*(site===4&&s.land?.seconds.includes('4')?2:1)
+}
+export function districtCapacity(level:number,i=-1,s?:State){
+ const base=(tradeAt(i)?504:180)*level
+ return i===0&&s?Math.floor(base*(1+warehouseProtection(s,5)/100)):base
+}
 type ProductionBonus=(s:State,material:ReturnType<typeof production>)=>number
 export function districtRate(s:State,i:number,level:number,bonusPercent?:ProductionBonus){
  const workers=assistants[i]&&s.land?.seconds?.includes(String(i))?2:1
@@ -183,15 +205,21 @@ export function districtRate(s:State,i:number,level:number,bonusPercent?:Product
 export function produce(s:State,dt:number,bonusPercent?:ProductionBonus){
  const c=s.campaign
  for(const i of c.workers){
+  // The first delivery is collected explicitly after closing dispatch.
+  // Do not grow a second pickup underneath the panel or on offline load.
+  if(i===0&&s.trial?.phase==='collect'&&!s.trial.done)continue
   if((i===13||i===14)&&s.land?.camp?.includes(i))continue
   const lv=c.levels[i]||1
-  c.stored[i]=Math.min(districtCapacity(lv,i),(c.stored[i]||0)+dt*districtRate(s,i,lv,bonusPercent))
+  const stored=c.stored[i]||0
+  // Recalling a keeper stops new deposits above the limit without destroying accrued stock.
+  c.stored[i]=Math.max(stored,Math.min(districtCapacity(lv,i,s),stored+dt*districtRate(s,i,lv,bonusPercent)))
  }
 }
 export function develop(s:State,i:number,op:string){
  const b=buildings[i],c=s.campaign
  if(!b||s.step<38||b.area>c.cleared||c.ready?.includes(i))return ''
  const lv=c.levels[i]||0
+ if(i===0&&s.trial&&!s.trial.done&&['recruit','assign','collect'].includes(s.trial.phase))return ''
  if(op==='修建'){
   if(i===0&&s.trial&&!s.trial.done&&!lv)return '先抓住铁山的朝仓义胤'
   if(lv>=s.levels.castle)return '请先升级天守阁'

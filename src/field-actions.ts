@@ -263,7 +263,7 @@ export function handleField(s:CampaignSave,id:string,api:Controls):boolean{
   s.field=f
   note(s,message);api.save()
   if(pay&&api.receipt){api.receipt(pay,page);return true}
-  return back(page,message)
+  api.show(page);return true
  }
  if(action==='send'){
   const n=+key

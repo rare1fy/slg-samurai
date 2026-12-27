@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import type {WebGLRenderer} from 'three'
+import {acting,expression} from '../expressions.ts'
 import type {Speaker} from '../story'
 import {avatars as castAvatars,busts} from '../cast-art.ts'
 
@@ -49,8 +50,9 @@ export function portraits(){
  const cache=new Map<string,HTMLImageElement>()
  // The story layer also owns the portrait, so suspending a cutscene hides both.
  // Leave the in-world actor's speaking animation to the scene renderer.
- return (_renderer:WebGLRenderer,speaker:Speaker,_time:number,detained:boolean,voice=-1)=>{
-  const src=costume(speaker,detained)
+ return (_renderer:WebGLRenderer,speaker:Speaker,_time:number,detained:boolean,voice=-1,scene='',line=0)=>{
+  const mood=expression(speaker,scene,line)
+  const src=mood&&acting[mood]||costume(speaker,detained)
   if(active!==src){
    active=src
    if(!cache.has(src)){
@@ -59,6 +61,7 @@ export function portraits(){
     cache.set(src,image)
    }
    frame.dataset.speaker=speaker
+   frame.dataset.expression=mood||'base'
    frame.classList.toggle('detained',detained)
    frame.replaceChildren(cache.get(src)!)
   }

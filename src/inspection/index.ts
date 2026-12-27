@@ -5,24 +5,32 @@ import {marks} from './marks'
 import {range} from './range'
 import {wanted,custody} from './wanted'
 import {writ,report} from './docket'
-import {exhibits} from './exhibits'
+import {exhibits,type ExhibitSave} from './exhibits'
 import {prints} from './prints'
+import {exerciseTitles} from './profile'
 
-export const exercises={
- writ:{title:'悬赏卷',create:writ},
- report:{title:'火铳验痕录',create:report},
- cuffs:{title:'收押',create:custody},
- wash:{title:'冲洗泥污',create:wash},
- aya:{title:'核对悬赏令',create:wanted},
- marks:{title:'比对劫案弹痕',create:marks},
- range:{title:'关口绫试骑射',create:range},
- scroll:{title:'查验案卷',create:(s:Stage)=>exhibits(s)},
- dust:{title:'拓取指痕',create:(s:Stage)=>exhibits(s,true)},
- wolf:{title:'官银劫案画像',create:(stage:Stage)=>wanted(stage,true)},
- prints:{title:'比对庄门指纹',create:prints}
-} satisfies Record<string,Pick<Exercise,'title'|'create'>>
+export type Inspection=keyof typeof exerciseTitles
+const create:Record<Inspection,Exercise['create']>={
+ writ,
+ report,
+ cuffs:custody,
+ wash,
+ aya:wanted,
+ marks,
+ range,
+ scroll:(s:Stage)=>exhibits(s),
+ dust:(s:Stage)=>exhibits(s,true),
+ wolf:(stage:Stage)=>wanted(stage,true),
+ prints
+}
+export const exercises=Object.fromEntries((Object.keys(exerciseTitles) as Inspection[]).map(id=>
+ [id,{title:exerciseTitles[id],create:create[id]}]
+)) as Record<Inspection,Pick<Exercise,'title'|'create'>>
 
-export type Inspection=keyof typeof exercises
-export function examine(host:HTMLElement,id:Inspection,complete:()=>void,leave?:()=>void){
- inspect(host,{id,...exercises[id]},complete,leave)
+export function examine(host:HTMLElement,id:Inspection,complete:()=>void,leave?:()=>void,display?:Stage['display']){
+ inspect(host,{id,...exercises[id]},complete,leave,display)
+}
+
+export function inspectWolfFile(host:HTMLElement,id:'scroll'|'dust',saved:ExhibitSave,complete:()=>void){
+ inspect(host,{id,title:exercises[id].title,create:stage=>exhibits(stage,id==='dust',saved)},complete)
 }

@@ -1,6 +1,6 @@
 import {MathUtils} from 'three'
 import {formation} from './camera.ts'
-import {ayaId,slots,step,type Unit,type Impact} from './combat.ts'
+import {ayaId,skillReady,slots,step,type Unit,type Impact} from './combat.ts'
 
 const mid=.4,front=slots[0][1]+mid,wing=slots[4][0]
 const frontWidth=formation[1][0]/slots[1][0],backWidth=formation[4][0]/wing
@@ -71,9 +71,10 @@ export class BattleMotion {
    let target=this.bodies[u.target]
    // Ronin's triple shot selects the weakest opponent on release. Aim
    // during the draw without altering the simulation's actual choice.
-   if(u.hero===ayaId&&u.windup>0&&u.skill<=u.windup){
+   const casting=u.windup>0&&skillReady(u,Math.ceil(u.windup/step)*step)
+   if(u.hero===ayaId&&casting){
     target=this.bodies.find(f=>f.boss&&f.hp)??target
-   }else if(u.hero===3&&!u.front&&u.windup>0&&u.skill<=u.windup){
+   }else if(u.hero===3&&!u.front&&casting){
     let weakest:Unit|undefined
     for(const f of this.bodies)if(f.ally!==u.ally&&f.hp&&(!weakest||f.hp<weakest.hp))weakest=f
     target=weakest??target

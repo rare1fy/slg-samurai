@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 23 轮实包核对 · 街头配音与稻田首收</title>
+<style>
+:root{color-scheme:dark;--paper:#f4eee2;--muted:#c1bcb1;--gold:#edc489;--line:#474844}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:34px 5vw 72px;max-width:1180px;background:#1c1e20;color:var(--paper);font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--gold);text-underline-offset:.23em}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+header small{color:var(--gold);letter-spacing:.15em}
+h1,h2,h3{line-height:1.35;margin:0 0 14px}
+h1{font-size:clamp(26px,4vw,38px);margin-top:6px}
+h2{font-size:clamp(21px,3vw,26px);border-top:1px solid var(--line);margin-top:34px;padding-top:20px}
+h3{font-size:19px;margin-top:25px}
+p{margin:10px 0;max-width:55em}
+nav,.refs{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin:16px 0}
+strong{color:#f9d399}
+.note,figcaption,small{font-size:14px;color:var(--muted)}
+code{font-size:.91em;overflow-wrap:anywhere}
+audio{width:100%;display:block;margin:14px 0 9px}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+figure{margin:0}
+img{display:block;width:100%;height:auto}
+figcaption{padding-top:6px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:16px 0}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{background:#2c3032;color:var(--gold)}
+tbody th{font-weight:500}
+@media(max-width:720px){.frames{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}body{padding:24px 4vw 54px}th,td{padding:8px 3px;font-size:13px}tbody th{width:19%}}
+</style>
+</head>
+<body>
+<header>
+<small>赤松 · 第 23 轮实包核对</small>
+<h1>街头配音与稻田首收</h1>
+<p>旧包从新档按正常速度跑完前 38 项，耗时 19 分 13 秒，发现街头两句断音。修正版在正常和延迟起播两次复测中均播完四句。稻田派驻后保留窗口，关窗约 3 秒才出现首收气泡。</p>
+<p><strong>验收范围</strong>　修正版只做了下列分段复测，尚未从新档再跑完前 38 项。</p>
+<nav aria-label="页内导航"><a href="#voice">试听四句</a><a href="#farm">战后转身</a><a href="#rice">派驻与首收</a><a href="#segments">其他存档复测</a></nav>
+</header>
+<main>
+<section id="voice">
+<h2>01　过桥到奉行所门前</h2>
+<p>旧包 <code>fresh</code> 的 <code>arrival_street_0</code> 播到 1.071 秒便中断，原长 2.203 秒。<code>arrival_street_1</code> 在 0 秒被取消，随后记录到 <code>AbortError</code>。同一次新档记录在 1153.464 秒回到主城，进入第 39 项。</p>
+<p>修正版 <code>pass2</code> 先按正常条件跑一次，再让街头三句分别延迟 1.70、3.25、3.90 秒开始播放。两次都从开场跑到源藏第一句说完，四句均按顺序自然结束。延迟只作用于语音播放器，游戏保持原速。</p>
+<h3>浏览器实录 · 18.06 秒</h3>
+<audio controls preload="metadata" aria-label="街头三句和大场源藏门前第一句" src="../.local/qa-23/sound/2026-12-27T16-38-33-240Z/arrival.webm"></audio>
+<p class="note">单独采集四句游戏语音，无配乐、音效或麦克风输入。片段来自独立的正常起播录音，不能用来判断设备外放或配乐音量。<a href="../.local/qa-23/sound/2026-12-27T16-38-33-240Z/arrival.webm">直接打开录音</a></p>
+<table aria-label="四句实测起播耗时和独立录音的语音区间">
+<thead><tr><th scope="col">发言</th><th scope="col">正常起播</th><th scope="col">延迟起播</th><th scope="col">录音位置（秒）</th></tr></thead>
+<tbody>
+<tr><th scope="row">街头一</th><td>4 ms</td><td>1,746 ms</td><td>0.008–2.204</td></tr>
+<tr><th scope="row">街头二</th><td>5 ms</td><td>3,278 ms</td><td>2.780–4.969</td></tr>
+<tr><th scope="row">街头三</th><td>5 ms</td><td>3,955 ms</td><td>5.679–8.273</td></tr>
+<tr><th scope="row">门前</th><td>24 ms</td><td>49 ms</td><td>11.859–17.891</td></tr>
+</tbody>
+</table>
+<p class="note">起播耗时指发出播放请求到浏览器开始播放的间隔。录音位置由每句原音首尾各 0.30 秒的波形匹配得出。四句首尾均匹配，街头第三句结束至门前答话之间相隔 3.586 秒。</p>
+<div class="frames">
+<figure><a href="../.local/qa-23/clear/2026-12-27T16-34-04-040Z/00067.862-opening-arrival_street_0-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/clear/2026-12-27T16-34-04-040Z/00067.862-opening-arrival_street_0-2.jpg" alt="上桥前 · 左侧第一句"></a><figcaption>上桥前 · 左侧第一句</figcaption></figure>
+<figure><a href="../.local/qa-23/clear/2026-12-27T16-34-04-040Z/00070.695-opening-arrival_street_1-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/clear/2026-12-27T16-34-04-040Z/00070.695-opening-arrival_street_1-2.jpg" alt="桥上 · 右侧第二句"></a><figcaption>桥上 · 右侧第二句</figcaption></figure>
+<figure><a href="../.local/qa-23/lag/2026-12-27T16-35-31-697Z/00082.605-opening-arrival_street_2-1.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/lag/2026-12-27T16-35-31-697Z/00082.605-opening-arrival_street_2-1.jpg" alt="延迟起播 · 桥后第三句"></a><figcaption>延迟起播 · 桥后第三句</figcaption></figure>
+<figure><a href="../.local/qa-23/clear/2026-12-27T16-34-04-040Z/00079.756-opening-arrival_gate_0-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/clear/2026-12-27T16-34-04-040Z/00079.756-opening-arrival_gate_0-2.jpg" alt="奉行所门前 · 源藏接话"></a><figcaption>奉行所门前 · 源藏接话</figcaption></figure>
+</div>
+<div class="refs"><a href="../.local/qa-23/fresh/2026-12-27T15-36-52-831Z/events.log">旧包新档记录</a><a href="../.local/qa-23/clear/2026-12-27T16-34-04-040Z/events.log">正常起播记录</a><a href="../.local/qa-23/lag/2026-12-27T16-35-31-697Z/events.log">延迟起播记录</a><a href="../.local/qa-23/sound/2026-12-27T16-38-33-240Z/events.log">采集记录</a><a href="../.local/qa-23/voice-match.txt">波形匹配结果</a><a href="../tests/story-natural.mjs">操作脚本</a></div>
+</section>
+<section id="farm">
+<h2>02　守住稻田后，先留场接话再结算</h2>
+<p>从第 33 项战前存档开始，依次检查布阵、开战和战后留场。景久开口时，重信收刀转身面向他。两人的头顶气泡随发言切换。源藏只出立绘，场上两人都不冒泡。三句结束后才弹出胜利奖励。</p>
+<div class="frames">
+<figure><a href="../.local/qa-23/harvest/05-exchange-景久.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/harvest/05-exchange-景久.jpg" alt="景久开口 · 重信尚未转身"></a><figcaption>景久开口 · 重信尚未转身</figcaption></figure>
+<figure><a href="../.local/qa-23/harvest/06-reply-景久.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/harvest/06-reply-景久.jpg" alt="同一句内 · 重信已转身"></a><figcaption>同一句内 · 重信已转身</figcaption></figure>
+<figure><a href="../.local/qa-23/harvest/07-exchange-重信.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/harvest/07-exchange-重信.jpg" alt="重信回答 · 气泡移到远端"></a><figcaption>重信回答 · 气泡移到远端</figcaption></figure>
+<figure><a href="../.local/qa-23/harvest/10-reply-源藏.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/harvest/10-reply-源藏.jpg" alt="源藏接话 · 场内不挂气泡"></a><figcaption>源藏接话 · 场内不挂气泡</figcaption></figure>
+</div>
+<p><strong>待补配音</strong>　这三句战后对白没有对应录音，目前保留文字、立绘和动作，未借用其他台词的音频。</p>
+<div class="refs"><a href="../.local/qa-23/harvest/11-victory.jpg">三句后的胜利结算</a><a href="../.local/qa-23/harvest/12-rebuild.jpg">结算后的开垦入口</a><a href="../.local/qa-23/harvest/18-farmer.jpg">农夫入职确认</a></div>
+</section>
+<section id="rice">
+<h2>03　派驻留窗，关窗后再收米</h2>
+<p>稻田建成后，进奉行所招工，确认新农夫，再回城派驻。派驻后等待 3.6 秒，刷新并再等 3 秒，窗口仍在，第一格保留农夫。点空白处不会关闭，也没有提前出现收取气泡。</p>
+<div class="frames">
+<figure><a href="../.local/qa-23/harvest/24-assigned-resumed.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/harvest/24-assigned-resumed.jpg" alt="读档后 · 已派驻 1 人"></a><figcaption>读档后 · 已派驻 1 人</figcaption></figure>
+<figure><a href="../.local/qa-23/harvest/25-waiting-for-harvest.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/harvest/25-waiting-for-harvest.jpg" alt="点右上角关闭 · 稻田尚无气泡"></a><figcaption>点右上角关闭 · 稻田尚无气泡</figcaption></figure>
+<figure><a href="../.local/qa-23/harvest/26-first-harvest.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/harvest/26-first-harvest.jpg" alt="约 2.95 秒后 · 可收取 1,000 稻米"></a><figcaption>约 2.95 秒后 · 可收取 1,000 稻米</figcaption></figure>
+<figure><a href="../.local/qa-23/harvest/29-castle-wheel.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/harvest/29-castle-wheel.jpg" alt="收米及对白后 · 点击天守阁"></a><figcaption>收米及对白后 · 点击天守阁</figcaption></figure>
+</div>
+<p>本次从点击关闭到出现气泡用时 2.952 秒。手动点气泡后稻米增加 1,000，进入<a href="../.local/qa-23/harvest/27-talk-37.jpg">「第一袋新米」</a>。天守阁升级仍需单独操作。</p>
+<p class="note">首次 <code>farm</code> 测试在招工后中断，脚本预期有 1 人，实际有 2 人。随后 <code>harvest</code> 按入场人数核对增减，招工时由 1 增至 2，派驻后回到 1，继续跑到浪人登场。</p>
+<div class="refs"><a href="../.local/qa-23/farm/run.log">首次中断记录</a><a href="../.local/qa-23/harvest/run.log">稻田复测记录</a><a href="../tests/farm-flow.mjs">操作脚本</a></div>
+</section>
+<section id="segments">
+<h2>04　其他存档复测</h2>
+<p><a href="../.local/qa-23/mill/2026-12-27T16-39-59-660Z/events.log">制材所起火</a>　从第 17 项入场存档起，战前、起火和战后共 7 句均播完。战斗结算后进入「缺两个木匠」。</p>
+<p><a href="../.local/qa-23/return/2026-12-27T16-41-34-018Z/events.log">第一班轮值</a>　从第 29 项入场存档起，2 句均播完。走到雇佣点增派看守后，指引转向一审间。</p>
+<div class="frames">
+<figure><a href="../.local/qa-23/mill/2026-12-27T16-39-59-660Z/00035.211-dialog-mill_0-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/mill/2026-12-27T16-39-59-660Z/00035.211-dialog-mill_0-2.jpg" alt="制材所起火 · 千代接话"></a><figcaption>制材所起火 · 千代接话</figcaption></figure>
+<figure><a href="../.local/qa-23/mill/2026-12-27T16-39-59-660Z/00078.953-dialog-17_2-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/mill/2026-12-27T16-39-59-660Z/00078.953-dialog-17_2-2.jpg" alt="战后 · 景久提出回所"></a><figcaption>战后 · 景久提出回所</figcaption></figure>
+<figure><a href="../.local/qa-23/return/2026-12-27T16-41-34-018Z/00020.902-dialog-28_0-2.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/return/2026-12-27T16-41-34-018Z/00020.902-dialog-28_0-2.jpg" alt="第一班轮值 · 源藏在案桌旁"></a><figcaption>第一班轮值 · 源藏在案桌旁</figcaption></figure>
+<figure><a href="../.local/qa-23/return/2026-12-27T16-41-34-018Z/00038.387-view-29-play-court-0-prison-shared_notice.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/return/2026-12-27T16-41-34-018Z/00038.387-view-29-play-court-0-prison-shared_notice.jpg" alt="增派完成 · 指向一审间"></a><figcaption>增派完成 · 指向一审间</figcaption></figure>
+</div>
+<p><a href="../.local/qa-23/join/events.log">关口绫入队</a>　从前 38 项完成后的存档继续。核对悬赏画像、上划查证、押走、张榜和马上试射，共 6 句有语音结束记录。点招募窗外仍保留窗口，点「招募」后关口绫才入队。记录止于章节奖励待领取。</p>
+<div class="frames">
+<figure><a href="../.local/qa-23/join/one.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/join/one.jpg" alt="画像核对 · 已找到一处"></a><figcaption>画像核对 · 已找到一处</figcaption></figure>
+<figure><a href="../.local/qa-23/join/range-10.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/join/range-10.jpg" alt="马上试射"></a><figcaption>马上试射</figcaption></figure>
+<figure><a href="../.local/qa-23/join/enlist.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/join/enlist.jpg" alt="招募确认 · 尚未入队"></a><figcaption>招募确认 · 尚未入队</figcaption></figure>
+<figure><a href="../.local/qa-23/join/tasks.jpg" target="_blank" rel="noopener"><img loading="lazy" src="../.local/qa-23/join/tasks.jpg" alt="已入队 · 等待领取章节奖励"></a><figcaption>已入队 · 等待领取章节奖励</figcaption></figure>
+</div>
+<p class="note">截图可点开查看原图。页面引用项目内的第 23 轮本地记录，需与 <code>.local/qa-23</code> 目录一同保留。</p>
+</section>
+</main>
+</body>
+</html>

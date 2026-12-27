@@ -16,13 +16,41 @@ const number = (n: number) => n.toLocaleString('zh-CN')
 const item = (name: string) => 'assets/' + name + '.webp'
 const face = (i: number) => item('hero-face-' + i)
 const bust = (i: number) => item('hero-bust-' + i)
+const badge = (i: number, kind='quality') => item('b-' + kind + '-' + growth.rarity[i].toLowerCase())
+const gradeColor = (i: number) => ({UR:'#ffce72', SSR:'#e5b2ff', SR:'#9bdfff'} as Record<string,string>)[growth.rarity[i]]
 const statKeys = ['attack', 'hp', 'defense', 'troops'] as const
 const icon = (i: number, k: number) => item('hero-' +
-  (k ? ['', 'sword', 'armor', 'herb', 'drum'][k] : ['bow', 'sword', 'herb', 'bow', 'blade', 'drum'][i]))
+  (k ? ['', 'blade', 'armor', 'herb', 'drum'][k] : ['bow', 'sword', 'herb', 'bow', 'blade', 'drum'][i]))
 
 export function bindHero(ui: any, act: (id: string) => void) {
   // Route-dependent controls keep one tap subscription even while the free clock updates.
   const events = new Map<string, Action>()
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let rank: { who: number, total: number } | undefined
+  let flash: { at: number, slot: number, step: number } | undefined
+  function animate(now: number) {
+    if (!flash) return
+    const { at, slot, step } = flash
+    const t = Math.min(1,Math.max(0,(now-at)/(step?410:620)))
+    const target = ui.node('hero_rank_stars_'+slot)
+    const angle = (step-1)*Math.PI*.4
+    const r = step ? 8 : 0
+    const wave = Math.sin(t*Math.PI)
+    const size = (step?18:30) + (step?11:24)*wave
+    target.set({scale:1 + (step ? .22 : .38)*wave})
+    ui.node('hero_rank_glint').set({
+      visible:t<1, opacity:.97*wave,
+      x:slot*27+13.5+Math.sin(angle)*r-size/2, y:13.5-Math.cos(angle)*r-size/2, w:size, h:size,
+    })
+    if (t===1) flash=undefined
+  }
+  function showRank(who: number, total: number) {
+    if (rank?.who===who && total===rank.total) return
+    if (flash) animate(Infinity)
+    if (!reduced && rank?.who===who && total===rank.total+1)
+      flash={at:performance.now(),slot:Math.floor(rank.total/5)%5,step:total%5}
+    rank={who,total}
+  }
   function handles(area: string) {
     const name = (id: string) => 'hero_' + area + '_' + id
     const node = (id: string) => ui.node(name(id))
@@ -44,10 +72,12 @@ export function bindHero(ui: any, act: (id: string) => void) {
       node(id).set({ vars: { label, sub }, sub: sub ? node(id).data.sub : '' })
       tap(id, action, enabled && !!action)
     }
-    const stars = (id: string, n: number, count = 5) => {
+    const stars = (id: string, n: number, count = 5, part = 0) => {
       for (let k = 0; k < count; k++) {
         const h = node(id + '_' + k)
-        h.set({ opacity: n <= k ? .6 : 1, tint: n > k + 5 ? '#ff503c' : n <= k ? '#9ea7b8' : '#ffcb37' })
+        const red = count === 5 && n >= 5 && k <= n - 5
+        const petals = red ? (k < n - 5 ? 5 : part) : k < n ? 5 : k === n ? part : 0
+        h.set({ src: item('b-petal-5-' + petals + (red ? '-red' : '')) })
       }
     }
     return { node, visible, value, src, tap, button, stars }
@@ -56,14 +86,18 @@ export function bindHero(ui: any, act: (id: string) => void) {
   function list(s: State, r: Roster, f: number) {
     const { node, visible, value, tap, stars } = handles('list')
     const active = party(s, r), members = filtered(f)
+    value('owned', '已加入  ' + active.length + ' / ' + heroes.length)
     tap('back', '关')
     tap('formation', '编队')
     tap('recruit', 'ret-pub-hero-' + f)
     for (let k = 0; k < 4; k++) {
-      node('filter_' + k).set({ frame: k === f ? 'gold' : 'nav' })
+      node('filter_' + k).set({ fill: k === f ? '#a33420' : '#35271e' })
       tap('filter_' + k, listId(k))
     }
-    for (const [i, h] of heroes.entries()) {
+    const offset = members.length > 4 ? 0 : 166
+    node('count_ornament').set({y:450-offset})
+    node('owned').set({y:489-offset})
+    for (const i of heroes.keys()) {
       const id = 'card_' + i
       visible(id, members.includes(i))
       if (!members.includes(i)) continue
@@ -72,15 +106,21 @@ export function bindHero(ui: any, act: (id: string) => void) {
         ? canPay(r, i) || growth.supply(r, i).can || r.skills[i].some((_, j) => growth.skill(r, i, j).ready) ||
           growth.rarity[i] === 'UR' && r.stars[i] === 10 && r.awake[i] < growth.capAwake && r.awakePieces[i] >= growth.wakeCost(r, i)
         : recruits(r, i)
-      value(id + '_rarity', growth.rarity[i])
+      const locked = !ready && !inParty
+      node(id + '_rarity').set({src:badge(i)})
+      node(id + '_edge').set({src:item('b-card-' + growth.rarity[i].toLowerCase() + (locked ? '-off' : ''))})
+      visible(id + '_slot_bg', inParty && slot >= 0)
       value(id + '_slot', slot + 1)
-      visible(id + '_slot', slot >= 0)
+      visible(id + '_slot', inParty && slot >= 0)
       visible(id + '_dot', ready)
-      value(id + '_status', inParty ? h.name + '  ' + r.levels[i] + '级' : ready ? '点击招募' : '未加入')
-      node(id + '_face').disabled = !inParty
+      value(id + '_status', names[i].fullName)
+      value(id + '_grade', inParty ? 'Lv.' + r.levels[i] : ready ? '点击招募' : '未加入')
+      node(id + '_grade').set({color:ready&&!inParty?'#9ef3b2':gradeColor(i)})
+      node(id + '_face').disabled = locked
+      node(id + '_face').set({tint:locked?'#909090':'#ffffff'})
       visible(id + '_stars', inParty)
       visible(id + '_pieces', !inParty)
-      if (inParty) stars(id + '_stars', r.stars[i])
+      if (inParty) stars(id + '_stars', r.stars[i], 5, r.steps[i])
       else value(id + '_pieces', '碎片 ' + r.pieces[i] + ' / ' + growth.unitCost)
       tap(id, !inParty && ready ? 'ret-recruit-' + i + '-' + f : detailId(i, 0, f))
     }
@@ -92,6 +132,7 @@ export function bindHero(ui: any, act: (id: string) => void) {
     if(!tip)return false
     tip=undefined
     ui.hide('hero_tip')
+    ui.node('hero_rank_power').set({visible:true})
     return true
   }
   function showSkill(r: Roster, i: number, j: number, joined: boolean, popup: boolean) {
@@ -99,7 +140,7 @@ export function bindHero(ui: any, act: (id: string) => void) {
     const v = growth.skill(r, i, j), h = heroes[i], locked = !joined || v.locked
     const name = j ? growth.passive[j] : h.skill, type = j ? '被动' : '自动施放'
     const attribute = j ? growth.skillType[j] : i === 2 ? '治疗效果' : '战技威力'
-    const description = (j ? '战斗中' + attribute + '提升 ' : h.description + attribute + ' ') + v.effect + '%'
+    const description = (j ? '战斗中' + attribute + '提升 ' : h.description + (popup ? '' : '\n') + attribute + ' ') + v.effect + '%'
     const gate = !joined ? '招募家臣后解锁' : v.locked ? '达到 ' + v.needLv + ' 级' + (v.needStar ? '、' + v.needStar + ' 星' : '') + '后解锁' : ''
     value('heading', name + '　' + (locked ? '未解锁' : v.lv + (popup ? '' : ' / ' + v.max) + ' 级'))
     if (popup) {
@@ -118,8 +159,8 @@ export function bindHero(ui: any, act: (id: string) => void) {
     growth.bonusAt[j].forEach((n: number, k: number) => {
       const lit = !locked && r.stars[i] >= n
       node('bonus_' + k).set({ opacity: lit ? 1 : .68 })
-      node('bonus_icon_' + k).disabled = !lit
-      value('bonus_effect_' + k, n + ' 星　' + attribute + ' +' + (effect(n) - effect(n - 1)) + '%')
+      node('bonus_icon_' + k).set({src:item(lit?'b-petal-5-5':'b-petal-5-0')})
+      value('bonus_effect_' + k, n + ' 星\n' + attribute + ' +' + (effect(n) - effect(n - 1)) + '%')
     })
   }
 
@@ -140,6 +181,7 @@ export function bindHero(ui: any, act: (id: string) => void) {
         '专属碎片 ' + r.pieces[i] + ' / ' + growth.unitCost)
     }
     value('name', names[i].fullName)
+    src(page ? 'medal' : 'rarity', badge(i,'medal'))
     value('job', names[i].job + ' · ' + (hero.front ? '前阵' : '后阵'))
     src('job_icon', item(hero.front ? 'hero' : 'fan'))
     visible('full', i !== 3)
@@ -166,15 +208,17 @@ export function bindHero(ui: any, act: (id: string) => void) {
         if (k >= r.skills[i].length) continue
         const v = growth.skill(r, i, k), locked = !joined || v.locked
         src(id + '_icon', icon(i, k))
-        node(id + '_icon').set({ opacity: locked ? .62 : 1 })
+        node(id + '_icon').set({ opacity: locked ? .4 : 1 })
         node(id + '_icon').disabled = locked
-        node(id).set({ frame: preview ? (locked ? 'nav' : 'gold') : j === k ? 'gold' : locked ? 'nav' : 'blue' })
+        src(id + '_bg',item('b-spell-' + ((!preview && j===k || preview && tip?.route===route && tip.index===k) ? 'selected' : locked ? 'locked' : 'normal')))
+        visible(id + '_lock',locked)
         if (preview) {
-          visible(id + '_lock', locked)
           visible(id + '_stars', !locked)
           stars(id + '_stars', v.bonuses, 3)
           tap(id, () => {
             tip = { route, index: k }
+            visible('power',false)
+            src(id + '_bg',item('b-spell-selected'))
             showSkill(r, i, k, joined, true)
             ui.show('hero_tip')
           })
@@ -186,12 +230,13 @@ export function bindHero(ui: any, act: (id: string) => void) {
       }
     }
     if (page === 0) {
-      value('rarity', growth.rarity[i])
-      value('level', lv + ' 级')
-      stars('stars', n)
+      value('level', 'Lv.' + lv)
+      stars('stars', n, 5, r.steps[i])
       growth.equipment.forEach((_, k) => {
         const worn = r.equipped[i][k], id = 'gear_' + k
-        node(id).set({ frame: worn ? 'gold' : 'nav' })
+        src(id + '_bg',item(worn ? 'b-gear-on' : 'b-gear-off'))
+        node(id + '_icon').disabled = !worn
+        node(id + '_icon').set({opacity:worn?1:.42})
         visible(id + '_add', !worn && joined)
         visible(id + '_on', worn)
         tap(id, action(worn ? 'remove' : 'equip') + '-' + k, joined)
@@ -234,8 +279,10 @@ export function bindHero(ui: any, act: (id: string) => void) {
         else if (full) main('', '觉醒圆满')
         else main(stock >= need ? action('awake') : drill, stock >= need ? '觉醒' : '武场演习', '觉醒碎片 ' + stock + ' / ' + need)
       } else {
-        stars('stars', n)
-        value('progress', n + ' 星' + (full ? '' : ' ' + r.steps[i] + ' / 5 阶'))
+        stars('stars', n, 5, r.steps[i])
+        visible('power',tip?.route!==route)
+        showRank(i,n*5+r.steps[i])
+        value('progress', full ? '10 星 · 已满星' : n + ' 星　' + r.steps[i] + ' / 5 阶')
         visible('main', !joined || full)
         visible('costs', joined && !full)
         if (!joined) recruit()
@@ -247,6 +294,8 @@ export function bindHero(ui: any, act: (id: string) => void) {
           value('wild_count', wild + '/' + extra)
           value('mixed_count', owned + '/' + (need - extra))
           value('own_count', owned + '/' + need)
+          node('own_count').set({color:extra?'#a33420':'#39271b'})
+          node('wild_count').set({color:can?'#39271b':'#a33420'})
           tap('mixed', action('mixed'), can)
           tap('star', action('star'), !extra)
           tap('drill', drill)
@@ -261,7 +310,7 @@ export function bindHero(ui: any, act: (id: string) => void) {
   }
 
   function pubDialog(p: PubRecord, pool: PubPool, view: string, home: string, jade: number) {
-    const { visible, value, src, tap, button } = handles('dialog')
+    const { node, visible, value, src, tap, button } = handles('dialog')
     const type = pool === 'worker' ? '工匠' : '家臣'
     const draw = (key: string) => home.replace('ret-pub-', 'ret-draw-' + key + '-')
     const box = view === 'box10' || view === 'box50' ? view : undefined
@@ -280,7 +329,7 @@ export function bindHero(ui: any, act: (id: string) => void) {
         prizes.push([bust(6), '工匠'])
       } else {
         intro = '每次获得一名家臣的专属碎片 × ' + piecesPerDraw + '。每位概率均为 1/' + heroes.length + '，十连独立抽取十次。'
-        prizes = heroes.map((h, i) => [face(i), h.name])
+        prizes = heroes.map((_, i) => [face(i), names[i].fullName])
         note = '集齐 ' + growth.unitCost + ' 枚专属碎片可招募，家臣加入后可用碎片升星。\n'
       }
       note += '每 ' + freeIntervals[pool] / 3600 + ' 小时可免费招募一次。两池共用招募券，冷却与累计次数分别计算。'
@@ -315,6 +364,13 @@ export function bindHero(ui: any, act: (id: string) => void) {
         note = '专属碎片已收入背包'
       }
     } else return false
+    const height = box ? 352 : view==='info' && pool==='worker' ? 426 : view==='info' ? 502 : prizes.length>3 ? 425 : 334
+    node('box').set({h:height})
+    node('content').set({h:height-148})
+    node('ok').set({y:height-68})
+    node('crest').set({x:164-title.length*11-12})
+    visible('track',!!box)
+    if(box)node('bar').set({visible:p.count[pool]>0,w:Math.max(1,Math.round(324*Math.min(1,p.count[pool]/milestones[box].goal)))})
     value('title', title)
     value('intro', intro)
     visible('intro', !!intro)
@@ -324,7 +380,13 @@ export function bindHero(ui: any, act: (id: string) => void) {
     for (let i = 0; i < heroes.length; i++) {
       visible('item_' + i, !!prizes[i])
       if (prizes[i]) {
-        src('pic_' + i, prizes[i][0])
+        const index=heroes.findIndex((_,k)=>face(k)===prizes[i][0])
+        visible('grade_' + i,index>=0)
+        const tone=index>=0 ? ({UR:'gold',SSR:'purple',SR:'blue'} as Record<string,string>)[growth.rarity[index]]
+          : prizes[i][0]===item('hero-slips') ? 'purple' : prizes[i][0]===item('book') ? 'blue' : prizes[i][0]===item('wild') ? 'gold':'green'
+        src('grade_bg_'+i,item('b-item-'+tone))
+        if(index>=0)src('grade_' + i,badge(index))
+        src('pic_' + i,index>=0?face(index):prizes[i][0])
         value('label_' + i, prizes[i][1])
       }
     }
@@ -373,19 +435,23 @@ export function bindHero(ui: any, act: (id: string) => void) {
     visible('context_go', !!key)
     button('context_go', key, label)
     tap('back', filter === undefined ? '关' : listId(filter))
-    value('tickets', '招募券 ' + number(p.tickets))
-    value('jade', '勾玉 ' + number(s.stock.jade))
+    value('tickets', number(p.tickets))
+    value('jade', number(s.stock.jade))
     src('lead', bust(worker ? 6 : focus))
+    visible('medal',!worker)
+    visible('crest',worker)
+    if(!worker)src('medal',badge(focus,'medal'))
     src('pool_icon_0', face(focus))
     value('name', [...person.fullName].join('\n'))
     value('job', [...role].join('\n'))
     for (let k = 0; k < 2; k++) {
       const selected = k === +worker, id = 'pick_' + k, candidate = candidates[k]
-      node('pool_' + k).set({ frame: selected ? 'gold' : 'button', opacity: selected ? 1 : .72 })
+      node('pool_' + k).set({ fill: selected ? '#a33420' : '#35271e' })
       tap('pool_' + k, route(k ? 'worker' : 'hero'))
       visible(id, !worker && candidates.length > 1)
       if (!worker && candidate !== undefined) {
         src('pick_face_' + k, face(candidate))
+        src('pick_grade_' + k, badge(candidate))
         node(id).set({ frame: candidate === focus ? 'gold' : 'button' })
         tap(id, route('hero') + '-pick-' + candidate)
       }
@@ -402,10 +468,12 @@ export function bindHero(ui: any, act: (id: string) => void) {
       const complete = claimed(p, pool, key), goal = milestones[key].goal, ready = !complete && p.count[pool] >= goal
       value(key + '_caption', complete ? '已领取' : ready ? '领取' : p.count[pool] + '/' + goal)
       visible(key + '_dot', ready)
+      src(key + '_art',item(ready?'ceremony-chest':'chest'))
       node(key + '_art').disabled = complete
       tap(key, home + '-' + key)
     }
     const left = cooldown(p, pool)
+    value('terms',worker ? '工匠招募与家臣招募共用招募券' : '每次招募可获得专属碎片 × ' + piecesPerDraw)
     value('free', (worker ? '空闲工匠 ' + s.artisans : '已加入家臣 ' + active.length) + '　·　' + (left ? clock(left) + ' 后免费' : '本次免费'))
     button('once', draw(left ? 'one' : 'free'), '招募一次', left ? '招募券 × 1' : '免费', !left || p.tickets >= 1)
     button('ten', draw('ten'), '招募10次', '招募券 × 10', p.tickets >= 10)
@@ -419,6 +487,7 @@ export function bindHero(ui: any, act: (id: string) => void) {
     const pool = pubView.exec(id)
     const row = /^ret-list-([0-3])$/.exec(id)
     const card = /^ret-detail-([0-5])-([0-3])-([0-3])-([0-4])$/.exec(id)
+    if (!card || card[2] !== '1') { rank=undefined; if(flash)animate(Infinity) }
     if (id !== '英雄' && id !== '酒馆' && !row && !card && !pool) return
     const r = readRetainers(demo)
     const h = handles('list')
@@ -436,5 +505,5 @@ export function bindHero(ui: any, act: (id: string) => void) {
     if (card) return detail(s, r, id, +card[1], +card[2], +card[3], +card[4])
     return list(s, r, row ? +row[1] : 0)
   }
-  return Object.assign(panel,{dismissTip})
+  return Object.assign(panel,{dismissTip,animate})
 }

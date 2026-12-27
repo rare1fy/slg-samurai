@@ -394,9 +394,5 @@ export function handleRetainer(s:State,id:string,api:Controls,demo=false):boolea
  api.save()
  show()
  fx(kind==='recruit'?'recruit':'upgrade')
- if(kind==='equip'||kind==='remove'){
-  const gear=growth.equipment[j]
-  api.toast(kind==='equip'?`穿戴${gear.name} · ${gear.effect}`:'已卸下'+gear.name)
- }
  return true
 }

@@ -55,12 +55,11 @@ export async function inspectObject(page,id){
    assert.ok(rect&&rect.width>0&&rect.height>0,selector)
    await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2)
   }
-  await state('hold')
-  await click(.5,.48)
-  assert.equal(await layer.getAttribute('data-compare'),'hold')
-  await page.mouse.move(...point(.5,.48))
-  await page.mouse.down()
-  try{await state('unwrap')}finally{await page.mouse.up()}
+  if(await layer.getAttribute('data-compare')==='listen'){
+   await page.waitForSelector('#inspection[data-line=trial_poster][data-ready=yes]')
+   await click(.5,.87)
+  }
+  await state('unwrap')
   await tapMark('.sasuke-hood')
   await state('match')
   await layer.locator('.sasuke-sheet').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)).then(()=>true))

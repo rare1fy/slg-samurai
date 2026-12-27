@@ -11,7 +11,14 @@ const saveAndLoad=r=>JSON.parse(JSON.stringify(roadSave(r)))
 // Reopening a saved formation must retain the player's original positions.
 {
  const r=prepareRoad(createRoster(),4)
- assert.deepEqual(r.slots,[3,-1,-1,170,-1])
+ assert.deepEqual(r.slots,[3,-1,170,-1,-1])
+ assert.deepEqual(prepareRoad(saveAndLoad(r),5).slots,r.slots)
+ const moved=saveAndLoad(r)
+ moved.road.slots=[3,-1,-1,170,-1]
+ assert.deepEqual(prepareRoad(moved,6).slots,[3,-1,-1,170,-1])
+ const legacy=saveAndLoad(r)
+ legacy.road.slots=[3,4,-1,170,153]
+ assert.deepEqual(prepareRoad(legacy,13).slots,[3,4,-1,170,153])
  assert.deepEqual(roadParty(7),[3,170])
  prepareRoad(r,8)
  assert(!r.slots.includes(4))
@@ -20,7 +27,7 @@ const saveAndLoad=r=>JSON.parse(JSON.stringify(roadSave(r)))
  prepareRoad(r,12)
  assert(!r.slots.includes(153))
  prepareRoad(r,12,true)
- assert.deepEqual(r.slots,[3,4,-1,170,153])
+ assert.deepEqual(r.slots,[3,4,153,170,-1])
  r.slots=[4,3,153,170,-1]
  const save=saveAndLoad(r)
  assert.deepEqual(save.slots,[4,3,-1,-1,-1])
@@ -29,7 +36,7 @@ const saveAndLoad=r=>JSON.parse(JSON.stringify(roadSave(r)))
  assert.deepEqual(prepareRoad(save,13).slots,r.slots)
  // Discard duplicates and the temporary rider, then fill missing members.
  save.road.slots=[3,3,137,170,-1]
- assert.deepEqual(prepareRoad(save,13).slots,[3,4,-1,170,153])
+ assert.deepEqual(prepareRoad(save,13).slots,[3,4,153,170,-1])
  assert.deepEqual(prepareRoad(save,7).slots,[3,-1,-1,170,-1])
 }
 
@@ -66,34 +73,49 @@ const saveAndLoad=r=>JSON.parse(JSON.stringify(roadSave(r)))
 {
  const r=prepareRoad(createRoster(),12,true),o=challenge(12)
  assert.equal(promote(r,137),false)
- assert.equal(promote(r,4),false)
- const base=roadLabels(r,o,4)
+ assert.equal(promote(r,3),false)
+ const base=roadLabels(r,o,3)
  reward(r,o,true);reward(r,o,true)
- assert.equal(r.road.shards[4],12)
- for(let n=1;n<=6;n++)assert(promote(r,4))
- assert.equal(r.road.shards[4],0)
- assert.equal(meritBonus(r,4),1.48)
- assert.equal(techniqueBonus(r,4),1.4)
- const upgraded=roadLabels(r,o,4)
+ assert.deepEqual(r.road.shards,{3:12})
+ for(let n=1;n<=6;n++)assert(promote(r,3))
+ assert.equal(r.road.shards[3],0)
+ assert.equal(meritBonus(r,3),1.48)
+ assert.equal(techniqueBonus(r,3),1.4)
+ const upgraded=roadLabels(r,o,3)
  assert.equal(upgraded.hp,Math.round(base.hp*1.48))
  assert.equal(upgraded.atk,Math.round(base.atk*1.48))
- r.road.shards[4]=2
- assert.equal(promote(r,4),false)
- assert.equal(r.road.shards[4],2)
- r.road.shards[4]++
- assert(promote(r,4))
- assert.equal(r.road.shards[4],0)
- r.road.technique={4:2}
+ r.road.shards[3]=2
+ assert.equal(promote(r,3),false)
+ assert.equal(r.road.shards[3],2)
+ r.road.shards[3]++
+ assert(promote(r,3))
+ assert.equal(r.road.shards[3],0)
+ r.road.technique={3:2}
  const loaded=prepareRoad(saveAndLoad(r),13)
- assert.deepEqual(loaded.road.marks,{4:7})
- assert.equal(techniqueBonus(loaded,4),1.48)
- const unit=new Skirmish(challenge(13),loaded).units.find(u=>u.hero===4)
+ assert.deepEqual(loaded.road.marks,{3:7})
+ assert.equal(techniqueBonus(loaded,3),1.48)
+ const unit=new Skirmish(challenge(13),loaded).units.find(u=>u.hero===3)
  assert.equal(unit.technique,1.48)
- loaded.road.shards[4]=200
- for(let n=7;n<30;n++)assert(promote(loaded,4))
- const leftover=loaded.road.shards[4]
- assert.equal(promote(loaded,4),false)
- assert.equal(loaded.road.shards[4],leftover)
+ loaded.road.shards[3]=200
+ for(let n=7;n<30;n++)assert(promote(loaded,3))
+ const leftover=loaded.road.shards[3]
+ assert.equal(promote(loaded,3),false)
+ assert.equal(loaded.road.shards[3],leftover)
+}
+
+// Existing saves can have received the former award, spent some of it,
+// or already started the next promotion. A replay must leave them untouched.
+{
+ const r=prepareRoad(createRoster(),12,true)
+ r.wins.push(12)
+ Object.assign(r.road,{shards:{4:4},marks:{4:4},invitation:{id:153,amount:10,seen:false}})
+ const loaded=prepareRoad(saveAndLoad(r),13)
+ const before=structuredClone(loaded.road)
+ reward(loaded,challenge(12),true)
+ assert.deepEqual(loaded.road,before)
+ assert(!promote(loaded,3))
+ assert(promote(loaded,4))
+ assert.deepEqual(loaded.road.shards,{4:2})
 }
 
 // Resolve the actual road encounter, so changing 301 back to a forced
@@ -163,10 +185,10 @@ const saveAndLoad=r=>JSON.parse(JSON.stringify(roadSave(r)))
  assert.equal(chase.cooldown,0)
  assert(chase.cast())
  assert.equal(chase.target,0)
- assert.equal(chase.step(.33),'擒获')
+ assert.equal(chase.step(.33),'命中')
  assert.equal(chase.count,1)
  assert(chase.range(0)>1.5&&chase.range(0)<7.1)
- assert.equal(chase.nearest(),-1,'a fallen calf still in range cannot be caught twice')
+ assert.equal(chase.nearest(),-1,'a struck target cannot score twice')
  assert.equal(chase.step(.25),undefined)
  assert.equal(chase.count,1)
  chase.step(50)
@@ -174,12 +196,12 @@ const saveAndLoad=r=>JSON.parse(JSON.stringify(roadSave(r)))
  assert.equal(chase.cast(),false)
 }
 
-// Play up to the fair's ten-calf limit, without editing runner positions.
+// Play up to the fair's ten-target limit, without editing runner positions.
 for(const dt of [1/60,.16]){
  const chase=new Pursuit(true),caught=new Set()
  while(chase.time<30&&chase.count<10){
   if(!chase.cooldown&&chase.nearest()!==-1)assert(chase.cast())
-  if(chase.step(dt)==='擒获'){
+  if(chase.step(dt)==='命中'){
    assert(!caught.has(chase.target))
    caught.add(chase.target)
   }
@@ -188,4 +210,4 @@ for(const dt of [1/60,.16]){
  assert.equal(caught.size,10)
  assert(chase.time<30)
 }
-console.log('Passed road formations, training, promotions, stage 13 loss and win, and 30-second cattle pursuit.')
+console.log('Passed road formations, training, promotions, stage 13 loss and win, and 30-second mounted archery.')

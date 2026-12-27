@@ -4,7 +4,7 @@ import {createCharacter} from '../../art/edo-cast/character.js'
 import {pose as sample,durations,stride,smooth} from '../../art/kagehisa-block/motion/motion.js'
 import {surface,type Transfer} from './custody'
 
-export type Role='lord'|'guard'|'inmate'|'bandit'|'clerk'|'farmer'|'elder'|'carpenter'|'genji'|'gang'|'archer'|'ronin'|'boss'|`${number}`|`${number}-cell`|`${number}-held`|`${number}-work`|'171-wood'
+export type Role='lord'|'guard'|'inmate'|'bandit'|'clerk'|'farmer'|'elder'|'carpenter'|'genji'|'gang'|'archer'|'ronin'|'boss'|`${number}`|`${number}-cell`|`${number}-held`|`${number}-work`|'171-wood'|'cart-leader'|`watch-${number}`|`escape-${number}`
 type Side='L'|'R'
 type Mood='idle'|'talk'|'soft'|'battle'|'hurt'|'angry'
 type Bones=Record<string,T.Object3D>
@@ -67,7 +67,7 @@ export class Person {
    children:[n.Torso,n.Leg_R,n.Arm_R,n.Leg_L,n.Arm_L]}
   this.grip={R:group(n.Hand_R),L:group(n.Hand_L)}
   this.grip.R.position.copy(palm.R);this.grip.L.position.copy(palm.L)
-  if(carrySpear||role==='guard'||role==='147'||role==='152')this.spear=yari(this.grip.L)
+  if(carrySpear||role==='guard'||role==='147'||role==='152'||role.startsWith('watch-'))this.spear=yari(this.grip.L)
   shade(this.root,0,0,1.52,1.14,.048,.68)
  }
 
@@ -173,7 +173,7 @@ export class Person {
    n.Forearm_L.rotation.x-=.71*work
    n.Arm_L.rotation.z+=.15*press
   }
-  if(this.spear){
+  if(this.spear?.visible){
    this.spear.rotation.set(.06+.31*walk+.034*walk*Math.sin(cycle*4*pi),0,-.06*walk)
    if(!walk&&mood!=='battle'){
     const scale=n.Hips.parent!.scale

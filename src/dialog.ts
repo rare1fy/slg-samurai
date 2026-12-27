@@ -1,3 +1,4 @@
+import {fitSpeech} from './speech-fit.ts'
 import {cast,residents,scenes} from './story'
 import {resetShot} from './timeline.ts'
 import {subtitleLanguage} from './lines.ts'
@@ -8,11 +9,16 @@ const element=(id:string)=>document.getElementById(id)!
 const layer=element('story'),say=element('say'),more=element('more')
 let key='',chars:string[]=[],age=0,shown=0,idle=0,manual=false
 let press:{key:string,id:number,skip:boolean,typing:boolean}|null=null
+// The outgoing HUD and the entering speech panel can share the same
+// fingertip. Arm the panel after story-enter, only when it was hidden.
+let armAt=0
 const speed=32
 function show(n:number){
  if(shown===n)return
  shown=n
  say.textContent=chars.slice(0,n).join('')
+ say.dataset.unread=chars.slice(n).join('')
+ fitSpeech(say,chars.join(''))
  const ready=shown===chars.length
  layer.classList.toggle('ready',ready)
  say.setAttribute('aria-busy',String(!ready))
@@ -55,7 +61,9 @@ export function nextLine(s:State,skip=false){
  press=null
  if(!skip&&shown<chars.length){reveal();return ''}
  stopVoice('story')
- if(!skip&&s.line+1<scene.lines.length){
+ // At the roadblock only the guard is heard. The two replies are staged
+ // in the hall, with the clerk and the returning magistrate in shot.
+ if(!skip&&id!=='riot'&&s.line+1<scene.lines.length){
   s.line++
   if(id==='3'&&s.line===2||id==='6'&&s.line===4||id==='7'&&s.line===4||id==='15'&&s.line===1){
    resetShot(s)
@@ -94,17 +102,18 @@ export function paint(s:State,dt:number,visible=true,audible=true){
    element('episode').textContent=resident?(subtitleLanguage==='ja'?'町の声':'街坊所见'):scene.title
    const split=s.dialogue==='3'?2:s.dialogue==='6'?4:0
    const first=split&&s.line>=split?split:0
-   const last=split&&s.line<split?split:scene.lines.length
+   const last=s.dialogue==='riot'?1:split&&s.line<split?split:scene.lines.length
    element('counter').textContent=(s.line-first+1)+' / '+(last-first)
    chars=Array.from(line)
    age=idle=0
    shown=-1
    manual=false
   }
+  if(layer.hidden)armAt=performance.now()+200
   key=layer.dataset.cue=id
   layer.hidden=false
   if(audible&&!(scene.lines[s.line][0] in residents))speak('story',id)
-  const next=scene.lines[s.line+1]
+  const next=s.dialogue==='riot'?undefined:scene.lines[s.line+1]
   if(audible&&next&&!(next[0] in residents))prepareVoice('story',s.dialogue+'_'+(s.line+1))
  }
  if(document.hidden)return false
@@ -134,6 +143,7 @@ export function watchDialogue(advance:(skip:boolean)=>void){
   if(!key||layer.hidden)return
   const control=overButton(e)
   if(control&&control!==element('pass'))return
+  if(!control&&e.timeStamp<armAt)return
   press={key,id:e.pointerId,typing:shown<chars.length,skip:control===element('pass')}
  },true)
  document.addEventListener('pointercancel',e=>{if(press?.id===e.pointerId)clear()},true)
@@ -148,7 +158,12 @@ export function watchDialogue(advance:(skip:boolean)=>void){
   clear()
   if(control&&control!==element('pass'))return
   const skip=control===element('pass')
-  if(e.detail!==0&&(!p||p.key!==key||p.skip!==skip))return
+  // Chrome can deliver a touch click with detail=0 after the previous
+  // control has already handed off on pointerup. Only accept a pointer tap
+  // that started on this same line. Keep keyboard/AT activation working.
+  const pointer=e.detail!==0||('pointerType' in e&&!!e.pointerType)||
+   (e as MouseEvent&{sourceCapabilities?:{firesTouchEvents?:boolean}}).sourceCapabilities?.firesTouchEvents
+  if((p||pointer)&&(!p||p.key!==key||p.skip!==skip))return
   e.preventDefault()
   e.stopImmediatePropagation()
   // The last glyph may have appeared between pointerdown and click.

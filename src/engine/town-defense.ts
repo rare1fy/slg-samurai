@@ -258,21 +258,10 @@ function impact(ink:BrushFX,p:T.Vector3,age:number,strong:boolean,seed:number){
  }
 }
 
-// The rider is outside the indexed combat lanes. Keep the bridle, socks and
-// saddle intact, and change only this mount's coat, never the shared materials.
+// The rider enters outside the indexed combat lanes.
 function arakiSupport(root:T.Group){
- const {body,trunk,legs}=mount(root,p=>group(p))
- const coat=new T.MeshLambertMaterial({color:0x262838}),mane=new T.Color(0x14121b),tint=new T.Color()
+ const {body,trunk,legs,breathe}=mount(root,p=>group(p),undefined,false,true)
  body.name='荒木的黑马'
- body.traverse(obj=>{
-  if(obj instanceof T.InstancedMesh){
-   for(let i=0;i<obj.count;i++){
-    obj.getColorAt(i,tint)
-    if(tint.getHex()===0x8f4427)obj.setColorAt(i,coat.color)
-    else if(tint.getHex()===0x351e23)obj.setColorAt(i,mane)
-   }
-  }else if(obj instanceof T.Mesh&&obj.material.color.getHex()===0x8f4427)obj.material=coat
- })
  shade(body,0,0,1.55,2.78,.023,.6)
  const rider=new Person(trunk,'137',1.04,.36)
  rider.head.name='siege-araki'
@@ -312,6 +301,7 @@ function arakiSupport(root:T.Group){
    hip.rotation.x=-Math.atan2(dz,dy)-Math.atan2(b*Math.sin(knee),a+b*Math.cos(knee))
    shin.rotation.x=knee
   }
+  breathe(time,gait,phase)
   for(const side of sides){
    const age=(s-14+(side>0?.4:0))%.8
    if(age>.67||s-age<14||travel-ride(s-age,hoof)<.04)continue

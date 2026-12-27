@@ -1,5 +1,4 @@
 """Measure shipped voice takes without modifying them. Needs numpy and FFmpeg or imageio-ffmpeg."""
-import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import shutil
@@ -43,10 +42,15 @@ def report(language, files):
             print(db, "dBFS", label, "ms p50/p95/max", stats.round().astype(int), rows[:3])
 
 
+def takes(language):
+    # Match audio-source.mjs. Do not count archived scripts or audition WAVs.
+    folder = ROOT / "src" / "audio" / "akamatsu" / language
+    return sorted(path for path in folder.glob("*") if path.suffix.lower() in {".ogg", ".mp3"})
+
+
 if __name__ == "__main__":
-    report("ja", sorted((ROOT / "src/audio/ja").glob("*.mp3")))
-    # The optional Chinese track falls back to text on rewritten lines.
-    pickups = json.loads((ROOT / "voice/recording/playback.json").read_text(encoding="utf-8"))
-    replaced = {row["id"] for row in pickups}
-    report("zh", [p for p in (ROOT / "voice/recording/wav").glob("*_zh.wav")
-                  if p.stem[:-3] not in replaced])
+    japanese = takes("ja")
+    if not japanese:
+        raise SystemExit("No production voice bank in src/audio/akamatsu/ja")
+    report("ja", japanese)
+    report("zh", takes("zh"))

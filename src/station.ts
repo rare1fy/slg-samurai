@@ -14,7 +14,7 @@ export const cabinet:Point=[-3.6,0]
 export const patient:Point=[-3.6,2.42]
 export const medicine={at:cabinet,title:'去药柜取绷带',seconds:.73}
 export const inWard=(s:State)=>s.scene==='room'&&s.land?.hall==='clinic'
-export const paymentRoom=(s:State)=>s.scene==='prison'||s.scene==='room'&&['east','west'].includes(s.land?.hall??'')
+export const paymentRoom=(s:State)=>s.scene==='prison'||s.scene==='room'&&!!s.land&&s.land.hall!=='blackwall'
 export const wardAdmission=(s:State)=>s.land?.done.includes(66)&&s.land.clinicAt!==undefined&&s.clock-s.land.clinicAt<2.15
 
 // At work the shift payment goes to the release desk instead of the wallet.

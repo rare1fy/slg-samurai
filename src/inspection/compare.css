@@ -7,10 +7,6 @@
 .sasuke-hood,.sasuke-lock,.sasuke-pair{position:absolute;pointer-events:none}
 .sasuke-hood,.sasuke-lock{transform:translate(-50%,-50%)}
 .sasuke-hood{width:40cqw;aspect-ratio:1}
-.sasuke-hood:before{content:"";position:absolute;inset:0;border-radius:50%;
- background:conic-gradient(#ffdf78 var(--hold),#ffe6a655 0);
- mask:radial-gradient(closest-side,transparent 90%,black 92% 98%,transparent)}
-[data-compare=unwrap] .sasuke-hood:before{display:none}
 .sasuke-hood i{position:absolute;width:8cqw;height:8cqw;display:none;left:12%;top:2%;
  filter:drop-shadow(0 0 1.4cqw #ff9c17);animation:hood-star .79s ease-in-out infinite alternate}
 .sasuke-hood i:before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,62% 35%,95% 19%,72% 49%,100% 77%,65% 70%,50% 100%,39% 71%,0 81%,26% 52%,5% 20%,38% 37%);background:radial-gradient(#fffef3 18%,#ffdf5d 40%,#fd8612 60%)}

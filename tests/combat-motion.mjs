@@ -77,6 +77,44 @@ for(const stage of [0,1,2,3,5,8,10,13,16,22]){
   }
   sim.events=[]
  }
+ if(stage===2){
+  // Preserve the last hit and the celebration, then sample the actual rigs
+  // through the three farm replies. Neither dialogue nor IK may move a unit.
+  const pair=motion.bodies.filter(b=>b.ally&&b.hp)
+  assert.equal(pair.length,2)
+  const soles=new Map()
+  let raised=0,lowered=0,steps=0,maxTurn=0,slip=0
+  for(let i=1;i<=400;i++){
+   const tail=i/60,t=sim.time+tail,elapsed=tail-1
+   const speaker=['lord','ronin',null][Math.floor(elapsed/1.92)]
+   for(const b of pair){
+    const other=pair.find(u=>u!==b)
+    const rig=rigs[b.id],{actor}=rig,root=actor.root
+    const yaw=root.rotation.y
+    rig.draw(t,t,false,true,tail,elapsed<0?undefined:{other,elapsed,age:elapsed%1.92,speaking:b.role===speaker})
+    maxTurn=Math.max(maxTurn,turn(yaw,root.rotation.y))
+    assert.ok(Math.hypot(root.position.x-b.x,root.position.z-b.z)<1e-6)
+    if(elapsed>1.4)assert.ok(turn(root.rotation.y,Math.atan2(other.x-b.x,other.z-b.z))<.02)
+    if(b.role!=='ronin')continue
+    rig.weapon.localToWorld(p.set(0,1.147,0))
+    if(elapsed===0)raised=p.y
+    if(elapsed>1.4){
+     lowered=Math.max(lowered,p.y)
+     assert.ok(p.y>0,'sword beneath ground')
+    }
+    for(const side of ['L','R']){
+     const foot=actor.nodes['Foot_'+side]
+     foot.localToWorld(p.set(0,-.084,0))
+     if(Math.abs(p.y-root.position.y)>.0001){
+      if(soles.delete(foot)&&elapsed>.03)steps++
+     }else if(soles.has(foot))slip=Math.max(slip,soles.get(foot).distanceTo(p))
+     else soles.set(foot,p.clone())
+    }
+   }
+  }
+  console.log('Farm response',{steps,raised,lowered,maxTurn,slip})
+  assert.ok(steps>=2&&lowered<raised*.55&&maxTurn<.15&&slip<.001)
+ }
  skip.skip()
  assert.equal(sim.result,skip.result)
  assert.equal(sim.time,skip.time)

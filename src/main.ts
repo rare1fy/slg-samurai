@@ -1,42 +1,50 @@
 import {doseLimit,useHerbs} from './stock-use'
 import {messages} from './messages'
 import {office,record} from './civic'
-import {handleIndoor,hasIncome} from './indoor-rewards'
+import {handleIndoor} from './indoor-rewards'
 import {handleExpedition} from './expeditions'
 import './expeditions.css'
 import {handleService,peace} from './services'
 import './game.css'
+import './fonts/type.css'
+import {loadGameFonts} from './pxui/typography'
 import {examine,exercises,type Inspection} from './inspection'
-import {score,soundEffect,mixGame} from './mix'
+import {soundEffect,mixGame} from './mix'
 import {fx} from './foley'
 import {breakGround,construction,postWork,roomWork,transfer,wingWork,wingDone} from './work-sounds'
-import {needsCash,takeCash,walkAnnex,walkWard,inWard,wardAdmission} from './station'
-import {secondRow,current,halls,prisonTarget,onPlot,openStory,syncLand,mainQuestCount,landAct,landSceneEnd,landRoom,mayMarch,type Beat} from './land'
-import {openLandScene} from './land-scenes'
+import {cashDesk,needsCash,takeCash,inWard,wardAdmission} from './station'
+import {toStation,fromStation,walkStation,stationFrame,practiceOpen,insidePractice} from './station-floor'
+import {showCashPickup} from './cash-pickup'
+import {guidedSite,festivalEntry,towerDeparture,directedOffice} from './landRoute'
+import {envoyReplyAt,secondRow,current,prisonTarget,onPlot,openStory,syncLand,mainQuestCount,landAct,landSceneEnd,landRoom,mayMarch,type Beat} from './land'
 import './entry.css'
-import {prologue} from './prologue'
 import './story.css'
 import {scenes} from './story'
+import {voiceClock} from './voice.ts'
 import {paint,nextLine,watchDialogue,prepareHandoff} from './dialog'
-import {slidePlayer,slideHall} from './path'
+import {slidePlayer} from './path'
 import {officePose,seatedAt,backAt} from './office'
 import {start, demonstration,task, free, visible,idleMinutes,workerReward,homeHandoff,collecting, finishPost, advance, order, confirmBuild, assign, collect, tick, dispatch, marches, marchDenied, train, targetPost, pickupAt,beginBeat} from './game'
 import type {State,Cost} from './game'
 import {posts,keys,lots,sites,home,distance} from './design'
 import type {Point,Lot,Site,Scene} from './design'
 import {View} from './view'
+import {adjustScene,frameGate,mobile} from './engine/frame-budget'
 import {stage,syncStage} from './viewport'
-import {mineChapter} from './case-mine'
-import {newCase,openCase} from './judgment'
+import {mineChapter,savedMineStop} from './case-mine'
+import {newCase,openCase,syncMineProgress} from './judgment'
 import {openJoin} from './join-scene'
-import {openBattle} from './battle'
+import {opponents} from './engine/districts'
 import {showBeaconDesk} from './beacon-desk'
 import {showWolfWarrant} from './wolf-warrant'
-import {openFirstTavern,offerHunter,claimRoadChest} from './first-tavern'
+import {openFirstTavern,offerHunter,claimRoadChest,chestItems} from './first-tavern'
 import {encounterHints} from './feedback.js'
-import {createEncounter} from './encounter'
+import {roadPay} from './battle/road-pay'
+import {startWantedClock,startDefenseClock} from './field-status'
+import {startFirstChapter,firstChapterNotice} from './first-chapter'
 import {showWantedBoard,showExploration,showWolfBoard,wolfBoardStep} from './bounty-intro'
-import {walkDojo} from './dojo'
+import {dojoEntry,dojoChangeAge,dojoChangeTime} from './dojo'
+import {officeEntry,officeStart,recordSeat,hirePad} from './report-office'
 import {playDojoBriefing} from './dojo-briefing'
 import {startCampIncome,showCampIncome,scheduleArchive,finishArchive,collectArchive} from './camp-income'
 import {playHorseFair} from './horse-fair'
@@ -45,8 +53,8 @@ import {playWolfOffice} from './wolf-office'
 import {horseCampAt,districtAt,campGate,battleStage} from './campaign'
 import {autoSlot,battleSlot,validRoster,readManual,saveManual,replaceProgress} from './saves'
 import {materials,tariff,contribute,leavePad,courtTime,workDuration,waiting,effects,effect,stepEffects,fraction} from './deposit'
-import {migrateShot,resetShot,updateShot,shotFocus} from './timeline'
-import {newCampaign,arrive,develop,confirmDistrictBuild,production,buildings,nextPoint,zones,points,reveal,moveParty,resolvePoint,isChestOpen} from './campaign'
+import {migrateShot,resetShot,updateShot,shotFocus,holdsTarget} from './timeline'
+import {newCampaign,arrive,develop,confirmDistrictBuild,guidedDistrictTime,production,buildings,nextPoint,zones,points,reveal,moveParty,resolvePoint,isChestOpen} from './campaign'
 import {rescueAt} from './engine/rescue'
 import {districtWork} from './districtStory'
 import {wingTask,winWing,workWing} from './wings'
@@ -54,6 +62,7 @@ import {forces,note} from './game'
 import './guide.css'
 import {commandBridge,skippableRaid,triggerRaid,tickIncident,incidentOverlay,stopSounds,toggleSound} from './incident'
 import {setup,markers} from './hud.js'
+import {nearbyResources} from './feedback.js'
 import './research.css'
 import './field-actions.css'
 import './shogun.css'
@@ -65,6 +74,7 @@ import {handleField} from './field-actions'
 import {handleDaily} from './daily-ui'
 import {handleRetainer} from './retainers'
 import {buildingMenu} from './building-menu'
+import {createSceneTransition} from './scene-transition'
 import {createSamuraiUI} from './pxui/runtime'
 
 const byId=(id:string)=>document.getElementById(id)!
@@ -73,7 +83,7 @@ const marksEl=byId('markers')
 const stick=byId('stick'),canvas=document.querySelector('canvas')!
 setup()
 function init(){
- try{return new View(canvas)}
+ try{return new View(canvas,voiceClock)}
  catch(error){
   const st=document.getElementById('ld-stage')
   if(st)st.textContent='需要支持 WebGL 的浏览器，请开启硬件加速'
@@ -86,26 +96,35 @@ let entering=true
 const reviewingLayout=!!(window as any).__PXUI_IN_EDITOR||new URLSearchParams(location.search).has('state')
 const introMode=new URLSearchParams(location.search).get('intro')
 let inBattle=false,panCity=false,shortAt=0,transitionLeft=0
-const wipe=document.createElement('div')
-wipe.id='wipe';wipe.hidden=true;play.append(wipe)
-function transition(text:string){
- wipe.hidden=false;wipe.textContent=text;transitionLeft=1.02
- wipe.getAnimations().forEach(a=>a.cancel())
- wipe.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:1000,fill:'forwards'})
+const wipe=createSceneTransition(play,'wipe')
+function transition(){
+ if(!transitionLeft)transitionLeft=wipe.show()
 }
 const clamp=(n:number,min:number,max:number)=>Math.min(max,Math.max(min,n))
-let demo=false,s:State=start(),page='',offline='',writable=true
+let demo=false,s:State=start(),page='',writable=true
 let charge=0,pausedPost=false,clock=performance.now(),savedAt=0
 let receiptReady=0,receiptClosed=-Infinity
 let replay:State|null=null
-let redrawScene=true,lastMarks='',noticeUntil=0,lastStep=0
+let redrawScene=true,lastMarks='',lastStep=0
 const held=new Set<string>()
-let touch:{x:number,y:number,act:string,id:number}|null=null,drag:Point|null=null
+let touch:{x:number,y:number,act:string,id:number,pad:boolean}|null=null,drag:Point|null=null
 const slot=()=>autoSlot(demo)
 const sendChat=messages(()=>s,()=>page==='记录')
-function toast(message:string){
- if(!message)return
- px.notify(message);noticeUntil=performance.now()+1750
+// Only an action the player cannot finish should interrupt the HUD.
+function toast(message:string){if(message)px.notify(message)}
+
+// The single-file build inlines these imports. On the web, load a scene
+// only after its controller has suspended the previous input and clock.
+function resumeAfterLoadError(error:unknown){
+ console.warn('场景资源加载失败',error)
+ inBattle=false;clock=performance.now();stopInput()
+ toast('场景加载失败，请检查网络后重试')
+}
+function openBattle(...args:Parameters<typeof import('./battle').openBattle>){
+ void import('./battle').then(m=>m.openBattle(...args),resumeAfterLoadError)
+}
+function openLandScene(...args:Parameters<typeof import('./land-scenes').openLandScene>){
+ void import('./land-scenes').then(m=>m.openLandScene(...args),resumeAfterLoadError)
 }
 function save(){
  if(entering||replay||reviewingLayout)return
@@ -114,7 +133,6 @@ function save(){
  catch{if(writable)toast('本次进度无法写入本地存档');writable=false}
 }
 function load(){
- offline=''
  try{
   const raw=localStorage.getItem(slot())
   if(raw){
@@ -138,13 +156,10 @@ function load(){
     const c=data.campaign
     if(!c.moving&&!c.won.length)c.party=newCampaign().party
     migrateShot(data)
-    const seconds=clamp((Date.now()-data.saved)/1000,0,idleMinutes(data)*60),before=data.stock.coin,prev=data.step
-    const msg=data.dialogue||data.incident?'':tick(data,seconds,true)
+    const seconds=clamp((Date.now()-data.saved)/1000,0,idleMinutes(data)*60),prev=data.step
+    if(!data.dialogue&&!data.incident)tick(data,seconds,true)
     if(!visible(data).town&&!homeHandoff(data))data.scene='prison'
     if(prev!==data.step&&scenes[data.step])beginBeat(data,String(data.step))
-    if(msg)offline=msg
-    else if(seconds>15&&hasIncome(data))offline='奉行所 · 有挂机收益可领取'
-    else if(seconds>15&&before<data.stock.coin)offline='轮值入账 · 铜钱 +'+(data.stock.coin-before)
     return data
    }
   }
@@ -163,7 +178,7 @@ const px=createSamuraiUI(play,byId('pxui') as HTMLCanvasElement,{
   act(id)
  }
 })
-const encounter=createEncounter(play,()=>view,act)
+const nameHoldMs=3000,nameFadeMs=200
 let namesUntil=0,selectedBuilding=''
 function pendingDistrict(id:string){
  return id.startsWith('b-')&&s.campaign.ready?.includes(Number(id.slice(2)))
@@ -185,7 +200,6 @@ function selectBuilding(id:string){
 }
 let prevSheetPage=''
 function softClose(animate=false){
- encounter.close()
  if(receiptReady)receiptClosed=performance.now()
  receiptReady=0
  prevSheetPage=page
@@ -213,9 +227,9 @@ function finishedStructure(id:string,name:string,level:number){
 function show(id:string){
  if(id.startsWith('pt-')){
   const i=Number(id.slice(3))
-  if(!mayMarch(s,i))return
+  if(s.campaign.moving||!mayMarch(s,i))return
   if(isChestOpen(s.campaign,i)){act('进军-'+i);return}
-  px.dismiss();stopInput();page=id;encounter.open(s,i,demo);fx('map');return
+  stopInput();page=id;px.target(i,view);fx('map');return
  }
  if(id==='邮件'){s.read=true;office(s).mail=0}
  if(id==='记录')office(s).unread=0
@@ -230,7 +244,7 @@ function presentGamePanel(id:string,model=''){
  if(id==='回报'||id==='营造回执')px.notify('')
  else if(id.startsWith('嘉奖令-')){px.notify('');fx('decree')}
  else if(id==='奉行令'&&current(s)?.title==='奉行所急报')fx('interphone')
- else if(/^(任务簿|奉行令|记录|邮件|职人名册|战报|悬赏)/.test(id))fx('page')
+ else if(/^(任务簿|奉行令|记录|邮件|职人名册|战报|悬赏|通缉榜)/.test(id))fx('page')
  else if(/^(zone|pt-|s-|搜索|攻城)/.test(id))fx('map')
  else if(id==='编队')fx('cardSet')
  else if(!(/^(背包|囊-)/.test(id)&&/^(背包|囊-)/.test(previous)))fx('uiOpen')
@@ -239,6 +253,8 @@ function presentGamePanel(id:string,model=''){
 function aimTown(){
  const q=task(s)
  if(homeHandoff(s)){view.cityAim(lots.castle.at,1.14);return}
+ const visit=current(s)
+ if(!s.dialogue&&directedOffice(visit)){view.cityAim(lots.prison.at,visit?.scene==='rescue'?.96:.9);return}
  if(q.action==='land-case'){
   // Keep the tower and its court gate together, clear of the side menus.
   const [x,z]=lots.castle.at
@@ -246,13 +262,22 @@ function aimTown(){
  }else view.cityAim(lots[q.where as Lot]?.at??lots.castle.at)
 }
 function scene(kind:Scene){
+ // The old free-play shortcut is shared by the profile, events and AFK
+ // screens. A story save must never open the sandbox's duplicate halls.
+ if(kind==='wing'&&s.land)kind='prison'
  if(s.wingDeposit)leavePad(s.wingDeposit,.16)
  leavePad(s.deposit,.16)
  if(kind==='world'&&!visible(s).world||kind==='city'&&!visible(s).town||kind==='wing'&&!free(s)){
   fx('uiDeny');toast('请先完成当前任务');return
  }
  const prev=s.scene
- if(prev!==kind)fx(kind==='city'||kind==='world'?'map':'uiOpen')
+ if(prev!==kind){
+  fx(kind==='city'||kind==='world'?'map':'uiOpen')
+  // Never cover a continuous walk between two rooms of the same station.
+  if(!inBattle&&!entering&&(prev==='world'||kind==='world'||prev==='city'||kind==='city')){
+   transition()
+  }
+ }
  stopInput();close();namesUntil=0;s.scene=kind;pausedPost=false;s.workTime=0
  if(kind==='city'){
   aimTown()
@@ -262,11 +287,19 @@ function scene(kind:Scene){
  }
  if(kind==='prison'&&prev==='city'){
   delete s.homeAt
+  // The first farm hire enters from town along the lobby centre line.
+  // Restoring a position inside the hall must not replay this arrival.
+  if(s.step===34&&!s.progress)s.pos=[...posts.lobby.gate]
   if(s.step===17)cue('release')
   if(s.step===21&&!s.seen.includes('21'))cue('21') // legacy save at the entry
   save()
  }
- if(kind==='wing'){s.wingPos=[0,4];wingEvent()}
+ if(kind==='wing'){
+  if(prev==='prison')s.wingPos=fromStation(s.pos,'practice')
+  else if(prev!=='wing')s.wingPos=[0,4]
+  s.pos=toStation(s.wingPos,'practice')
+  if(insidePractice(s.pos))wingEvent()
+ }
 }
 // These lines now play over the siege. Keep their story receipts for old
 // saves and the journal, but never open a second dialogue over the city.
@@ -298,31 +331,64 @@ function refreshSlot(next?:State){
  skipSupplyConfirm=false
  stopInput();close();pausedPost=false
  shortAt=0;clock=performance.now();px.notify('')
- effects.length=0;transitionLeft=0;wipe.hidden=true
+ effects.length=0;transitionLeft=0;wipe.hide()
  // A manual save resumes at its original game time, without offline income.
  s=next??load()
  if(s.step===30&&s.deposit.id==='30-0-shop')s.deposit.id='30-0-bench'
  if(next)migrateShot(s)
  s.trial??=newCase()
+ syncMineProgress(s)
+ if(!demo&&s.step>=32&&s.step<=38&&(s.bridgeEntry||s.seen.includes('shortage')||s.step>32)&&
+   !s.trial.chapterPaid&&['inspect','judge','pledge'].includes(s.trial.phase))startFirstChapter(s.trial)
  presented=pending=-1;arrivalDelay=0
- if(!demo){openStory(s);syncLand(s);restoreDefense();startCampIncome(s);finishArchive(s)}
+ if(!demo){
+  openStory(s);syncLand(s);restoreDefense();startCampIncome(s);finishArchive(s)
+  // Legacy snapshots may have closed the chapter before deadlines were saved.
+  const l=s.land
+  if(l?.active){
+   if(l.done.includes(80))startWantedClock(s)
+   else if(!l.defensePaid&&!l.done.includes(64)&&(s.trial.done||s.trial.mineStop==='chapter'||s.trial.mineStop==='rebuildPlan'||s.trial.mineStop==='town'||s.trial.mineStop==='wreck'||['recruit','assign','collect'].includes(s.trial.phase)))startDefenseClock(s.trial)
+  }
+ }
+ // Preserve paid materials, accepted testimony and the room on a legacy
+ // east-west desk save. Move only the old footprints, once.
+ if(s.scene==='room'&&s.land?.hall==='office'&&!s.land.officeRows){
+  const i=current(s)?.id
+  if(i===59&&distance(s.wingPos,[0,3])<.9&&(s.deposit.phase||s.deposit.dwell||Object.values(s.deposit.paid).some(Boolean)))s.wingPos=[...officeStart]
+  if((i===60&&s.workTime)||s.dialogue==='petition')s.wingPos=[...recordSeat]
+  else if(i===61||i===62)s.wingPos=distance(s.wingPos,[i===61?-5:5,0])<.9?hirePad(i-61):[0,3.84]
+  if(i===60&&!s.workTime&&s.wingPos[0]>1&&s.wingPos[0]<3.2&&s.wingPos[1]<3.4)s.wingPos=[...officeStart]
+  s.land.officeRows=true
+ }
  prepareHandoff(s)
- if(s.scene==='city')aimTown()
+ if(s.scene==='city'){
+  // Release and repairs already point to the next destination in the
+  // quest list. A restored conversation still belongs at the sawmill.
+  if(s.dialogue==='17'||s.dialogue==='21')view.cityAim(scenes[s.dialogue].look)
+  else aimTown()
+ }
  if(s.incident?.rescue)view.cityAim(rescueAt,.56)
- if(s.scene==='wing'&&!s.dialogue)wingEvent()
+ if(s.scene==='wing'&&s.land){
+  // The deprecated entrance overwrote wingPos. The last station position,
+  // paid materials and recurring income were stored separately.
+  s.scene='prison'
+  s.workTime=0
+  if(s.land.hall!=='blackwall')s.wingPos=fromStation(s.pos,stationFrame(s))
+  if(s.dialogue&&/^(clinic|dojo|range|stable)_/.test(s.dialogue)){s.dialogue='';s.line=0;s.phase='talk';s.beatTime=s.lineTime=0}
+ }
+ if(s.scene==='wing'&&!s.dialogue&&insidePractice(toStation(s.wingPos,'practice')))wingEvent()
  if(s.bridgeEntry==='progress')show('任务簿')
  if(!s.dialogue&&!current(s)&&workerReward(s)===2)show('招工')
- if(s.land?.heldDispatch!==undefined&&s.scene==='city'&&s.campaign.workers.includes(s.land.heldDispatch)){
+ if(s.land?.heldDispatch!==undefined&&s.scene==='city'){
   const i=s.land.heldDispatch
-  view.cityAim(buildings[i].at,.95);show('staff-'+i)
+  const at=i===13&&!s.land.herdPending?undefined:typeof i==='number'?s.campaign.workers.includes(i)&&buildings[i]&&districtAt(s,i):s.land.seconds.includes(i)&&lots[i]?.at
+  if(at){view.cityAim(at,.95);show('staff-'+i)}
+  else delete s.land.heldDispatch
  }
  if(s.land?.workerCard!==undefined&&s.scene==='prison'&&s.land.workerCard<workerReward(s))show('库管-'+s.land.workerCard)
  if(s.farmDispatchOpen&&s.step===36&&s.assigned.farm&&s.produceAt!==undefined)show('staff-farm')
  lastStep=s.step
- if(!next){
-  if(offline)toast(offline)
-  save()
- }
+ if(!next)save()
 }
 function objective(){return targetPost(s)}
 function finishRaid(){
@@ -341,7 +407,10 @@ function finishRaid(){
 function cue(key:string,firstLine=0){
  if(s.dialogue||!scenes[key]||s.seen.includes(key))return
  stopInput();close();px.notify('')
- beginBeat(s,key);s.line=firstLine;resetShot(s);paint(s,0,s.phase!=='enter'&&!transitionLeft)
+ beginBeat(s,key);s.line=firstLine;resetShot(s)
+ // At the bridge-to-gate cut, the regular paint() below starts the voice
+ // in this same frame, after the renderer has submitted the new view.
+ if(key!=='32')paint(s,0,s.phase!=='enter'&&!transitionLeft)
 }
 function line(skip=false){
  if(transitionLeft>0&&!skip)return
@@ -350,7 +419,7 @@ function line(skip=false){
   if(!skip)return
   paint(s,0,true,false)
  }
- const cutaway=s.dialogue==='7'||s.dialogue==='22'||s.dialogue==='9'?shotFocus(s):null
+ const cutaway=holdsTarget(s.dialogue)?shotFocus(s):null
  const done=nextLine(s,skip)
  if(done&&cutaway)s.returnPan={from:cutaway,time:0}
  if(s.line!==oldLine)s.lineTime=0
@@ -373,7 +442,10 @@ function line(skip=false){
   delete s.pipeRun
  }
  if(done==='workers'&&workerReward(s)===2)show('招工')
- if(done==='shortage'){s.bridgeEntry='progress';show('任务簿')}
+ if(done==='shortage'){
+  startFirstChapter(s.trial??=newCase())
+  s.bridgeEntry='progress';show('任务簿')
+ }
  if(done==='surrender'){
   s.incident={rescue:true,time:0,from:[...points[19].at]}
   view.cityAim(rescueAt,.56)
@@ -407,31 +479,46 @@ function landFocus(b:Beat){
  if(b.kind==='camp'){view.cityAim(horseCampAt[0],.86);return}
  if(b.kind==='post'){
   if(s.scene!=='prison'){
+   // scene() saves on entry. Store the arrival point before that save, never
+   // on a restored inside visit where the player has already walked away.
+   const hiring=b.id===52||b.id===74||b.id===89||b.id===110
+   if(hiring)s.pos=[.22,b.id===110?posts.claim.gate[1]:12.78]
    scene('prison')
-   if(b.id===52||b.id===74||b.id===89||b.id===110){s.pos=[.22,12.78];transition('招募工人')}
+   if(b.id===58){s.pos=[2.54,18.73];transition();save()}
+   if(hiring)transition()
   }
   return
  }
  if(b.hall){
   if(s.scene!=='room'||s.land!.hall!==b.hall){
    const resumed=s.land!.hall===b.hall
+   const within=b.hall!=='blackwall'&&(s.scene==='prison'||s.scene==='room'&&s.land!.hall!=='blackwall')
+   const previous=s.scene==='prison'?s.pos:toStation(s.wingPos,stationFrame(s))
    s.land!.hall=b.hall
-   scene('room')
+   if(within){
+    stopInput()
+    s.scene='room';s.workTime=0
+   }else scene('room')
    if(onPlot(s)){
-    if(!resumed||!s.land!.annexMap)s.wingPos=[b.hall==='east'?7.57:19.54,-10.86]
+    if(!resumed||!s.land!.annexMap)s.wingPos=b.hall==='east'?[12.41,-10.86]:[19.54,-10.86]
     s.land!.annexMap=true;s.pos=[...s.wingPos]
-    if(b.id===44&&!s.seen.includes('plot'+b.id))s.land!.survey=s.clock
    }else if(b.hall==='blackwall'){
     if(!resumed)s.wingPos=[0,b.transfer==='scan'?15:b.transfer==='gate'?5.4:b.transfer==='cell'?.8:-12.8]
     s.escorting=b.transfer!=='warden'
-   }else if(b.hall==='dojo'){if(!resumed)s.wingPos=[2.28,5.28]}
+   }else if(b.hall==='dojo'){if(!resumed)s.wingPos=[...dojoEntry]}
+   else if(b.hall==='office'&&b.id>=59&&b.id<=62){s.wingPos=[...officeEntry];s.land!.officeRows=true}
    else if(b.id===103){s.wingPos=[-1.13,4.68];s.land!.clinicAt=s.clock}
    else s.wingPos=b.id===102?[-3.1,3.55]:[0,4.7]
-   transition(b.id===103?'救治伤员':b.id===93?'扩建奉行所':halls[b.hall])
+   if(within){
+    s.wingPos=fromStation(previous,stationFrame(s))
+    s.pos=[...previous]
+   }else transition()
+   if(b.id===44&&!s.seen.includes('plot44'))cue('east')
   }
   return
  }
  if(s.scene!=='city')scene('city')
+ if(b.kind==='battle'&&s.campaign.opened<=2)startWantedClock(s)
  const at=(b.kind==='battle'?points[nextPoint(s.campaign)]?.at:b.at)??(b.scene==='ranch'?campGate:b.scene==='rescue'?points[9].at:b.scene==='cart'?points[11].at:lots.prison.at)
  view.cityAim(at,b.kind==='explore'?1.18:b.kind==='battle'?.86:.98)
 }
@@ -439,14 +526,16 @@ function officeAfterWolf(){
  stopInput();close();inBattle=true;px.notify('')
  playWolfOffice(play,()=>{
   delete s.land!.wolfOffice
+  delete s.land!.wolfVisit
   inBattle=false;clock=performance.now();stopInput()
-  transition('赤松城下');save()
- })
+  transition();save()
+ },s.land!.wolfVisit,visit=>{s.land!.wolfVisit=visit;save()})
 }
 function wolfBoard(){
  if(inBattle||!wolfBoardStep(current(s)))return
+ startWantedClock(s)
  stopInput();close();inBattle=true;px.notify('');save()
- showWolfBoard(play,s,save,()=>{
+ showWolfBoard(px.warrantDisplay,s,save,()=>{
   inBattle=false;clock=performance.now();lastStep=s.step
   const b=current(s)
   if(b)landGuide(b,true)
@@ -455,43 +544,79 @@ function wolfBoard(){
 function tavern(part:'host'|'staff'|'draw'){
  if(inBattle)return
  stopInput();close();inBattle=true;px.notify('');save()
- openFirstTavern(play,s,demo,part,msg=>{
+ openFirstTavern(px.innDisplay,s,demo,part,msg=>{
   inBattle=false;clock=performance.now();lastStep=s.step
+  if(!s.land?.firstTavern){pending=presented=-1}
+  else if(s.land.firstTavern==='back'){pending=presented=s.land.cursor;delay=0}
   stopInput();complete(msg);save()
  })
 }
-const guidedSite=(b?:Beat)=>!!b&&b.kind==='build'&&(b.id>=49&&b.id<=51||b.id>=84&&b.id<=88||b.id===107)
+async function openFestival(intro=false){
+ const cursor=s.land!.cursor
+ stopInput();close();inBattle=true;px.notify('');save()
+ // Acquire the nested challenge before starting the fair. Network failures
+ // must never go through the score callback or consume an attempt.
+ const stage=await import('./land-scenes').catch(resumeAfterLoadError)
+ if(!stage)return
+ playHorseFair(play,s,demo,()=>{
+  inBattle=false;clock=performance.now();stopInput()
+  if(intro&&s.land?.cursor===cursor&&festivalEntry(current(s))){
+   landAct(s,cursor);lastStep=s.step
+  }
+  save()
+ },finish=>{
+  stage.openLandScene(play,'ranch',result=>finish(Number(result)||0),{archery:true,chase:px.chaseDisplay,verified:0,record:()=>{}})
+ },px.fairDisplay,save)
+}
 function landGuide(b:Beat,fromBoard=false){
  if(inBattle||s.campaign.moving)return
- if(!fromBoard&&wolfBoardStep(b)){
+ if(festivalEntry(b)){openFestival(true);return}
+ const resumeCase=b.scene==='wolf'&&(s.land?.wolfPanel==='hearing'||s.land?.wolfPanel==='checking'||!!s.land?.wolfEvidence)
+ if(!fromBoard&&!resumeCase&&wolfBoardStep(b)){
   if(wolfBoardStep(b)==='poster'){view.cityAim(s.campaign.party,.85);return}
   wolfBoard();return
  }
+ const insideRow=onPlot(s)&&s.land?.hall===b.hall
  landFocus(b)
  if(b.kind==='case'){hearing();return}
  if(b.kind==='letter'&&((b.actor===170&&!b.id)||b.before==='pasture'||b.before==='roadblock'||(b.id===64||b.id===108)&&b.hall==='office')){
   complete(landAct(s,s.land!.cursor));save();return
  }
  if(b.kind==='post'){indicate();return}
- if(b.kind==='hall'){pausedPost=false;toast(b.detail);return}
+ if(b.kind==='hall'){
+  pausedPost=false
+  if(insideRow&&onPlot(s)){
+   const at=needsCash(s,b)?cashDesk:prisonTarget(s,b).at
+   if(at&&distance(s.wingPos,at)>1.2)view.showPlot(s,at)
+  }
+  return
+ }
  if(b.scene==='rescue'){
   complete(landSceneEnd(s,'rescue','saved'));save();return
  }
  if(b.kind==='scene'){
   stopInput();close();inBattle=true;px.notify('');save()
   const id=b.scene!
-  openLandScene(play,id,result=>{
+  openLandScene(play,id,(result,rioterIds)=>{
    if(current(s)!==b)return
    inBattle=false;clock=performance.now()
    if(id==='heir'){markDefense(false);markDefense(true)}
-   const message=landSceneEnd(s,id,result)
+   const message=landSceneEnd(s,id,result,rioterIds)
    if(id==='wolf'&&message){s.land!.wolfOffice=true;save();officeAfterWolf();return}
-   if(s.escorting)transition('黑壁狱 · 押送入狱')
+   if(s.escorting)transition()
    complete(message);save()
-  },{paid:s.land!.defensePaid,claim:()=>{
-   if(current(s)!==b||id!=='escort'||s.land!.defensePaid)return
-   credit(s,defensePay);s.land!.defensePaid=true;save()
-  },siege:s.land!.defended?'victory':undefined,verified:s.land!.wolfEvidence??0,record:n=>{s.land!.wolfEvidence=n;save()}})
+  },{chase:id==='ranch'?px.chaseDisplay:undefined,paid:s.land!.defensePaid,display:px.mineDisplay,panel:s.land!.defensePanel,chapter:panel=>{
+   if(current(s)!==b||id!=='escort')return
+   const l=s.land!
+   if(panel==='receipt'&&!l.defensePaid){credit(s,defensePay);l.defensePaid=true;fx('collect')}
+   if(l.defensePanel===panel)return
+   if(panel)l.defensePanel=panel
+   else delete l.defensePanel
+   save()
+  },siege:s.land!.defended?'victory':undefined,verified:s.land!.wolfEvidence??0,
+   checking:s.land!.wolfPanel==='checking',marks:s.land!.wolfMarks??0,
+   note:mask=>{s.land!.wolfPanel='checking';s.land!.wolfMarks=mask;save()},
+   record:n=>{s.land!.wolfEvidence=n;delete s.land!.wolfMarks;save()}})
   return
  }
  if(b.kind==='upgrade'||b.kind==='second'&&b.lot){selectBuilding('l-'+b.lot);return}
@@ -501,15 +626,19 @@ function landGuide(b:Beat,fromBoard=false){
   const advanceMap=()=>{landAct(s,cursor);lastStep=s.step;save()}
   if(b.kind==='bounty'&&b.before==='recover'){
    stopInput();close();inBattle=true;px.notify('');save()
-   offerHunter(play,()=>{inBattle=false;clock=performance.now();advanceMap();toast('山冈甚六加入')});return
+   offerHunter(px.innDisplay,()=>{
+    inBattle=false;clock=performance.now();advanceMap()
+    if(s.land!.cursor===cursor||!s.land!.members.includes(153))presented=pending=-1
+   });return
   }
   if(b.index===3||b.kind==='explore'&&b.index!==1||b.kind==='bounty'&&s.land!.bounties.includes(b.index!)){
    advanceMap();return
   }
+  startWantedClock(s)
   stopInput();close();inBattle=true;px.notify('');save()
   const after=()=>{inBattle=false;clock=performance.now();advanceMap()}
-  if(b.kind==='explore')showWantedBoard(play,after)
-  else showExploration(play,b.index!,after)
+  if(b.kind==='explore')showWantedBoard(px.warrantDisplay,s,after)
+  else showExploration(px.warrantDisplay,s,b.index!,after)
   return
  }
  if(b.kind==='reward'&&b.index===1){tavern('host');return}
@@ -523,10 +652,17 @@ function landGuide(b:Beat,fromBoard=false){
 function presentLand(dt:number){
  const b=current(s)
  if(!b||page||s.dialogue||s.incident||transitionLeft||s.campaign.moving||inBattle)return
+ if(view.encounter.enteringTower(s))return
+ // Speak over the registration desk only after the second receipt closes.
+ // A save already in town or between the two assignments stays there.
+ if(s.scene==='prison'&&b.id===111&&b.index===13&&!s.seen.includes('sendRiders')){
+  cue('sendRiders');save();return
+ }
  if((b.id===53&&s.seen.includes('sendKeepers')||b.id===75||b.id===90||b.id===111)&&(s.scene==='prison'||inWard(s)))return
  if(s.land?.briefing){
+  if(!s.seen.includes('dojoOpen')){cue('dojoOpen');save();return}
   stopInput();close();inBattle=true;px.notify('');save()
-  playDojoBriefing(play,()=>{delete s.land!.briefing;inBattle=false;clock=performance.now();stopInput();save()})
+  playDojoBriefing(play,px.briefingDisplay,()=>{delete s.land!.briefing;inBattle=false;clock=performance.now();stopInput();save()})
   return
  }
  if(b.id===108&&b.transfer==='report'&&s.land?.credentials&&s.land.prisoners.includes(166)){
@@ -547,11 +683,30 @@ function presentLand(dt:number){
  if(s.land?.commendationClaim){show('嘉奖令-领');return}
  const cursor=s.land!.cursor
  if(presented===cursor)return
- if(s.land?.firstTavern){presented=cursor;tavern('draw');return}
+ // A victory is saved before the cart rolls in. Older saves still have
+ // the pre-battle 'gifts' marker here. Resume the cart, never the reward.
+ // Exiting court or cancelling a battle does not enter the repair phase.
+ if(b.kind==='case'&&s.trial&&!s.trial.done&&(s.trial.phase==='scout'||s.trial.phase==='repair'||savedMineStop(s.trial))){
+  presented=pending=cursor;delay=0;hearing();return
+ }
+ if(towerDeparture(b)){
+  // The green plot is a real stopping point. Restore it on reload as well.
+  pending=presented=cursor;delay=charge=0;pausedPost=false
+  if(s.scene!=='city')scene('city')
+  view.cityAim(s.campaign.party,1.22)
+  return
+ }
+ if(s.land?.firstTavern){
+  // A restored landlord or card must leave the camera at the inn until the
+  // player closes the last panel. Defer the new objective to that moment.
+  view.cityAim(buildings[21].at,.98)
+  presented=cursor;tavern('draw');return
+ }
+ if(b.id===117&&s.scene==='room'&&s.land?.hall==='dojo'&&dojoChangeAge(s)<.6)return
  if(b.before&&!s.seen.includes(b.before)&&scenes[b.before]){
   // The speaker is still at the location where the last action finished.
   // Do not change rooms until the player has read the response.
-  if(b.before==='drill'){scene('prison');s.pos=[1.29,25.96]}
+  if(b.before==='drill'){scene('prison');s.pos=[1.51,30.68];transition()}
   if(['repairs','alliance'].includes(b.before)&&s.scene!=='city')scene('city')
   cue(b.before);save();return
  }
@@ -560,16 +715,16 @@ function presentLand(dt:number){
   save();show('嘉奖令-用');return
  }
  if(pending!==cursor){
-  pending=cursor;delay=b.scene==='heir'&&s.land?.hall==='office'&&s.scene==='room'?2.14:b.delay??(['letter','bounty','flag','summon'].includes(b.kind)?.58:0);charge=0;pausedPost=false
+  pending=cursor;delay=festivalEntry(b)?0:b.scene==='heir'&&s.land?.hall==='office'&&s.scene==='room'?2.14:b.delay??(['letter','bounty','flag','summon'].includes(b.kind)?.58:0);charge=0;pausedPost=false
   if(wolfBoardStep(b))view.cityAim(s.campaign.party,.85)
-  else if((b.id===52||b.id===93||b.id===110)&&s.scene==='city')view.cityAim(lots.prison.at,.9)
+  else if(directedOffice(b)&&s.scene==='city')aimTown()
   else if(b.scene==='rescue')view.cityAim(lots.prison.at,.96)
   else if(b.kind!=='case'&&b.scene!=='heir')landFocus(b)
   save()
  }
  if(delay>0){delay-=dt;return}
  presented=cursor
- if(b.scene!=='rescue'&&['scene','letter','explore','reward','bounty'].includes(b.kind))landGuide(b)
+ if(b.scene!=='rescue'&&!festivalEntry(b)&&['scene','letter','explore','reward','bounty'].includes(b.kind))landGuide(b)
 }
 // The quest cursor stays at this stop until the player finishes the close-up.
 function handsOn(id:Inspection,done?:()=>void){
@@ -584,14 +739,21 @@ function handsOn(id:Inspection,done?:()=>void){
   examine(play,id,back,back)
  }
 }
-// The access strip joins the same corridor as the original six cells.
-function walkPlot(p:Point,dx:number,dz:number){
- walkAnnex(p,dx,dz,!!s.land?.done.includes(44),!!s.land?.done.includes(93))
+// Pads and old saves use local coordinates. Movement and fee pickups
+// always use the same floor, even when the objective is in a different bay.
+function walkInterior(dx:number,dz:number){
+ const h=stationFrame(s)
+ const world=toStation(s.wingPos,h)
+ if(dx||dz)walkStation(s,world,dx,dz)
+ s.pos=world
+ const local=fromStation(world,h)
+ s.wingPos[0]=local[0];s.wingPos[1]=local[1]
+ collectFees(world)
 }
 function collectFees(p:Point){
  const cash=takeCash(s,p)
  if(!cash)return
- effect(s,p,p,'word','+'+cash.toLocaleString('zh-CN'))
+ showCashPickup(s,cash)
  transfer('coin');save()
 }
 function roomStick():Point{
@@ -600,16 +762,16 @@ function roomStick():Point{
 }
 function updateRoom(dt:number){
  const b=current(s)
- if(inWard(s)&&s.land?.done.includes(66)&&b?.hall!=='clinic'){
+ if(s.land&&s.land.hall!=='blackwall'&&b?.hall!==s.land.hall){
   const [x,z]=roomStick(),k=dt*4/(Math.hypot(x,z)||1)
-  if(!wardAdmission(s))walkWard(s.wingPos,x*k,z*k,true,false)
+  if(!wardAdmission(s))walkInterior(x*k,z*k)
   return
  }
  if(b?.kind!=='hall'||!b.hall||b.hall!==s.land!.hall||!b.at)return
  const target=prisonTarget(s,b),p=s.wingPos,at=target.at!,stop=s.land?.prisonStop
  if(onPlot(s)){
   // Old annex saves used coordinates relative to a detached room.
-  if(b.hall==='west'&&p[0]<-7){
+  if(!s.land!.annexMap&&b.hall==='west'&&p[0]<-7){
    p[0]=19.54;p[1]=-10.86;delete s.land!.survey
   }
   if(!s.land!.annexMap){
@@ -619,15 +781,19 @@ function updateRoom(dt:number){
    s.land!.annexMap=true
   }
   s.pos=[...p]
-  const survey=s.land!.survey
-  if(survey!==undefined){
-   if(s.clock-survey<6.95)return
-   s.seen.push('plot'+b.id);delete s.land!.survey;save()
+  // Saves made during the old timed tour have not shown either line.
+  if(s.land!.survey!==undefined){
+   delete s.land!.survey
+   if(b.id===44&&!s.seen.includes('plot44')&&!s.seen.includes('east')){
+    if(distance(p,[7.57,-10.86])<.02){p[0]=12.41;p[1]=-10.86;s.pos=[...p]}
+    cue('east');save();return
+   }
   }
  }
  const [x,z]=roomStick()
  const treating=(b.id===65||b.id===356)&&s.land!.bandage
- const locked=(treating||b.id===113&&!!s.land?.weights)&&(s.workTime>0||distance(p,at)<.89)
+ const locked=(treating||b.id===60||b.id===113&&!!s.land?.weights)&&(s.workTime>0||distance(p,at)<.89)
+ if(locked&&treating&&touch)stopInput()
  if(locked||b.transfer==='warden'||b.transfer==='report'){
   const d=distance(p,at)
   if(d>.01){const f=Math.min(1,dt*3.6/d);p[0]+=(at[0]-p[0])*f;p[1]+=(at[1]-p[1])*f;return}
@@ -641,29 +807,20 @@ function updateRoom(dt:number){
   }
  }else if(x||z){
   const k=dt*4/Math.hypot(x,z)
-  const obs:[number,number,number][]=[]
-  if((b.hall==='east'||b.hall==='west')&&s.land!.done.includes(b.hall==='west'?96:47))obs.push([-3.26,-1.04,.82])
-  if(onPlot(s)){walkPlot(p,x*k,z*k);s.pos=[...p]}
-  else if(b.hall==='dojo')walkDojo(p,x*k,z*k,s)
-  else if(b.hall==='clinic')walkWard(p,x*k,z*k,b.id!==102,b.id===103||b.id===356)
-  else slideHall(p,x*k,z*k,obs,false)
- }
- if(onPlot(s))collectFees(p)
- if(distance(p,at)>.89){
+  walkInterior(x*k,z*k)
+ }else walkInterior(0,0)
+ if(distance(p,at)>.89||b.id===113&&dojoChangeAge(s)<dojoChangeTime){
   leavePad(s.deposit,dt);s.workTime=0;charge=0;return
  }
- if(b.id===60&&s.workTime===0){
-  const d=distance(p,at)
-  if(d>.04){
-   const k=Math.min(1,dt*3.4/d);p[0]+=(at[0]-p[0])*k;p[1]+=(at[1]-p[1])*k;return
-  }
- }
+ if(b.id===60&&!s.workTime)stopInput()
  if(b.cost){
   if(x||z){leavePad(s.deposit,.16);charge=0;return}
   if(b.id===94)s.land!.cellPad=secondRow.indexOf(target as Beat)
-  const done=contribute(s,'hall'+s.land!.cursor,dt,()=>{},b.cost,(m,age)=>{effect(s,p,at,m,'',age);transfer(m)})
+  // Pay into the selected bay on the far side of the aisle.
+  const destination:Point=b.id===94||b.id===95?[at[0]+3.11,at[1]]:at
+  const done=contribute(s,'hall'+s.land!.cursor,dt,()=>{},b.cost,(m,age)=>{effect(s,p,destination,m,'',age);transfer(m)})
   charge=fraction(s.deposit,b.cost)
-  if(b.id===94&&!charge&&!s.deposit.phase)delete s.land!.cellPad
+  if(b.id===94&&!charge)delete s.land!.cellPad
   if(!done){
    if(s.deposit.short&&!s.deposit.warned&&s.clock>shortAt){s.deposit.warned=true;shortAt=s.clock+2;fx('uiDeny');toast(needsCash(s,b)?'沿白点回放行桌收钱，已交材料保留。':s.deposit.blocked?.includes('coin')?'铜钱不足，去走廊收钱，已交的材料会保留。':'先回城收资源，已交的材料会保留。')}
    return
@@ -671,8 +828,16 @@ function updateRoom(dt:number){
  }else{
   const duration=target.seconds||1,before=s.workTime/duration
   s.workTime+=dt;charge=s.workTime/duration
+  // Pause the handoff at the offered scroll. Old saves with a pending
+  // claim on the return journey have already played both lines.
+  if(b.transfer==='warden'&&b.actor===133&&!s.land!.commendationReply&&s.workTime>=envoyReplyAt){
+   s.workTime=envoyReplyAt
+   stopInput();charge=0;px.notify('')
+   s.land!.commendationClaim='heir'
+   redrawScene=true;save();show('嘉奖令-领');return
+  }
   if((b.id===65||b.id===103)&&!treating){if(!before)fx('page')}
-  else if(b.hall!=='blackwall')roomWork(b.hall,before,charge)
+  else if(b.hall!=='blackwall')roomWork(b.hall,before,charge,b.id===113&&!s.land?.weights)
   else if(before===0)fx(stop?stop==='warden'?'page':'bolt':b.transfer==='scan'?'alert':b.transfer==='warden'?'page':'bolt')
   if(charge<1)return
  }
@@ -683,12 +848,20 @@ function settleRoom(b:Beat,at:Point){
  const msg=landRoom(s,b)
  if(msg){
   if(stop||b.id===65&&s.land?.bandage||b.id===113&&s.land?.weights){stopInput();charge=0;save();return}
+  if(b.transfer==='cell'&&b.actor===166){
+   // The second handover is complete when the cell shuts. Reuse the old
+   // award beat atomically, so saves in that slot still resolve normally.
+   const award=current(s)
+   if(award?.actor===166&&award.transfer==='warden')landRoom(s,award)
+   stopInput();charge=0;px.notify('');fx('seal');complete(msg);return
+  }
   if(b.id===65||b.id===356||b.hall==='dojo')stopInput()
   if(b.transfer==='scan')s.wingPos=[1.37,5.22]
   if(b.transfer==='gate')s.wingPos=[0,1.86]
-  charge=0;effect(s,at,at,'stamp','成')
-  if(b.cost)fx(b.cost.wood||b.cost.iron?'buildDone':'recruit')
-  else fx(b.hall==='dojo'?'block':b.hall==='clinic'?'heal':'seal')
+  charge=0
+  if(b.hall!=='clinic'&&b.actor!==166&&b.id!==113)effect(s,at,at,'stamp','成')
+  if(b.cost)fx(b.id===102||b.cost.wood||b.cost.iron?'buildDone':'recruit')
+  else fx(b.hall==='clinic'?'heal':'seal')
   complete(msg)
  }
 }
@@ -696,7 +869,7 @@ function indicate(){
  const post=objective()
  if(!post)return
  pausedPost=false
- toast(s.step===1?'按住拖动，跟着地面指引走到羁押室':'跟着地面指引走到'+posts[post].name+'，站进圈里')
+ if(s.step===1)toast('按住拖动，沿白点走到羁押室')
 }
 function guide(){
  close()
@@ -705,7 +878,7 @@ function guide(){
  const b=current(s)
  if(b&&s.scene!=='wing'){
   if(b.id===98&&onPlot(s)||b.id===106&&inWard(s)||b.id===117&&s.scene==='room'&&s.land?.hall==='dojo'){presented=pending=-1;scene('city');return}
-  if((b.id===53||b.id===75||b.id===90||b.id===111)&&s.scene==='prison'){presented=pending=-1;scene('city');transition('调派新工人');return}
+  if((b.id===53||b.id===75||b.id===90||b.id===111)&&s.scene==='prison'){presented=pending=-1;scene('city');transition();return}
   if(pending!==s.land!.cursor||delay>0){presentLand(0);if(delay>0||page||inBattle||s.dialogue||presented===s.land!.cursor)return}
   landGuide(b);return
  }
@@ -714,7 +887,7 @@ function guide(){
   const w=wingTask(s.wings)
   if(!w){scene('city');return}
   if(w.site){scene('world');show('s-'+w.site);return}
-  pausedPost=false;toast('跟着地面指引走到'+w.title);return
+  pausedPost=false;return
  }
  if(free(s)&&s.scene==='city'){focusCampaign();return}
  if(free(s)&&s.scene==='prison'){indicate();return}
@@ -726,9 +899,9 @@ function guide(){
  else show('s-'+q.where)
 }
 let arrivalDelay=0
+// Completion records drive progression, saves and cues. They are not alerts.
 function complete(msg:string){
  if(!msg)return
- toast(msg)
  if(s.land&&lastStep>=38){
   lastStep=s.step
   if(!s.land.active&&s.step===mainQuestCount&&msg.startsWith('解锁地块'))show('平定')
@@ -756,11 +929,14 @@ function complete(msg:string){
  }
  save()
 }
-function hearing(){
+async function hearing(){
  if(inBattle||!free(s)||s.trial?.done)return
  stopInput();close();inBattle=true;save()
+ // Only a real fight can call settle(). A load error is not a defeat.
+ const stage=await import('./battle').catch(resumeAfterLoadError)
+ if(!stage)return
  openCase(play,s,settle=>{
-  openBattle(play,{title:'铁山 · 生擒朝仓义胤',stage:3,force:forces(s),boss:true,guided:true,demo,onCancel:()=>settle(false)},settle)
+  stage.openBattle(play,{title:'铁山 · 生擒朝仓义胤',stage:3,force:forces(s),boss:true,guided:true,demo,onCancel:()=>settle(false)},settle)
  },()=>{syncLand(s);save()},()=>{
   syncLand(s);lastStep=s.step
   inBattle=false;clock=performance.now()
@@ -769,7 +945,9 @@ function hearing(){
    view.cityAim(buildings[0].at,.95)
   }
   save()
- },(kind,done)=>examine(play,kind,done),openJoin,(...args)=>mineChapter(...args,px.mineDisplay))
+ },(kind,done)=>examine(play,kind,done,undefined,px.mineDisplay),
+ (host,part,checkpoint,done,n)=>openJoin(host,part,checkpoint,done,n,px.mineDisplay),
+ (...args)=>mineChapter(...args,px.mineDisplay,view,s))
 }
 function focusCampaign(){
  if(current(s)){guide();return}
@@ -788,17 +966,20 @@ function battle(index=-1){
  const restore=()=>{inBattle=false;clock=performance.now()}
  openBattle(play,{title:intro?task(s).title:zones[p.area-1].name+' · '+p.label,
   stage:intro?(s.step===16?1:2):battleStage(s.campaign,index),
+  checkpoint:p,opponent:intro?undefined:opponents[p.label],
+  roadRewards:!intro&&index<=14?roadPay(s,index):undefined,
   road:!intro&&index<=14,guided:intro||!!s.land?.active,boss:!!p&&(p.kind==='boss'||loss),force:forces(s),scriptedLoss:loss,demo,onCancel:restore,onRecruit:index>=5&&index<=14?()=>act('酒馆'):undefined},won=>{
    restore()
    if(intro){
     if(won){if(s.step===32&&!s.seen.includes('33'))s.seen.push('33')
-     transition(s.step===16?'火熄了，返回奉行所':'稻田保住了');complete(advance(s))}
-    else toast('先回城，准备好了再打')
+     transition();complete(advance(s))}
    }else{
     const prior=s.campaign.cleared
+    const stock={...s.stock}
     const msg=resolvePoint(s,index,won)
+    if(won)px.harvest.settle(stock,s.stock)
     syncLand(s);lastStep=s.step
-    if(msg)toast(note(s,msg))
+    if(msg)note(s,msg)
     if(won&&p.label==='4-3'){
      px.notify('');cue('surrender')
     }else if(loss)cue('ambush')
@@ -827,7 +1008,10 @@ function act(id:string){
   return
  }
  if(s.incident){if(id==='跳过事件'&&skippableRaid(s))finishRaid();if(id==='发令'&&commandBridge(s))save();return}
- if(inBattle||view.herding||view.raisingFlag||s.office||s.dialogue||transitionLeft>0)return
+ if(inBattle||view.herding||view.raisingFlag||view.encounter.enteringTower(s)||s.office||s.dialogue||transitionLeft>0)return
+ // A second tap can land on the map under the dismissed target card.
+ // Reopening it here would suspend the march until another manual close.
+ if(s.campaign.moving&&(id.startsWith('pt-')||id.startsWith('进军-')))return
  if(id.startsWith('囊-')&&s.civic?.unseen?.includes(id.split('-')[2])){
   s.civic.unseen=s.civic.unseen.filter(k=>k!==id.split('-')[2]);save()
  }
@@ -837,11 +1021,11 @@ function act(id:string){
  }
  if(page==='批量用药'&&id==='dose-confirm'){
   const {count:n,back}=px.dose
-  if(useHerbs(s,n)){save();fx('heal');toast('已恢复体力')}
+  if(useHerbs(s,n)){save();fx('heal')}
   else toast('体力或药草数量已变化')
   show(back);return
  }
- if(id==='音效'){const on=toggleSound();if(on)fx('uiConfirm');toast(on?'游戏声音已开启':'游戏声音已关闭');return}
+ if(id==='音效'){if(toggleSound())fx('uiConfirm');return}
  const confirmed=id.startsWith('confirm-出阵-')&&page==='撤防-'+id.slice(8)
  if(confirmed)id=id.slice(8)
  const value=id.split('-')[1]
@@ -880,25 +1064,19 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
  if(id.startsWith('查验-')&&Object.prototype.hasOwnProperty.call(exercises,value)){
   handsOn(value as Inspection);return
  }
- if(id==='史料馆经验'){toast(collectArchive(s,demo));return}
- if(id==='马场比试'&&s.land?.done.includes(111)){
-  stopInput();close();inBattle=true;px.notify('');save()
-  playHorseFair(play,s,demo,()=>{inBattle=false;clock=performance.now();stopInput();save()},finish=>{
-   openLandScene(play,'ranch',result=>finish(Number(result)||0),{livestock:true,verified:0,record:()=>{}})
-  },save)
-  return
- }
+ if(id==='史料馆经验'){toast(collectArchive(s,demo,Date.now(),px.harvest.income));return}
+ if(id==='马场比试'&&s.land?.done.includes(111)){openFestival();return}
  if(id==='营地物资'){
   stopInput();close();inBattle=true;px.notify('')
-  showCampIncome(play,s,demo,message=>{
+  showCampIncome(play,s,demo,()=>{
    inBattle=false;clock=performance.now();stopInput()
-   if(message)toast(message)
-  })
+  },px.harvest.income)
   return
  }
  if(id==='追捕'){void opening();return}
  if(id==='街劫'){save();stopInput();replay=s;s={...start(),step:2,pos:[...posts.intake.gate],dialogue:''};triggerRaid(s);return}
  if(id==='关'){if(previous.startsWith('staff-'))save();fx('uiBack');return}
+ if(id==='得力干将'){if(!demo&&firstChapterNotice(s))show(id);return}
  if(id==='止水'&&s.step===15&&s.scene==='prison'){
   if(!s.workTime){stopInput();s.workTime=Number.EPSILON;save()}
   return
@@ -951,8 +1129,12 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
  if(id==='令'){guide();return}
  if(id==='建造队列'){show(id);return}
  if(id==='嘉奖-收'&&s.land?.commendationClaim){
+  if(current(s)?.transfer==='warden'){
+   s.land.commendationReply=true
+   s.workTime=envoyReplyAt
+  }
   delete s.land.commendationClaim
-  soundEffect('S02',.47);toast('已收下幕府嘉奖令');save();return
+  soundEffect('S02',.47);save();return
  }
  if(id==='嘉奖-用'&&s.land?.commendationUse){
   const kind=s.land.commendationUse
@@ -960,7 +1142,6 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   if(!s.land.commendationsUsed.includes(kind))s.land.commendationsUsed.push(kind)
   delete s.land.commendationUse
   soundEffect('S02',.47);fx('stampHeavy')
-  toast(kind==='heir'?'嘉奖令生效 · 已获批修建疗伤所':'嘉奖令生效 · 已获批开设武道训练场')
   save()
   const cur=current(s)
   if(cur)landGuide(cur)
@@ -981,7 +1162,7 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
  if(handleRetainer(s,id,panelApi,demo))return
  if(id.startsWith('办妥-')){
   const artisans=s.artisans,msg=landAct(s,Number(value))
-  if(msg&&s.land?.cursor===+value&&artisans===s.artisans)fx('uiDeny')
+  if(msg&&s.land?.cursor===+value&&artisans===s.artisans){fx('uiDeny');toast(msg)}
   else if(msg){
    const kind=b?.kind
    if(kind==='reward'){soundEffect('S02',.47);fx('decree')}
@@ -990,6 +1171,10 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
    else fx(kind==='explore'?'fog':kind==='second'||kind==='camp'?'recruit':'seal')
   }
   if(msg){
+   if(b?.kind==='camp'&&s.land?.herdPending&&previous==='staff-13')s.land.heldDispatch=13
+   if(b?.kind==='second'&&s.land&&previous==='staff-'+(b.lot??b.index)&&s.land.seconds.includes(previous.slice(6))){
+    s.land.heldDispatch=b.lot==='mill'||b.lot==='farm'?b.lot:b.index
+   }
    complete(note(s,msg))
    if((b?.kind==='second'||b?.kind==='camp')&&previous.startsWith('staff-')&&!s.dialogue&&!page)show(previous)
    if(b?.kind==='reward'&&s.land?.rewards.includes(b.index!)&&!s.dialogue&&!page)showReceipt(bountyPay)
@@ -1015,7 +1200,7 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   const ok=saveManual(demo,s,presented)
   show('头像')
   fx(ok?'uiConfirm':'uiDeny')
-  toast(ok?'已保存当前进度':'存档失败，请检查本机存储空间')
+  if(!ok)toast('存档失败，请检查本机存储空间')
   return
  }
  if(id==='确认读档'||id==='确认重开'){
@@ -1025,6 +1210,7 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   }
   const next=manual?.state??(demo?demonstration():start())
   next.trial??=newCase()
+  syncMineProgress(next)
   if(!replaceProgress(demo,next,manual?.battle??null)){
    show('头像');fx('uiDeny');toast('无法更新本机存档，已保留当前进度');return
   }
@@ -1032,25 +1218,24 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   fx('uiConfirm')
   if(manual){
    // Do not pull the player back to a quest they already saw before saving.
-   if(manual.presented===s.land?.cursor)presented=manual.presented
-   toast('已读取手动存档')
+   if(manual.presented===s.land?.cursor){
+    presented=manual.presented
+    // A restored gate prompt has finished its camera move. Its first tap
+    // must reach landGuide instead of re-arming the same presentation.
+    if(s.scene==='city'&&directedOffice(current(s))){pending=presented;delay=0}
+   }
   }else if(!demo&&introMode!=='off')void opening()
-  else toast('已从头开始')
   return
  }
- if(id==='回廊收钱'&&s.scene==='room'&&current(s)?.cost){
-  scene('prison');s.pos=[.2,13.28];save();return
- }
- if(id==='疗伤所'&&s.land?.done.includes(66)&&s.scene==='prison'&&!current(s)?.hall){
-  scene('room');s.land.hall='clinic';s.wingPos=[0,4.65]
-  // Looking in on the physician must not start the next city objective.
-  pending=presented=s.land.cursor
-  save();return
+ if((id==='prison'||id==='wing')&&s.land){
+  if(s.scene==='room'||s.scene==='prison'){close();return}
+  if(s.scene==='city'&&directedOffice(b)){guide();return}
+  if(b?.hall&&b.hall!=='blackwall'){close();landFocus(b);return}
  }
  if(['prison','city','world','wing'].includes(id)){
   if(id==='prison'&&homeHandoff(s)&&(s.homeAt??0)>s.clock)return
   const dispatchWorkers=id==='city'&&s.scene==='prison'&&(b?.id===53||b?.id===75||b?.id===90||b?.id===111)
-  scene(id as Scene);if(dispatchWorkers){presented=pending=-1;transition('调派新工人')}return
+  scene(id as Scene);if(dispatchWorkers){presented=pending=-1;transition()}return
  }
  if(id==='s-home'){scene('city');return}
  if(id==='zone'||id==='推图'){if(s.scene!=='city')scene('city');focusCampaign();return}
@@ -1060,17 +1245,17 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   if(districtWork(s.campaign)>=0){focusCampaign();return}
   if(s.levels.castle<zones[s.campaign.cleared]?.gate){selectBuilding('l-castle');return}
   const revealed=reveal(s)
-  fx(revealed?'fog':'uiDeny');toast(revealed);const n=nextPoint(s.campaign)
+  fx(revealed?'fog':'uiDeny');const n=nextPoint(s.campaign)
   if(n>=0)view.cityAim(points[n].at,.87)
   save();return
  }
  if(id.startsWith('pt-')){view.cityAim(points[+value].at,.87);show(id);return}
  if(id.startsWith('进军-')){
-  if(moveParty(s,+value)){fx('assist');view.cityAim(points[+value].at,.9);if(+value===10&&!s.seen.includes('p2-5')){
-    inBattle=true;save()
-    showWolfWarrant(play,()=>{inBattle=false;clock=performance.now();cue('p2-5');save()})
-   }else if(points[+value].area>2)cue('p'+points[+value].label)
-   save()}
+  if(moveParty(s,+value)){
+   fx('assist');view.cityAim(points[+value].at,.9)
+   if(points[+value].area>2)cue('p'+points[+value].label)
+   save()
+  }
   else fx('uiDeny')
   return
  }
@@ -1092,14 +1277,19 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   const m=develop(s,i,id.split('-')[0])
   if(c.ready?.includes(i)){
    if(i===11&&s.land?.done.includes(117))scheduleArchive(s)
-   if(current(s)?.index===i&&guidedSite(current(s)))s.warehouseAt=s.clock+5
+   const secs=guidedSite(current(s))?5:guidedDistrictTime(s,i)
+   if(current(s)?.index===i&&secs)s.warehouseAt=s.clock+secs
    view.cityAim(buildings[i].at,.95);fx('uiConfirm');save();return
   }
   if(c.workers.length!==workers)fx(c.workers.length>workers?'recruit':'cardLift')
-  else if(c.stored[i]<stored)transfer(production(i),true)
-  else fx('uiDeny')
+  else if(c.stored[i]<stored){
+   const kind=production(i)
+   transfer(kind,true)
+   px.collect(id,kind,stored-c.stored[i])
+  }
+  else{fx('uiDeny');toast(m)}
   syncLand(s);lastStep=s.step
-  if(m){const at=buildings[+value].at;effect(s,at,at,'word',m);note(s,m)}
+  if(m)note(s,m)
   if(id.startsWith('入驻-')&&c.workers.length>workers&&[3,4,5,15,18,1].includes(i)&&previous==='staff-'+i){
    if(s.land?.active)s.land.heldDispatch=i
    show(previous)
@@ -1118,23 +1308,33 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   if(s.order&&s.order!==before){
    breakGround(s.order.lot);save();return
   }
-  fx('uiDeny')
+  fx('uiDeny');toast(msg)
  }
  else if(id.startsWith('派遣-')){msg=assign(s,value as 'farm'|'mill');fx(msg?'recruit':'uiDeny')}
  else if(id.startsWith('collect-')){
   const k=value as 'farm'|'mill',count=s.stockpile[k]
   msg=collect(s,k)
-  if(s.stockpile[k]<count)transfer(k==='mill'?'wood':'food',true)
-  else fx('uiDeny')
+  if(s.stockpile[k]<count){
+   const kind=k==='mill'?'wood':'food'
+   transfer(kind,true)
+   px.collect(id,kind,count-s.stockpile[k],s.step===21||s.step===37)
+  }
+  else{fx('uiDeny');toast(msg)}
  }
  else if(id==='换阵'){s.formation=(s.formation+1)%3;show(previous)}
- else if(id==='修习'){const level=s.hero;msg=train(s);fx(s.hero>level?'upgrade':'uiDeny')}
+ else if(id==='修习'){
+  const level=s.hero
+  msg=train(s)
+  if(s.hero>level)fx('upgrade')
+  else{fx('uiDeny');toast(msg)}
+ }
  else if(id.startsWith('出阵-')){
   if(peace(s)&&!confirmed&&!marchDenied(s,value as Site)){show('撤防-'+id);return}
   const before=marches(s).length
   scene('world');msg=dispatch(s,value as Site)
   const sent=marches(s).length>before
   if(sent&&confirmed)office(s).shieldUntil=0
+  if(!sent)toast(msg)
   fx(sent?'assist':'uiDeny')
  }
  else if(id==='领礼'&&!s.gift){
@@ -1146,9 +1346,6 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
  }
  else if(id==='用药'&&free(s)&&useHerbs(s,1)){fx('heal');msg='已恢复体力';show(previous)}
  else show(id)
- if(msg&&['派遣','collect'].includes(id.split('-')[0])){
-  const a=lots[value as Lot].at;effect(s,a,a,'word',msg)
- }
  complete(msg)
  if(id==='派遣-farm'&&msg&&s.assigned.farm&&!s.dialogue){
   show('staff-farm')
@@ -1174,7 +1371,7 @@ function tap(x:number,y:number){
   const q=wingTask(s.wings)
   if(q&&distance(q.at,pt)<2.1)guide()
  }else if(s.scene==='city'){
-  if((current(s)?.id===52||current(s)?.id===93||current(s)?.id===110||current(s)?.scene==='rescue')&&distance(pt,lots.prison.at)<3.1){guide();return}
+  if(directedOffice(current(s))&&distance(pt,lots.prison.at)<3.1){guide();return}
   if(free(s)){
    for(const [j,p] of points.entries())if(mayMarch(s,j)&&distance(pt,p.at)<1.35){act('pt-'+j);return}
    for(const [j,b] of buildings.entries())if(b.area<=s.campaign.cleared&&distance(pt,districtAt(s,j))<2.22){act('b-'+j);return}
@@ -1233,11 +1430,12 @@ function updatePlayer(dt:number){
  if(x||z){
   const k=step/Math.hypot(x,z)
   const before:Point=[...pos]
-  if((Math.abs(pos[0])>8&&pos[1]<-4&&pos[0]>0)&&s.land?.done.includes(44)){
-   if(Math.abs(pos[0])<9.1&&Math.sign(x)!==Math.sign(pos[0]))slidePlayer(pos,x*k,z*k,s.step>=12)
-   else walkPlot(pos,x*k,z*k)
-  }else slidePlayer(pos,x*k,z*k,s.step>=12)
-  if(s.land?.done.includes(59)&&pos[1]>=15.58&&pos[1]<=20.46)pos[0]=Math.max(-5.64,pos[0])
+  if(s.land?.done.includes(44)||practiceOpen(s))walkStation(s,pos,x*k,z*k)
+  else slidePlayer(pos,x*k,z*k,s.step>=12)
+  if(practiceOpen(s)&&insidePractice(pos)){
+   s.scene='wing';s.wingPos=fromStation(pos,'practice')
+   charge=0;pausedPost=false;wingEvent();return
+  }
   if(s.approach){
    s.approach.travel+=distance(pos,before)
    if(s.approach.travel>=3)delete s.approach
@@ -1255,13 +1453,18 @@ function updatePlayer(dt:number){
   }
   return
  }
- if(!p||distance(pos,p==='lobby'?posts.lobby.at:posts[p].gate)>(p==='lobby'?2:cost?.89:.825)){
+ const lobby=p==='lobby'&&current(s)?.id!==58
+ if(!p||distance(pos,lobby?posts.lobby.at:posts[p].gate)>(lobby?2:cost?.89:.825)){
   leavePad(s.deposit,dt);charge=0;pausedPost=false;s.workTime=0;return
  }
  if(pausedPost)return
  if(s.step===5&&p==='lobby'&&!s.seen.includes('6')){
   cue('6');save()
   return
+ }
+ if(p==='lobby'&&current(s)?.id===58){
+  // The visitor starts talking as soon as the player reaches her.
+  stopInput();charge=0;s.workTime=0;complete(finishPost(s,p));return
  }
  if(waiting(s)>0)return
  // Crossing the marker on the way down the aisle should not pull the
@@ -1297,7 +1500,7 @@ function updatePlayer(dt:number){
  }
  charge=0;s.workTime=0;pausedPost=true
  if(p==='claim'&&workerReward(s)){show('招工');return}
- const coins=s.stock.coin,pickup=pickupAt(s)===p
+ const pickup=pickupAt(s)===p
  const message=finishPost(s,p)
  if(message){
   if(cost)fx(cost.food?'recruit':'buildDone')
@@ -1307,13 +1510,11 @@ function updatePlayer(dt:number){
   else if(p==='record'||p==='exit'||p.startsWith('court')&&!pickup)fx('seal')
   else if(p==='claim')fx('recruit')
  }
- if(s.stock.coin>coins)effect(s,at,at,'word','铜钱 +'+(s.stock.coin-coins))
  // Queue 'first' dialogue via complete() BEFORE auto-advancing the second chained prisoner
  // so Yashichi's willingness line plays cleanly while Genji remains tethered beside the magistrate.
  const chainSecond=s.step===17&&p==='exit'&&s.progress===1&&!s.escorting&&targetPost(s)==='bench'
  pausedPost=chainSecond?false:p===objective()
  complete(message)
- if(s.step===7&&p==='staff')toast('新家臣加入 · 清水千代（前排枪将）')
  if(chainSecond&&targetPost(s)==='bench'){
   finishPost(s,'bench')
   save()
@@ -1321,16 +1522,25 @@ function updatePlayer(dt:number){
 }
 function updateWing(dt:number){
  const q=wingTask(s.wings)
- if(!q||q.site)return
  const p=s.wingPos
  const [x,z]=drag||[+(held.has('d')||held.has('arrowright'))-+(held.has('a')||held.has('arrowleft')),
   +(held.has('s')||held.has('arrowdown'))-+(held.has('w')||held.has('arrowup'))]
  if(x||z){
   const k=dt*4/Math.hypot(x,z)
-  const r=s.wings.rooms[q.wing]
-  const obs:[number,number,number][]=(q.kind==='hire'||r.staff>0)?[[1.47,3.17,.85]]:[]
-  slideHall(p,x*k,z*k,obs,true)
+  const world=toStation(p,'practice'),wasHere=insidePractice(world)
+  walkStation(s,world,x*k,z*k)
+  s.pos=world
+  ;[p[0],p[1]]=fromStation(world,'practice')
+  if(wasHere!==insidePractice(world)){
+   charge=0;pausedPost=false
+   if(wasHere){
+    if(s.wingDeposit)leavePad(s.wingDeposit,.16)
+    s.scene='prison'
+   }else wingEvent()
+   return
+  }
  }
+ if(!q||q.site)return
  const priced=materials(q.cost).length>0
  if(distance(p,q.at)>.9||priced&&(x||z)){
   if(s.wingDeposit)leavePad(s.wingDeposit,(x||z) ? .16 : dt)
@@ -1353,11 +1563,13 @@ function updateWing(dt:number){
   if(charge<1)return
  }
  charge=0;pausedPost=true
+ const phase=s.wings.phase
  const msg=workWing(s.wings,s.stock,q.wing,q.post,priced?s.wingDeposit?.paid:undefined)
  if(priced&&msg)s.wingDeposit=undefined
  if(msg){
-  wingDone(q)
-  effect(s,p,p,'word',msg);note(s,msg)
+  if(s.wings.phase===phase&&s.wings.done===q.done)toast(msg)
+  else wingDone(q)
+  note(s,msg)
  }
  wingEvent();save()
 }
@@ -1368,9 +1580,12 @@ function pointer(e:PointerEvent):Point{
 function action(e:Event){return e.target instanceof Element?e.target.closest<HTMLElement>('[data-act]')?.dataset.act||'':''}
 play.addEventListener('pointerdown',e=>{
  if(entering||px.reviewing||inBattle||view.herding||view.raisingFlag||s.office||s.dialogue||page||transitionLeft>0||!e.isPrimary||e.button!==0)return
+ if(inWard(s)&&(wardAdmission(s)||s.land?.bandage&&s.workTime>0))return
  e.preventDefault()
- const [x,y]=pointer(e);touch={x,y,id:e.pointerId,act:action(e)}
- if(touch.act&&touch.act!=='音效')fx('uiTap')
+ const [x,y]=pointer(e),id=action(e)
+ const pad=id==='令'&&(s.scene==='room'||s.scene==='prison')&&e.target instanceof Element&&marksEl.contains(e.target)
+ touch={x,y,id:e.pointerId,act:id,pad}
+ if(!pad&&id&&id!=='音效')fx('uiTap')
  play.setPointerCapture(e.pointerId)
 })
 play.addEventListener('pointermove',e=>{
@@ -1383,8 +1598,11 @@ play.addEventListener('pointermove',e=>{
  if(s.scene==='city'&&(panCity||n>9)){
   const a=view.unproject(touch.x,touch.y),b=view.unproject(x,y)
   view.cityGoal=[clamp(view.cityGoal[0]+a[0]-b[0],-40,18),clamp(view.cityGoal[1]+a[1]-b[1],-20,72)]
-  touch.x=x;touch.y=y;panCity=true;namesUntil=performance.now()+1500;return
+  touch.x=x;touch.y=y;panCity=true;namesUntil=0;return
  }
+ // Indoor marker labels overlap the play surface. A joystick gesture
+ // takes ownership once it leaves tap slop and cannot also issue a guide tap.
+ if(touch.pad&&n>=13)touch.act=''
  if(touch.act||s.step===15||!['prison','wing','room'].includes(s.scene))return
  if(n<13&&!drag)return
  drag=[u,v];stick.hidden=false;stick.style.left=touch.x/8.24+'%';stick.style.top=touch.y/stage.h*100+'%'
@@ -1393,16 +1611,17 @@ play.addEventListener('pointermove',e=>{
 })
 play.addEventListener('pointerup',e=>{
  if(!touch||touch.id!==e.pointerId)return
- const {x,y,act:id}=touch,wasDrag=drag
+ const {x,y,act:id,pad}=touch,wasDrag=drag
  touch=null;drag=null;stick.hidden=true
- if(panCity){panCity=false;namesUntil=performance.now()+1500;return}
+ if(panCity){panCity=false;namesUntil=performance.now()+nameHoldMs+nameFadeMs;return}
  if(page||wasDrag||inBattle||s.incident&&!id)return
+ if(pad&&id)fx('uiTap')
  if(id)act(id)
  else tap(x,y)
 })
 play.addEventListener('pointercancel',stopInput)
 window.addEventListener('keydown',e=>{
- if(entering||inBattle||view.herding||view.raisingFlag||s.office||px.reviewing)return
+ if(entering||inBattle||transitionLeft||view.herding||view.raisingFlag||s.office||px.reviewing)return
  const key=e.key.toLowerCase()
  if(page.startsWith('嘉奖令-')){
   if(!e.repeat&&(key===' '||key==='enter'))act(page.endsWith('领')?'嘉奖-收':'嘉奖-用')
@@ -1476,33 +1695,50 @@ function incidentDisplay(){
   '<circle r="12" fill="#fff2cc"/><circle r="25"><animate attributeName="r" values="20;54" dur="1.2s" repeatCount="indefinite"/>'+
   '<animate attributeName="opacity" values="1;0" dur="1.2s" repeatCount="indefinite"/></circle></g></g>'
 }
+const mainDue=frameGate()
+let lastInput=performance.now()
+if(mobile){
+ const interacted=()=>{lastInput=performance.now()}
+ for(const type of ['pointerdown','pointerup','keydown','visibilitychange'])document.addEventListener(type,interacted,{capture:true,passive:true})
+}
 function frame(now:number){
+ const idle=mobile&&!entering&&!inBattle&&!s.incident&&!s.dialogue&&!s.office&&!s.campaign.moving&&
+  !touch&&!held.size&&!transitionLeft&&!charge&&!view.herding&&!view.raisingFlag&&now-lastInput>8000
+ if(!mainDue(now,idle)){requestAnimationFrame(frame);return}
  const elapsed=Math.max(0,(now-clock)/1000),dt=Math.min(.16,elapsed)
  clock=now
  if(!document.hidden&&(!entering||play.dataset.opening))mixGame(s)
+ // An encounter can take over before the city view advances again.
+ if(inBattle){
+  if(transitionLeft){transitionLeft=0;wipe.hide()}
+  if(lastMarks){marksEl.innerHTML='';lastMarks=''}
+ }
  if(entering||document.hidden||inBattle){requestAnimationFrame(frame);return}
  if(px.reviewing){view.draw(s,0,false);px.draw(view,false);requestAnimationFrame(frame);return}
- if(transitionLeft>0){transitionLeft=Math.max(0,transitionLeft-dt);if(!transitionLeft)wipe.hidden=true}
+ if(transitionLeft>0){transitionLeft=wipe.remaining();if(!transitionLeft)wipe.hide()}
  stepEffects(dt)
  if(!s.dialogue&&(!s.incident||s.bridgeEntry==='contact'&&s.workTime<1.5))prepareHandoff(s)
  if(s.bridgeEntry==='contact')s.workTime=Math.min(1.5,s.workTime+dt)
  else if(s.incident&&tickIncident(s,dt))finishRaid()
  const orderBefore=s.order,leftBefore=orderBefore?.left??0
  const result=s.dialogue||s.incident?'':tick(s,Math.min(elapsed,10))
+ // A cold 3D load can outlast the walk. Start it after the admission title.
+ if(transitionLeft&&inWard(s)&&current(s)?.id===103)s.land!.clinicAt=s.clock
  if(orderBefore)construction(s,orderBefore,leftBefore)
  if(s.land?.archiveDue&&finishArchive(s)){fx('buildDone');save()}
  if(s.warehouseAt!==undefined&&s.clock>=s.warehouseAt){
   const i=current(s)?.index;delete s.warehouseAt
-  if(i!==undefined&&guidedSite(current(s))&&s.campaign.ready?.includes(i)){
+  if(i!==undefined&&(guidedSite(current(s))||guidedDistrictTime(s,i))&&s.campaign.ready?.includes(i)){
    const msg=confirmDistrictBuild(s,i)
    if(msg){
-    record(s,'build');fx('buildDone');effect(s,buildings[i].at,buildings[i].at,'stamp','成')
+    record(s,'build');fx(s.campaign.levels[i]>1?'upgrade':'buildDone');effect(s,buildings[i].at,buildings[i].at,'stamp','成')
     syncLand(s);complete(msg)
    }
   }
  }
  if(s.order?.left===0&&s.scene==='city'&&!s.dialogue&&!s.incident&&
-     (s.step===33&&s.order.lot==='farm'||(s.step===37||current(s)?.id===98||current(s)?.id===117)&&s.order.lot==='castle')){
+     (s.step===33&&s.order.lot==='farm'||current(s)?.id===69&&s.order.lot==='mill'||current(s)?.id===70&&s.order.lot==='farm'||
+      (s.step===37||current(s)?.id===57||current(s)?.id===98||current(s)?.id===117)&&s.order.lot==='castle')){
   const k=s.order.lot
   close()
   const result=confirmBuild(s,k)
@@ -1514,16 +1750,29 @@ function frame(now:number){
   if(selectedBuilding===id||page===id)close()
  }
  if(s.dialogue||s.incident)s.clock+=dt
- if(!transitionLeft)updateShot(s,dt)
+ if(!transitionLeft&&!px.harvest.holding)updateShot(s,dt)
  if(!page&&!s.dialogue&&!s.incident&&s.scene==='city'&&s.campaign.moving){
-  const i=arrive(s.campaign,dt)
+  // A save made while reading the warrant must resume at the same manual
+  // confirmation. The rider cannot move until the conversation ends.
+  if(s.campaign.moving.index===10&&!s.seen.includes('p2-5')){
+   inBattle=true
+   view.draw(s,dt,false)
+   showWolfWarrant(px.innDisplay,()=>{inBattle=false;clock=performance.now();cue('p2-5');save()})
+   requestAnimationFrame(frame);return
+  }
+  // The first patrol challenges the rider once he comes within speaking
+  // distance. This follows the first fight, even when the player goes north.
+  const approach=s.campaign.moving,foe=points[approach.index]
+  const patrol=current(s)?.id===100&&foe?.area===2&&foe.kind==='battle'&&approach.left<=.42&&!s.seen.includes('p2-1')
+  if(patrol){cue('p2-1');save()}
+  const i=patrol?-1:arrive(s.campaign,dt)
   if(i>=0){
    if(points[i].kind==='chest'){
      const {coin,jade}=s.stock
      const ok=i===2||i===8?claimRoadChest(s,demo,i):resolvePoint(s,i,true)
      if(ok){
       fx('chest');save()
-      presentGamePanel('回报',setAward({jade:s.stock.jade-jade,coin:s.stock.coin-coin},'关',i===2||i===8?'招募券 × '+(i===8?3:2)+'　已收入酒屋':''))
+      presentGamePanel('回报',setAward({jade:s.stock.jade-jade,coin:s.stock.coin-coin},'关',chestItems(i,demo)))
      }else toast('未能开箱，宝箱仍在原地')
     }
    else battle(i)
@@ -1537,32 +1786,44 @@ function frame(now:number){
  presentLand(dt)
  if(!inBattle&&!s.dialogue&&!page&&!transitionLeft&&s.scene==='room')updateRoom(dt)
  if(!inBattle&&!s.dialogue&&!s.incident&&!page&&!transitionLeft&&s.scene==='prison')updatePlayer(dt)
- if(!s.dialogue&&!page&&s.scene==='wing')updateWing(dt)
+ else if(!inBattle&&!s.dialogue&&!page&&!transitionLeft&&s.scene==='wing')updateWing(dt)
+ // Keep the outgoing canvases on screen until the clouds cover the viewport.
+ // Scene state and music can advance while the old frame is still visible.
+ if(transitionLeft&&wipe.covering()){requestAnimationFrame(frame);return}
  if(play.clientWidth!==lastPlayW||play.clientHeight!==lastPlayH)syncLayout()
- if(!page||page==='clover'||page==='平定'||/^(l-|b-|zone|pt-|p-)/.test(page)||s.scene!==view.kind||redrawScene)view.draw(s,dt,charge>0)
- const speaking=s.phase!=='enter'&&!transitionLeft
+ if(s.scene==='room'&&s.land&&s.land.hall!=='blackwall')s.pos=toStation(s.wingPos,stationFrame(s))
+ if(s.scene==='wing')s.pos=toStation(s.wingPos,'practice')
+ if(!page||page==='clover'||page==='平定'||/^(l-|b-|zone|pt-|p-)/.test(page)||s.scene!==view.kind||redrawScene){
+  if(mobile)adjustScene(view.renderer,now,idle)
+  view.draw(s,dt,charge>0)
+ }
+ const speaking=s.phase!=='enter'&&!transitionLeft&&!px.harvest.holding
  if(paint(s,dt,speaking))line()
  play.dataset.stop=s.land?.prisonStop??''
  play.dataset.talk=s.phase!=='enter'&&!transitionLeft?s.dialogue:'';play.dataset.leg=String(s.leg)
  play.dataset.phase=s.incident?.rescue?'rescue':s.incident?.bridge?'bridge':s.incident?'raid':s.office?'handover':s.dialogue?s.phase:page?'menu':'play'
  play.dataset.line=String(s.line)
- encounter.draw()
  const selecting=page==='clover'||px.closing
- const courtLive=!!view.hearing&&view.hearing.mix>0&&view.hearing.progress!==null&&(s.dialogue==='11'||s.dialogue==='14')
  const talkingInPrison=s.land?.hall==='blackwall'&&s.scene==='room'&&s.workTime>0&&(s.land.prisonStop==='warden'||current(s)?.transfer==='warden')
  const returning=s.scene==='room'&&current(s)?.transfer==='report'
  px.draw(view,!!(view.herding||returning||talkingInPrison||selecting||s.office||s.dialogue||s.incident||inBattle))
  const keepMarkers=!page||page==='建造'||page==='营造-生产'||page==='队列抽屉'||/^(pt-|zone)/.test(page)
- const moving=view.herding||returning||talkingInPrison||selecting||s.office||!keepMarkers?'':s.incident?incidentDisplay():s.dialogue?(courtLive?markers(s,view,charge,false):s.scene==='city'?encounterHints(s,view):''):markers(s,view,charge,panCity||performance.now()<namesUntil)
+ const nameAlpha=panCity?1:clamp((namesUntil-now)/nameFadeMs,0,1)
+ const moving=inBattle||view.herding||returning||talkingInPrison||s.office?'':
+  selecting?nearbyResources(s,view,selectedBuilding):!keepMarkers?'':s.incident?incidentDisplay():s.dialogue&&!(s.scene==='room'&&s.land?.hall==='dojo'&&s.dialogue==='advance')?(s.scene==='city'?encounterHints(s,view):''):markers(s,view,charge,nameAlpha)
  redrawScene=false
  if(lastMarks!==moving){
   if(!s.incident){scratch.innerHTML=moving;sync(marksEl,scratch)}
   else marksEl.innerHTML=moving
   lastMarks=moving
  }
- if(noticeUntil&&now>=noticeUntil){px.notify('');noticeUntil=0}
  if(now-savedAt>2000){save();savedAt=now}
  const pos=s.scene==='wing'||s.scene==='room'?s.wingPos:s.pos
+ const inside=s.scene==='prison'||s.scene==='wing'||s.scene==='room'&&s.land?.hall!=='blackwall'
+ if(inside){
+  play.dataset.station=s.pos.map(n=>n.toFixed(3)).join(',')
+  play.dataset.lens=view.kind==='prison'?'perspective':'orthographic'
+ }else if(play.dataset.station){delete play.dataset.station;delete play.dataset.lens}
  const where=pos[0].toFixed(3)+','+pos[1].toFixed(3)
  if(play.dataset.position!==where)play.dataset.position=where
  const post=s.scene==='prison'?objective()||'':''
@@ -1575,7 +1836,10 @@ async function opening(){
  entering=true;stopInput();close();stopSounds()
  px.notify('')
  play.dataset.opening='playing'
- try{await prologue(play,()=>view.cityForOpening(s))}
+ try{
+  const {prologue}=await import('./prologue')
+  await prologue(play,()=>view.cityForOpening(s))
+ }
  catch(error){
   console.error('上任演出未能播放',error)
   byId('prologue')?.remove()
@@ -1584,7 +1848,7 @@ async function opening(){
   delete play.dataset.opening;stopInput();clock=performance.now()
   entering=false
  }
- if(s.step===0)transition('初到赤松牢屋敷')
+ if(s.step===0)transition()
 }
 
 async function enter(){
@@ -1600,34 +1864,59 @@ async function enter(){
   '提示：招募专职牢头与书吏后，奉行可腾出手来亲率家臣收复失地。'
  ]
  if(tipEl)tipEl.textContent=tips[Math.floor(Math.random()*tips.length)]
- const setLoad=(pct:number,label:string)=>{
+ const progress=document.getElementById('ld-progress')
+ // Completed startup tasks, not an estimate of the remaining download.
+ // The inline cover uses an indeterminate animation until this module runs.
+ const finished=(count:number,label:string)=>{
+  const pct=Math.floor(100*count/5)
   if(fillEl)fillEl.style.width=pct+'%'
   if(pctEl)pctEl.textContent=pct+'%'
   if(stageEl)stageEl.textContent=label
+  progress?.setAttribute('aria-valuenow',String(pct))
  }
- const startTime=performance.now()
- setLoad(18,'整备赤松奉行所…')
+ load.removeAttribute('data-waiting')
+ finished(1,'整备赤松奉行所…')
+ const fontsReady=loadGameFonts()
  await nextPaint();await nextPaint()
+ await fontsReady
+ finished(2,'点检家臣与兵甲…')
+ await nextPaint()
  view=init()
  syncLayout()
- setLoad(56,'点检家臣与兵甲…')
+ finished(3,'读取存档…')
  await nextPaint()
  let fresh=true
  try{fresh=!localStorage.getItem(slot())}catch{}
  const showIntro=!reviewingLayout&&(introMode==='on'||(fresh&&introMode!=='off'))
+ const introReady=showIntro?import('./prologue').catch(()=>undefined):undefined
  if(reviewingLayout){demo=true;refreshSlot(demonstration())}
  else refreshSlot()
- frame(performance.now())
- setLoad(86,'启封音律与卷宗…')
- const minShow=showIntro?1280:420
- const left=Math.max(0,minShow-(performance.now()-startTime))
- if(left>180)await new Promise(resolve=>setTimeout(resolve,left-180))
- setLoad(100,'奉行入城…')
- await new Promise(resolve=>setTimeout(resolve,180))
+ finished(4,'绘制城町…')
+ await nextPaint()
+ if(!reviewingLayout&&s.scene==='prison'&&((!mobile&&s.step<2)||s.step===2&&s.incident)){
+  view.prepareStreet(s)
+  await nextPaint()
+ }
+ // A fresh journey has already built the town. After a cold reload in
+ // the second cell block or on the bridge, build it under the loader so
+ // the gate scene doesn't block the first voice, subtitle and actor pose.
+ if(!showIntro&&(s.incident?.bridge||s.step>=21&&s.step<=32)&&s.scene==='prison')view.prepareGate(s)
+ // frame() intentionally skips simulation while entering. Prime the actual
+ // canvas and HUD under the cover before handing off to that loop.
+ if(!mobile||!showIntro)view.draw(s,0,false)
+ if(!showIntro)px.draw(view,!!(s.dialogue||s.office||s.incident))
+ // Keep the loading cover until the scene code has arrived. opening()
+ // handles a failed import and falls back to the playable station.
+ if(introReady)await introReady
+ await nextPaint()
+ finished(5,'奉行入城…')
+ await nextPaint()
+ requestAnimationFrame(frame)
  const cut=load.animate([{opacity:1},{opacity:0}],{duration:showIntro?620:280,fill:'forwards'})
  void cut.finished.then(()=>{load.hidden=true})
  if(showIntro)await opening()
  entering=false
+ lastInput=performance.now()
  clock=performance.now();save()
  // Only the isolated, memory-backed rehearsal page supplies a starting panel.
  const rehearsal=document.documentElement.dataset.rehearsal

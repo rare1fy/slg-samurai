@@ -1,4 +1,5 @@
 import {fx,type FxName} from './foley.ts'
+import {dojoHits,dojoDrillTime} from './dojo.ts'
 import type {Lot,Post} from './design.ts'
 import type {State} from './game.ts'
 import type {WingTask} from './wings.ts'
@@ -52,8 +53,10 @@ export function wingDone(q:WingTask){
   redeem:'chest',serve:serve[q.wing][1],battle:'battleStart'} as const
  fx(end[q.kind])
 }
-export function roomWork(hall:string,from:number,to:number){
+const takeStraw:Mark[]=[[.09,'cloth'],[.59,'grain']]
+const cutStraw:Mark[]=[[.063,'plank'],...dojoHits.map((hit):Mark=>[(hit-.055)/dojoDrillTime,'slash'])]
+export function roomWork(hall:string,from:number,to:number,collectingStraw=false){
  if(hall==='clinic')crossing(from,to,[[.2,'cloth']])
- if(hall==='dojo')crossing(from,to,[[.21,'slash'],[.38,'impact'],[.82,'slash']])
+ if(hall==='dojo')crossing(from,to,collectingStraw?takeStraw:cutStraw)
  if(hall==='office')crossing(from,to,[[.12,'page'],[.36,'brush'],[.68,'brush']])
 }

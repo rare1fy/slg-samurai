@@ -3,6 +3,16 @@
 // safe inside CJS esbuild test bundles where import.meta.url is undefined.
 const safe=(fn:()=>string)=>{try{return fn()}catch{return ''}}
 
+// Square map portraits are safe for the formation rail, never as dialogue busts.
+export const raiderFaces:Record<number,string>={
+ 127:safe(()=>new URL('../ui/assets/raider-127.webp',import.meta.url).href),
+ 128:safe(()=>new URL('../ui/assets/raider-128.webp',import.meta.url).href),
+ 131:safe(()=>new URL('../ui/assets/raider-131.webp',import.meta.url).href),
+ 154:safe(()=>new URL('../ui/assets/raider-154.webp',import.meta.url).href),
+ 159:safe(()=>new URL('../ui/assets/raider-159.webp',import.meta.url).href),
+ 160:safe(()=>new URL('../ui/assets/raider-160.webp',import.meta.url).href),
+ 163:safe(()=>new URL('../ui/assets/raider-163.webp',import.meta.url).href),
+}
 export const busts:Record<number,string>={
  104:safe(()=>new URL('../ui/assets/ceremony-104.webp',import.meta.url).href),
  107:safe(()=>new URL('../ui/assets/ceremony-107.webp',import.meta.url).href),
@@ -11,9 +21,9 @@ export const busts:Record<number,string>={
  118:safe(()=>new URL('../ui/assets/ceremony-118.webp',import.meta.url).href),
  119:safe(()=>new URL('../ui/assets/ceremony-119.webp',import.meta.url).href),
  123:safe(()=>new URL('../ui/assets/ceremony-123.webp',import.meta.url).href),
- 122:safe(()=>new URL('../art/edo-cast/busts/122.webp',import.meta.url).href),
- 124:safe(()=>new URL('../art/edo-cast/busts/124.webp',import.meta.url).href),
- 125:safe(()=>new URL('../art/edo-cast/busts/125.webp',import.meta.url).href),
+ 122:safe(()=>new URL('../ui/assets/ceremony-122.webp',import.meta.url).href),
+ 124:safe(()=>new URL('../ui/assets/ceremony-124.webp',import.meta.url).href),
+ 125:safe(()=>new URL('../ui/assets/ceremony-125.webp',import.meta.url).href),
  108:safe(()=>new URL('../art/edo-cast/busts/108.webp',import.meta.url).href),
  115:safe(()=>new URL('../art/edo-cast/busts/115.webp',import.meta.url).href),
  117:safe(()=>new URL('../art/edo-cast/busts/117.webp',import.meta.url).href),

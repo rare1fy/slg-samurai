@@ -1,3 +1,4 @@
+import {streetAt,raidLength,streetLines,raidCue} from './raid-cues.ts'
 import {escapeLine} from './lines.ts'
 import {topOffset,bottomOffset} from './viewport.ts'
 import {prepareVoice,setVoiceEnabled,spokenLine,stopVoice,voicePending} from './voice.ts'
@@ -9,8 +10,7 @@ import blast from './audio/blast.mp3'
 import {fx,stopFx} from './foley.ts'
 
 export type Incident={time:number,from:Point,bridge?:boolean,rescue?:boolean,command?:boolean,queued?:boolean,captionAt?:number}
-export const streetAt=1.4
-export const raidLength=15
+export {streetAt,raidLength} from './raid-cues.ts'
 const incidentVoice=spokenLine('incident')
 const following:Record<string,string>={
  street_0:'street_1',street_1:'street_2',street_2:'street_3',street_3:'street_4',
@@ -21,7 +21,7 @@ const following:Record<string,string>={
 // from the command. street_3 ("趴下！") is an urgent danger warning that MUST
 // preempt street_2 before the 8.80s bomb explosion!
 const onset:Record<string,number>={
- street_1:streetAt+2.05,street_2:streetAt+4.40,street_3:streetAt+7.82,street_4:streetAt+11.65,
+ ...Object.fromEntries(streetLines.slice(1).map(l=>[l.id,streetAt+l.at])),
  bridge_1:1.68,bridge_2:3.38,bridge_4:6.9,bridge_5:9,rescue_2:1.5
 }
 const shown=new WeakMap<Incident,string>()
@@ -29,6 +29,8 @@ const cueId=(id:string)=>id
 function dialogue(id:string,text:string){
  const caption=incidentVoice(id,text)
  if(following[id])prepareVoice('incident',following[id])
+ else if(id==='bridge_5')prepareVoice('story','32_0')
+ else if(id==='street_4')prepareVoice('story','2_0')
  return caption
 }
 let sound=true
@@ -173,8 +175,8 @@ function incidentLine(v:Incident,a:number,dialogue:(id:string,text:string)=>stri
   return line
  }
  if(a<streetAt||a>=streetAt+raidLength)return ''
- const subtitle=a<streetAt+1.85?dialogue('street_0','让开！街上有火枪！'):a>=onset.street_1&&a<streetAt+4.30?dialogue('street_1','赤鬼众来砸店了！'):a>=onset.street_2&&a<onset.street_3?dialogue('street_2','新奉行，接好这份见面礼！'):a>=onset.street_3&&a<streetAt+8.75?dialogue('street_3','趴下！'):a>=onset.street_4?dialogue('street_4','杂货铺着火了，快救人！'):''
- return subtitle
+ const line=raidCue(a,streetAt)
+ return line?dialogue(line.id,line.text):''
 }
 export function incidentOverlay(s:State){
  const v=s.incident!,a=v.time,t=a-streetAt,topY=topOffset(),botY=bottomOffset()

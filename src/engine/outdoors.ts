@@ -1,4 +1,4 @@
-import {axis,cityUnit,originX} from '../city-plan'
+import {axis,cityUnit,originX,siteAt} from '../city-plan'
 import {firebox,residue} from './edo-scenes/haze'
 import type {Group} from 'three'
 import {group} from './kit'
@@ -17,6 +17,22 @@ function unit(p:Group,b:Carpenter,name:string,front=false){
  const g=b.flush(p,name)
  if(front)g.userData.foreground=true
  return g
+}
+// Temporary work on the occupied keep. Scaffolds sit clear of the stairs
+// and can be hidden independently of the level and decoration variants.
+export function keepWorks(parent:Group){
+ const b=new Carpenter(117)
+ b.at(0,0,0,0,()=>{
+  scaffold(b,-9.65,0,-.21,12.56,13.55,-pi/2,false)
+  scaffold(b,9.65,0,-.21,12.56,13.55,pi/2,false)
+  for(const side of sides){
+   scaffold(b,side*6.49,0,7.96,5.68,8.76,0,false)
+   b.fence([side*10.82,0,-8.1],[side*10.82,0,10.74],7,1.48,gold)
+   b.fence([side*10.82,0,10.74],[side*3.48,0,10.74],3,1.48,gold)
+  }
+  b.at(-6.67,.03,9.61,pi/2,()=>freight(b),.95)
+ },.333)
+ return unit(parent,b,'天守阁修缮')
 }
 export function wheel(p:Group){
  p.userData.prepared=true
@@ -79,11 +95,16 @@ function tree(p:Group,x:number,z:number,size:number,kind:number){
  const g=unit(p,b,'街树',true)
  g.position.set(x,0,z)
 }
-function flank(p:Group,x:number,z:number,yaw:number,n:number,seed:number){
+const [,westRoad]=siteAt(600)
+function flank(p:Group,x:number,z:number,yaw:number,n:number,seed:number,gate=false){
  const b=new Carpenter(seed)
  for(let j=0;j<n;j++){
   const x=(j+b.rnd())*1.79
-  b.tree(x,-b.rnd()*2,.59+b.rnd()*.54,b.pick([4,0,4,0,2,4]))
+  // Keep the west approach clear even from the oblique town camera.
+  // Scale down only roadside trees. The seed and neighbouring groves stay put.
+  const lane=gate?Math.abs(z-x-westRoad-1.55):Infinity
+  const height=lane<4.15?.075:lane<5.46?.43:1
+  b.tree(x,-b.rnd()*2,height*(.59+b.rnd()*.54),b.pick([4,0,4,0,2,4]))
   b.scrub(x,.17,.68,.47)
   if(j%2)b.ball(0x77736a,x,.02,-.45,.69,.47,.63,true)
  }
@@ -146,7 +167,7 @@ export function city(p:Group){
   b.box(b.pick([0xa55332,0xd09a49,0xaa7749]),axis+b.pick(sides)*(.87+2.6*b.rnd()),.101,z,.14,.016,.18,b.rnd()*pi)
  }
  unit(inner,b,'城外林丘与落叶')
- for(let i=0;i<4;i++)flank(p,-30,21-i*14,pi/2,9,322+i)
+ for(let i=0;i<4;i++)flank(p,-30,21-i*14,pi/2,9,322+i,true)
  for(let i=0;i<4;i++)flank(p,-37+i*15,-23,0,9,502+i)
  for(let i=0;i<3;i++)flank(p,18,-19+i*15,-pi/2,9,400+i)
  for(let i=0;i<4;i++)flank(p,-41.6,69-i*15,pi/2,9,614+i)

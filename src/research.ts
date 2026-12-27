@@ -232,22 +232,16 @@ function fieldPanel(s:State){
 function handleField(s:State,id:string,api:Api){
  if(!s.research||!level(s,topic(2007)!))return
  const field=s.research.field??{assigned:false,stored:0}
- let message=''
  if(id==='tech-field-assign'&&!field.assigned&&s.artisans>=1&&capacity(s,'farm')>0){
   field.assigned=true;s.artisans--
-  message='工匠已赴新田'
  }else if(id==='tech-field-recall'&&field.assigned){
   field.assigned=false;s.artisans++
-  message='已召回一名工匠'
  }else if(id==='tech-field-collect'&&field.stored>=1){
   const amount=Math.floor(field.stored)
   field.stored-=amount;s.stock.food+=amount
-  message='新田入库 · 稻米 +'+integer(amount)
- }
- if(message){
-  s.research.field=field
-  api.save();api.show('tech-info-2007');api.toast(message)
- }
+ }else return
+ s.research.field=field
+ api.save();api.show('tech-info-2007')
 }
 export function researchPanel(s:State,id:string):string|undefined{
  if(id!=='研究'&&!id.startsWith('tech-'))return
@@ -302,7 +296,6 @@ export function handleResearch(s:State,id:string,api:Api):boolean{
   else if(api.previous==='tech-list'||api.previous?.startsWith('tech-tree-'))api.show(api.previous)
   else if((api.previous==='研究'||api.previous==='tech-queue')&&currentJob(s))api.show('tech-queue')
   else api.close()
-  api.toast(t.name+' 升至 Lv.'+rank)
  }
  return true
 }

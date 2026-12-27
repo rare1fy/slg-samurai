@@ -1,0 +1,58 @@
+[
+ {
+  "id": "b_records_book",
+  "group": "主线任务",
+  "name": "主线任务 · 当前目标",
+  "covers": [
+   "quest_book"
+  ]
+ },
+ {
+  "id": "b_records_contents",
+  "group": "主线任务",
+  "name": "主线任务 · 章节一览",
+  "covers": [
+   "quest_book"
+  ]
+ },
+ {
+  "id": "b_records_contents2",
+  "group": "主线任务",
+  "name": "任务目录 · 第十至十八章",
+  "covers": [
+   "quest_book"
+  ]
+ },
+ {
+  "id": "b_records_contents3",
+  "group": "主线任务",
+  "name": "任务目录 · 最后五章",
+  "covers": [
+   "quest_book"
+  ]
+ },
+ {
+  "id": "b_records_afk",
+  "group": "奉行所经营",
+  "name": "挂机收益 · 待领取",
+  "covers": [
+   "misc_afk"
+  ]
+ },
+ {
+  "id": "b_records_rating",
+  "group": "奉行所经营",
+  "name": "奉行所星级 · 分馆轮值",
+  "covers": [
+   "misc_rating"
+  ]
+ },
+ {
+  "id": "b_records_chat",
+  "group": "领地事务",
+  "name": "领地聊天 · 消息记录",
+  "covers": [
+   "misc_chat"
+  ]
+ }
+]

@@ -3,7 +3,7 @@ import {bake,box,group,cyl,pi} from './kit'
 import {Person,type Role} from './people'
 import type {State} from '../game'
 import {wingTask,wingIds,attendants,type Wing} from '../wings'
-import {lamp,banner,garden} from './indoor-craft'
+import {lamp,banner} from './indoor-craft'
 import {interiorKit as f} from './edo-scenes/interior'
 import {mount} from './edo-scenes/procession'
 import {ease,practice,rest} from './hall-motion'
@@ -161,7 +161,7 @@ function range(a:Person):Service{
 
 function stable(g:Group,a:Person,i:number):Service{
  const pen=i===0?group(g,.664,0,-.093):group(g,0,0,-.45)
- const {legs,trunk}=mount(pen,parent=>group(parent),undefined,i===1)
+ const {legs,trunk,breathe}=mount(pen,parent=>group(parent),undefined,i===1)
  const foreleg=legs.find(l=>l.s<0&&l.d>0)!
  const strap=group(trunk,-.323,1.221,-.117)
  box(strap,f.chestnut,0,-.161,0,.052,.332,.103)
@@ -180,8 +180,10 @@ function stable(g:Group,a:Person,i:number):Service{
   effort+=Math.sign(+busy-effort)*Math.min(Math.abs(+busy-effort),step)
   last=t
   const work=ease(0,1,effort),beat=t*6.4+i,stroke=work*(.5+.5*Math.sin(beat))
+  // The groom lifts the hay to muzzle height. Tip toward his hand only.
+  const feed=i===0?work:0
   trunk.position.y=.009*Math.sin(2.34*t+i)
-  trunk.rotation.x=.012*Math.sin(2.34*t+i)+(i===0?.052*work:0)
+  trunk.rotation.x=.012*Math.sin(2.34*t+i)+.016*feed
   tool.visible=work>.05
   if(i===0){
    a.pose(-.04,1.028,pi/2,t)
@@ -220,21 +222,37 @@ function stable(g:Group,a:Person,i:number):Service{
     shavings.end()
    }
   }
+  breathe(t+i*1.73,0,0,-.224*feed)
  }
 }
 
 export function wingHall(root:Group){
  const hall=group(root)
- garden(root,false)
- f.boards(hall,0,0,19,12.56,.006,true)
- f.stoneFloor(hall,0,7.891,18.97,3.15,-.035)
- const back=-5.121,front=-.281,edge=9.29
- f.wall(hall,0,back,edge*2,2.42)
- // One divider per bay boundary. Both rails terminate inside their posts.
- for(const x of [-edge,-3,3,edge]){
+ // The court, its east wall and the two jambs belong to jailSet. Only the
+ // threshold crosses the existing stone floor, between the same two posts.
+ const west=10.226-18.95,sill=8.4-18.95,east=9.29
+ const back=-5.121,front=-.281,south=14.86-7.86
+ const width=east-west,mid=(west+east)/2
+ f.boards(hall,mid,(back+south)/2,width,south-back,.026,true)
+ f.boards(hall,(sill+west)/2,4,west-sill,2.28,.026,true)
+ f.wall(hall,mid,back,width,2.42)
+ f.wall(hall,east,(back+south)/2,south-back,2.17,pi/2)
+ f.wall(hall,mid,south,width,.83,0,false)
+ // Continue the floor behind the cutaway, keeping the full cell row west
+ // of the court wall clear. The north gallery ends at the workshop wall.
+ const north=14.86-30.752,outer=17.75,end=14.86-1
+ f.boards(hall,west-.51,(south+end)/2,1.04,end-south,.018)
+ f.boards(hall,(west+outer)/2,(back+north)/2,outer-west,back-north,.018)
+ f.boards(hall,(east+outer)/2,(back+south)/2,outer-east,south-back,.018)
+ f.boards(hall,(west+outer)/2,(south+end)/2,outer-west,end-south,.018)
+ f.wall(hall,(west+outer)/2,north,outer-west,2.42)
+ f.supply(hall,east+.83,-2.34,pi/2)
+ f.bamboo(hall,east+.88,.32,.86)
+ f.swordRack(hall,5.17,south+.51)
+ // Only the interior bay dividers need separate posts.
+ for(const x of [-3,3]){
   f.screen(hall,x,(back+front)/2,front-back,1.142,pi/2)
-  if(Math.abs(x)<edge)f.post(hall,x,back,2.42)
-  else f.wall(hall,x,(front+6.28)/2,6.28-front,.72,pi/2,false)
+  f.post(hall,x,back,2.42)
   f.post(hall,x,front,1.865)
  }
  for(let i=0;i<3;i++){
@@ -242,7 +260,7 @@ export function wingHall(root:Group){
   f.tatami(room,0,0,5.588,4.29,.092)
   banner(room,.952,2.287,-2.22,f.indigo)
  }
- f.rug(hall,0,3.708,3.185,4.611,.017,f.teal,f.brass,true)
+ f.rug(hall,0,3.708,3.185,4.611,.029,f.teal,f.brass,true)
  bake(hall)
  const hero=new Person(root,'lord',1.03,0)
  function room(kind:Wing){
@@ -261,8 +279,8 @@ export function wingHall(root:Group){
  }
  const rooms:Partial<Record<Wing,ReturnType<typeof room>>>={}
  let active:ReturnType<typeof room>|undefined
- let last=[0,4]
- return (s:State,t:number,working:boolean)=>{
+ let last:[number,number]|undefined
+ return (s:State,t:number,working:boolean,visiting=true)=>{
   const q=wingTask(s.wings)
   const kind=wingIds.find(k=>s.dialogue.startsWith(k+'_'))||q?.wing||'stable'
   const r=s.wings.rooms[kind],[x,z]=s.wingPos
@@ -273,16 +291,19 @@ export function wingHall(root:Group){
   stations.forEach(({g,service},i)=>{
    g.visible=i<r.level
    if(!g.visible)return
-   const busy=r.auto||q?.wing===kind&&q.kind==='serve'&&q.at[0]===(i-1)*6&&working
+   const busy=r.auto||visiting&&working&&q?.wing===kind&&q.kind==='serve'&&q.at[0]===(i-1)*6
    service(t,busy,r.services[i])
   })
   const hiring=q?.wing===kind&&q.kind==='hire'
   staff.root.visible=hiring||r.staff>0
-  const greeting=working&&q?.post==='hire'
+  const greeting=visiting&&working&&q?.post==='hire'
   staff.pose(1.47,3.17,greeting?Math.atan2(x-1.47,z-3.17):-1.14,t,0,0,.045)
   if(greeting)staff.bow(.48+.18*Math.cos(t*3.7))
-  const moving=last[0]!==x||last[1]!==z
-  hero.pose(x,z,moving?Math.atan2(x-last[0],z-last[1]):greeting?Math.atan2(1.47-x,3.17-z):working?pi:.39,t,+moving,0,.055)
+  hero.root.visible=visiting
+  if(!visiting){last=undefined;return}
+  const [prevX,prevZ]=last??s.wingPos
+  const moving=prevX!==x||prevZ!==z
+  hero.pose(x,z,moving?Math.atan2(x-prevX,z-prevZ):greeting?Math.atan2(1.47-x,3.17-z):working?pi:.39,t,+moving,0,.055)
   if(greeting)hero.bow(.26+.12*Math.sin(t*3.7))
   else if(working&&q?.kind==='serve'&&!moving)hero.reply(t)
   else if(working&&!moving)hero.bow(.38+.18*Math.sin(t*4))

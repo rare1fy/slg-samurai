@@ -1,0 +1,2994 @@
+{
+  "name": "赤松奉行所 · 浮世朱印",
+  "version": "B",
+  "artboard": [
+    412,
+    732
+  ],
+  "pixels": [
+    1236,
+    2196
+  ],
+  "source": "ui/layout.json",
+  "notes": "界面标识用于定位设计稿，图中的数值与场景均为演示。还原时请使用实际存档。",
+  "colors": {
+    "ink": "#282420",
+    "seal": "#a93320",
+    "jade": "#24594c",
+    "paper": "#f9efd9",
+    "gold": "#efcc90"
+  },
+  "screens": [
+    {
+      "id": "b_city",
+      "group": "城下町",
+      "name": "主城 · 自由经营",
+      "covers": [
+        "home_profile",
+        "home_common",
+        "home_city",
+        "home_bag",
+        "home_quest",
+        "home_field"
+      ],
+      "no": "001",
+      "path": "原图/b_city.png",
+      "hint": "常态 身份 奉行 建造 科研 研究 资源 气泡 悬赏"
+    },
+    {
+      "id": "b_drag",
+      "group": "城下町",
+      "name": "拖动 · 楼名与等级",
+      "covers": [
+        "home_profile",
+        "home_common",
+        "home_city",
+        "home_bag",
+        "home_quest",
+        "home_field"
+      ],
+      "no": "002",
+      "path": "原图/b_drag.png",
+      "hint": "楼名 等级牌 移动 平移 拖动"
+    },
+    {
+      "id": "b_income",
+      "group": "城下町",
+      "name": "制材所 · 木材入账",
+      "covers": [
+        "home_profile",
+        "home_common",
+        "home_city",
+        "home_bag",
+        "home_quest",
+        "home_field"
+      ],
+      "no": "003",
+      "path": "原图/b_income.png",
+      "hint": "气泡 资源 收取 木材"
+    },
+    {
+      "id": "b_one",
+      "group": "城下町",
+      "name": "引导 · 仅升级",
+      "covers": [
+        "building_wheel"
+      ],
+      "no": "004",
+      "path": "原图/b_one.png",
+      "hint": "轮盘 仅升级 引导"
+    },
+    {
+      "id": "b_wheel",
+      "group": "城下町",
+      "name": "天守阁 · 常态轮盘",
+      "covers": [
+        "building_wheel"
+      ],
+      "no": "005",
+      "path": "原图/b_wheel.png",
+      "hint": "轮盘 进入 派工 升级 天守阁"
+    },
+    {
+      "id": "b_speed",
+      "group": "城下町",
+      "name": "自由施工 · 五键",
+      "covers": [
+        "building_wheel"
+      ],
+      "no": "006",
+      "path": "原图/b_speed.png",
+      "hint": "轮盘 自由施工 5级 加速 职人 天守阁"
+    },
+    {
+      "id": "b_drawer",
+      "group": "城下町",
+      "name": "队列抽屉 · 展开",
+      "covers": [
+        "ledger_queues"
+      ],
+      "no": "007",
+      "path": "原图/b_drawer.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fold",
+      "group": "城下町",
+      "name": "队列抽屉 · 折叠训练组",
+      "covers": [
+        "ledger_queues"
+      ],
+      "no": "008",
+      "path": "原图/b_fold.png",
+      "hint": ""
+    },
+    {
+      "id": "b_notice_first",
+      "group": "限时任务",
+      "name": "得力干将 · 待领",
+      "covers": [
+        "mine_field"
+      ],
+      "no": "009",
+      "path": "原图/b_notice_first.png",
+      "hint": "主城 左上 领奖"
+    },
+    {
+      "id": "b_story_mine_board",
+      "name": "章赏 · 得力干将",
+      "group": "限时任务",
+      "covers": [
+        "mine_board"
+      ],
+      "no": "010",
+      "path": "原图/b_story_mine_board.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_rewards",
+      "name": "得力干将 · 章赏入库",
+      "group": "限时任务",
+      "covers": [
+        "ceremony_reward"
+      ],
+      "no": "011",
+      "path": "原图/b_story_rewards.png",
+      "hint": ""
+    },
+    {
+      "id": "b_notice_chapter",
+      "group": "限时任务",
+      "name": "围剿赤鬼众 · 开启",
+      "covers": [
+        "mine_board"
+      ],
+      "no": "012",
+      "path": "原图/b_notice_chapter.png",
+      "hint": ""
+    },
+    {
+      "id": "b_notice_focus",
+      "group": "限时任务",
+      "name": "围剿赤鬼众 · 限时入口",
+      "covers": [
+        "home_profile",
+        "home_defense"
+      ],
+      "no": "013",
+      "path": "原图/b_notice_focus.png",
+      "hint": "主城 左上 倒计时 章节 引导 互斥"
+    },
+    {
+      "id": "b_notice_claim",
+      "group": "限时任务",
+      "name": "围剿赤鬼众 · 领奖",
+      "covers": [
+        "mine_board"
+      ],
+      "no": "014",
+      "path": "原图/b_notice_claim.png",
+      "hint": ""
+    },
+    {
+      "id": "b_notice_wanted",
+      "group": "限时任务",
+      "name": "赤鬼六恶 · 通缉令入口",
+      "covers": [
+        "home_pursuit"
+      ],
+      "no": "015",
+      "path": "原图/b_notice_wanted.png",
+      "hint": "主城 左上 追缉 倒计时 互斥"
+    },
+    {
+      "id": "b_warrant_speech",
+      "group": "悬赏追缉",
+      "name": "初见 · 黑濑重信",
+      "covers": [],
+      "no": "016",
+      "path": "原图/b_warrant_speech.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_reply",
+      "group": "悬赏追缉",
+      "name": "初见 · 赤松景久",
+      "covers": [],
+      "no": "017",
+      "path": "原图/b_warrant_reply.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_notice",
+      "group": "悬赏追缉",
+      "name": "揭榜出城",
+      "covers": [],
+      "no": "018",
+      "path": "原图/b_warrant_notice.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_poster",
+      "group": "悬赏追缉",
+      "name": "选中黑狼通缉令",
+      "covers": [],
+      "no": "019",
+      "path": "原图/b_warrant_poster.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_claim",
+      "group": "悬赏追缉",
+      "name": "三处穿孔 · 领取赏金",
+      "covers": [],
+      "no": "020",
+      "path": "原图/b_warrant_claim.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_receipt",
+      "group": "悬赏追缉",
+      "name": "赏金入账",
+      "covers": [],
+      "no": "021",
+      "path": "原图/b_warrant_receipt.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_trial",
+      "group": "悬赏追缉",
+      "name": "返回榜单 · 立即审讯",
+      "covers": [],
+      "no": "022",
+      "path": "原图/b_warrant_trial.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_book",
+      "group": "悬赏追缉",
+      "name": "悬赏榜 · 常驻追缉",
+      "covers": [
+        "quest_wanted"
+      ],
+      "no": "023",
+      "path": "原图/b_warrant_book.png",
+      "hint": ""
+    },
+    {
+      "id": "b_records_book",
+      "group": "主线任务",
+      "name": "主线任务 · 当前目标",
+      "covers": [
+        "quest_book"
+      ],
+      "no": "024",
+      "path": "原图/b_records_book.png",
+      "hint": ""
+    },
+    {
+      "id": "b_records_contents",
+      "group": "主线任务",
+      "name": "主线任务 · 章节一览",
+      "covers": [
+        "quest_book"
+      ],
+      "no": "025",
+      "path": "原图/b_records_contents.png",
+      "hint": ""
+    },
+    {
+      "id": "b_records_contents2",
+      "group": "主线任务",
+      "name": "任务目录 · 第十至十八章",
+      "covers": [
+        "quest_book"
+      ],
+      "no": "026",
+      "path": "原图/b_records_contents2.png",
+      "hint": ""
+    },
+    {
+      "id": "b_records_contents3",
+      "group": "主线任务",
+      "name": "任务目录 · 最后五章",
+      "covers": [
+        "quest_book"
+      ],
+      "no": "027",
+      "path": "原图/b_records_contents3.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_letter",
+      "group": "主线任务",
+      "name": "铁山复工",
+      "covers": [
+        "quest_order"
+      ],
+      "no": "028",
+      "path": "原图/b_warrant_letter.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_emergency",
+      "group": "主线任务",
+      "name": "急报传令 · 奉行所急报",
+      "covers": [
+        "quest_order"
+      ],
+      "no": "029",
+      "path": "原图/b_warrant_emergency.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_post",
+      "group": "主线任务",
+      "name": "任务地点 · 羁押室",
+      "covers": [
+        "quest_post"
+      ],
+      "no": "030",
+      "path": "原图/b_warrant_post.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_merit",
+      "group": "主线任务",
+      "name": "嘉奖令 · 领取",
+      "covers": [
+        "quest_merit"
+      ],
+      "no": "031",
+      "path": "原图/b_warrant_merit.png",
+      "hint": ""
+    },
+    {
+      "id": "b_warrant_use",
+      "group": "主线任务",
+      "name": "嘉奖令 · 疗伤所",
+      "covers": [
+        "quest_merit"
+      ],
+      "no": "032",
+      "path": "原图/b_warrant_use.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_upgrade_0",
+      "name": "升级天守阁",
+      "group": "营造与职人",
+      "covers": [
+        "building_upgrade"
+      ],
+      "no": "033",
+      "path": "原图/b_govern_upgrade_0.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_upgrade_1",
+      "name": "升级材料不足",
+      "group": "营造与职人",
+      "covers": [
+        "building_upgrade"
+      ],
+      "no": "034",
+      "path": "原图/b_govern_upgrade_1.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_upgrade_2",
+      "name": "营造进行中",
+      "group": "营造与职人",
+      "covers": [
+        "building_upgrade"
+      ],
+      "no": "035",
+      "path": "原图/b_govern_upgrade_2.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_upgrade_3",
+      "name": "完工待确认",
+      "group": "营造与职人",
+      "covers": [
+        "building_upgrade"
+      ],
+      "no": "036",
+      "path": "原图/b_govern_upgrade_3.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_restore",
+      "name": "修复街区建筑",
+      "group": "营造与职人",
+      "covers": [
+        "building_upgrade"
+      ],
+      "no": "037",
+      "path": "原图/b_govern_restore.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_catalog",
+      "name": "城内建筑",
+      "group": "营造与职人",
+      "covers": [
+        "building_catalog"
+      ],
+      "no": "038",
+      "path": "原图/b_govern_catalog.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_production",
+      "name": "生产建筑",
+      "group": "营造与职人",
+      "covers": [
+        "building_catalog"
+      ],
+      "no": "039",
+      "path": "原图/b_govern_production.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_staff_0",
+      "name": "城内与四馆",
+      "group": "营造与职人",
+      "covers": [
+        "building_roster"
+      ],
+      "no": "040",
+      "path": "原图/b_govern_staff_0.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_staff_1",
+      "name": "街区职人",
+      "group": "营造与职人",
+      "covers": [
+        "building_roster"
+      ],
+      "no": "041",
+      "path": "原图/b_govern_staff_1.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_queue",
+      "name": "建造队列",
+      "group": "营造与职人",
+      "covers": [
+        "building_service"
+      ],
+      "no": "042",
+      "path": "原图/b_govern_queue.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_quick",
+      "name": "建造加速",
+      "group": "营造与职人",
+      "covers": [
+        "building_service"
+      ],
+      "no": "043",
+      "path": "原图/b_govern_quick.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_recall",
+      "name": "派工",
+      "group": "营造与职人",
+      "covers": [
+        "building_service"
+      ],
+      "no": "044",
+      "path": "原图/b_govern_recall.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_protect",
+      "name": "防护罩",
+      "group": "营造与职人",
+      "covers": [
+        "building_service"
+      ],
+      "no": "045",
+      "path": "原图/b_govern_protect.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_unshield",
+      "name": "解除防护",
+      "group": "营造与职人",
+      "covers": [
+        "building_service"
+      ],
+      "no": "046",
+      "path": "原图/b_govern_unshield.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_cloth",
+      "name": "天守阁装扮",
+      "group": "营造与职人",
+      "covers": [
+        "building_service"
+      ],
+      "no": "047",
+      "path": "原图/b_govern_cloth.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_farm",
+      "name": "稻田 · 派遣",
+      "group": "营造与职人",
+      "covers": [
+        "building_service"
+      ],
+      "no": "048",
+      "path": "原图/b_govern_farm.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_farm_done",
+      "name": "稻田 · 已派遣",
+      "group": "营造与职人",
+      "covers": [
+        "building_service"
+      ],
+      "no": "049",
+      "path": "原图/b_govern_farm_done.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_shift",
+      "name": "制材所 · 已派遣",
+      "group": "营造与职人",
+      "covers": [
+        "building_service"
+      ],
+      "no": "050",
+      "path": "原图/b_govern_shift.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_store",
+      "name": "米仓 · 已派遣",
+      "group": "营造与职人",
+      "covers": [
+        "building_service"
+      ],
+      "no": "051",
+      "path": "原图/b_govern_store.png",
+      "hint": ""
+    },
+    {
+      "id": "b_govern_horse",
+      "name": "骑马营 · 已派遣",
+      "group": "营造与职人",
+      "covers": [
+        "building_service"
+      ],
+      "no": "052",
+      "path": "原图/b_govern_horse.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_prison",
+      "name": "奉行所 · 轮值与评星",
+      "group": "奉行所经营",
+      "covers": [
+        "home_prison"
+      ],
+      "no": "053",
+      "path": "原图/b_story_prison.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_mine_desk",
+      "name": "案房 · 柜台招工",
+      "group": "奉行所经营",
+      "covers": [
+        "mine_desk"
+      ],
+      "no": "054",
+      "path": "原图/b_story_mine_desk.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_mine_hall",
+      "name": "案房 · 路标与主城入口",
+      "group": "奉行所经营",
+      "covers": [
+        "home_hall",
+        "home_return"
+      ],
+      "no": "055",
+      "path": "原图/b_story_mine_hall.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_mine_return",
+      "name": "奉行所 · 返回主城",
+      "group": "奉行所经营",
+      "covers": [
+        "mine_return"
+      ],
+      "no": "056",
+      "path": "原图/b_story_mine_return.png",
+      "hint": ""
+    },
+    {
+      "id": "b_records_afk",
+      "group": "奉行所经营",
+      "name": "挂机收益 · 待领取",
+      "covers": [
+        "misc_afk"
+      ],
+      "no": "057",
+      "path": "原图/b_records_afk.png",
+      "hint": ""
+    },
+    {
+      "id": "b_records_rating",
+      "group": "奉行所经营",
+      "name": "奉行所星级 · 分馆轮值",
+      "covers": [
+        "misc_rating"
+      ],
+      "no": "058",
+      "path": "原图/b_records_rating.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_ronin_entry",
+      "name": "荒木甚内 · 押犯登场",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "059",
+      "path": "原图/b_story_ronin_entry.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_case_writ",
+      "name": "悬赏卷 · 点卷查人",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "060",
+      "path": "原图/b_story_case_writ.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_case_portrait",
+      "name": "悬赏令 · 点画像提审",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "061",
+      "path": "原图/b_story_case_portrait.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_case_mask",
+      "name": "提审 · 按住嫌犯",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "062",
+      "path": "原图/b_story_case_mask.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_case_likeness",
+      "name": "核验 · 刀疤与肩缝",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "063",
+      "path": "原图/b_story_case_likeness.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_case_report",
+      "name": "验痕录 · 上推对准",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "064",
+      "path": "原图/b_story_case_report.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_case_marks",
+      "name": "弹痕 · 转动铅弹",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "065",
+      "path": "原图/b_story_case_marks.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_case_cuffs",
+      "name": "定罪 · 押入重牢",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "066",
+      "path": "原图/b_story_case_cuffs.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_post",
+      "name": "招贤榜 · 马场之约",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "067",
+      "path": "原图/b_story_post.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_range",
+      "name": "关口绫 · 马上试射",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "068",
+      "path": "原图/b_story_range.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_pledge",
+      "name": "骑射侍大将 · 关口绫",
+      "group": "剧情与审案",
+      "covers": [
+        "mine_pledge"
+      ],
+      "no": "069",
+      "path": "原图/b_story_pledge.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_mine_cut",
+      "name": "章节转场 · 赤鬼众密议",
+      "group": "剧情与审案",
+      "covers": [
+        "mine_cut"
+      ],
+      "no": "070",
+      "path": "原图/b_story_mine_cut.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_mine_dialog",
+      "name": "重牢 · 立绘与场内气泡",
+      "group": "剧情与审案",
+      "covers": [
+        "mine_dialog",
+        "mine_skip"
+      ],
+      "no": "071",
+      "path": "原图/b_story_mine_dialog.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_mine_cart",
+      "name": "囚车 · 铁山押解",
+      "group": "剧情与审案",
+      "covers": [
+        "mine_skip"
+      ],
+      "no": "072",
+      "path": "原图/b_story_mine_cart.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_mine_field",
+      "name": "铁山 · 驱逐山匪",
+      "group": "剧情与审案",
+      "covers": [
+        "mine_field"
+      ],
+      "no": "073",
+      "path": "原图/b_story_mine_field.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_mine_repair",
+      "name": "铁山 · 修复矿井",
+      "group": "剧情与审案",
+      "covers": [
+        "mine_field"
+      ],
+      "no": "074",
+      "path": "原图/b_story_mine_repair.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_mine_time",
+      "name": "铁山 · 施工进度",
+      "group": "剧情与审案",
+      "covers": [
+        "mine_field"
+      ],
+      "no": "075",
+      "path": "原图/b_story_mine_time.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_mine_iron",
+      "name": "铁山 · 铁砂入库",
+      "group": "剧情与审案",
+      "covers": [
+        "mine_field"
+      ],
+      "no": "076",
+      "path": "原图/b_story_mine_iron.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_defense",
+      "name": "赤松保卫战 · 乡亲齐上阵",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "077",
+      "path": "原图/b_story_defense.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_escort",
+      "name": "押送少主 · 护车过桥",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "078",
+      "path": "原图/b_story_escort.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_fire",
+      "name": "火场 · 抬开断梁",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "079",
+      "path": "原图/b_story_fire.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_wash",
+      "name": "提审 · 冲洗泥污",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "080",
+      "path": "原图/b_story_wash.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_wolf",
+      "name": "官银劫案 · 查找证物",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "081",
+      "path": "原图/b_story_wolf.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_scroll",
+      "name": "劫案 · 推开密鉴卷",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "082",
+      "path": "原图/b_story_scroll.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_dust",
+      "name": "拓印 · 顺着红点划过",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "083",
+      "path": "原图/b_story_dust.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_prints",
+      "name": "庄门 · 比对指纹",
+      "group": "剧情与审案",
+      "covers": [],
+      "no": "084",
+      "path": "原图/b_story_prints.png",
+      "hint": ""
+    },
+    {
+      "id": "b_inn_reward",
+      "name": "平安归来",
+      "group": "初访赤松酒屋",
+      "covers": [
+        "inn_reward"
+      ],
+      "no": "085",
+      "path": "原图/b_inn_reward.png",
+      "hint": ""
+    },
+    {
+      "id": "b_inn_owner",
+      "name": "新职人 · 酒井宗平",
+      "group": "初访赤松酒屋",
+      "covers": [
+        "inn_owner"
+      ],
+      "no": "086",
+      "path": "原图/b_inn_owner.png",
+      "hint": ""
+    },
+    {
+      "id": "b_inn_staff",
+      "name": "掌柜派驻",
+      "group": "初访赤松酒屋",
+      "covers": [
+        "inn_staff"
+      ],
+      "no": "087",
+      "path": "原图/b_inn_staff.png",
+      "hint": ""
+    },
+    {
+      "id": "b_inn_ready",
+      "name": "掌柜已在岗",
+      "group": "初访赤松酒屋",
+      "covers": [
+        "inn_staff"
+      ],
+      "no": "088",
+      "path": "原图/b_inn_ready.png",
+      "hint": ""
+    },
+    {
+      "id": "b_inn_table",
+      "name": "首次免费寻访",
+      "group": "初访赤松酒屋",
+      "covers": [
+        "inn_table"
+      ],
+      "no": "089",
+      "path": "原图/b_inn_table.png",
+      "hint": ""
+    },
+    {
+      "id": "b_inn_card",
+      "name": "翻开名帖",
+      "group": "初访赤松酒屋",
+      "covers": [
+        "inn_table"
+      ],
+      "no": "090",
+      "path": "原图/b_inn_card.png",
+      "hint": ""
+    },
+    {
+      "id": "b_inn_join",
+      "name": "家臣登场 · 坂井玄次",
+      "group": "初访赤松酒屋",
+      "covers": [
+        "inn_join"
+      ],
+      "no": "091",
+      "path": "原图/b_inn_join.png",
+      "hint": ""
+    },
+    {
+      "id": "b_inn_signed",
+      "name": "玄次入队 · 战力提升",
+      "group": "初访赤松酒屋",
+      "covers": [
+        "inn_table"
+      ],
+      "no": "092",
+      "path": "原图/b_inn_signed.png",
+      "hint": ""
+    },
+    {
+      "id": "b_inn_return",
+      "name": "酒屋 · 免费冷却",
+      "group": "初访赤松酒屋",
+      "covers": [
+        "inn_table"
+      ],
+      "no": "093",
+      "path": "原图/b_inn_return.png",
+      "hint": ""
+    },
+    {
+      "id": "b_inn_hunter",
+      "name": "酒屋通用版式 · 甚六试排",
+      "group": "初访赤松酒屋",
+      "covers": [
+        "inn_join"
+      ],
+      "no": "094",
+      "path": "原图/b_inn_hunter.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_list",
+      "name": "家臣名册",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_list"
+      ],
+      "no": "095",
+      "path": "原图/b_hero_list.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_attr",
+      "name": "家臣属性 · 奉行武艺",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_attr"
+      ],
+      "no": "096",
+      "path": "原图/b_hero_attr.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_gear",
+      "name": "装备 · 穿戴与卸下",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_attr"
+      ],
+      "no": "097",
+      "path": "原图/b_hero_gear.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_rank",
+      "name": "家臣升星 · 碎片合用",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_rank"
+      ],
+      "no": "098",
+      "path": "原图/b_hero_rank.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_tip",
+      "name": "星级页 · 技能说明",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_tip"
+      ],
+      "no": "099",
+      "path": "原图/b_hero_tip.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_skill",
+      "name": "技能修习",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_skill"
+      ],
+      "no": "100",
+      "path": "原图/b_hero_skill.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_locked",
+      "name": "技能 · 解锁条件",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_skill"
+      ],
+      "no": "101",
+      "path": "原图/b_hero_locked.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_awake",
+      "name": "满星觉醒",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_awake"
+      ],
+      "no": "102",
+      "path": "原图/b_hero_awake.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_pub",
+      "name": "赤松酒屋 · 家臣招募",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_pub"
+      ],
+      "no": "103",
+      "path": "原图/b_hero_pub.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_worker",
+      "name": "赤松酒屋 · 工匠招募",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_pub"
+      ],
+      "no": "104",
+      "path": "原图/b_hero_worker.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_dialog",
+      "name": "家臣招募详情",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_dialog"
+      ],
+      "no": "105",
+      "path": "原图/b_hero_dialog.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_artisan",
+      "name": "工匠招募详情",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_dialog"
+      ],
+      "no": "106",
+      "path": "原图/b_hero_artisan.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_deal",
+      "name": "每日特惠",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_dialog"
+      ],
+      "no": "107",
+      "path": "原图/b_hero_deal.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_box",
+      "name": "累计招募宝箱",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_dialog"
+      ],
+      "no": "108",
+      "path": "原图/b_hero_box.png",
+      "hint": ""
+    },
+    {
+      "id": "b_hero_result",
+      "name": "十连招募 · 碎片入袋",
+      "group": "家臣与酒屋",
+      "covers": [
+        "hero_dialog"
+      ],
+      "no": "109",
+      "path": "原图/b_hero_result.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_home_squads",
+      "group": "世界与行军",
+      "name": "世界 · 行军队列",
+      "covers": [
+        "home_world",
+        "home_field"
+      ],
+      "no": "110",
+      "path": "原图/b_world_home_squads.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_home_map",
+      "group": "世界与行军",
+      "name": "世界 · 侧栏收起",
+      "covers": [
+        "home_world",
+        "home_field"
+      ],
+      "no": "111",
+      "path": "原图/b_world_home_map.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_search",
+      "name": "世界搜索",
+      "group": "世界与行军",
+      "covers": [
+        "world_search"
+      ],
+      "no": "112",
+      "path": "原图/b_world_search.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_teams",
+      "name": "编队和行军队列",
+      "group": "世界与行军",
+      "covers": [
+        "world_teams"
+      ],
+      "no": "113",
+      "path": "原图/b_world_teams.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_dispatch",
+      "name": "选择小队出阵",
+      "group": "世界与行军",
+      "covers": [
+        "world_dispatch"
+      ],
+      "no": "114",
+      "path": "原图/b_world_dispatch.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_gather",
+      "name": "占领后采集",
+      "group": "世界与行军",
+      "covers": [
+        "world_dispatch"
+      ],
+      "no": "115",
+      "path": "原图/b_world_gather.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_charge",
+      "name": "战力不足时强攻",
+      "group": "世界与行军",
+      "covers": [
+        "world_dispatch"
+      ],
+      "no": "116",
+      "path": "原图/b_world_charge.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_drained",
+      "name": "体力不足时补给",
+      "group": "世界与行军",
+      "covers": [
+        "world_dispatch"
+      ],
+      "no": "117",
+      "path": "原图/b_world_drained.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_order",
+      "name": "行军跟进",
+      "group": "世界与行军",
+      "covers": [
+        "world_order"
+      ],
+      "no": "118",
+      "path": "原图/b_world_order.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_campaign",
+      "name": "探路与驱雾",
+      "group": "世界与行军",
+      "covers": [
+        "world_campaign"
+      ],
+      "no": "119",
+      "path": "原图/b_world_campaign.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_duel",
+      "name": "街口守军",
+      "group": "世界与行军",
+      "covers": [
+        "world_campaign"
+      ],
+      "no": "120",
+      "path": "原图/b_world_duel.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_cache",
+      "name": "街口宝箱",
+      "group": "世界与行军",
+      "covers": [
+        "world_campaign"
+      ],
+      "no": "121",
+      "path": "原图/b_world_cache.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_duty",
+      "name": "值班安排",
+      "group": "世界与行军",
+      "covers": [
+        "world_duty"
+      ],
+      "no": "122",
+      "path": "原图/b_world_duty.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_archive",
+      "name": "烽火楼情报与押送",
+      "group": "世界与行军",
+      "covers": [
+        "world_archive"
+      ],
+      "no": "123",
+      "path": "原图/b_world_archive.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_house",
+      "name": "战后寻访 · 赤松酒屋",
+      "covers": [
+        "road_house"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "124",
+      "path": "原图/b_road_house.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_card",
+      "name": "战后寻访 · 名帖",
+      "covers": [
+        "road_card"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "125",
+      "path": "原图/b_road_card.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_flip",
+      "name": "战后寻访 · 获得碎片",
+      "covers": [
+        "road_card"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "126",
+      "path": "原图/b_road_flip.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_team",
+      "name": "出阵家臣",
+      "covers": [
+        "road_team"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "127",
+      "path": "原图/b_road_team.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_profile",
+      "name": "家臣修行 · 长按升级",
+      "covers": [
+        "road_profile"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "128",
+      "path": "原图/b_road_profile.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_rank",
+      "name": "家臣修行 · 六段升星",
+      "covers": [
+        "road_profile"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "129",
+      "path": "原图/b_road_rank.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_tip",
+      "name": "晋升一星",
+      "covers": [
+        "road_tip"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "130",
+      "path": "原图/b_road_tip.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_skill",
+      "name": "家臣修行 · 招式",
+      "covers": [
+        "road_profile"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "131",
+      "path": "原图/b_road_skill.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_learn",
+      "name": "习得新招式",
+      "covers": [
+        "road_tip"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "132",
+      "path": "原图/b_road_learn.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_deploy",
+      "name": "城外布阵",
+      "covers": [
+        "road_deploy"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "133",
+      "path": "原图/b_road_deploy.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_drag",
+      "name": "调换阵位",
+      "covers": [
+        "road_deploy"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "134",
+      "path": "原图/b_road_drag.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_buff",
+      "name": "阵型羁绊",
+      "covers": [
+        "road_deploy"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "135",
+      "path": "原图/b_road_buff.png",
+      "hint": ""
+    },
+    {
+      "id": "b_road_action",
+      "name": "城外交战",
+      "covers": [
+        "road_action"
+      ],
+      "group": "出阵与战后寻访",
+      "no": "136",
+      "path": "原图/b_road_action.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_battle",
+      "name": "交锋 · 自动战斗",
+      "group": "出阵与战后寻访",
+      "covers": [],
+      "no": "137",
+      "path": "原图/b_world_battle.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_field_trade",
+      "name": "马车贸易",
+      "group": "贸易与情报",
+      "covers": [
+        "field_trade"
+      ],
+      "no": "138",
+      "path": "原图/b_world_field_trade.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_trade_onroad",
+      "name": "贸易途中",
+      "group": "贸易与情报",
+      "covers": [
+        "field_trade"
+      ],
+      "no": "139",
+      "path": "原图/b_world_trade_onroad.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_trade_arrival",
+      "name": "回城签收",
+      "group": "贸易与情报",
+      "covers": [
+        "field_trade"
+      ],
+      "no": "140",
+      "path": "原图/b_world_trade_arrival.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_field_history",
+      "name": "运单记录",
+      "group": "贸易与情报",
+      "covers": [
+        "field_history"
+      ],
+      "no": "141",
+      "path": "原图/b_world_field_history.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_field_secret",
+      "name": "秘密行动",
+      "group": "贸易与情报",
+      "covers": [
+        "field_secret"
+      ],
+      "no": "142",
+      "path": "原图/b_world_field_secret.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_field_treasure",
+      "name": "街区秘藏",
+      "group": "贸易与情报",
+      "covers": [
+        "field_treasure"
+      ],
+      "no": "143",
+      "path": "原图/b_world_field_treasure.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_field_brief",
+      "name": "选择执行人",
+      "group": "贸易与情报",
+      "covers": [
+        "field_brief"
+      ],
+      "no": "144",
+      "path": "原图/b_world_field_brief.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_brief_active",
+      "name": "侦察途中",
+      "group": "贸易与情报",
+      "covers": [
+        "field_brief"
+      ],
+      "no": "145",
+      "path": "原图/b_world_brief_active.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_field_radar",
+      "name": "烽火楼侦察",
+      "group": "贸易与情报",
+      "covers": [
+        "field_radar"
+      ],
+      "no": "146",
+      "path": "原图/b_world_field_radar.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_field_locked",
+      "name": "烽火楼未启用",
+      "group": "贸易与情报",
+      "covers": [
+        "field_locked"
+      ],
+      "no": "147",
+      "path": "原图/b_world_field_locked.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_training_drills",
+      "name": "士兵训练",
+      "group": "训练与疗伤",
+      "covers": [
+        "training_drills"
+      ],
+      "no": "148",
+      "path": "原图/b_world_training_drills.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_training_clinic",
+      "name": "药师寮救治",
+      "group": "训练与疗伤",
+      "covers": [
+        "training_clinic"
+      ],
+      "no": "149",
+      "path": "原图/b_world_training_clinic.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_training_gate",
+      "name": "足轻长屋未解锁",
+      "group": "训练与疗伤",
+      "covers": [
+        "training_gate"
+      ],
+      "no": "150",
+      "path": "原图/b_world_training_gate.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_misc_supply",
+      "name": "确认补给",
+      "group": "训练与疗伤",
+      "covers": [
+        "misc_supply"
+      ],
+      "no": "151",
+      "path": "原图/b_world_misc_supply.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_missing",
+      "name": "扩建材料不足",
+      "group": "训练与疗伤",
+      "covers": [
+        "misc_supply"
+      ],
+      "no": "152",
+      "path": "原图/b_world_missing.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_source",
+      "name": "查看物资产地",
+      "group": "训练与疗伤",
+      "covers": [
+        "misc_supply"
+      ],
+      "no": "153",
+      "path": "原图/b_world_source.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_study_guide",
+      "name": "开放学问所",
+      "group": "学问所",
+      "covers": [
+        "study_guide"
+      ],
+      "no": "154",
+      "path": "原图/b_world_study_guide.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_study_list",
+      "name": "研究门类",
+      "group": "学问所",
+      "covers": [
+        "study_list"
+      ],
+      "no": "155",
+      "path": "原图/b_world_study_list.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_study_tree",
+      "name": "发展 · 科技树",
+      "group": "学问所",
+      "covers": [
+        "study_tree"
+      ],
+      "no": "156",
+      "path": "原图/b_world_study_tree.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_study_info",
+      "name": "研习详情",
+      "group": "学问所",
+      "covers": [
+        "study_info"
+      ],
+      "no": "157",
+      "path": "原图/b_world_study_info.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_study_locked",
+      "name": "查看前置条件",
+      "group": "学问所",
+      "covers": [
+        "study_info"
+      ],
+      "no": "158",
+      "path": "原图/b_world_study_locked.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_study_busy",
+      "name": "研究中",
+      "group": "学问所",
+      "covers": [
+        "study_info"
+      ],
+      "no": "159",
+      "path": "原图/b_world_study_busy.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_study_newfarm",
+      "name": "管理新田",
+      "group": "学问所",
+      "covers": [
+        "study_info"
+      ],
+      "no": "160",
+      "path": "原图/b_world_study_newfarm.png",
+      "hint": ""
+    },
+    {
+      "id": "b_world_study_queue",
+      "name": "研究队列与领取",
+      "group": "学问所",
+      "covers": [
+        "study_queue"
+      ],
+      "no": "161",
+      "path": "原图/b_world_study_queue.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_main",
+      "group": "骑马祭与追逃",
+      "name": "赤松骑马祭 · 项目总览",
+      "covers": [
+        "fair_main"
+      ],
+      "no": "162",
+      "path": "原图/b_fair_main.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_preview",
+      "group": "骑马祭与追逃",
+      "name": "挑战预览 · 套野牛",
+      "covers": [
+        "fair_preview"
+      ],
+      "no": "163",
+      "path": "原图/b_fair_preview.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_info",
+      "group": "骑马祭与追逃",
+      "name": "套野牛 · 赛规",
+      "covers": [
+        "fair_info"
+      ],
+      "no": "164",
+      "path": "原图/b_fair_info.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_record",
+      "group": "骑马祭与追逃",
+      "name": "套野牛 · 今日记录",
+      "covers": [
+        "fair_info"
+      ],
+      "no": "165",
+      "path": "原图/b_fair_record.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_cash",
+      "group": "骑马祭与追逃",
+      "name": "祭券 · 积分兑换",
+      "covers": [
+        "fair_cash"
+      ],
+      "no": "166",
+      "path": "原图/b_fair_cash.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_shop",
+      "group": "骑马祭与追逃",
+      "name": "祭典商店 · 全部商品",
+      "covers": [
+        "fair_shop"
+      ],
+      "no": "167",
+      "path": "原图/b_fair_shop.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_quantity",
+      "group": "骑马祭与追逃",
+      "name": "祭典商店 · 调整兑换量",
+      "covers": [
+        "fair_shop"
+      ],
+      "no": "168",
+      "path": "原图/b_fair_quantity.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_gift",
+      "group": "骑马祭与追逃",
+      "name": "兑换回执 · 发放到账",
+      "covers": [
+        "fair_gift"
+      ],
+      "no": "169",
+      "path": "原图/b_fair_gift.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_result",
+      "group": "骑马祭与追逃",
+      "name": "本场积分 · 套中八头",
+      "covers": [
+        "fair_result"
+      ],
+      "no": "170",
+      "path": "原图/b_fair_result.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_chase",
+      "group": "骑马祭与追逃",
+      "name": "暴动追逃 · 抛绳追缉",
+      "covers": [],
+      "no": "171",
+      "path": "原图/b_fair_chase.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_cow",
+      "group": "骑马祭与追逃",
+      "name": "套野牛 · 抛绳",
+      "covers": [],
+      "no": "172",
+      "path": "原图/b_fair_cow.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_buck",
+      "group": "骑马祭与追逃",
+      "name": "驯烈马 · 收缰",
+      "covers": [],
+      "no": "173",
+      "path": "原图/b_fair_buck.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_race",
+      "group": "骑马祭与追逃",
+      "name": "绕桶竞速 · 引马",
+      "covers": [],
+      "no": "174",
+      "path": "原图/b_fair_race.png",
+      "hint": ""
+    },
+    {
+      "id": "b_fair_pause",
+      "group": "骑马祭与追逃",
+      "name": "驯烈马 · 暂停",
+      "covers": [],
+      "no": "175",
+      "path": "原图/b_fair_pause.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_welcome",
+      "name": "上任礼物 · 贺礼",
+      "group": "战报与礼赏",
+      "covers": [
+        "ceremony_reward"
+      ],
+      "no": "176",
+      "path": "原图/b_story_welcome.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_festival",
+      "name": "丰收祭 · 消耗与奖励",
+      "group": "战报与礼赏",
+      "covers": [
+        "ceremony_reward"
+      ],
+      "no": "177",
+      "path": "原图/b_story_festival.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_built",
+      "name": "营造回执 · 升级",
+      "group": "战报与礼赏",
+      "covers": [
+        "ceremony_built"
+      ],
+      "no": "178",
+      "path": "原图/b_story_built.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_hire",
+      "name": "招工 · 矿师入职",
+      "group": "战报与礼赏",
+      "covers": [
+        "ceremony_hire"
+      ],
+      "no": "179",
+      "path": "原图/b_story_hire.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_win",
+      "name": "胜利 · 战利品",
+      "group": "战报与礼赏",
+      "covers": [
+        "ceremony_win"
+      ],
+      "no": "180",
+      "path": "原图/b_story_win.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_output",
+      "name": "胜利 · 输出明细",
+      "group": "战报与礼赏",
+      "covers": [
+        "ceremony_win"
+      ],
+      "no": "181",
+      "path": "原图/b_story_output.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_damage",
+      "name": "战败 · 承伤明细",
+      "group": "战报与礼赏",
+      "covers": [
+        "ceremony_loss"
+      ],
+      "no": "182",
+      "path": "原图/b_story_damage.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_failed",
+      "name": "战败 · 整备与重试",
+      "group": "战报与礼赏",
+      "covers": [
+        "ceremony_loss"
+      ],
+      "no": "183",
+      "path": "原图/b_story_failed.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_preview",
+      "group": "战报与礼赏",
+      "name": "奖励 · 道具详情",
+      "covers": [
+        "shared_prize"
+      ],
+      "no": "184",
+      "path": "原图/b_story_preview.png",
+      "hint": ""
+    },
+    {
+      "id": "b_story_notice",
+      "name": "提示 · 短时反馈",
+      "group": "战报与礼赏",
+      "covers": [
+        "shared_notice"
+      ],
+      "no": "185",
+      "path": "原图/b_story_notice.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_events",
+      "name": "每日必做",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_events"
+      ],
+      "no": "186",
+      "path": "原图/b_ledger_events.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_daily",
+      "name": "每日任务 · 可领取",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_daily"
+      ],
+      "no": "187",
+      "path": "原图/b_ledger_daily.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_done",
+      "name": "每日任务 · 活跃度已满",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_daily"
+      ],
+      "no": "188",
+      "path": "原图/b_ledger_done.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_box",
+      "name": "活跃度宝箱 · 预览",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_box"
+      ],
+      "no": "189",
+      "path": "原图/b_ledger_box.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_taken",
+      "name": "活跃度宝箱 · 已领取",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_box"
+      ],
+      "no": "190",
+      "path": "原图/b_ledger_taken.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_bag",
+      "name": "背包 · 全部",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_bag"
+      ],
+      "no": "191",
+      "path": "原图/b_ledger_bag.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_resource",
+      "name": "背包 · 资源去向",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_bag"
+      ],
+      "no": "192",
+      "path": "原图/b_ledger_resource.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_hero",
+      "name": "背包 · 专属碎片",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_bag"
+      ],
+      "no": "193",
+      "path": "原图/b_ledger_hero.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_wild",
+      "name": "背包 · 通用碎片",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_bag"
+      ],
+      "no": "194",
+      "path": "原图/b_ledger_wild.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_awake",
+      "name": "背包 · 觉醒碎片",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_bag"
+      ],
+      "no": "195",
+      "path": "原图/b_ledger_awake.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_special",
+      "name": "背包 · 药草",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_bag"
+      ],
+      "no": "196",
+      "path": "原图/b_ledger_special.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_full",
+      "name": "背包 · 体力已满",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_bag"
+      ],
+      "no": "197",
+      "path": "原图/b_ledger_full.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_jade",
+      "name": "背包 · 勾玉兑换",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_bag"
+      ],
+      "no": "198",
+      "path": "原图/b_ledger_jade.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_dose",
+      "name": "药草用量",
+      "group": "日常与背包",
+      "covers": [
+        "misc_dose"
+      ],
+      "no": "199",
+      "path": "原图/b_ledger_dose.png",
+      "hint": ""
+    },
+    {
+      "id": "b_ledger_total",
+      "name": "资源总览",
+      "group": "日常与背包",
+      "covers": [
+        "ledger_total"
+      ],
+      "no": "200",
+      "path": "原图/b_ledger_total.png",
+      "hint": ""
+    },
+    {
+      "id": "b_records_chat",
+      "group": "奉行档案与同盟",
+      "name": "领地聊天 · 消息记录",
+      "covers": [
+        "misc_chat"
+      ],
+      "no": "201",
+      "path": "原图/b_records_chat.png",
+      "hint": ""
+    },
+    {
+      "id": "b_profile_role",
+      "name": "身份 · 赤松景久",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_role"
+      ],
+      "no": "202",
+      "path": "原图/b_profile_role.png",
+      "hint": ""
+    },
+    {
+      "id": "b_profile_power",
+      "name": "战力 · 组成明细",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_power"
+      ],
+      "no": "203",
+      "path": "原图/b_profile_power.png",
+      "hint": ""
+    },
+    {
+      "id": "b_profile_pact",
+      "name": "同盟 · 盟约堂",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_pact"
+      ],
+      "no": "204",
+      "path": "原图/b_profile_pact.png",
+      "hint": ""
+    },
+    {
+      "id": "b_profile_tech",
+      "name": "同盟科技 · 军备捐献",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_tech"
+      ],
+      "no": "205",
+      "path": "原图/b_profile_tech.png",
+      "hint": ""
+    },
+    {
+      "id": "b_profile_tech_gate",
+      "name": "同盟科技 · 街区未收复",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_tech"
+      ],
+      "no": "206",
+      "path": "原图/b_profile_tech_gate.png",
+      "hint": ""
+    },
+    {
+      "id": "b_profile_avatar",
+      "name": "赤松奉行所 · 档案与存档",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_avatar"
+      ],
+      "no": "207",
+      "path": "原图/b_profile_avatar.png",
+      "hint": ""
+    },
+    {
+      "id": "b_profile_confirm",
+      "name": "存档确认 · 读取存档",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_confirm"
+      ],
+      "no": "208",
+      "path": "原图/b_profile_confirm.png",
+      "hint": ""
+    },
+    {
+      "id": "b_profile_save",
+      "name": "存档确认 · 覆盖存档",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_confirm"
+      ],
+      "no": "209",
+      "path": "原图/b_profile_save.png",
+      "hint": ""
+    },
+    {
+      "id": "b_profile_reset",
+      "name": "存档确认 · 从头开始",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_confirm"
+      ],
+      "no": "210",
+      "path": "原图/b_profile_reset.png",
+      "hint": ""
+    },
+    {
+      "id": "b_profile_exercises",
+      "name": "亲手查验 · 回看目录",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_exercises"
+      ],
+      "no": "211",
+      "path": "原图/b_profile_exercises.png",
+      "hint": "回看 11"
+    },
+    {
+      "id": "b_profile_mail",
+      "name": "奉行所来信 · 收件箱",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_mail"
+      ],
+      "no": "212",
+      "path": "原图/b_profile_mail.png",
+      "hint": ""
+    },
+    {
+      "id": "b_profile_empty",
+      "name": "奉行所来信 · 暂无邮件",
+      "group": "奉行档案与同盟",
+      "covers": [
+        "profile_mail"
+      ],
+      "no": "213",
+      "path": "原图/b_profile_empty.png",
+      "hint": ""
+    },
+    {
+      "id": "b_early",
+      "group": "天守阁操作分支",
+      "name": "尚未解锁进入",
+      "covers": [
+        "building_wheel"
+      ],
+      "no": "214",
+      "path": "原图/b_early.png",
+      "hint": "轮盘 进入 解锁 派工 57 天守阁"
+    },
+    {
+      "id": "b_guide117",
+      "group": "天守阁操作分支",
+      "name": "升至五级 · 选中",
+      "covers": [
+        "building_wheel"
+      ],
+      "no": "215",
+      "path": "原图/b_guide117.png",
+      "hint": "轮盘 117 天守阁 升级 4级 5级"
+    },
+    {
+      "id": "b_quick117",
+      "group": "天守阁操作分支",
+      "name": "升至五级 · 仅加速",
+      "covers": [
+        "building_wheel"
+      ],
+      "no": "216",
+      "path": "原图/b_quick117.png",
+      "hint": "轮盘 117 天守阁 施工 4级 5级 倒计时 加速"
+    },
+    {
+      "id": "b_built",
+      "group": "天守阁操作分支",
+      "name": "完工 · 点击锤子确认",
+      "covers": [
+        "home_profile",
+        "home_common",
+        "home_city",
+        "home_bag",
+        "home_quest",
+        "home_field"
+      ],
+      "no": "217",
+      "path": "原图/b_built.png",
+      "hint": "天守阁 施工 锤子 完工 气泡 收工 确认"
+    },
+    {
+      "id": "b_cap",
+      "group": "天守阁操作分支",
+      "name": "满级 · 派工与进入",
+      "covers": [
+        "building_wheel"
+      ],
+      "no": "218",
+      "path": "原图/b_cap.png",
+      "hint": "轮盘 天守阁 满级 8级 派工"
+    },
+    {
+      "id": "b_road_target",
+      "name": "选定据点 · 杉山熊藏",
+      "covers": [
+        "road_target"
+      ],
+      "group": "出阵目标",
+      "no": "219",
+      "path": "原图/b_road_target.png",
+      "hint": ""
+    },
+    {
+      "id": "b_notice_late",
+      "group": "主城入口切换",
+      "name": "引导结束 · 通缉令与常驻悬赏",
+      "covers": [
+        "home_profile",
+        "home_common",
+        "home_bag",
+        "home_quest",
+        "home_field",
+        "home_pursuit"
+      ],
+      "no": "220",
+      "path": "原图/b_notice_late.png",
+      "hint": "主城 左上 追缉 倒计时 互斥 限时任务 常驻悬赏"
+    },
+    {
+      "id": "b_inn_hunter_guest",
+      "name": "猎户来投 · 免费招募山冈甚六",
+      "group": "猎户与悬赏令",
+      "covers": [
+        "inn_hunter"
+      ],
+      "no": "221",
+      "path": "原图/b_inn_hunter_guest.png",
+      "hint": ""
+    },
+    {
+      "id": "b_inn_warrant",
+      "name": "通缉令 · 黑狼水野源太",
+      "group": "猎户与悬赏令",
+      "covers": [
+        "inn_warrant"
+      ],
+      "no": "222",
+      "path": "原图/b_inn_warrant.png",
+      "hint": ""
+    }
+  ],
+  "mapping": {
+    "building_catalog": [
+      "038",
+      "039"
+    ],
+    "building_roster": [
+      "040",
+      "041"
+    ],
+    "building_service": [
+      "042",
+      "043",
+      "044",
+      "045",
+      "046",
+      "047",
+      "048",
+      "049",
+      "050",
+      "051",
+      "052"
+    ],
+    "building_upgrade": [
+      "033",
+      "034",
+      "035",
+      "036",
+      "037"
+    ],
+    "building_wheel": [
+      "004",
+      "005",
+      "006",
+      "214",
+      "215",
+      "216",
+      "218"
+    ],
+    "ceremony_built": [
+      "178"
+    ],
+    "ceremony_hire": [
+      "179"
+    ],
+    "ceremony_loss": [
+      "182",
+      "183"
+    ],
+    "ceremony_reward": [
+      "011",
+      "176",
+      "177"
+    ],
+    "ceremony_win": [
+      "180",
+      "181"
+    ],
+    "fair_cash": [
+      "166"
+    ],
+    "fair_gift": [
+      "169"
+    ],
+    "fair_info": [
+      "164",
+      "165"
+    ],
+    "fair_main": [
+      "162"
+    ],
+    "fair_preview": [
+      "163"
+    ],
+    "fair_result": [
+      "170"
+    ],
+    "fair_shop": [
+      "167",
+      "168"
+    ],
+    "field_brief": [
+      "144",
+      "145"
+    ],
+    "field_history": [
+      "141"
+    ],
+    "field_locked": [
+      "147"
+    ],
+    "field_radar": [
+      "146"
+    ],
+    "field_secret": [
+      "142"
+    ],
+    "field_trade": [
+      "138",
+      "139",
+      "140"
+    ],
+    "field_treasure": [
+      "143"
+    ],
+    "hero_attr": [
+      "096",
+      "097"
+    ],
+    "hero_awake": [
+      "102"
+    ],
+    "hero_dialog": [
+      "105",
+      "106",
+      "107",
+      "108",
+      "109"
+    ],
+    "hero_list": [
+      "095"
+    ],
+    "hero_pub": [
+      "103",
+      "104"
+    ],
+    "hero_rank": [
+      "098"
+    ],
+    "hero_skill": [
+      "100",
+      "101"
+    ],
+    "hero_tip": [
+      "099"
+    ],
+    "home_bag": [
+      "001",
+      "002",
+      "003",
+      "217",
+      "220"
+    ],
+    "home_city": [
+      "001",
+      "002",
+      "003",
+      "217"
+    ],
+    "home_common": [
+      "001",
+      "002",
+      "003",
+      "217",
+      "220"
+    ],
+    "home_defense": [
+      "013"
+    ],
+    "home_field": [
+      "001",
+      "002",
+      "003",
+      "110",
+      "111",
+      "217",
+      "220"
+    ],
+    "home_hall": [
+      "055"
+    ],
+    "home_prison": [
+      "053"
+    ],
+    "home_profile": [
+      "001",
+      "002",
+      "003",
+      "013",
+      "217",
+      "220"
+    ],
+    "home_pursuit": [
+      "015",
+      "220"
+    ],
+    "home_quest": [
+      "001",
+      "002",
+      "003",
+      "217",
+      "220"
+    ],
+    "home_return": [
+      "055"
+    ],
+    "home_world": [
+      "110",
+      "111"
+    ],
+    "inn_hunter": [
+      "221"
+    ],
+    "inn_join": [
+      "091",
+      "094"
+    ],
+    "inn_owner": [
+      "086"
+    ],
+    "inn_reward": [
+      "085"
+    ],
+    "inn_staff": [
+      "087",
+      "088"
+    ],
+    "inn_table": [
+      "089",
+      "090",
+      "092",
+      "093"
+    ],
+    "inn_warrant": [
+      "222"
+    ],
+    "ledger_bag": [
+      "191",
+      "192",
+      "193",
+      "194",
+      "195",
+      "196",
+      "197",
+      "198"
+    ],
+    "ledger_box": [
+      "189",
+      "190"
+    ],
+    "ledger_daily": [
+      "187",
+      "188"
+    ],
+    "ledger_events": [
+      "186"
+    ],
+    "ledger_queues": [
+      "007",
+      "008"
+    ],
+    "ledger_total": [
+      "200"
+    ],
+    "mine_board": [
+      "010",
+      "012",
+      "014"
+    ],
+    "mine_cut": [
+      "070"
+    ],
+    "mine_desk": [
+      "054"
+    ],
+    "mine_dialog": [
+      "071"
+    ],
+    "mine_field": [
+      "009",
+      "073",
+      "074",
+      "075",
+      "076"
+    ],
+    "mine_pledge": [
+      "069"
+    ],
+    "mine_return": [
+      "056"
+    ],
+    "mine_skip": [
+      "071",
+      "072"
+    ],
+    "misc_afk": [
+      "057"
+    ],
+    "misc_chat": [
+      "201"
+    ],
+    "misc_dose": [
+      "199"
+    ],
+    "misc_rating": [
+      "058"
+    ],
+    "misc_supply": [
+      "151",
+      "152",
+      "153"
+    ],
+    "profile_avatar": [
+      "207"
+    ],
+    "profile_confirm": [
+      "208",
+      "209",
+      "210"
+    ],
+    "profile_exercises": [
+      "211"
+    ],
+    "profile_mail": [
+      "212",
+      "213"
+    ],
+    "profile_pact": [
+      "204"
+    ],
+    "profile_power": [
+      "203"
+    ],
+    "profile_role": [
+      "202"
+    ],
+    "profile_tech": [
+      "205",
+      "206"
+    ],
+    "quest_book": [
+      "024",
+      "025",
+      "026",
+      "027"
+    ],
+    "quest_merit": [
+      "031",
+      "032"
+    ],
+    "quest_order": [
+      "028",
+      "029"
+    ],
+    "quest_post": [
+      "030"
+    ],
+    "quest_wanted": [
+      "023"
+    ],
+    "road_action": [
+      "136"
+    ],
+    "road_card": [
+      "125",
+      "126"
+    ],
+    "road_deploy": [
+      "133",
+      "134",
+      "135"
+    ],
+    "road_house": [
+      "124"
+    ],
+    "road_profile": [
+      "128",
+      "129",
+      "131"
+    ],
+    "road_target": [
+      "219"
+    ],
+    "road_team": [
+      "127"
+    ],
+    "road_tip": [
+      "130",
+      "132"
+    ],
+    "shared_notice": [
+      "185"
+    ],
+    "shared_prize": [
+      "184"
+    ],
+    "study_guide": [
+      "154"
+    ],
+    "study_info": [
+      "157",
+      "158",
+      "159",
+      "160"
+    ],
+    "study_list": [
+      "155"
+    ],
+    "study_queue": [
+      "161"
+    ],
+    "study_tree": [
+      "156"
+    ],
+    "training_clinic": [
+      "149"
+    ],
+    "training_drills": [
+      "148"
+    ],
+    "training_gate": [
+      "150"
+    ],
+    "world_archive": [
+      "123"
+    ],
+    "world_campaign": [
+      "119",
+      "120",
+      "121"
+    ],
+    "world_dispatch": [
+      "114",
+      "115",
+      "116",
+      "117"
+    ],
+    "world_duty": [
+      "122"
+    ],
+    "world_order": [
+      "118"
+    ],
+    "world_search": [
+      "112"
+    ],
+    "world_teams": [
+      "113"
+    ]
+  },
+  "plates": [
+    {
+      "name": "主城与营造",
+      "path": "对照图/主城与营造.jpg",
+      "numbers": [
+        "001",
+        "002",
+        "005",
+        "033"
+      ]
+    },
+    {
+      "name": "天守阁操作",
+      "path": "对照图/天守阁操作.jpg",
+      "numbers": [
+        "214",
+        "215",
+        "216",
+        "217"
+      ]
+    },
+    {
+      "name": "建筑轮盘",
+      "path": "对照图/建筑轮盘.jpg",
+      "numbers": [
+        "004",
+        "005",
+        "006",
+        "218"
+      ]
+    },
+    {
+      "name": "限时任务",
+      "path": "对照图/限时任务.jpg",
+      "numbers": [
+        "012",
+        "013",
+        "014",
+        "015"
+      ]
+    },
+    {
+      "name": "左上入口切换",
+      "path": "对照图/左上入口切换.jpg",
+      "numbers": [
+        "001",
+        "013",
+        "015",
+        "220"
+      ]
+    },
+    {
+      "name": "剧情与出阵",
+      "path": "对照图/剧情与出阵.jpg",
+      "numbers": [
+        "059",
+        "067",
+        "068",
+        "219"
+      ]
+    },
+    {
+      "name": "酒屋与猎户",
+      "path": "对照图/酒屋与猎户.jpg",
+      "numbers": [
+        "091",
+        "092",
+        "221",
+        "222"
+      ]
+    },
+    {
+      "name": "悬赏追缉",
+      "path": "对照图/悬赏追缉.jpg",
+      "numbers": [
+        "016",
+        "018",
+        "020",
+        "022"
+      ]
+    },
+    {
+      "name": "奉行所与主线",
+      "path": "对照图/奉行所与主线.jpg",
+      "numbers": [
+        "053",
+        "024",
+        "029",
+        "031"
+      ]
+    },
+    {
+      "name": "主城精选",
+      "path": "对照图/主城精选.jpg",
+      "numbers": [
+        "001",
+        "013",
+        "012",
+        "018"
+      ]
+    },
+    {
+      "name": "家臣与经营",
+      "path": "对照图/家臣与经营.jpg",
+      "numbers": [
+        "095",
+        "096",
+        "155",
+        "187"
+      ]
+    },
+    {
+      "name": "出阵与剧情",
+      "path": "对照图/出阵与剧情.jpg",
+      "numbers": [
+        "071",
+        "077",
+        "078",
+        "110"
+      ]
+    }
+  ]
+}

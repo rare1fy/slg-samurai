@@ -1,0 +1,155 @@
+[
+  {
+    "t": 23135,
+    "action": "result",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 23162,
+    "action": "frame",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 29851,
+    "action": "frame",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30045,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30046,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30047,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30239,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30239,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30241,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30454,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30455,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30456,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30648,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30649,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30650,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30885,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 30885,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  }
+]

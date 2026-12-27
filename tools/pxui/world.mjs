@@ -66,14 +66,50 @@ function build(page){
     row('power','战力',291),row('gate','天守阁','4 / 3',{visible:false}),
     button('open','出发迎战'),
   ])
-  if(page==='duty')return panel('值班安排',[
-    summary('building-4','奉行所　3级','捕吏负责押送，审讯官负责查案，\n工匠负责教手艺。'),
-    row('cells','牢房','3 间'),row('guards','在岗家臣','5 名'),row('released','已释放','4 人'),
-    row('income','每八秒入账','30 文'),row('power','家臣和步兵战力','+24'),
-    value('note','有人办释放手续后，离线也能领到最多两小时的收入。',0,0,324,36,{wrap:true,...side}),
-    button('roster','职人名册',236),
-    link('expand','扩建奉行所'),
-  ])
+  if(page==='duty'){
+    const paper='#fff1d2',sumi='#32251e',umber='#705037'
+    const report=(id,label)=>box(id,334,42,[
+      value(id+'_key',label,9,0,165,41,{color:umber,...side}),
+      box(id+'_result',148,41,[
+        ...(id==='income'?[image('coin','coin',0,0,23,23)]:[]),
+        value(id+'_val','—',0,0,'hug',41,{pad:[8,0,0,0],color:id==='power'?'#a84a25':sumi,align:'right'})
+      ],{x:177,layout:{dir:'row',align:'center',justify:'end',gap:4}}),
+      node(id+'_rule','group',0,41,334,1,{fill:'#ddc8a7'}),
+    ])
+    return {attach:'column',visible:false,z:70,children:[
+      box('mask','fill','fill',[],{pe:true,fill:'#19110ccc'}),
+      box('sheet',376,'hug',[
+        box('paper','fill','fill',[],{abs:true,frame:'seal_paper'}),
+        box('header',376,62,[
+          box('back',56,54,[image('arrow','mono-back',17,15,24,24,{tint:paper})],{x:5,y:4,pe:true}),
+          value('title','值班安排',61,0,254,62,{fontSize:24,color:paper}),
+          image('crest','crest',332,19,25,25),
+        ],{frame:'seal_ink'}),
+        box('banner_space',334,14,[]),
+        box('summary',334,105,[
+          image('landscape','daily-bg',0,-179,334,503,{fit:'stretch',tint:'#b29a80'}),
+          // The left fade ends before the text. Clip away the trailing fade
+          // so the right edge stays dark under the last line.
+          node('wash','image',-176,0,2160,105,{src:'assets/hero-band.png',fit:'stretch',tint:'#2b1f15',opacity:.96}),
+          image('icon','building-4',6,15,102,75),
+          value('label','奉行所',120,11,206,39,{...side,fontSize:24,color:paper,outline:'#342417'}),
+          value('description','捕吏押送，审讯官查案，\n工匠传授手艺。',120,48,201,39,{...side,color:paper,wrap:true}),
+        ],{clip:true}),
+        report('cells','牢房'),report('guards','在岗家臣'),report('released','已释放'),
+        report('income','每八秒入账'),report('power','家臣和步兵战力'),
+        box('notice',334,53,[
+          value('note','释放过犯人后，可领取最多两小时的离线收入。',0,9,334,36,{
+            ...side,wrap:true,pad:[10,0],fill:'#f3e4c5',color:umber
+          })
+        ]),
+        box('actions',334,56,[
+          button('roster','职人名册',162,'brush_pine',{h:48,color:paper,outline:null}),
+          button('expand','扩建奉行所',162,'brush_red',{h:48,color:paper,outline:null}),
+        ],{layout:{dir:'row',align:'center',justify:'center',gap:8}}),
+        box('space',334,14,[]),
+      ],{pe:true,ax:'center',ay:'center',layout:{dir:'column',align:'center'}}),
+    ]}
+  }
   if(page==='archive')return panel('烽火楼 · 情报与押送',[
     summary('building-28','烽火在线','城外清剿 2 / 11 街区 · 据点 2 / 4'),
     value('note','烽火楼俯瞰整片赤松与银川河谷，负责侦知赤鬼众动向\n并调度重犯押赴幕府重狱「黑壁狱」。',0,0,324,40,{wrap:true,...side}),

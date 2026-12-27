@@ -1,11 +1,14 @@
-import {busts} from './cast-art'
-import {score,soundEffect,stopEffect} from './mix'
+import type {ChaseDisplay} from './pxui/chase'
+import {frameGate} from './engine/frame-budget'
+import {blows,breakAt,remount} from './ranch-timing'
+import type {MineDisplay} from './pxui/mine'
+import {score,landScore,soundEffect,stopEffect} from './mix'
 import {fx} from './foley.ts'
-import {prepareVoice,stopVoice} from './voice'
+import {prepareVoice,speak,stopVoice,voicePending} from './voice'
 import {dialogue} from './lines'
 import {Pursuit,chaseLength} from './pursuit'
 import {landStage,type LandId} from './engine/land-stage'
-import {examine} from './inspection'
+import {inspectWolfFile} from './inspection'
 import './land-scenes.css'
 
 import {stories,verdicts,takeName,type Beat} from './land-lines'
@@ -14,24 +17,38 @@ import {siegeLines} from './siege-lines.ts'
 // Trigger once on the resulting beat, never while waiting on the prompt.
 const beatSounds:Partial<Record<string,Parameters<typeof fx>[0]>>={
  halt:'alert',arrest:'assist',pursuit:'block',lift:'plank',free:'bolt',testimony:'page',
- caught:'rope',miss:'uiDeny',reveal:'iron',signal:'alert'
+ caught:'cloth',miss:'uiDeny',reveal:'iron',signal:'alert'
 }
-type Evidence={livestock?:boolean,paid?:boolean,claim?:()=>void,verified:number,record:(verified:number)=>void,siege?:'rally'|'victory'}
-export function openLandScene(host:HTMLElement,id:string,finish:(result:string)=>void,evidence?:Evidence):void{
+type Evidence={archery?:boolean,chase?:ChaseDisplay,paid?:boolean,display?:MineDisplay,panel?:'claim'|'receipt',chapter?:(panel?:'claim'|'receipt')=>void,verified:number,checking?:boolean,marks?:number,note?:(mask:number)=>void,record:(verified:number)=>void,siege?:'rally'|'victory'}
+export function openLandScene(host:HTMLElement,id:string,finish:(result:string,rioterIds?:number[])=>void,evidence?:Evidence):void{
  if(!Object.hasOwnProperty.call(stories,id))throw new Error('未知地块演出 '+id)
  const scene=id as LandId
- const [title,...sequence]=stories[scene]
+ const [storyTitle,...sequence]=stories[scene]
  const split=sequence.findIndex(b=>b[0]==='counter')
  const phaseOfSiege=scene==='heir'?evidence?.siege:undefined
- const livestock=!!evidence?.livestock
- const beats=livestock?sequence.slice(2):scene==='escort'&&evidence?.paid?sequence.slice(2):phaseOfSiege==='rally'?sequence.slice(0,split):phaseOfSiege==='victory'?sequence.slice(split):sequence
+ const archery=!!evidence?.archery
+ const title=archery?'流镝马':storyTitle
+ const display=scene==='escort'?evidence?.display:undefined
+ // The standalone film has no inventory. In the game, both the claim
+ // and the item receipt must be acknowledged before the party moves.
+ const chapter:Beat[]=[...sequence.slice(0,2),['receipt','点击屏幕继续'],...sequence.slice(2)]
+ const resumeAt=evidence?.paid?(evidence.panel==='receipt'?2:3):evidence?.panel==='claim'?1:0
+ const beats=archery?sequence.slice(sequence.findIndex(b=>b[0]==='swing')):display?chapter.slice(resumeAt):phaseOfSiege==='rally'?sequence.slice(0,split):phaseOfSiege==='victory'?sequence.slice(split):sequence
  const take=(name:string,decision='')=>takeName(scene,name,decision)
- const first=beats.find(b=>b[2])
  const siege=scene==='heir'
- const firstTake=(name:string)=>siege?siegeLines.find(c=>c.step===name)?.id:take(name)
- const initial=siege&&first&&firstTake(first[0])
- if(initial)prepareVoice('land',initial)
- score(scene==='wolf'?'05':scene==='cart'||scene==='rescue'||scene==='heir'?'09':scene.startsWith('receipt')?'01':'03')
+ // A comic portrait can replace the head label, and a shout can cross a cut.
+ // The camera continues in real time while the previous recording finishes.
+ const calls=siege?beats.flatMap(([step],beat)=>siegeLines.filter(c=>c.step===step).map(c=>({beat,at:c.at,id:c.id}))):[]
+ let spoken=0
+ if(calls[0])prepareVoice('land',calls[0].id)
+ function sayDueLine(){
+  const c=calls[spoken]
+  if(!c||c.beat>index||c.beat===index&&age<c.at||voicePending('land'))return
+  speak('land',c.id)
+  const upcoming=calls[++spoken]
+  if(upcoming)prepareVoice('land',upcoming.id)
+ }
+ score(landScore(scene))
  const layer=document.createElement('section')
  layer.id='land-scene';layer.dataset.scene=id;layer.tabIndex=-1
  layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',title)
@@ -46,71 +63,62 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string)=
    </div>
 
   </div>`
- const reward=document.createElement('div')
- reward.className='gate-chapter';reward.hidden=true
- if(scene==='escort'){
-  reward.innerHTML='<article><div>'+[155,176,133].map(i=>'<img src="'+busts[i]+'" alt="">').join('')+'</div><h2>围剿赤鬼众</h2><p>勾玉 ×75　木料 · 稻米 · 铁砂各 2000</p>'+['升级天守阁','扩建奉行所','听取急报','保卫奉行所'].map(txt=>'<b>✓　'+txt+'</b>').join('')+'<button data-land-action="claim">领取奖励</button></article>'
-  layer.append(reward)
- }
  host.append(layer)
  const get=<E extends HTMLElement=HTMLElement>(name:string)=>layer.querySelector<E>(name)!
  const page=get('.ld-page'),caption=get('p'),fast=get('[data-land-action=next]')
  const hit=get<HTMLButtonElement>('.ld-hit'),verdict=get('.ld-verdict')
  const seal=get('em')
- const chase=new Pursuit(livestock)
+ const chase=new Pursuit(archery)
+ const chaseDisplay=scene==='ranch'?evidence?.chase:undefined
  let paused=false
- const hud=document.createElement('div')
- hud.className='ld-pursuit';hud.hidden=true
- hud.innerHTML='<time></time><b></b><output></output><button type="button" aria-label="抛绳" data-land-action="throw"><svg viewBox="0 0 100 100"><path d="M33 65 C-8 42 72 -8 78 30 S36 81 33 65 C27 54 49 49 43 68 Q40 80 70 83" fill="none" stroke="#ffe4a1" stroke-width="7" stroke-linecap="round"/></svg></button><small>靠近逃犯时抛绳</small>'
- if(scene==='ranch')layer.append(hud)
- if(livestock){
-  hud.querySelector('small')!.textContent='靠近牛犊时抛绳'
-  hud.insertAdjacentHTML('beforeend','<button class="ld-pause" data-land-action="pause" aria-label="暂停">Ⅱ</button>')
- }
- const timer=hud.querySelector('time')!,num=hud.querySelector('b')!,button=hud.querySelector('button')!,pop=hud.querySelector('output')!
  const view=landStage(get<HTMLCanvasElement>('canvas'),scene,scene==='ranch'?chase:undefined)
  let index=0,step='',duration=0,age=0,time=0,phase=0,result='done'
  let raf=0,last=0,done=false,checking=false
- let verified=evidence?.verified??0
+ let verified=evidence?.verified??0,pieces=evidence?.marks??0
  const good=()=>chase.nearest()!==-1&&chase.cooldown<=0
  function draw(dt:number){
+  if(display&&(step==='claim'||step==='receipt')){
+   view.draw('claim',0,time,phase,result,dt,hit,age)
+   display({page:step==='claim'?'defended':'守城章赏'},act)
+   return
+  }
   view.draw(step,duration?Math.min(1,age/duration):0,time,phase,result,dt,hit,age)
-  if(step==='swing'){
-   layer.dataset.ready=String(good())
-   const left=Math.ceil(chaseLength-chase.time)
-   timer.textContent='00:'+String(left).padStart(2,'0')
-   timer.style.color=left<=5?'#ff7353':'#fff8dc'
-   num.textContent=(livestock?'套中 ':'擒获 ')+chase.count
-   pop.textContent=chase.outcome
-   pop.dataset.outcome=chase.outcome==='落空'?'miss':chase.outcome?'hit':''
-   pop.style.opacity=String(Math.max(0,Math.min(1,2.4-(chase.time-chase.released)*2.4)))
-   button.disabled=chase.cooldown>0
-   button.style.setProperty('--fill',360*(1-chase.cooldown)+'deg')
-   hud.querySelector('small')!.hidden=chase.released>=0
+  if(step==='swing'||step==='caught'&&scene==='ranch'){
+   const coast=step==='caught'
+   layer.dataset.ready=String(!coast&&good())
+   layer.dataset.waiting=String(chase.waiting)
+   chaseDisplay?.({seconds:Math.ceil(chaseLength-chase.time),count:chase.count,archery,paused,
+    ready:good()&&!coast,cooldown:chase.cooldown,outcome:chase.outcome,
+    opacity:Math.max(0,Math.min(1,2.4-(chase.time-chase.released)*2.4)),first:chase.released<0,coast},act)
   }
  }
  function enter(beat:Beat){
   const [name,line,seconds]=beat
+  if(scene==='wolf'&&name==='hearing'&&(verified||evidence?.checking)){next();return}
   if(scene==='wolf'&&name==='verdict'){result='confess';next();return}
   if(scene==='wolf'&&name==='inspect'){if(verified>=2)next();else inspectWolf();return}
   step=layer.dataset.step=name;duration=seconds??0;age=0
   if(step==='office')layer.querySelector('header strong')!.textContent='赤松奉行所'
   delete layer.dataset.ready
-  hud.hidden=name!=='swing'
+  if(scene==='ranch'&&name==='swing')get('canvas').style.opacity=''
+  const coast=name==='caught'&&scene==='ranch'
   const action=!duration&&!['verdict','swing','miss'].includes(name)
-  reward.hidden=step!=='claim'
-  hit.hidden=!action||step==='claim'
-  hit.dataset.landAction=action&&step!=='claim'?step:''
+  if(display){
+   if(step==='claim'||step==='receipt')evidence?.chapter?.(step)
+   if(step==='warrant'){evidence?.chapter?.();display(null)}
+  }
+  hit.hidden=!action||!!display
+  hit.dataset.landAction=hit.hidden?'':step
   hit.querySelector('strong')!.textContent=scene==='wolf'&&name==='inspect'&&verified===1?'比对庄门指纹':action?line:''
   verdict.hidden=step!=='verdict'
-  page.hidden=action||siege||scene==='ranch'||!!duration;fast.hidden=!duration
+  page.hidden=action||siege||scene==='ranch'||!!duration;fast.hidden=!duration||coast
   seal.textContent=step==='sentence'?'判':step==='miss'?'失':step==='caught'?'得':'记'
   const id=take(step,result)
-  stopVoice('land')
+  if(!siege)stopVoice('land')
   if(['inbound','ride','escape'].includes(step))soundEffect('wheels',.36)
   else stopEffect('wheels')
   if(step==='board')fx('bolt')
-  if(step==='swing')soundEffect('hooves',.28,200,true)
+  if(step==='swing'&&!chase.waiting||step==='homeRide')soundEffect('hooves',.28,200,true)
   else stopEffect('hooves')
   const cue=beatSounds[step]
   if(cue&&(scene!=='heir'||step==='halt'||step==='arrest'))fx(cue)
@@ -120,9 +128,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string)=
   // Finish cold shader compilation before starting the take. The screen
   // and audio can then appear together on the first presented frame.
   if(step==='handoff')fx('page')
-  const upcoming=beats.slice(index+1).find(b=>b[2])
-  const nextTake=upcoming&&upcoming[0]!=='sentence'&&firstTake(upcoming[0])
-  if(siege&&nextTake)prepareVoice('land',nextTake)
+  if(siege)sayDueLine()
  }
  function next(){
   if(++index<beats.length){enter(beats[index]);return}
@@ -130,15 +136,27 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string)=
   window.removeEventListener('keydown',keys,true)
   document.removeEventListener('visibilitychange',resume)
   stopVoice('land');stopEffect('hooves');stopEffect('wheels')
-  view.dispose();layer.remove();finish(result)
+  chaseDisplay?.(null,act)
+  const rioterIds=view.captured?.()
+  view.dispose();layer.remove();finish(result,rioterIds)
  }
- function throwRope(){
-  if(!paused&&chase.cast())fx('ropeSwing')
+ function release(){
+  const first=chase.waiting
+  if(paused||!chase.cast())return
+  if(first){
+   last=performance.now()
+   soundEffect('hooves',.28,200,true)
+  }
+  fx(archery?'bow':'cloth')
+  draw(0)
  }
  function inspectWolf(){
   checking=true
   layer.hidden=true
-  examine(host,verified===0?'scroll':'dust',()=>{
+  const note=(mask:number)=>evidence?.note?.(mask)
+  note(pieces)
+  inspectWolfFile(host,verified===0?'scroll':'dust',{mask:pieces,note},()=>{
+   pieces=0
    evidence?.record(verified+1)
    verified++
    if(verified===1){inspectWolf();return}
@@ -148,36 +166,52 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string)=
  }
  function act(action:string){
   if(done||checking)return
-  if(duration){if(action==='next')next();return}
-  if(step==='swing'&&action==='pause'&&livestock){
-   paused=!paused;last=0
-   const toggle=get('[data-land-action=pause]')
-   toggle.textContent=paused?'继续':'Ⅱ';toggle.setAttribute('aria-label',paused?'继续':'暂停')
+  if(duration){
+   if(action==='next'){
+    if(siege){
+     stopVoice('land')
+     while(calls[spoken]?.beat<=index)spoken++
+    }
+    next()
+   }
    return
   }
-  if(step==='swing'){if(action==='throw')throwRope();return}
+  if(step==='swing'&&action==='pause'&&archery){
+   paused=!paused;last=0
+   if(paused)stopEffect('hooves')
+   else soundEffect('hooves',.28,0,true)
+   draw(0)
+   return
+  }
+  if(step==='swing'){if(action==='throw')release();return}
   if(step==='miss'){if(action==='retry')enter(beats[index]);return}
   if(step==='verdict'){
    if(action!=='track'&&action!=='confess')return
    result=action;next();return
   }
+  if(display&&(step==='claim'||step==='receipt')){
+   if(action===(step==='claim'?'accept':'continue'))next()
+   return
+  }
   if(step===action){
    if(scene==='wolf'&&step==='inspect'){inspectWolf();return}
-   if(action==='claim'){evidence?.claim?.();fx('collect')}
+   if(action==='claim')fx('collect')
    if(action==='handoff')fx('seal')
    next()
   }
  }
  function keys(e:KeyboardEvent){
   e.stopPropagation()
-  if(e.repeat)return
+  if(e.repeat||checking)return
   if(e.key==='Escape'&&duration){e.preventDefault();next()}
-  if((e.key===' '||e.key==='Enter')&&step==='swing'){e.preventDefault();throwRope()}
+  if((e.key===' '||e.key==='Enter')&&step==='swing'){e.preventDefault();release()}
  }
  function resume(){last=0}
+ const due=frameGate()
  function tick(now:number){
   if(done)return
   raf=requestAnimationFrame(tick)
+  if(!due(now))return
   if(document.hidden||checking||paused||(last&&now-last<13))return
   const dt=last?Math.min((now-last)*.001,step==='swing'?1:.12):0
   last=now;age+=dt;time+=dt
@@ -192,20 +226,45 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string)=
    if(age-dt<1.54&&age>=1.54)fx('plank')
    if(age-dt<2.25&&age>=2.25)soundEffect('latch',.45)
   }
-  if(duration&&age>=duration){next();return}
+  if(scene==='ranch'){
+   const crossed=(at:number)=>age-dt<at&&age>=at
+   if(step==='homeRide'){
+    if(crossed(1.57))stopEffect('hooves')
+    if(crossed(2.27))fx('plank')
+   }
+   if(step==='signal'){
+    for(const when of blows)if(crossed(when))fx('block')
+    if(crossed(breakAt))fx('impact')
+   }
+   if(step==='prepare'){
+    if(crossed(1.94))fx('cloth')
+    if(crossed(2.93))soundEffect('hooves',.29,200,true)
+    if(age>remount-.43)get('canvas').style.opacity=String(Math.max(0,(remount-age)/.43))
+   }
+  }
+  if(siege)sayDueLine()
+  if(duration&&age>=duration){
+   if(siege&&index===beats.length-1&&(spoken<calls.length||voicePending('land')))draw(dt)
+   else next()
+   return
+  }
   if(step==='swing'){
    const event=chase.step(dt)
-   if(event)fx(event==='落空'?'uiDeny':'rope')
-   if(chase.time>=chaseLength||livestock&&chase.count>=10){result=String(chase.count);next();return}
+   if(event)fx(event==='落空'?'uiDeny':archery?'arrowHit':'impact')
+   if(chase.time>=chaseLength||archery&&chase.count>=10){result=String(chase.count);next();return}
   }
   draw(dt)
  }
- layer.onpointerdown=layer.onpointerup=event=>event.stopPropagation()
+ let pressed=''
+ layer.onpointerdown=event=>{if(event.isPrimary)pressed=step;event.stopPropagation()}
+ layer.onpointercancel=()=>{pressed=''}
+ layer.onpointerup=event=>event.stopPropagation()
  layer.onclick=event=>{
   event.stopPropagation()
   const action=(event.target as Element).closest<HTMLButtonElement>('button')
   if(action&&!action.hidden&&!action.closest('[hidden]'))act(action.dataset.landAction||'')
-  else if(duration&&age>.15)act('next')
+  else if(scene!=='ranch'&&duration&&age>.15&&pressed===step)act('next')
+  pressed=''
  }
  window.addEventListener('keydown',keys,true)
  document.addEventListener('visibilitychange',resume)

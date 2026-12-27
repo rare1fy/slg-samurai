@@ -1,0 +1,92 @@
+[
+ {
+  "id": "b_warrant_speech",
+  "group": "悬赏追缉",
+  "name": "初见 · 黑濑重信",
+  "covers": []
+ },
+ {
+  "id": "b_warrant_reply",
+  "group": "悬赏追缉",
+  "name": "初见 · 赤松景久",
+  "covers": []
+ },
+ {
+  "id": "b_warrant_notice",
+  "group": "悬赏追缉",
+  "name": "揭榜出城",
+  "covers": []
+ },
+ {
+  "id": "b_warrant_poster",
+  "group": "悬赏追缉",
+  "name": "选中黑狼通缉令",
+  "covers": []
+ },
+ {
+  "id": "b_warrant_claim",
+  "group": "悬赏追缉",
+  "name": "三处穿孔 · 领取赏金",
+  "covers": []
+ },
+ {
+  "id": "b_warrant_receipt",
+  "group": "悬赏追缉",
+  "name": "赏金入账",
+  "covers": []
+ },
+ {
+  "id": "b_warrant_trial",
+  "group": "悬赏追缉",
+  "name": "返回榜单 · 立即审讯",
+  "covers": []
+ },
+ {
+  "id": "b_warrant_book",
+  "group": "悬赏追缉",
+  "name": "悬赏榜 · 常驻追缉",
+  "covers": [
+   "quest_wanted"
+  ]
+ },
+ {
+  "id": "b_warrant_letter",
+  "group": "主线任务",
+  "name": "铁山复工",
+  "covers": [
+   "quest_order"
+  ]
+ },
+ {
+  "id": "b_warrant_emergency",
+  "group": "主线任务",
+  "name": "急报传令 · 奉行所急报",
+  "covers": [
+   "quest_order"
+  ]
+ },
+ {
+  "id": "b_warrant_post",
+  "group": "主线任务",
+  "name": "任务地点 · 羁押室",
+  "covers": [
+   "quest_post"
+  ]
+ },
+ {
+  "id": "b_warrant_merit",
+  "group": "主线任务",
+  "name": "嘉奖令 · 领取",
+  "covers": [
+   "quest_merit"
+  ]
+ },
+ {
+  "id": "b_warrant_use",
+  "group": "主线任务",
+  "name": "嘉奖令 · 疗伤所",
+  "covers": [
+   "quest_merit"
+  ]
+ }
+]

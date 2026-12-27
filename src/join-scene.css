@@ -16,13 +16,13 @@
 #land-scene[data-scene=join] footer button:active{transform:translateY(.6cqw)}
 #land-scene[data-scene=join] .siege-bubble{max-width:55cqw}
 
-.join-hire{display:grid;justify-items:center;gap:1.6cqw;padding:1cqw 0 3cqw;font:700 4.45cqw KaiTi,"West Gate Kai",serif}
+.join-hire{display:grid;justify-items:center;gap:1.6cqw;padding:1cqw 0 3cqw;font:700 4.45cqw var(--script)}
 .join-hire img{width:40cqw;height:43cqw;object-fit:contain;border-bottom:.32cqw solid #b0874b}
 #play #sheet .join-hire span{font-size:3.7cqw;color:#ffe4b9}
 .join-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw;padding:2cqw}
 .join-slots span{position:relative;display:grid;place-items:center;height:16cqw;background:#5944321f;border:.32cqw solid #b19568;color:#57794b;font:bold 6cqw serif}
 .join-slots img{width:100%;height:16cqw;object-fit:contain}
-#play #sheet .join-slots span small{position:absolute;inset:auto 0 0;margin:0;background:#142631f5;color:#fff0ca;text-align:center;font:700 3cqw/1.35 KaiTi,"West Gate Kai",serif;white-space:nowrap}
+#play #sheet .join-slots span small{position:absolute;inset:auto 0 0;margin:0;background:#142631f5;color:#fff0ca;text-align:center;font:700 3cqw/1.35 var(--script);white-space:nowrap}
 #land-scene[data-scene=join] .join-cut{position:absolute;inset:0;display:grid;place-items:center;color:#fff4d6;font:700 5.3cqw var(--script);letter-spacing:.4cqw;pointer-events:none}
 #land-scene[data-step=post] footer:has(button[data-case=reveal]){inset:0;padding:0;background:none;align-items:end}
 #land-scene[data-step=post] footer button[data-case=reveal]{width:100%;height:100%;background:none;box-shadow:none;border:0;outline:0;display:grid;align-items:end;padding-bottom:12cqw;color:#fff2bd;text-shadow:0 .34cqw .91cqw #241511,0 0 3cqw #180d09}

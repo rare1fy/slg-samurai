@@ -41,12 +41,6 @@ function swap(code, from, to) {
 }
 
 function feedback(code) {
-  if (code.includes('const guideGlove=path(')) {
-    code = swap(code, 'const guideGlove=path(', "const guideGlove=tile('hand',43,33,166,163)||path(")
-  } else code = swap(code, "export const hand=()=>g('class=\"guide-hand\"',path(",
-    "export const hand=()=>g('class=\"guide-hand\"',tile('hand',43,33,166,163)||path(")
-  // The scene-tag renderer already owns resource bubbles, price labels
-  // and hammer icons. Only the guide hand still needs the HUD skin.
   if(code.includes("from './scene-tags.ts'"))return code
   code = swap(code, "const resource=m=>m==='iron'?'sword':m", 'const resource=m=>m')
   code = span(code, '// Symbols drawn for the price pad.', '// Distinct silhouettes', '')

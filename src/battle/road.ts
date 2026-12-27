@@ -1,4 +1,5 @@
-import {meritBonus,stats,ayaId,cost,fighter,type Challenge,type Roster} from './combat.ts'
+import {meritBonus,ayaId,cost,fighter,heroes,formationBuff,roadMerit,techniqueBonus,type Challenge,type FormationBuff,type Roster} from './combat.ts'
+import {attributes,init,rating,specialFactor,traveller} from '../../art/edo-ui/runtime/progression.mjs'
 
 export const roadCap=(stage:number)=>stage<8?10:stage<=12?15:25
 export const roadParty=(stage:number)=>stage<8?[3,ayaId]:stage<12?[3,4,ayaId]:[153,3,4,ayaId]
@@ -9,7 +10,9 @@ export function prepareRoad(r:Roster,stage:number,reset=false){
  r.slots=[-1,-1,-1,-1,-1].map((_,i)=>allowed.includes(prev[i])&&prev.indexOf(prev[i])===i?prev[i]:-1)
  for(const id of allowed){
   if(r.slots.includes(id)||(id===4&&stage===8||id===153&&stage===12)&&!reset&&!r.wins.includes(stage))continue
-  const order=id===153?[4,2,3,0,1]:id===ayaId?[3,2,4,0,1]:[0,1,3,2,4]
+  // The roadside party opens on the left. Aya moves to the centre only
+  // via a player's drag, or when a fresh three/four-person team is arranged.
+  const order=id===153||id===ayaId&&stage<8?[2,3,4,0,1]:id===ayaId?[3,2,4,0,1]:[0,1,3,2,4]
   r.slots[order.find(i=>r.slots[i]<0)!]=id
  }
  r.road={...r.road,slots:r.slots,aya:r.road?.aya??1,hunter:r.road?.hunter??1}
@@ -35,12 +38,46 @@ export function roadTrain(r:Roster,o:Challenge,id:number){
  else r.levels[id]++
  return true
 }
+export const roadSkillLevel=10,roadSkillBooks=100,roadSkillSteps=9
+export function canLearnRoad(r:Roster,id:number,books:number){
+ return !!r.road&&roadParty(13).includes(id)&&roadLevel(r,id)>=roadSkillLevel&&roadMerit(r,id)>=6&&
+  (r.road.technique?.[id]??0)<roadSkillSteps&&books>=roadSkillBooks
+}
+export function learnRoad(r:Roster&{books:number},id:number){
+ if(!r.road||!canLearnRoad(r,id,r.books))return false
+ const skill=r.road.technique??={}
+ skill[id]=(skill[id]??0)+1
+ r.books-=roadSkillBooks
+ return true
+}
+
+// The city snapshot is indexed by permanent hero. On the road Shigenobu
+// wields a sword, while the two additional archers have no city roster row.
+// Select class research by their actual role, independently of the slot.
+function roadBase(r:Roster,o:Challenge,id:number,buff:FormationBuff,h:ReturnType<typeof fighter>){
+ const hpMul=1+buff.hpPct/100,atkMul=1+buff.atkPct/100
+ const match=heroes[id]?.front===h.front?id:heroes.findIndex(unit=>unit.front===h.front&&unit.role!=='elder')
+ const research=o.study?.[match]
+ if(!heroes[id]){
+  const factor=1+(roadLevel(r,id)-1)*.095+Math.max(0,Math.min(480,o.force-70))*.001
+  return traveller(h,factor,hpMul,atkMul,research)
+ }
+ // Old saves and stand-alone campaign simulations may lack growth arrays.
+ // Initialise a copy so a preview cannot mutate the player's inventory.
+ const data='growthVersion' in r&&r.growthVersion===1?r:init({...r})
+ const base=attributes(data,id,o.force,heroes[id],research)
+ return {...base,hp:Math.round(base.hp*hpMul*(id===3?1.62:1)),attack:Math.round(base.attack*atkMul)}
+}
+// Round once for formation, then again for merit, exactly as at spawn.
+export function roadCombatant(r:Roster,o:Challenge,id:number,buff:FormationBuff){
+ const h=fighter(o,id),base=roadBase(r,o,id,buff,h),bonus=meritBonus(r,id)
+ return {...h,...base,hp:Math.round(base.hp*bonus),attack:Math.round(base.attack*bonus),
+  abilityReady:roadLevel(r,id)>=roadSkillLevel,technique:techniqueBonus(r,id)}
+}
 export function roadLabels(r:Roster,o:Challenge,id:number){
- const lv=roadLevel(r,id),h=fighter(o,id)
- const m=1+(lv-1)*.095+Math.max(0,Math.min(480,o.force-70))*.001
- const base=id<100?stats(r,id,o.force):{hp:h.hp*m,attack:h.attack*m}
- const bonus=meritBonus(r,id)
- return {lv,h,hp:Math.round(base.hp*bonus*(id===3?1.62:1)),atk:Math.round(base.attack*bonus)}
+ const lineup=r.road?.slots??r.slots,slot=lineup.indexOf(id)
+ const unit=roadCombatant(r,o,id,formationBuff(slot<0?[]:lineup))
+ return {lv:roadLevel(r,id),h:unit,hp:unit.hp,atk:unit.attack,slot,power:rating(unit),special:specialFactor(unit)}
 }
 export function promote(r:Roster,id:number){
  const road=r.road

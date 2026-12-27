@@ -3,6 +3,7 @@ import {actor} from '../kagehisa-block/motion/actor.js'
 import {part} from '../kagehisa-block/model.js'
 import {attachFace} from './face.js'
 import {ids,roster} from './roster.js'
+import {profileHead,profileCoat,profileArm,fitBody} from './likeness.js'
 
 const gold=0xd6a652,ink=0x242333,paper=0xf7e7c7,iron=0x606476,wood=0x885132
 const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t).getHex()
@@ -37,7 +38,9 @@ function extras(parent,pivot,name){
  return {...p,tube,ring,chain}
 }
 function haircut(h,c){
- const {loft,box,tube,ring,chain,finish}=extras(h,[0,235,0],'Headdress')
+ const group=extras(h,[0,235,0],'Headdress')
+ if(c.profile){profileHead(group,c);group.finish();return}
+ const {loft,box,tube,ring,chain,finish}=group
  const {style:k,hair:m,accent:a,main,built}=c
  const goldBand=c.id==='141'?gold:a
  if(['long','tail','loose','braid','tousle','wild','cap','wrap','flower','hood','mask'].includes(k)){
@@ -85,7 +88,9 @@ function haircut(h,c){
    for(const s of [-1,1])tube(scarf,[0,94,-72],[56*s,177,-99],17,6,5)
    if(k==='hood')for(const s of [-1,1])loft(scarf,[81,s*57,10,-50,34,5],[152,s*67,15,-78,22,5],[247,s*66,20,-69,13,5])
  }
- if(k==='mask'||c.id==='174')loft(a,[180,0,57,-37,60,8],[202,0,58,-44,63,8],[246,0,40,-46,44,5])
+ if(c.seed===171&&k==='mask')loft(a,[181,0,58,-47,61,6],[206,0,60,-48,67,9],[232,0,52,-48,62,7],[247,0,42,-45,54,5])
+ else if(c.id==='168')loft(a,[177,0,59,-45,60,8],[205,0,61,-49,65,9],[221,0,57,-49,61,8],[247,0,43,-46,53,5])
+ else if(k==='mask'||c.id==='174')loft(a,[180,0,57,-37,60,8],[202,0,58,-44,63,8],[246,0,40,-46,44,5])
  if(k==='hat'||k==='straw'||k==='helm'){
    const hat=k==='straw'?0xb68649:k==='helm'?main:0x292638
    tube(hat,[0,43,-7],[0,105,-7],k==='helm'?45:15,k==='helm'?82:116,12)
@@ -114,13 +119,21 @@ function haircut(h,c){
 
 function dress(nodes,c){
  const {prop:q,main:m,accent:a,inside:b}=c
- const {loft,box,tube,chain,ring,finish}=extras(nodes.Torso,[0,450,0],'Garment')
+ const garment=extras(nodes.Torso,[0,450,0],'Garment')
+ const {loft,box,tube,chain,ring,finish}=garment
+ // Short hanten with a shared three-bar mark, legible from above and behind.
+ if(c.id.startsWith('watch-')){
+   const dye=0xe1e1cf
+   ring(dye,0,323,-86,35,4,12)
+   for(const i of [-1,0,1])box(dye,-17,17,319+13*i,327+13*i,-91,-86,1)
+   for(const s of [-1,1])chain(dye,6,[s*25,266,-74],[s*68,282,-73],[s*88,310,-59])
+ }
  const armor=q==='armor',weapon=q==='axe'||q==='tools'||q==='hammer'||q==='torch'
  if(!['crest','swords'].includes(q)){
   for(const s of [-1,1])box(m,88*s-15,88*s+15,311,340,77,83,3)
   box(m,-34,34,294,357,-77,-70,5)
  }
- if(q==='scarf'||q==='fur'){
+ if(q==='scarf'||q==='fur'&&c.profile!=='araki'){
    const r=q==='fur'?98:76
    loft(a,[228,0,r-14,-63,45,11],[250,0,r+7,-67,65,10],[279,0,r,-71,84,12],[303,0,r*.6,-58,89,12])
    tube(a,[-15,279,-59],[-102,363,-139],18,15,4)
@@ -141,13 +154,30 @@ function dress(nodes,c){
     tube(0x9f3126,[-67,393,102],[-74,425,105],9)
    }else box(q==='fan'?gold:b,-91,-43,398,482,86,106,4)
  }
- if(q==='beads'){
+ if(q==='beads'&&c.profile!=='genji'){
    for(let i=0;i<=10;i++){
      const t=i*Math.PI/10,x=74*Math.cos(t),y=283+89*Math.sin(t)
      tube(0x3e2931,[x,y,75],[x,y,98],10,11)
    }
  }
- if(q==='cord'||q==='rope'||q==='sash'||q==='quiver'||q==='basket'||weapon){
+ if(c.id==='141'){
+   // Match the red shoulder braid and the three lacquered plates in his bust.
+   chain(0xa72c25,9,[-104,267,-44],[-102,250,13],[-88,264,69],[-77,309,89])
+   ring(0xc33929,-75,303,91,10,5,8)
+   for(const s of [-1,1])tube(0xb63328,[-76,310,92],[-79+s*11,370,89],4,6,6)
+ }
+ if(c.id==='138'){
+   loft(0x752635,[228,0,64,-70,51,12],[255,0,85,-74,73,11],[285,0,96,-83,86,12],[302,0,54,-72,90,10])
+   chain(0x903442,12,[-89,264,32],[-50,291,81],[34,301,90],[104,263,35])
+   tube(0x742432,[39,258,-58],[115,346,-137],22,13,5)
+ }
+ if(c.id==='147'){
+   chain(a,8,[-93,265,-50],[-98,242,14],[-91,258,58],[-72,300,82])
+   for(const s of [-1,1]){
+    ring(a,-72+s*15,297,90,13,4,8)
+    tube(a,[-72,295,91],[-72+s*14,365,93],5,4)
+   }
+ }else if(q==='cord'||q==='rope'||q==='sash'||q==='quiver'||q==='basket'||weapon){
    chain(q==='rope'?paper:wood,q==='rope'?13:9,[-90,268,56],[-38,319,91],[81,434,89])
    box(a,45,73,399,426,87,102,3)
  }
@@ -183,21 +213,31 @@ function dress(nodes,c){
      for(const x of [-70,-50,50,70])tube(gold,[x,y+9,92],[x,y+9,97],4)
    }
  }
+ if(c.profile)profileCoat(garment,c)
  finish()
  for(const s of [-1,1]){
    const d=s>0?'_L':'_R',p=extras(nodes['Arm'+d],[144*s,277,-8],'Trim'+d)
-   if(armor){
+   if(c.id==='141'&&s>0){
+     for(let j=0;j<3;j++){
+      const y=236+21*j
+      p.loft(0x544041,[y,146+4*j,42,-51,42,7],[y+20,149+4*j,48,-65,57,6])
+      p.box(0xbc8f55,109+j*4,189+j*4,y+15,y+19,56,59,1)
+     }
+   }else if(c.seed===171&&s<0&&(q==='sash'||q==='patch')){
+     for(let j=0;j<5;j++)p.tube(0xe3b991,[-185+8*j,271+5*j,52],[-180+8*j,262+5*j,55],2.4)
+   }else if(armor){
      for(let j=0;j<3;j++){
        const y=261+j*33
        p.loft(dark(m),[y,154*s,46,-71,50,4],[y+32,(156+j*4)*s,49,-83,56,5])
        p.box(a,154*s-46,154*s+46,y+23,y+29,55,59,1)
      }
    }else if(q==='patch'||q==='prison'||c.id==='149'){
-     p.box(dark(b),s*154-26,s*154+26,278,332,45,50,2)
+     p.box(c.id==='130'?0x393449:dark(b),s*154-26,s*154+26,278,332,45,50,2)
      for(let x=-20;x<=20;x+=10)p.box(paper,154*s+x,154*s+x+3,326,336,49,52)
    }else if(c.id==='132'||c.id==='135'){
      for(let i=-1;i<=1;i++)p.ring(c.id==='132'?paper:gold,s*150+22*i,352,51,14,2)
    }else p.box(a,151*s-41,151*s+41,351,356,49,51)
+   if(c.profile)profileArm(p,c,s)
    p.finish()
  }
 }
@@ -209,12 +249,13 @@ export function createCharacter(key='lord'){
  const original=roster.get(id.replace(/-(held|cell)$/,''))
  let cfg=roster.get(id)
  if(!cfg&&original&&id.endsWith('-held'))cfg={...original,prop:'patch',
-   main:mix(original.main,0x716459,.19),inside:mix(original.inside,0x605349,.28),accent:0x726049}
+   main:mix(original.main,0x716459,.19),inside:mix(original.inside,0x605349,.28),
+    accent:original.style==='mask'?original.accent:0x726049}
  if(!cfg&&original&&id.endsWith('-cell'))cfg={...original,prop:'prison',
    main:0xbfb19c,inside:0x998b79,accent:0x765141}
  if(!cfg)throw new Error('Unknown character '+key)
  if(!cache.has(id)){
-   const root=actor(true,cfg,fabric(cfg))
+   const root=actor(true,cfg.profile?{...cfg,style:'bald'}:cfg,fabric(cfg))
    const n={}
    root.traverse(o=>{n[o.name]=o})
    if(!n.Daisho){
@@ -223,6 +264,10 @@ export function createCharacter(key='lord'){
    }
    haircut(n.Head,cfg)
    dress(n,cfg)
+   if(cfg.profile){
+     root.traverse(o=>{n[o.name]=o})
+     fitBody(n,cfg)
+   }
    const [w,h]=({slim:[.87,.95],giant:[1.3,1.085],stout:[1.13,.951],fit:[1,1]})[cfg.build]
    root.scale.set(w,h,w)
    n.Head.scale.set(h/w,1,h/w)

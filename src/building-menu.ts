@@ -54,6 +54,7 @@ function resolveMenu(s:State,id:string):BuildingMenu|null{
   if(!s.order.left)return null
   if(!free(s))return {...menu(command(id,'施工中','time')),timer:s.order}
   const detail=command(id,'详情','detail'),speed=command('加速-'+k,'加速','speed')
+  if(k==='castle'&&beat?.id===117)return {...menu(speed),timer:s.order}
   const actions=k==='castle'?[detail,command('防护罩','防护罩','shield'),speed,
    command('装扮','装扮','paint'),command('职人名册','职人','ronin')]:[detail,speed]
   return {...menu(...actions),timer:s.order}
@@ -90,6 +91,7 @@ function resolveMenu(s:State,id:string):BuildingMenu|null{
  const level=s.campaign.levels[i]||0
  const menu=(...actions:Action[])=>({name:b.name,at:b.at,level,actions})
  const upgrade=works(id,level,true),staff=dispatch('staff-'+i)
+ if(i===21&&beat?.kind==='summon')return menu(command('酒馆','招募','ticket'))
  if(beat?.index===i){
   if(beat.kind==='assign'||beat.kind==='second')return menu(staff)
   if(beat.kind==='build')return menu(upgrade)

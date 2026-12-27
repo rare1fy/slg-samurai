@@ -1,3 +1,4 @@
+import {fitSpeech} from './speech-fit.ts'
 import {trialLines,type TrialLine} from './trial-lines.ts'
 import {firstChapterPay} from './quest-payout.ts'
 import {escapeLine} from './lines.ts'
@@ -10,13 +11,27 @@ import './judgment.css'
 
 type Phase='inspect'|'judge'|'pledge'|'scout'|'fight'|'repair'|'recruit'|'assign'|'collect'|'settled'
 export type CaseState={
-  phase:Phase, done:boolean, evidence:number, ruling:'escort'|'decoy'|'', lost:boolean, wrong:boolean, page?:number,chapterPaid?:boolean,mineStop?:import('./case-mine').MineStop
+  firstUntil?:number
+  phase:Phase, done:boolean, evidence:number, ruling:'escort'|'decoy'|'', lost:boolean, wrong:boolean, page?:number,chapterPaid?:boolean,defenseUntil?:number
+  mineStop?:import('./mine-progress').MineStop,mineLine?:number,mineElapsed?:number
 }
 export function newCase():CaseState{
   return {phase:'inspect',done:false,evidence:0,ruling:'',lost:false,wrong:false}
 }
 type Player=Pick<State,'campaign'|'stock'|'land'> & {trial:CaseState}
-// One action per visit to a station. All rewards are committed together at the weigh-in.
+// Restore the permanent mine from the last confirmed action. Settled
+// saves already own the site and may have recalled the original worker.
+export function syncMineProgress(s:Pick<State,'campaign'|'trial'>):void{
+  const t=s.trial,c=s.campaign
+  if(!t||t.done||!['recruit','assign','collect'].includes(t.phase))return
+  if(!c.fixed.includes(0))c.fixed.push(0)
+  c.levels[0]=Math.max(1,c.levels[0]||0)
+  if(t.phase==='collect'){
+    if(!c.workers.includes(0))c.workers.push(0)
+    c.stored[0]??=0
+  }
+}
+// Construction, assignment and the first receipt are separate actions.
 export function caseAction(s:Player,act:string):boolean{
   const t=s.trial
   if(t.done)return false
@@ -41,36 +56,40 @@ export function caseAction(s:Player,act:string):boolean{
       break
     case 'scout':
       if(act==='chapter'){
-        if(t.chapterPaid)return false
+        if(t.chapterPaid||t.mineStop!=='tasks'||s.land&&!s.land.members.includes(170))return false
         t.chapterPaid=true
+        t.mineStop='gifts'
         for(const [k,v] of Object.entries(firstChapterPay))s.stock[k as keyof typeof firstChapterPay]+=v
         return true
       }
       if(act!=='bridge'&&act!=='tunnel')return false
       t.wrong=act!==(t.ruling==='escort'?'bridge':'tunnel')
-      if(!t.wrong)t.phase='fight'
+      if(!t.wrong){
+        t.phase='fight'
+        if(t.mineStop==='battle')t.mineStop='formation'
+      }
       break
     case 'fight':
       if(act!=='victory'&&act!=='defeat')return false
       t.lost=act==='defeat'
       if(!t.lost)t.phase='repair'
+      if(t.mineStop==='formation')t.mineStop=t.lost?'battle':'cart'
       break
     case 'repair':
       if(act!=='repair')return false
-      t.phase='recruit';break
+      if(t.mineStop==='build'){delete t.mineElapsed;t.mineStop='miner'}
+      t.phase='recruit';syncMineProgress(s);break
     case 'recruit':
       if(act!=='recruit')return false
-      t.phase='assign';break
+      if(t.mineStop==='card')t.mineStop='dispatch'
+      t.phase='assign';syncMineProgress(s);break
     case 'assign':
       if(act!=='assign')return false
-      t.phase='collect';break
+      if(t.mineStop==='slots')t.mineStop='assigned'
+      t.phase='collect';syncMineProgress(s);break
     case 'collect':{
       if(act!=='collect')return false
-      const c=s.campaign
-      if(!c.fixed.includes(0))c.fixed.push(0)
-      c.levels[0]=Math.max(1,c.levels[0]||0)
-      if(!c.workers.includes(0))c.workers.push(0)
-      c.stored[0]??=0
+      syncMineProgress(s)
       s.stock.iron+=1000;s.stock.jade+=8
       if(t.ruling==='escort')s.stock.wood+=30
       else s.stock.food+=30
@@ -285,6 +304,7 @@ export function openCase(parent:HTMLElement,s:State,launch:(won:(success:boolean
       <div class="jc-tale" aria-live="polite">${escapeLine(body)}</div>
       <div class="jc-note">${hint}</div>
       <div class="jc-choices">${buttons}</div></div>`
+    fitSpeech(layer.querySelector<HTMLElement>('.jc-tale')!,body)
   }
   layer.onclick=event=>{
     event.stopPropagation()

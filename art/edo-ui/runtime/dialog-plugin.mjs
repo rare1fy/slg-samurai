@@ -31,28 +31,31 @@ function view(s){
   '  '+updated
  ].join('\n'))
 }
+// These overlays share the marker SVG and its 824-unit viewport. Preserve
+// the animated y, caption tspans, tap targets and action IDs verbatim.
+function incidentSkin(source){
+ const art={'#101d28e6':'sceneTag','#ae301b':'sceneCommand','#14283be5':'sceneTag'}
+ const images=source.replace(/<rect (x="[^"]+" y="[^"]+" width="\d+" height="\d+") rx="\d+" fill="(#[a-z0-9]+)"[^>]*\/>/g,
+  (whole,bounds,color)=>art[color]?`<image ${bounds} preserveAspectRatio="none" href="'+${art[color]}+'"/>`:whole)
+ return "import sceneTag from '../ui/assets/b-tag.webp?inline'\n"+
+  "import sceneCommand from '../ui/assets/b-red.webp?inline'\n"+
+  images.replace('<g pointer-events="none"><image x="44"', '<g class="cast-caption" pointer-events="none"><image x="44"')
+}
 export default function dialogPlugin(root){
  const voices=fs.readdirSync(path.join(root,'src/audio/akamatsu/ja')).filter(f=>/\.(mp3|ogg)$/i.test(f)).sort().map(f=>f.slice(0,-4))
  const plugin={
   name:'edo-dialogue',enforce:'pre',
   transform(src,id){
    const f=id.replaceAll('\\','/').split('?')[0]
-   if(!/\/src\/(main|view|incident|land-scenes|mix)\.ts$/.test(f))return
+   if(!/\/src\/(main|view|incident|mix)\.ts$/.test(f))return
    let s=src.replaceAll('\r\n','\n')
    if(f.endsWith('/main.ts'))s=main(s)
    if(f.endsWith('/view.ts'))s=view(s)
    if(f.endsWith('/incident.ts')){
+    s=incidentSkin(s)
     s=change(s,'function stopSounds(){','function stopSounds(keepLine=false){')
     s=change(s,'stopVoice();for(const el of voices)','if(!keepLine)stopVoice();for(const el of voices)')
     if(!s.includes('function paymentSound('))s+="\nexport function paymentSound(done=false){fx(done?'buildDone':'coins')}\n"
-   }
-   if(f.endsWith('/land-scenes.ts')){
-    s=change(s,'layer.onpointerdown=layer.onpointerup=event=>event.stopPropagation()',[
-     'let pressed=-1',
-     ' layer.onpointerdown=event=>{event.stopPropagation();pressed=index}',
-     ' layer.onpointerup=event=>event.stopPropagation()'
-    ].join('\n'))
-    s=change(s,'else if(duration&&age>.15)',"else if(duration&&(!event.detail||pressed===index))")
    }
    if(f.endsWith('/mix.ts')){
     // A pending autoplay retry must not start a stale line on pointerup

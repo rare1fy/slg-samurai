@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浮世朱印 · 状态复测</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6eedf;color:#30261f;font:15px/1.65 "Microsoft Yahei",sans-serif}
+header{display:flex;align-items:center;gap:20px;padding:16px 4%;color:#f8ebca;background:#28231e;border-bottom:3px solid #ad8956}
+header b,h1,h2{font-family:KaiTi,"STKaiti",serif}header b{font-size:24px;margin-right:auto}
+header a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+main{max-width:1180px;padding:22px 24px 42px;margin:auto}
+nav,.states{display:flex;flex-wrap:wrap;gap:6px}
+button{background:#fff9ed;color:#4e3725;font:inherit;border:1px solid #c8ac83;cursor:pointer;padding:7px 17px;border-radius:3px}
+button[aria-pressed=true]{background:#9d3522;border-color:#9d3522;color:#fffae9}
+button:focus-visible{outline:3px solid #d8aa38}
+h1{font-size:28px;margin:20px 0 0}p{margin:4px 0 12px;color:#735945}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:14px}
+figure{margin:0;min-width:0}figure img{width:100%;object-fit:contain;max-height:min(64vh,656px);display:block}
+figcaption{font-size:14px;color:#5b4632;margin:7px 0;text-align:center}
+#note{border-top:1px solid #cbb79a;margin-top:18px;padding-top:12px;color:#785c43;font-size:13px}
+.states{margin-top:10px}.states button{padding:4px 12px;font-size:14px}
+@media(max-width:720px){header{gap:14px}header b{font-size:17px}header a{font-size:13px}main{padding:12px}button{padding:5px 10px}#cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px}figure{min-width:80%;scroll-snap-align:start}h1{font-size:23px}figure img{max-height:60vh}}
+</style>
+<header><b>浮世朱印 · 状态复测</b><a href="浮世朱印全界面对照.html#hero_list">对照 B 稿</a><a href="../dist/浮世朱印全界面试玩.html">打开游戏</a></header>
+<main><nav></nav><h1></h1><p id="desc"></p><div class="states"></div><div id="cards"></div>
+<div id="note"><a href="../dist/云雾转场.mp4">播放城内外往返短片（无声）</a>　截图来自本地 Chrome 触控测试。角色、数值和进度由测试存档提供。点击图片可看原始尺寸。</div></main>
+<script>
+const root='../art/edo-ui/experience/b-quality/'
+const views=[
+ ['进入游戏','首屏、场景切换与提示','加载画面在脚本到达前显示。云层合拢后切换地图，再向四周散开。必要警告留在画面上方。',[
+  ['实测画面',['transitions/entry-cover','下载游戏时的高清封面'],['transitions/to-world','城下前往城外 · 转场中段'],['notice/blocked-412','存档失败 · 未扣材料']],
+  ['首屏与弱网',['transitions/entry-first','单文件 · 收到约 17 KB 时的预览'],['transitions/mobile-fallback','手机网页 · 外部请求全部失败时'],['transitions/entry-cover','完整封面到达后']],
+  ['云雾转场',['transitions/cloud-in','云层合拢 · 城下'],['transitions/to-world','云海 · 场景切换'],['transitions/cloud-out','云层散开 · 城外']],
+  ['双向转场',['transitions/to-world','前往城外'],['transitions/to-city','返回赤松城下'],['transitions/city-short','手机网页 · 320 × 568']],
+  ['提示取舍',['notice/equip-412','装备成功 · 不弹提示'],['notice/blocked-412','存档失败 · 412 宽屏幕'],['notice/blocked-360','存档失败 · 带安全区的 360 宽屏幕']]
+ ]],
+ ['立绘对白','逐字显示与换人','按整句预留高度，胸像与纸面共用一条边。窄屏测试使用加长的占位对白检查换行。',[
+  ['剧情三句',['transitions/line-0','第一句 · 左侧'],['transitions/line-1','第二句 · 右侧'],['transitions/line-2','第三句 · 左侧']],
+  ...[320,390].map(w=>[w+' 宽长句',['transitions/fixture-main-'+w,'剧情排版测试'],['transitions/fixture-prologue-'+w,'序章排版测试'],['transitions/fixture-battle-'+w,'战后排版测试']])
+ ]],
+ ['家臣品质','名册、技能与招募','对比不同品质、未加入、可以招募、装备、技能未解锁及觉醒等实际状态。',[
+  ['名册',['live/hero_list','家臣名册'],['live/hero_attr','属性与装备'],['live/road_team','出阵家臣']],
+  ['技能',['live/hero_tip','当前技能'],['live/hero_skill','可以修习'],['live/hero_locked','尚未解锁']],
+  ['酒屋',['live/hero_dialog','家臣招募详情'],['live/hero_box_partial','累计未满'],['live/hero_box','已达到领取条件']]
+ ]],
+ ['城内升星','城内 · 五瓣合成一星','清水千代从四星开始，实际点击两次专属升星和三次通用升星。切换下方步骤查看每次扣片后的完整画面。',[
+  ...Array.from({length:6},(_,i)=>[(i===5?'合星':i+' / 5'),['steps/hero_step_'+Math.max(0,i-1),i?'上一步':'起始状态'],['steps/hero_step_'+i,'当前 · '+(i===5?'五星':i+' 瓣')],['steps/hero_step_'+Math.min(5,i+1),i===5?'五星完成':'下一步']]),
+  ['红星与觉醒',['steps/hero_red_1','第五颗金星后 · 第一瓣红星'],['steps/hero_full','十星已满'],['live/hero_awake','觉醒入口']]
+ ]],
+ ['城外升星','城外 · 六步升星','玄次的城外进度单独记录。前五步逐瓣点亮，第六步点亮星心并触发晋升。',[
+  ...Array.from({length:7},(_,i)=>[i===6?'晋升':i+' / 6',['steps/road_'+Math.max(0,i-1),i?'上一步':'起始状态'],['steps/road_'+i,'当前 · '+i+' / 6'],i===6?['live/road_tip','晋升反馈']:['steps/road_'+(i+1),'下一步']]),
+  ['后续状态',['steps/road_team_half','名册同步三瓣'],['live/road_skill','招式伤害变化'],['steps/road_full','满星']]
+ ]]
+]
+const $=s=>document.querySelector(s)
+function options(host,items,active,f){
+ const buttons=items.map((v,i)=>{const b=document.createElement('button');b.textContent=v[0];b.setAttribute('aria-pressed',i===active);b.onclick=()=>f(i);return b})
+ $(host).replaceChildren(...buttons)
+}
+function show(k=0,j=0){
+ const v=views[k]
+ options('nav',views,k,i=>show(i,i>=3?2:0))
+ $('h1').textContent=v[1];$('#desc').textContent=v[2]
+ options('.states',v[3],j,i=>show(k,i))
+ $('#cards').replaceChildren(...v[3][j].slice(1).map(([name,text])=>{
+  const fig=document.createElement('figure'),a=document.createElement('a'),img=new Image(),cap=document.createElement('figcaption')
+  cap.textContent=text;img.alt=text;img.src=a.href=root+name+'.png';a.target='_blank';a.append(img);fig.append(a,cap);return fig
+ }))
+ $('#cards').scrollLeft=k>=3&&j<v[3].length-1?$('#cards').children[1].offsetLeft-12:0
+}
+show()
+</script></html>

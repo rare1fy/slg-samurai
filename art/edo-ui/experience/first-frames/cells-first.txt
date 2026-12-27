@@ -1,0 +1,26 @@
+2026-12-27T06:33:08.979Z approach-cell {"position":"0.300,13.730","phase":"play","speakers":[]}
+2026-12-27T06:33:14.026Z 4_0 {"position":"-0.599,5.454","cue":"4_0","phase":"talk","speakers":[["elder",171,285]]}
+2026-12-27T06:33:21.237Z to-holding {"position":"-0.300,9.479","phase":"play","speakers":[]}
+2026-12-27T06:33:25.907Z pickup {"position":"3.325,16.005","phase":"play","speakers":[]}
+2026-12-27T06:33:32.458Z escort {"position":"2.174,13.329","phase":"play","speakers":[]}
+2026-12-27T06:33:38.887Z 5_0 {"position":"-0.601,5.454","cue":"5_0","phase":"pan","speakers":[["soji",203,219]]}
+2026-12-27T06:33:48.642Z 6_0 {"position":"-0.301,16.980","cue":"6_0","phase":"talk","speakers":[["soji",213,219]]}
+2026-12-27T06:33:53.554Z 6_1 {"position":"-0.301,16.980","cue":"6_1","phase":"talk","speakers":[["gang",199,258]]}
+2026-12-27T06:33:57.962Z 6_2 {"position":"-0.301,16.980","cue":"6_2","phase":"talk","speakers":[["gang",199,258]]}
+2026-12-27T06:34:04.495Z 6_3 {"position":"-0.301,16.980","cue":"6_3","phase":"talk","speakers":[["lord",145,204]]}
+2026-12-27T06:34:11.607Z 6_4 {"position":"-0.301,16.980","cue":"6_4","phase":"talk","speakers":[["soji",213,218]]}
+2026-12-27T06:34:20.990Z 6_5 {"position":"-0.301,16.980","cue":"6_5","phase":"talk","speakers":[["elder",85,224]]}
+2026-12-27T06:34:23.109Z off-duty {"position":"-0.301,16.980","cue":"6_5","phase":"talk","speakers":[["elder",85,225]]}
+2026-12-27T06:34:30.136Z 6_6 {"position":"-0.301,16.980","cue":"6_6","phase":"talk","speakers":[["lord",145,203]]}
+2026-12-27T06:34:37.046Z before-second-hire {"position":"-0.301,16.980","phase":"play","speakers":[]}
+2026-12-27T06:34:41.424Z 7_0 {"position":"1.824,21.380","cue":"7_0","phase":"talk","speakers":[["guard",200,282]]}
+2026-12-27T06:34:50.205Z 7_1 {"position":"1.824,21.380","cue":"7_1","phase":"talk","speakers":[["lord",179,220]]}
+2026-12-27T06:34:58.786Z 7_2 {"position":"1.824,21.380","cue":"7_2","phase":"talk","speakers":[["elder",78,309]]}
+2026-12-27T06:35:06.904Z 7_3 {"position":"1.824,21.380","cue":"7_3","phase":"talk","speakers":[["elder",78,310]]}
+2026-12-27T06:35:18.258Z 7_4 {"position":"1.824,21.380","cue":"7_4","phase":"talk","speakers":[]}
+2026-12-27T06:35:25.557Z return-cell {"position":"0.299,16.254","phase":"play","speakers":[]}
+2026-12-27T06:35:31.609Z 8_0 {"position":"0.649,5.454","cue":"8_0","phase":"talk","speakers":[["elder",126,285]]}
+2026-12-27T06:35:38.547Z second-cell {"position":"0.649,5.454","phase":"play","speakers":[]}
+Voice ends 4_0 5_0 6_0 6_1 6_2 6_3 6_4 6_5 6_6 7_0 7_1 7_2 7_3 7_4 8_0
+2026-12-27T06:35:48.360Z resumed {"position":"1.824,21.380","cue":"7_2","phase":"talk","speakers":[["elder",79,310]]}
+PASS speaker markers, voice completions and resume 4_0 5_0 6_0 6_1 6_2 6_3 6_4 6_5 6_6 7_0 7_1 7_2 7_3 7_4 8_0

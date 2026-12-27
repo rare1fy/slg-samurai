@@ -2,6 +2,8 @@ import {free,marches,power,squadLimit,squads,tactics,task,visible,type State} fr
 import {sites} from '../design.ts'
 import {current,halls,prisonTarget} from '../land.ts'
 import {wardAdmission} from '../station.ts'
+import {wantedClock,wolfBoardStep,timedNotice,defenseClock,cityGuidance} from '../field-status.ts'
+import {firstChapterClock,firstChapterNotice} from '../first-chapter.ts'
 import {taskBanner} from '../task-banner.ts'
 import {headline} from '../messages.ts'
 import {donationCap,drills,ledger,pending} from '../civic.ts'
@@ -73,11 +75,18 @@ export function bindHome(ui:any,act:(id:string)=>void){
  }
  function profile(s:State){
   const indoor=['prison','wing','room'].includes(s.scene)
-  show('coin',indoor)
+  // The interior balance owns the entire slot, including the bag hit area.
+  // Restore power and its action as one unit on leaving the office.
+  const powerSlot=node('power').data
+  show('power',!indoor)
+  node('coin').set({visible:indoor,x:powerSlot.x,y:powerSlot.y})
   show('gem',!indoor)
-  for(const key of ['food','wood','iron','coin'] as const)value(key+'_value',amount(s.stock[key]))
+  for(const key of ['food','wood','iron'] as const)value(key+'_value',amount(s.stock[key]))
+  // Individual payments must stay visible even above ten thousand.
+  if(indoor)value('coin_value',Math.floor(s.stock.coin).toLocaleString('en-US'))
   value('gem_value',amount(s.stock.jade))
-  value('power_value',displayedPower(s))
+  if(indoor)rolling.delete(s)
+  else value('power_value',displayedPower(s))
   const energy=Math.floor(s.energy)
   node('energy').set({value:energy})
   value('energy_label',energy)
@@ -97,7 +106,12 @@ export function bindHome(ui:any,act:(id:string)=>void){
   value(done?'quest_done':short?'quest_short':'quest_text',text)
   show('quest_check',done)
   show('quest_reward',claim)
-  show('quest_more',!done&&!claim)
+  const focus=s.scene==='city'&&current(s)?.id===57&&timedNotice(s)==='defense'
+  show('quest_speaker_disc',focus)
+  node('quest_pic').set(focus?{src:'assets/agent-139.webp',x:7,y:-1,w:50,h:50}:{src:'assets/b-icon-quest.webp',x:12,y:3,w:40,h:42})
+  node('quest_bg').set(focus?{src:'assets/b-ivory.webp',x:27,y:4,w:214,h:41}:{src:'assets/b-scroll.webp',x:2,y:-4,w:247,h:57})
+  for(const name of ['quest_text','quest_short','quest_done'])node(name).set({x:focus?12:2,w:focus?165:156})
+  show('quest_more',!done&&!claim&&!focus)
   alert('quest',free(s)?pendingTasks+Number(claim):claim)
   route('quest_action',b?'令':row.action)
   show('quest_hint',s.step===2||s.step===3)
@@ -138,7 +152,7 @@ export function bindHome(ui:any,act:(id:string)=>void){
   show('unread',unread>0)
   value('unread_n',Math.min(99,unread))
  }
- let pubSecond=-1,pubDemo=false,pubReady=false
+ let pubSecond=-1,pubDemo=false,pubReady=false,firstBadge=false
  function recruitReady(demo:boolean){
   const sec=Math.floor(Date.now()/1000)
   if(sec!==pubSecond||demo!==pubDemo){
@@ -154,22 +168,52 @@ export function bindHome(ui:any,act:(id:string)=>void){
   profile(s)
   const room=s.scene==='room'&&(!!current(s)||s.land?.hall==='clinic'),wing=s.scene==='wing'
   show('demo',demo&&!room&&!wing&&!resourcesOnly)
+  const first=!demo&&firstChapterNotice(s)
+  if(first!==firstBadge){
+   // The mine reuses this same slot over its own camera. Restore its
+   // three portrait layers and tap action even on a resource-only draw.
+   firstBadge=first
+   route('defense',first?'得力干将':'围剿进度')
+   node('defense_back').set({src:first?'assets/b-mine-objective.webp':'assets/b-timed.webp'})
+   for(const id of ['hero0','hero1','hero2','clock'])show('defense_'+id,!first)
+  }
   if(resourcesOnly||room&&wardAdmission(s))return screens
+  const notice=first?'first':timedNotice(s)
+  if(notice==='defense'||notice==='first'){
+   value('defense_time',first?firstChapterClock(s.trial):defenseClock(s))
+   screens.push('home_defense')
+  }else if(notice==='pursuit'&&!wolfBoardStep(current(s))){
+   value('pursuit_time',wantedClock(s))
+   screens.push('home_pursuit')
+  }
   const pendingTasks=free(s)?pending(s):0
   quest(s,screens,pendingTasks)
   if(room||wing){
-   if(room&&s.land){
+   if(room&&s.land?.hall==='blackwall'&&current(s)?.actor===166)return screens
+   const beat=current(s)
+   const rescue=room&&s.land?.hall==='clinic'&&(beat?.id===103||beat?.id===356||beat?.before==='recover'||beat?.id===106)
+   if(room&&!rescue&&s.land&&(s.land.hall==='blackwall'||
+    s.land.hall==='office'&&s.pos[0]<-6&&s.pos[1]>=8||
+    s.land.hall==='clinic'&&s.pos[0]>26)){
     screens.push('home_hall')
     value('hall_name',halls[s.land.hall])
    }
+   if(rescue&&beat?.id!==106)return screens
+   if(room&&s.land?.hall==='dojo'&&([112,113].includes(beat?.id??0)||beat?.id===117&&!s.seen.includes('advance')))return screens
    show('return_hint',(current(s)?.id===98||current(s)?.id===106||current(s)?.id===117))
    return [...screens,'home_return']
   }
   const gates=visible(s),city=s.scene==='city',world=s.scene==='world'
   const staffed=s.scene==='prison'&&current(s)
   // Leave the playfield clear while an outside objective is still directed.
-  const guided=!!(city&&s.land?.active&&s.land.done.includes(79)&&!s.land.done.includes(119))
+  // The hero roster unlocks after the first guided keep upgrade. Before
+  // then only the resource bar, chapter and next objective belong in town.
+  const guidance=cityGuidance(s)
+  if(guidance==='chapter')return screens
+  const guided=guidance==='hero'
   for(const k of ['drawer','chat','footer_bg','to_world','siege'])show(k,!guided)
+  // The ordinary bounty remains a right-side event. It has no timer.
+  show('wanted',!guided)
   if(guided){
    for(const k of ['alliance','mail','to_city','season','gift','unread'])show(k,false)
    return [...screens,'home_common']
@@ -177,7 +221,7 @@ export function bindHome(ui:any,act:(id:string)=>void){
   if(!gates.bottom||staffed&&([52,53,74,75,89,90,110,111].includes(staffed.id))){
    if(gates.town&&!city){
     screens.push('home_return')
-    show('return_hint',!s.dialogue&&task(s).scene==='city')
+    show('return_hint',!s.dialogue&&(task(s).scene==='city'||!!staffed&&staffed.id===111))
    }
    if(gates.town&&city&&gates.bag){
     screens.push('home_bag')
@@ -204,7 +248,7 @@ export function bindHome(ui:any,act:(id:string)=>void){
   }
   show('bag_dot',!!s.civic?.unseen?.length)
   if(city){
-   screens.push('home_city')
+   if(!notice)screens.push('home_city')
    const tech=researchStatus(s)
    value('construction_value',s.order?'1/1':'0/1')
    show('construction_dot',built)

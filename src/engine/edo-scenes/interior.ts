@@ -189,6 +189,7 @@ function wall(g:G,x:number,z:number,w:number,h=2.22,yaw=0,panels=true){
 }
 function lantern(g:G,x:number,z:number,y=1.91,c=red){
  const p=group(g,x,y,z)
+ p.userData.paperLantern=true
  b(p,ink,0,.46,-.117,.062,.054,.56);b(p,brass,0,.389,0,.04,.162,.04)
  col(p,c,0,0,0,.227,.517,.227,12)
  for(const s of [-1,1]){
@@ -1197,7 +1198,7 @@ function nameplates(root:G){
   if(!ctx)return
   const line=i*144
   const pitch=label.length===4?121:label.length===3?153:204
-  ctx.font='bold '+Math.min(126,pitch)+'px "KaiTi","STKaiti","Microsoft YaHei",serif'
+  ctx.font='bold '+Math.min(126,pitch)+'px "West Gate Kai",KaiTi,STKaiti,SimSun,serif'
   ctx.fillStyle='#ffe4a0'
   ctx.textAlign='center';ctx.textBaseline='middle'
   Array.from(label).forEach((ch,k)=>ctx.fillText(ch,256+(k-(label.length-1)/2)*pitch,line+78))

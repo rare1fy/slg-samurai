@@ -112,7 +112,7 @@ export function showBeaconDesk(play:HTMLElement,done:(confirmed:boolean)=>void,p
     <figure><canvas aria-hidden="true"></canvas>
      <img src="${art}" draggable="false" alt="">
      <figcaption>${title}</figcaption>
-     ${patrol?pins(i):i===3?`<button type="button" class="bd-task" aria-label="赤松町押送任务"><i></i></button>`:''}
+     ${patrol?pins(i):i===3?`<span class="bd-target" aria-hidden="true"></span><button type="button" class="bd-task" aria-label="赤松町押送任务"><i></i></button>`:''}
     </figure>`).join('')}</div>
    <div class="bd-ink"><i></i><strong>烽火楼</strong><b>赤松奉行所</b></div>
   </div>
@@ -140,7 +140,7 @@ export function showBeaconDesk(play:HTMLElement,done:(confirmed:boolean)=>void,p
  const update=()=>{
   const now=Date.now()
   if((refreshAt.get(play)??0)<=now)refreshAt.set(play,now+3600000)
-  const sec=Math.floor((refreshAt.get(play)!-now)/1000)
+  const sec=Math.min(3599,Math.floor((refreshAt.get(play)!-now)/1000))
   clock.textContent=[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(x=>String(x).padStart(2,'0')).join(':')
  }
  update()
@@ -157,10 +157,26 @@ export function showBeaconDesk(play:HTMLElement,done:(confirmed:boolean)=>void,p
   fx(confirmed?'stampHeavy':'uiBack')
   done(confirmed)
  }
- for(const event of ['pointerdown','pointerup','pointermove','pointercancel'])el.addEventListener(event,e=>e.stopPropagation(),{signal})
+ // Opening the map on pointerup can leave a compatibility click beneath
+ // that finger. Only a new press in the map may open the escort order.
+ let pressed=false
+ el.addEventListener('pointerdown',e=>{
+  const pin=e.target instanceof Element?e.target.closest('.bd-task'):null
+  // The browser may retarget a near miss to the closest button. The blue
+  // town circle is decorative and should never confirm a prisoner transfer.
+  pressed=e.isPrimary
+  if(pin){
+   const r=pin.getBoundingClientRect()
+   pressed=pressed&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
+  }
+  e.stopPropagation()
+ },{signal})
+ el.addEventListener('pointercancel',e=>{pressed=false;e.stopPropagation()},{signal})
+ for(const event of ['pointerup','pointermove'])el.addEventListener(event,e=>e.stopPropagation(),{signal})
  el.addEventListener('click',e=>{
   e.stopPropagation()
-  if(!(e.target instanceof Element))return
+  if(!(e.target instanceof Element)||e.detail&&!pressed)return
+  pressed=false
   if(e.target===route||e.target.closest('.bd-route .bd-close'))show(false)
   else if(route.hidden&&e.target.closest('.bd-close'))finish(false)
   else if(patrol&&e.target.closest('.bd-patrol'))locked()

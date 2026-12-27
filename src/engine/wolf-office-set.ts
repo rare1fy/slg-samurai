@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {drawWarm,releaseWarm} from './warm-render'
+import {mobile,sizeScene} from './frame-budget'
 import {bake,box,cyl,group,pi,puff,torus} from './kit'
 import {interiorKit as kit,office,rooms} from './edo-scenes/interior'
 import {daylight} from './edo-scenes/daylight'
@@ -42,7 +44,7 @@ function remand(root:T.Group){
 
 export function wolfOfficeSet(canvas:HTMLCanvasElement){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-5,5,9,-9,.1,55)
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
+ const renderer=new T.WebGLRenderer({canvas,antialias:!mobile})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  renderer.setClearColor(0x534733)
  const {sun}=daylight(scene,1024)
@@ -54,7 +56,7 @@ export function wolfOfficeSet(canvas:HTMLCanvasElement){
  const geometry=bake(room).geometry
  const lord=new Person(stage,'141',1.08),elder=new Person(stage,'139',1.01,.63)
  const araki=new Person(stage,'137',1.07,.8),wolf=new Person(stage,'166',1.04,1.9)
- const patrol=new Person(stage,'147',.95,1.34),inmate=new Person(stage,'145',.97,.31)
+ const patrol=new Person(stage,'147',.95,1.34),inmate=new Person(stage,'159-cell',.97,.31)
  const pouch=group(stage)
  puff(pouch,0x8d331f,0,0,0,.193,.157,.182)
  cyl(pouch,0xc44826,0,.159,0,.124,.097,.044,9)
@@ -70,7 +72,7 @@ export function wolfOfficeSet(canvas:HTMLCanvasElement){
   if(w!==width||h!==height){
    width=w;height=h
    const rw=Math.min(780,Math.max(392,w*devicePixelRatio))
-   renderer.setSize(Math.round(rw),Math.round(rw*h/w),false)
+   sizeScene(renderer,Math.round(rw),Math.round(rw*h/w))
    camera.left=-4.6;camera.right=4.6
    camera.top=4.6*h/w;camera.bottom=-camera.top
    camera.updateProjectionMatrix()
@@ -111,11 +113,11 @@ export function wolfOfficeSet(canvas:HTMLCanvasElement){
   inmate.bound()
   if(line)line[2]=speakers[line[1]].head
   talk(camera,time,line?[line]:[])
-  renderer.render(scene,camera)
+  drawWarm(renderer,scene,camera,'indoor')
  }
  function dispose(){
   sun.shadow.dispose();geometry.dispose();purseGeometry.dispose()
-  renderer.dispose();renderer.forceContextLoss()
+  releaseWarm(renderer);renderer.dispose();renderer.forceContextLoss()
  }
  return {draw,dispose}
 }

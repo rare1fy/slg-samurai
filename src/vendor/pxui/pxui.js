@@ -30,7 +30,7 @@ export function createUI(opts = {}) {
     layout: null, base: opts.base || '', u: 2, M: null, assetMap: opts.assets || (typeof globalThis !== 'undefined' && globalThis.__PXUI_BAKED && globalThis.__PXUI_BAKED.assets) || null,
     SC: new Map(), RN: new Map(), H: new Map(), LISTS: new Map(), WORLDS: new Map(),
     states: [], stateCur: null, shown: {}, assetVer: {}, img: new Map(), frames: new Map(),
-    dirty: true, pass: 0, hits: [], drawn: [], ed: { on: false, forceShow: false, safe: null, preview: true, showAll: false },
+    dirty: true, dynamic: false, pass: 0, hits: [], drawn: [], ed: { on: false, forceShow: false, safe: null, preview: true, showAll: false },
     frozen: false, uploads: [], fontData: opts.font || null, listeners: new Set(), layoutListeners: new Set(), pointer: new Set(), press: null, missingWarned: new Set(),
   };
   let font = createFont(opts.font, { rasterize: platform.rasterizeGlyph ? (ch, size) => platform.rasterizeGlyph(ch, size) : null });
@@ -43,32 +43,53 @@ export function createUI(opts = {}) {
   function resolveSrc(src) { if (!src) return ''; if (st.assetMap && st.assetMap[src]) return st.assetMap[src]; if (/^(data:|blob:|https?:|\/|wxfile:|ttfile:)/.test(src)) return src; const v = st.assetVer[src], base = (st.layout && st.layout.remoteBase) || st.base; return base + src + (v ? (src.includes('?') ? '&' : '?') + 'v=' + v : ''); }
   function assetMeta(src) { const a = (st.layout && st.layout.assets) || {}; const m = a[src] || {}; const mode = m.mode || 'pixel'; return { mode, density: m.density || (mode === 'pixel' ? 1 : st.u) }; }
   function image(src) {   // -> { w, h, region } once loaded
-    const url = resolveSrc(src); if (!url) return null; let e = st.img.get(url); if (e) return e.ok ? e : null;
-    e = { ok: false }; st.img.set(url, e);
-    platform.loadImage(url).then(im => { e.w = im.width; e.h = im.height; st.uploads.push(() => { e.region = R.add('img:' + url, im); e.ok = !!e.region; }); st.dirty = true; }).catch(err => { e.err = String(err); platform.log && platform.log('[pxui] image failed: ' + url); });
+    const url = resolveSrc(src); if (!url) return null;
+    const prev = st.img.get(url);
+    if (prev && !prev.retry) return prev.ok ? prev : null;
+    const e = { ok: false, attempt: prev ? prev.attempt + 1 : 1 };
+    st.img.set(url, e);
+    platform.loadImage(url).then(im => {
+      if (st.img.get(url) !== e) return;
+      e.w = im.width; e.h = im.height;
+      st.uploads.push(() => { e.region = R.add('img:' + url, im); e.ok = !!e.region; });
+      st.dirty = true;
+    }).catch(err => {
+      e.err = String(err);
+      // A weak connection can fail while opening a panel. Retry only if the
+      // image is still needed on a later frame, never in a hidden background tab.
+      if (e.attempt < 3 && !url.startsWith('data:') && platform.setTimeout) {
+        platform.setTimeout(() => {
+          if (st.img.get(url) === e) { e.retry = true; st.dirty = true; }
+        }, e.attempt * 1000);
+      } else platform.log?.('[pxui] image failed: ' + url.slice(0, 160));
+    });
     return null;
   }
-  function frameInfo(name) {   // -> { region, slice:[t,r,b,l] texels, tp: device px per texel, inset:[t,r,b,l] art px, repeat, fill }
+  function frameInfo(name, paint = true) {   // -> { region, slice:[t,r,b,l] texels, tp: device px per texel, inset:[t,r,b,l] art px, repeat, fill }
     if (!name) return null; const F = (theme().frames || {})[name]; if (!F) return null; const S = st.M.S;
     if (F.proc || !F.src) { const N = F.n || 12, B = F.s || 4, key = 'f:' + (F.proc || 'plate') + ':' + N + ':' + B + ':' + hashStr(JSON.stringify(pal()));
       let r = R.region(key); if (!r) r = R.add(key, paintFrame(F.proc || 'plate', N, B, pal()));
       return { region: r, slice: [B, B, B, B], tp: S, inset: [B, B, B, B], repeat: F.repeat || 'repeat', fill: true }; }
-    const im = image(F.src), m = { ...assetMeta(F.src), ...(F.mode ? { mode: F.mode } : {}), ...(F.density ? { density: F.density } : {}) };
+    const im = paint && image(F.src), m = { ...assetMeta(F.src), ...(F.mode ? { mode: F.mode } : {}), ...(F.density ? { density: F.density } : {}) };
     const sl = Array.isArray(F.slice) ? F.slice : [F.slice || 4, F.slice || 4, F.slice || 4, F.slice || 4];
     const tp = m.mode === 'pixel' ? Math.max(1, Math.round(S / m.density)) : S / m.density;
     return { region: im ? im.region : null, slice: sl, tp, inset: sl.map(v => Math.round(v / m.density)), repeat: F.repeat || 'stretch', fill: F.fill !== false };
   }
   const padOf = p => p == null ? [0, 0, 0, 0] : isNum(p) ? [p, p, p, p] : p.length === 2 ? [p[0], p[1], p[0], p[1]] : [p[0] || 0, p[1] || 0, p[2] || 0, p[3] || 0];   // [l,t,r,b]; [h,v]
-  function insets(rn) { const d = eff(rn), f = d.frame ? frameInfo(d.frame) : null, p = padOf(d.pad), fi = f ? f.inset : [0, 0, 0, 0];
+  function insets(rn) { const d = eff(rn), f = d.frame ? frameInfo(d.frame, false) : null, p = padOf(d.pad), fi = f ? f.inset : [0, 0, 0, 0];
     return { l: fi[3] + p[0], t: fi[0] + p[1], r: fi[1] + p[2], b: fi[2] + p[3] }; }
   function eff(rn) { const h = st.H.get(rn.sid); return h && h._n ? Object.assign({}, rn.d, h.ov) : rn.d; }
   function defSize(d, axis) { const v = axis === 'w' ? d.w : d.h; if (v != null) return v; if (['text', 'button', 'icon', 'image', 'list', 'world'].includes(d.type)) return 'hug'; return d.layout && d.layout.dir ? 'hug' : 'fill'; }
 
   // ---------------------------------------------------------------- text measurement (bitmap font; CSS px -> art px)
   function textLayout(rn, str, size, color, maxArt) {
-    const h = st.H.get(rn.sid), s = fillVars(str, h && h.vars, eff(rn).mock), key = s + '|' + size + '|' + color + '|' + maxArt;
+    const h = st.H.get(rn.sid), d = eff(rn), s = fillVars(str, h && h.vars, d.mock), lh = d.lineHeight || 1;
+    const full = d.full && d.full.startsWith(s) ? d.full : null;
+    const key = (full ?? s) + '|' + (full ? s.length : '') + '|' + size + '|' + color + '|' + maxArt + '|' + lh;
     rn._tc = rn._tc || new Map(); let r = rn._tc.get(key); if (r) return r; if (rn._tc.size > 8) rn._tc.clear();
-    r = layoutText(parseRich(s, size, color), font, maxArt == null ? Infinity : maxArt * st.u); rn._tc.set(key, r); return r;
+    r = layoutText(parseRich(full ?? s, size, color), font, maxArt == null ? Infinity : maxArt * st.u, lh);
+    if (full && s.length < full.length) r = { ...r, limit: parseRich(s, size, color).filter(tk => tk.k !== 'br').length };
+    rn._tc.set(key, r); return r;
   }
   const cssToArt = v => Math.ceil(v / st.u - 1e-6);
   function btnInfo(rn, d) {
@@ -126,6 +147,7 @@ export function createUI(opts = {}) {
     if (L) flow(rn, [...inFlow], L, I, W, H);
     for (const k of rn.kids) {
       if (inFlow.has(k)) continue; const kd = eff(k);
+      if (!st.ed.on && !shown(k)) { k.dev = null; continue; }
       if (kd.type === 'world') { worldPlace(k, W, H); continue; }
       if (L && !shown(k)) { const s = sizeAbs(k); k.box = { x: I.l, y: I.t, w: s.w || 8, h: s.h || 8 }; continue; }
       const sw = defSize(kd, 'w'), sh = defSize(kd, 'h'); k._wHint = null;
@@ -134,7 +156,7 @@ export function createUI(opts = {}) {
       const [y, h] = resolveAxis(kd.ay || 'top', kd.y, sh === 'fill' ? null : sh, kd.b, H, sh === 'hug' ? intrinsic(k).h : 0);
       k.box = { x, y, w, h };
     }
-    for (const k of rn.kids) { if (k.d.type === 'text' || k.d.type === 'button') contentLayout(k); layoutKids(k, k.box.w, k.box.h); }
+    for (const k of rn.kids) if (st.ed.on || shown(k)) layoutKids(k, k.box.w, k.box.h);
     if (rn.d.type === 'text' || rn.d.type === 'button' || rn.d.type === 'bar') contentLayout(rn);
   }
   function flow(rn, kids, L, I, W, H) {
@@ -200,7 +222,7 @@ export function createUI(opts = {}) {
       const rn = { sid: '#' + name, d: { type: 'group', id: '#' + name }, kids: [], parent: null, isScreen: true, screen: name, box: { x: 0, y: 0, w: 0, h: 0 }, sx: 0, sy: 0 };
       rn.kids = (sd.children || []).map(c => build(c, '', rn, name)); addSpawns(rn); st.SC.set(name, { name, d: sd, rn, shown: false });
     }
-    st.dirty = true;
+    st._oldRN = null; st.dirty = true;
   }
   function build(d, scope, parent, screen, ci) {
     const sid = sidOf(d.id, scope), prev = st._oldRN && st._oldRN.get(sid), rn = { sid, d, kids: [], parent, scope, screen, box: prev ? prev.box : { x: 0, y: 0, w: 0, h: 0 }, dev: prev ? prev.dev : null, ...(ci || {}) }; st.RN.set(sid, rn);   // keep last rects until the next frame (editor hit-testing)
@@ -243,38 +265,66 @@ export function createUI(opts = {}) {
     }
   }
   const WHITE = [255, 255, 255, 255];
-  function glyphRegion(cp, scale) {
+  function glyphRegion(cp, scale, face) {
     if (platform.glyphTexture) {
-      const k='smooth:'+cp+':'+scale;
+      const k='smooth:'+face+':'+cp+':'+scale;
       const region=R.region(k);
       if (region) return region;
-      const glyph=platform.glyphTexture(String.fromCodePoint(cp), font.adv(cp)*scale, 12*scale);
+      const glyph=platform.glyphTexture(String.fromCodePoint(cp), Math.round(font.adv(cp)*scale), Math.round(12*scale), face);
       if (glyph) return R.add(k,glyph);
     }
     const key = 'g' + cp; let r = R.region(key); if (r) return r; const g = font.glyph(cp); if (g.tofu || g.dynamic) { const ch = String.fromCodePoint(cp); if (!st.missingWarned.has(ch)) { st.missingWarned.add(ch); } } return R.add(key, g); }
   function iconRegion(name, outline) { if (/[./]/.test(name)) { const im = image(name); return im ? im.region : null; } const oc = colorOf(outline, DEF_PAL.ink), key = 'i:' + name + ':' + oc; return R.region(key) || R.add(key, paintIcon(name, oc)); }
   // draw a laid-out text block; ox, oy = art px origin; wrapW = art width for per-line alignment
-  function drawText(t, ox, oy, wrapW, align, baseColor, outline, ow, A, G, B, rn) {
+  function drawText(t, ox, oy, wrapW, align, baseColor, outline, ow, A, G, B, rn, isSub = false) {
     const S = st.M.S * T.k, u = st.u, toDev = css => Math.round(css * S / u), bx = DX(ox), by = DY(oy);
-    const oc = outline ? colRGBA(outline) : null, passes = oc ? 2 : 1, o = Math.max(1, Math.round((ow || 1) * S * .65));
-    for (let pass = 0; pass < passes; pass++) for (const line of t.lines) {
+    const caption = platform.textStyle?.(rn.d);
+    const style = isSub && caption?.size ? {face: "body", plain: caption.plain, size: rn.d.subSize || 12} : caption;
+    const oc = outline && !style?.plain ? colRGBA(outline) : null, passes = oc ? 2 : 1, o = Math.max(1, Math.round((ow || 1) * S * .65));
+    // Fit a single caption into its existing control. Keep the baseline grid for rich text and wrapped lines.
+    const first = t.lines[0];
+    const fit = style?.size && t.lines.length === 1 && first.w && first.items.every(it => it.t.k === 'g' && it.t.size === first.h)
+      ? Math.min(style.size / first.h, rn.box.w * u / first.w, rn.box.h * u / first.h) : 1;
+    const height = fit !== 1 ? Math.max(1, toDev(first.h * fit)) : 0;
+    for (let pass = 0; pass < passes; pass++) {
+      let drawn = 0;
+      for (const line of t.lines) {
       const lx = wrapW ? (align === 'center' ? Math.floor((wrapW * u - line.w) / 2) : align === 'right' ? wrapW * u - line.w : 0) : 0; let cx = bx + toDev(lx);
-      for (const it of line.items) { const tk = it.t, sc = Math.max(1, Math.floor(tk.size / 12 * S / u + 1e-6)), x = cx, y = by + toDev(line.y + line.h) - (tk.k === 'i' ? toDev(tk.size) : 12 * sc);
-        if (tk.k === 'g') { cx += font.adv(tk.cp) * sc; if (tk.cp === 32 || tk.cp === 0x3000) continue; const r = glyphRegion(tk.cp, sc), w = font.adv(tk.cp) * sc, h = 12 * sc;
+      if (height) {
+        const anchor = rn.d.type === 'button' || align === 'center' ? .5 : align === 'right' ? 1 : 0;
+        cx += Math.round((toDev(line.w) - line.w * height / line.h) * anchor);
+      }
+      for (const it of line.items) {
+        const tk = it.t, sc = height ? height / 12 : platform.glyphTexture ? tk.size * S / (12 * u) : Math.max(1, Math.floor(tk.size / 12 * S / u + 1e-6)), x = cx, y = height ? by + Math.round((toDev(line.h) - height) / 2) : by + toDev(line.y + line.h) - (tk.k === 'i' ? toDev(tk.size) : 12 * sc);
+        const hidden = t.limit != null && drawn >= t.limit;
+        drawn++;
+        if (tk.k === 'g') { cx += font.adv(tk.cp) * sc; if (hidden || tk.cp === 32 || tk.cp === 0x3000) continue;
+          const face = style && tk.cp >= 33 && tk.cp <= 126 ? 'digits' : style?.bold ? 'strong' : style?.face;
+          const r = glyphRegion(tk.cp, sc, face), w = font.adv(tk.cp) * sc, h = 12 * sc;
           if (pass === 0 && oc) { for (const [dx, dy] of OFFS) R.quad(r, 0, 0, r.w, r.h, x + dx * o, y + dy * o, x + dx * o + w, y + dy * o + h, oc, A, G, B); }
           else R.quad(r, 0, 0, r.w, r.h, x, y, x + w, y + h, colRGBA(tk.color, baseColor), A, G, B); }
-        else if (tk.k === 'i') { const s = toDev(tk.size); cx += s; if (pass === passes - 1) { const r = iconRegion(tk.icon, 'ink'); if (r) R.quad(r, 0, 0, r.w, r.h, x, y, x + s, y + s, WHITE, A, G, B); } }
+        else if (tk.k === 'i') { const s = toDev(tk.size); cx += s; if (!hidden && pass === passes - 1) { const r = iconRegion(tk.icon, 'ink'); if (r) R.quad(r, 0, 0, r.w, r.h, x, y, x + s, y + s, WHITE, A, G, B); } }
+      }
       }
     }
   }
   const OFFS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
   function emitKids(rn, ox, oy, A, G, B) {
-    const kids = rn.kids.map((k, i) => [k, i]).sort((a, b) => ((eff(a[0]).z || 0) - (eff(b[0]).z || 0)) || a[1] - b[1]);
-    for (const [k] of kids) emit(k, ox, oy, A, G, B);
+    if (!rn.kids.length) return;
+    // Most groups are already in draw order. Avoid allocating [node,index]
+    // pairs and resolving full style overrides for every comparison.
+    let kids = rn.kids;
+    for (let i = 1; i < kids.length; i++) if (zOf(kids[i]) < zOf(kids[i-1])) {
+      kids = kids.slice().sort((a,b) => zOf(a) - zOf(b));
+      break;
+    }
+    for (const k of kids) emit(k, ox, oy, A, G, B);
   }
+  function zOf(k) { const h = st.H.get(k.sid); return (h && 'z' in h.ov ? h.ov.z : k.d.z) || 0; }
   function emit(rn, ox, oy, A, G, B) {
     if (!shown(rn) || rn.offscreen) { rn.dev = null; return; }
     const d = eff(rn), h = st.H.get(rn.sid), now = st.time; let x = ox + rn.box.x, y = oy + rn.box.y; const w = rn.box.w, hh = rn.box.h;
+    if (d.anim) st.dynamic = true;
     if (d.anim === 'bob' && Math.floor(now / 0.4) % 2) y -= 1;
     if (d.anim === 'blink' && Math.floor(now / 0.6) % 2) A *= 0.4;
     if (d.anim === 'pulse' && Math.floor(now / 0.5) % 2) B *= 1.3;
@@ -302,12 +352,13 @@ export function createUI(opts = {}) {
       case 'button': { const c = rn._c; if (!c) break; const bi = c.bi, bx = x + c.x, by = y + c.y + py, oc = d.outline === undefined ? 'ink' : d.outline;
         if (bi.icon) { const r = iconRegion(d.icon, d.iconOutline); if (r) { const s = bi.icon.s, X = DX(bx + bi.icon.x), Y = DY(by + bi.icon.y); R.quad(r, 0, 0, r.w, r.h, X, Y, X + (DX(bx + bi.icon.x + s) - X), Y + (DY(by + bi.icon.y + s) - Y), WHITE, A, G, B); } }
         if (bi.lab) drawText(bi.lab, bx + bi.labPos.x, by + bi.labPos.y, 0, 'left', colorOf(d.color, DEF_PAL.cream), oc, d.outlineW, A, G, B, rn);
-        if (bi.sub) drawText(bi.sub, bx + bi.subPos.x, by + bi.subPos.y, 0, 'left', colorOf(d.subColor, DEF_PAL.parch), oc, d.outlineW, A, G, B, rn);
+        if (bi.sub) drawText(bi.sub, bx + bi.subPos.x, by + bi.subPos.y, 0, 'left', colorOf(d.subColor, DEF_PAL.parch), oc, d.outlineW, A, G, B, rn, true);
         break; }
       case 'icon': { const r = iconRegion(d.icon || 'die', d.iconOutline); if (!r) break; const iw = w - I.l - I.r, ih = hh - I.t - I.b, k = Math.max(1, Math.floor(Math.min(iw, ih) / 12)), s = 12 * k, ix = x + I.l + Math.floor((iw - s) / 2), iy = y + I.t + Math.floor((ih - s) / 2);
         R.quad(r, 0, 0, r.w, r.h, DX(ix), DY(iy), DX(ix + s), DY(iy + s), d.tint ? colRGBA(d.tint) : WHITE, A, G, B); break; }
       case 'image': { const im = image(d.src); if (!im) break; const r = im.region, cx0 = x + I.l, cy0 = y + I.t, cw = w - I.l - I.r, ch = hh - I.t - I.b;
-        if (d.fit === 'none' || d.fit === 'contain') { const am = assetMeta(d.src); let iw = im.w / am.density * (d.imgScale || 1), ih = im.h / am.density * (d.imgScale || 1); if (d.fit === 'contain') { const s = Math.min(cw / iw, ch / ih); iw *= s; ih *= s; } const ix = cx0 + Math.floor((cw - iw) / 2), iy = cy0 + Math.floor((ch - ih) / 2); R.quad(r, 0, 0, r.w, r.h, DX(ix), DY(iy), DX(ix + iw), DY(iy + ih), d.tint ? colRGBA(d.tint) : WHITE, A, G, B); }
+        if (platform.drawSprite?.(d, R, r, X0, Y0, X1, Y1, now, A, rectOf)) { st.dynamic = true; break; }
+        if (d.fit === 'none' || d.fit === 'contain') { const am = assetMeta(d.src); let iw = im.w / am.density * (d.imgScale || 1), ih = im.h / am.density * (d.imgScale || 1); if (d.fit === 'contain') { const s = Math.min(cw / iw, ch / ih); iw *= s; ih *= s; } const ix = cx0 + (d.align === 'left' ? 0 : d.align === 'right' ? Math.floor(cw - iw) : Math.floor((cw - iw) / 2)), iy = cy0 + (d.valign === 'top' ? 0 : d.valign === 'bottom' ? Math.floor(ch - ih) : Math.floor((ch - ih) / 2)); R.quad(r, 0, 0, r.w, r.h, DX(ix), DY(iy), DX(ix + iw), DY(iy + ih), d.tint ? colRGBA(d.tint) : WHITE, A, G, B); }
         else R.quad(r, 0, 0, r.w, r.h, DX(cx0), DY(cy0), DX(cx0 + cw), DY(cy0 + ch), d.tint ? colRGBA(d.tint) : WHITE, A, G, B); break; }
       case 'bar': { const c = rn._c; if (!c) break; const bx = x + I.l, by = y + I.t, W = w - I.l - I.r, H = hh - I.t - I.b; if (W <= 0 || H <= 0) break; const f = clamp(c.val / c.max, 0, 1), fw = Math.round(f * W), band = Math.max(1, Math.round(H / 6));
         R.rect(DX(bx), DY(by), DX(bx + W), DY(by + H), colRGBA(d.bg, '#1a0c0a'), A, G, B);
@@ -324,7 +375,7 @@ export function createUI(opts = {}) {
     R.clip = prevClip;
     T = T0;
   }
-  function moveWorlds(rn) { for (const k of rn.kids) { if (k.d.type === 'world') { if (shown(k)) worldPlace(k, rn.box.w, rn.box.h); } else if (k.kids.length) moveWorlds(k); } }
+  function moveWorlds(rn) { for (const k of rn.kids) { if (k.d.type === 'world') { if (shown(k)) { st.dynamic = true; worldPlace(k, rn.box.w, rn.box.h); } } else if (k.kids.length && shown(k)) moveWorlds(k); } }
 
   // ---------------------------------------------------------------- input (from the platform; CSS px relative to the canvas). Returns true when the UI consumed it.
   function hitTest(dx, dy) { for (let i = st.hits.length - 1; i >= 0; i--) { const rn = st.hits[i], r = rn.dev; if (r && dx >= r[0] && dx < r[2] && dy >= r[1] && dy < r[3]) return rn; } return null; }
@@ -351,8 +402,13 @@ export function createUI(opts = {}) {
     get id() { return this.sid; }
     get data() { const rn = st.RN.get(this.sid); return rn ? rn.d : null; }
     _get(k) { if (k in this.ov) return this.ov[k]; const d = this.data; return d ? d[k] : undefined; }
-    set(props) { let ch = false; for (const k in props) { if (k === 'vars') { this.vars = { ...(this.vars || {}), ...props.vars }; ch = true; continue; } if (this.ov[k] !== props[k]) { this.ov[k] = props[k]; ch = true; } }
-      this._n = Object.keys(this.ov).length; if (ch) this._refresh(); return this; }
+    set(props) { let ch = false; for (const k in props) { if (k === 'vars') {
+        for (const key in props.vars) if (!this.vars || !(key in this.vars) || this.vars[key] !== props.vars[key]) {
+          this.vars = { ...this.vars, ...props.vars }; ch = true; break;
+        }
+        continue;
+      } if (this.ov[k] !== props[k]) { this.ov[k] = props[k]; ch = true; } }
+      if (ch) { this._n = Object.keys(this.ov).length; this._refresh(); } return this; }
     reset(...keys) { if (!keys.length) this.ov = {}; else for (const k of keys) delete this.ov[k]; this._n = Object.keys(this.ov).length; this._refresh(); return this; }
     _refresh() { const rn = st.RN.get(this.sid); if (rn) { rn._tc = null; rn._ip = -1; } st.dirty = true; }
     get text() { return this._get('text'); } set text(v) { this.set({ text: v == null ? '' : String(v) }); }
@@ -401,7 +457,7 @@ export function createUI(opts = {}) {
   const UI = {
     version: VERSION, platform, gl, renderer: R, FONT_SIZES,
     get layout() { return st.layout; }, get u() { return st.u; }, get base() { return st.base; }, get metrics() { return st.M || (st.M = metrics()); },
-    get font() { return font; }, setFont(F) { if (F !== undefined) st.fontData = F; F = st.fontData; font = createFont(F, { rasterize: platform.rasterizeGlyph ? (ch, size) => platform.rasterizeGlyph(ch, size) : null }); for (const k of [...R.regions.keys()]) if (k[0] === 'g') R.forget(k); st.dirty = true; buildAll(); },
+    get font() { return font; }, setFont(F) { if (F !== undefined) st.fontData = F; F = st.fontData; font = createFont(F, { rasterize: platform.rasterizeGlyph ? (ch, size) => platform.rasterizeGlyph(ch, size) : null }); for (const k of [...R.regions.keys()]) if (k[0] === 'g' || k.startsWith('smooth:')) R.forget(k); st.dirty = true; buildAll(); },
     get missingGlyphs() { return [...font.missing]; },
     async load(src, o = {}) {
       let doc = src; if (typeof src === 'string') { st.url = src; st.base = o.base ?? src.replace(/[^/]*$/, ''); doc = JSON.parse(await platform.readText(src)); } else if (o.base != null) st.base = o.base;
@@ -412,13 +468,13 @@ export function createUI(opts = {}) {
     refresh() { buildAll(); },
     show(...names) { for (const n of names.flat()) st.shown[n] = true; st.dirty = true; return UI; },
     hide(...names) { for (const n of names.flat()) st.shown[n] = false; st.dirty = true; return UI; },
-    only(...names) { names = names.flat(); for (const n of Object.keys((st.layout && st.layout.screens) || {})) st.shown[n] = names.includes(n); st.dirty = true; return UI; },
+    only(...names) { names = names.flat(); for (const n of st.SC.keys()) { const on = names.includes(n); if (st.shown[n] !== on) { st.shown[n] = on; st.dirty = true; } } return UI; },
     isShown(name) { const S = st.SC.get(name); return !!(S && S.shown); },
     screens() { return Object.keys((st.layout && st.layout.screens) || {}); },
     node(id) { return st.WORLDS.get(id) || handle(id); },
     list(id) { let l = st.LISTS.get(id); if (!l) { l = new ListHandle(id); st.LISTS.set(id, l); } return l; },
     slot(id) { const h = handle(id); return { handle: h, rect: () => rectOf(id), artRect: () => { const rn = st.RN.get(id); return rn ? { ...absOf(rn), w: rn.box.w, h: rn.box.h } : null; } }; },
-    world(id) { let w = st.WORLDS.get(id); if (!w) { const old = st.H.get(id); w = new WorldHandle(id, ''); if (old) { w.ov = old.ov; w.ls = old.ls; w._n = old._n; } st.H.set(id, w); st.WORLDS.set(id, w); buildAll(); } return w; },
+    world(id) { let w = st.WORLDS.get(id); if (!w) { const old = st.H.get(id); w = new WorldHandle(id, ''); if (old) { w.ov = old.ov; w.ls = old.ls; w._n = old._n; } st.H.set(id, w); st.WORLDS.set(id, w); st.dirty = true; } return w; },
     registerState(id, o = {}) { const i = st.states.findIndex(s => s.id === id), s = { id, label: o.label || id, group: o.group || '', setup: o.setup || (() => {}) }; if (i >= 0) st.states[i] = s; else st.states.push(s);
       const q = platform.query && platform.query('state'); if (q === id && !st._autoState) { st._autoState = true; if (st.layout) platform.setTimeout(() => UI.setState(id), 0); else st.pendingState = id; } return UI; },
     get states() { return st.states.map(s => ({ id: s.id, label: s.label, group: s.group })); },
@@ -431,12 +487,16 @@ export function createUI(opts = {}) {
     onEvent(fn) { st.listeners.add(fn); return () => st.listeners.delete(fn); },
     hitTest(x, y) { if (!st.M) return null; const rn = hitTest(x * st.M.dpr, y * st.M.dpr); return rn ? rn.sid : null; },
     rect: rectOf,
+    // The game owns a separate transparent HUD canvas. A static frame can
+    // remain composited while the 3D canvas below it continues to change.
+    get needsRender() { return st.dirty || st.dynamic || st.ed.on || !!st.uploads.length || !st.M ||
+      st.M.cw !== gl.drawingBufferWidth || st.M.ch !== gl.drawingBufferHeight; },
     // draw the UI into the current frame (call after the 3D render). Returns { quads, draws }.
     render() {
       if (!st.layout) return null; st.time = platform.now() / 1000; if (st.uploads.length) { for (const f of st.uploads.splice(0)) f(); st.dirty = true; }
       const M = metrics(); if (!st.M || M.cw !== st.M.cw || M.ch !== st.M.ch || M.vw !== st.M.vw) st.dirty = true;
       if (st.dirty) layoutAll(); else st.M = M;
-      st.hits = []; st.drawn = []; R.begin();
+      st.hits = []; st.drawn = []; st.dynamic = false; R.begin();
       const list = [...st.SC.values()].filter(S => S.shown).sort((a, b) => (a.d.z || 0) - (b.d.z || 0));
       for (const S of list) { moveWorlds(S.rn); T = { k: 1, x: 0, y: 0 }; emitKids(S.rn, S.rn.sx, S.rn.sy, 1, 0, 1); }
       R.end(M.cw, M.ch); if (three && three.resetState) three.resetState();

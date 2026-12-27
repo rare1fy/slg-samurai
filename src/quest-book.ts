@@ -37,7 +37,7 @@ export function questChapters(){
   const b=tasks[0]
   const title:Record<number,string>={
    45:'启用三间新牢房',64:'收押朝仓义胤',65:'救治两名轻伤员',67:'医师接诊',
-   68:'安排候诊',94:'启用三间新牢房',108:'收押水野源太',111:'派两名守卫',113:'训练两名步兵'
+   68:'安排候诊',94:'启用三间新牢房',108:'收押水野源太',111:'派两名守卫',113:'训练两名捕吏'
   }
   const final=tasks[tasks.length-1]
   const pay=final.kind==='hall'||final.kind==='post'?shiftPay:undefined

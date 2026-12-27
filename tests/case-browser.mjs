@@ -12,7 +12,7 @@ mkdirSync(folder,{recursive:true})
 if(capture)mkdirSync('art/play',{recursive:true})
 const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--mute-audio']})
 try{
-  const page=await browser.newPage({viewport:{width:432,height:768},hasTouch:true})
+  const page=await browser.newPage({viewport:{width:432,height:768},hasTouch:true,recordVideo:process.env.CASE_VIDEO?{dir:folder,size:{width:432,height:768}}:undefined})
   if(process.env.TRACE_DIALOG)await (await import('./readout.mjs')).recordHandoffs(page)
   const errors=[]
   page.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)})
@@ -79,7 +79,29 @@ try{
   await page.evaluate(data=>sessionStorage.setItem('trial-fixture',JSON.stringify(data)),story)
   await page.reload()
   await page.waitForSelector('main[data-step="'+start.step+'"][data-scene=city]')
-  await page.keyboard.press('Space')
+  // Assert the first visible checkpoint independently of the game's resume
+  // code. A saved victory with the previous phase's “gifts” still starts at
+  // the cart. A saved chapter, speech or held assignment must not rewind.
+  const checkpoints={
+    scout:['tasks','gifts'],repair:['chapter','rebuildPlan','town','wreck'],
+    recruit:['miner','desk','hire','card'],assign:['dispatch','farm','slots'],
+    collect:['assigned','produce','loot']
+  }
+  const route=['return',...checkpoints.scout,'meeting','battle','cart',...checkpoints.repair,
+    ...checkpoints.recruit,...checkpoints.assign,...checkpoints.collect]
+  const phase=start.trial?.phase,marker=start.trial?.mineStop
+  const valid=checkpoints[phase]?.includes(marker)
+  const fallback={scout:start.trial?.chapterPaid?'meeting':'return',fight:'battle',repair:'cart',recruit:'desk',assign:'farm',collect:'loot'}
+  const resumed=valid?marker:fallback[phase]||'return'
+  const pending=beat=>route.indexOf(resumed)<=route.indexOf(beat)
+  const desk=page.locator('#mine-chapter')
+  const waitBeat=async id=>page.locator('#mine-chapter[data-beat="'+id+'"]').waitFor()
+  if(valid||phase==='repair'){
+    await desk.waitFor()
+    assert.equal(await desk.getAttribute('data-beat'),resumed)
+    await page.waitForFunction(()=>window.PXUI&&document.querySelector('#loading')?.hidden)
+    await snap(resumed+'-reload')
+  }else await page.keyboard.press('Space')
   const observe=async step=>{
     await page.locator('#land-scene[data-step="'+step+'"]').waitFor()
     await page.waitForTimeout(step==='post'?100:1200)
@@ -124,137 +146,192 @@ try{
   await observe('pay')
   await choose('reveal')
   await observe('post')
+   const line=async id=>{
+    await page.waitForSelector('#land-scene[data-line="'+id+'"][data-ready=yes]')
+    await snap(id)
+    await tapPx(page,'mine_tap')
+   }
+   await line('trial_challenge')
+   await line('trial_range')
   await observe('range')
   await observe('join')
-  await page.locator('#land-scene [data-case=pledge]').waitFor()
+   await line('trial_shots')
+   await line('trial_offer')
+   await line('trial_welcome')
+   await page.waitForFunction(()=>window.PXUI?.isShown('mine_pledge'))
   await page.waitForTimeout(500)
   await snap('enlist')
-  await choose('pledge')
+   await tapPx(page,'mine_enlist')
   await page.locator('#mine-chapter').waitFor()
   assert.ok((await save()).land.members.includes(170))
   await checkpoint('after-pledge')
   }
-  const waitBeat=async id=>page.locator('#mine-chapter[data-beat="'+id+'"]').waitFor()
   async function mine(beat,key){
     await waitBeat(beat)
     await page.waitForTimeout(450)
+    await page.locator('#mine-wipe:not([hidden])').waitFor({state:'hidden'})
     await snap(beat)
     await tapPx(page,key)
   }
   async function next(id){
     await page.locator('#mine-chapter[data-line="'+id+'"][data-ready="yes"]').waitFor()
     await snap(id)
-    const speaker={trial_caught:133,trial_reprisal:139,trial_rebuild:141,trial_assign:139,trial_harvest:117}[id]
+    if(id==='trial_rebuild'){
+     const [part,quote,resource,chapter,ret]=await page.evaluate(()=>[document.querySelector('#mine-chapter').dataset.beat,PXUI.node('mine_quote').vars.v,PXUI.isShown('home_profile'),PXUI.isShown('home_defense'),PXUI.isShown('mine_return')])
+     const plan=part==='rebuildPlan'
+     assert.equal(resource,plan);assert.equal(chapter,plan);assert.equal(ret,false)
+     assert.equal(/^(眼下先把铁山|まずは鉄山)/.test(quote),plan)
+     if(!plan)assert.doesNotMatch(quote,/铁山|鉄山/)
+    }
+    const speaker={trial_stand:141,trial_caught:133,trial_reprisal:139,trial_rebuild:141,trial_assign:139,trial_harvest:117}[id]
     if(speaker){
       const heads=await page.locator('#mine-chapter .siege-bubble:visible').evaluateAll(xs=>xs.map(x=>Number(x.dataset.actor)))
       assert.deepEqual(heads,[speaker],id+' must have exactly one on-field speaker')
     }
     await tapPx(page,'mine_tap')
   }
-  if(!start.trial||['inspect','scout'].includes(start.trial.phase)){
-  await mine('return','mine_badge')
-  await mine('tasks','mine_accept')
-  await mine('gifts','ceremony_reward_next')
-  await page.waitForTimeout(3600)
-  await snap('meeting')
-  await next('trial_depart')
-  await mine('battle','mine_marker')
-  await page.locator('#battle[data-phase=formation]').waitFor()
-  assert.equal(await page.locator('.judgment').isVisible(),false)
-  for(const action of ['auto','start'])await page.locator('[data-battle='+action+']').tap()
-  await page.locator('#battle:is([data-phase=won],[data-phase=lost])').waitFor()
-  assert.equal(await page.locator('#battle').getAttribute('data-phase'),'won')
-  await page.waitForTimeout(1300)
-  await snap('won')
-  await tapPx(page,'ceremony_win_next')
-  await page.locator('#battle').waitFor({state:'detached'})
-  await page.waitForTimeout(550)
-  await snap('cart')
-  await page.waitForTimeout(1430)
-  await snap('cart-follow')
-  await page.locator('#mine-chapter[data-beat=jail]').waitFor()
-  await page.waitForTimeout(1700)
-  await snap('jail')
-  await checkpoint('after-battle')
+  if(pending('return'))await mine('return','mine_badge')
+  if(pending('tasks'))await mine('tasks','mine_accept')
+  if(pending('gifts'))await mine('gifts','ceremony_reward_next')
+  if(pending('meeting')){
+    await page.waitForTimeout(3600)
+    await snap('meeting')
+    await next('trial_stand')
+    await waitBeat('lineup')
+    assert.equal(await page.evaluate(()=>PXUI.isShown('mine_field')),false)
+    await snap('lineup')
   }
-  if(!start.trial||['inspect','scout','repair'].includes(start.trial.phase)){
-  await next('trial_caught')
-  await next('trial_reprisal')
-  await next('trial_rebuild')
-  await mine('chapter','mine_accept')
-  await mine('town','mine_home')
-  await mine('wreck','mine_marker')
-  await waitBeat('build')
-  await page.waitForTimeout(1350)
-  await snap('repair')
-  await next('trial_miner')
+  if(pending('battle')){
+    await mine('battle','mine_marker')
+    await page.locator('#battle[data-phase=formation]').waitFor()
+    assert.equal(await page.locator('.judgment').isVisible(),false)
+    for(const action of ['auto','start'])await page.locator('[data-battle='+action+']').tap()
+    const finalLine=page.locator('#battle .iron-exchange[data-ready="yes"]')
+    await finalLine.waitFor()
+    await snap('retreat')
+    await finalLine.tap()
+    await page.locator('#battle:is([data-phase=won],[data-phase=lost])').waitFor()
+    assert.equal(await page.locator('#battle').getAttribute('data-phase'),'won')
+    await page.waitForTimeout(1300)
+    await snap('won')
+    await tapPx(page,'ceremony_win_next')
+    await page.locator('#battle').waitFor({state:'detached'})
+    await page.waitForTimeout(550)
+    await snap('cart')
+    await page.waitForTimeout(1430)
+    await snap('cart-follow')
+    await page.locator('#mine-chapter[data-beat=jail]').waitFor()
+    await page.waitForTimeout(1700)
+    await snap('jail')
+    await checkpoint('after-battle')
   }
-  if(start.trial?.phase!=='collect'){
-  await waitBeat('desk')
-  await checkpoint('at-desk')
-  await page.waitForSelector('#mine-chapter[data-pos]')
-  await snap('desk')
-  const desk=page.locator('#mine-chapter')
-  const initial=await desk.getAttribute('data-pos')
-  await page.touchscreen.tap(100,363)
-  await page.waitForTimeout(450)
-  assert.equal(await desk.getAttribute('data-pos'),initial,'a tap on the ground must not walk')
-  // Real touch drags. Walk sideways to align with the desk but stay outside.
-  const cdp=await page.context().newCDPSession(page)
-  const touchAt=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:3}]})
-  const drag=async(x,y,axis,n)=>{
-    await touchAt('touchStart',271,620)
-    await touchAt('touchMove',x,y)
-    await page.waitForFunction(([axis,n])=>Number(document.querySelector('#mine-chapter')?.dataset.pos?.split(',')[axis])<n,[axis,n],{timeout:8000})
-    await touchAt('touchEnd')
+  if(pending('cart')){
+    await next('trial_caught')
+    await next('trial_reprisal')
+    await next('trial_rebuild')
   }
-  await drag(100,620,0,-1.12)
-  await page.waitForTimeout(1350)
-  assert.equal(await desk.getAttribute('data-progress'),'0')
-  await snap('outside')
-  await drag(271,420,1,2.24)
-  await page.waitForFunction(()=>Number(document.querySelector('#mine-chapter')?.dataset.progress)>.2)
-  await snap('register')
-  await waitBeat('hire')
-  await page.waitForTimeout(540)
-  await snap('hire')
-  await page.touchscreen.tap(24,553)
-  await waitBeat('card')
-  await page.waitForTimeout(450)
-  await page.touchscreen.tap(24,553)
-  assert.equal((await save()).trial.phase,'recruit')
-  await mine('card','ceremony_hire_claim')
-  await next('trial_assign')
-  await mine('farm','mine_marker')
-  await mine('slots','building_service_go')
-  await waitBeat('assigned')
-  await snap('assigned')
-  await page.waitForTimeout(3400)
-  await snap('held')
-  await page.touchscreen.tap(24,705)
-  await page.waitForTimeout(370)
-  assert.equal(await desk.getAttribute('data-beat'),'assigned','backdrop cannot close guided dispatch')
-  assert.equal((await save()).trial.mineStop,'assigned')
-  assert.ok(await page.evaluate(()=>PXUI.node('building_service_go').disabled&&PXUI.node('building_dispatch_close_hand').visible))
-  // Restart with exactly the auto-saved state, including the held placement.
-  await page.reload()
-  await page.waitForSelector('main[data-scene=city]')
-  await page.keyboard.press('Space')
+  if(pending('chapter'))await mine('chapter','mine_accept')
+  if(pending('rebuildPlan')){
+    await waitBeat('rebuildPlan')
+    await checkpoint('rebuild-plan')
+    await next('trial_rebuild')
   }
-  await waitBeat('assigned')
+  if(pending('wreck')){
+    // The last office line cuts back to the original lot on its own.
+    await waitBeat('wreck')
+    await page.waitForTimeout(710)
+    const siege=(await save()).trial.defenseUntil
+    assert.ok(siege>Date.now())
+    await checkpoint('chapter-closed')
+    assert.ok(await page.evaluate(()=>PXUI.isShown('home_profile')&&PXUI.isShown('home_defense')&&!PXUI.isShown('home_city')))
+    await tapPx(page,'home_defense')
+    await page.waitForFunction(()=>PXUI.isShown('mine_board'))
+    await snap('chapter-reopen')
+    await page.waitForTimeout(1050)
+    await tapPx(page,'mine_accept')
+    await page.waitForFunction(()=>PXUI.isShown('home_defense'))
+    assert.equal((await save()).trial.defenseUntil,siege)
+    await mine('wreck','mine_marker')
+    await waitBeat('build')
+    await page.waitForTimeout(1350)
+    await snap('repair')
+  }
+  if(pending('miner'))await next('trial_miner')
+  if(pending('desk')){
+    await waitBeat('desk')
+    await checkpoint('at-desk')
+    await page.waitForSelector('#mine-chapter[data-pos]')
+    await snap('desk')
+    assert.equal((await save()).campaign.levels[0],1)
+    assert.ok(!(await save()).campaign.workers.includes(0))
+    const initial=await desk.getAttribute('data-pos')
+    await page.touchscreen.tap(100,363)
+    await page.waitForTimeout(450)
+    assert.equal(await desk.getAttribute('data-pos'),initial,'a tap on the ground must not walk')
+    // Real touch drags. Walk sideways to align with the desk but stay outside.
+    const cdp=await page.context().newCDPSession(page)
+    const touchAt=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:3}]})
+    const drag=async(x,y,axis,n)=>{
+      await touchAt('touchStart',271,620)
+      await touchAt('touchMove',x,y)
+      await page.waitForFunction(([axis,n])=>Number(document.querySelector('#mine-chapter')?.dataset.pos?.split(',')[axis])<n,[axis,n],{timeout:8000})
+      await touchAt('touchEnd')
+    }
+    await drag(100,620,0,-4)
+    await page.waitForTimeout(1350)
+    assert.equal(await desk.getAttribute('data-progress'),'0')
+    await snap('outside')
+    await drag(271,420,1,16.99)
+    await page.waitForFunction(()=>Number(document.querySelector('#mine-chapter')?.dataset.progress)>.2)
+    await snap('register')
+  }
+  if(pending('hire')){
+    await waitBeat('hire')
+    await page.waitForTimeout(540)
+    await snap('hire')
+    await page.touchscreen.tap(24,553)
+  }
+  if(pending('card')){
+    await waitBeat('card')
+    await page.waitForTimeout(450)
+    await page.touchscreen.tap(24,553)
+    assert.equal((await save()).trial.phase,'recruit')
+    await mine('card','ceremony_hire_claim')
+  }
+  if(pending('dispatch'))await next('trial_assign')
+  if(pending('farm'))await mine('farm','mine_marker')
+  if(pending('slots')){
+    await mine('slots','building_service_go')
+    await waitBeat('assigned')
+    await snap('assigned')
+    assert.ok((await save()).campaign.workers.includes(0))
+    await page.waitForTimeout(3400)
+    await snap('held')
+    await page.touchscreen.tap(24,705)
+    await page.waitForTimeout(370)
+    assert.equal(await desk.getAttribute('data-beat'),'assigned','backdrop cannot close guided dispatch')
+    assert.equal((await save()).trial.mineStop,'assigned')
+    assert.ok(await page.evaluate(()=>PXUI.node('building_service_go').disabled&&PXUI.node('building_dispatch_close_hand').visible))
+    // Restart with exactly the auto-saved state, including the held placement.
+    await page.reload()
+  }
   const before=await save()
   assert.equal(before.trial.done,false)
-  await page.waitForTimeout(3000)
-  assert.deepEqual(await page.evaluate(()=>[0,1,2,3].map(i=>PXUI.node('building_post_'+i+'_person').visible)),[true,false,false,false])
-  await snap('resumed')
-  await checkpoint('after-assignment')
-  const startHarvest=Date.now()
-  await tapPx(page,'building_dispatch_close')
-  await waitBeat('produce')
-  await snap('waiting')
-  await waitBeat('loot')
-  console.log('First iron available after close',Date.now()-startHarvest,'ms')
-  assert.ok(Date.now()-startHarvest>2400)
+  if(pending('assigned')){
+    // A held placement resumes automatically, without a keyboard shortcut.
+    await waitBeat('assigned')
+    await page.waitForTimeout(3000)
+    assert.deepEqual(await page.evaluate(()=>[0,1,2,3].map(i=>PXUI.node('building_post_'+i+'_person').visible)),[true,false,false,false])
+    await snap('resumed')
+    await checkpoint('after-assignment')
+    const startHarvest=Date.now()
+    await tapPx(page,'building_dispatch_close')
+    await waitBeat('produce')
+    await snap('waiting')
+    await waitBeat('loot')
+    console.log('First iron available after close',Date.now()-startHarvest,'ms')
+    assert.ok(Date.now()-startHarvest>2400)
+  }else if(resumed==='produce')await waitBeat('loot')
   await mine('loot','mine_marker')
   await next('trial_harvest')
   await page.locator('.judgment').waitFor({state:'detached'})
@@ -275,24 +352,18 @@ try{
     for(let i=0;i<5;i++){
       const current=await page.locator('main').getAttribute('data-line')
       const same='main[data-talk="'+id+'"][data-line="'+current+'"]'
-      try{await page.locator(same).waitFor({state:'detached',timeout:16000})}
-      catch{
-        await snap('waiting-'+id+'-'+current)
-        await page.locator('#story.ready:not([hidden])').waitFor()
-        await page.touchscreen.tap(380,700)
-        await page.locator(same).waitFor({state:'detached',timeout:5000})
-      }
+      await page.locator(same).waitFor({state:'detached',timeout:30000})
       if(await page.locator('main').getAttribute('data-talk')!==id)break
     }
   }
   await finishBeat('iron')
   await page.waitForSelector('main[data-scene=room][data-quest="44"]')
-  assert.notEqual((await save()).dialogue,'east')
-  await page.waitForSelector('main[data-scene=room][data-quest="44"]')
+  await page.waitForSelector('main[data-scene=room][data-quest="44"][data-talk=east][data-line="0"]')
+  assert.equal((await save()).dialogue,'east')
   await checkpoint('task44')
   await snap('task44')
   assert.equal((await save()).campaign.opened,0)
   assert.equal(await page.locator('.judgment').count(),0)
   assert.deepEqual(errors,[])
-  console.log('Passed court evidence, resume, ruling, mine battle, first harvest and guided in-place expansion')
-}catch(e){await browser.contexts()[0]?.pages()[0]?.screenshot({path:folder+'/failure.png'}).catch(()=>{});throw e}finally{await browser.close()}
+  console.log('Passed',process.env.CASE_SAVE?'resume from '+resumed:'court evidence, ruling and mine battle','through first harvest and task 44')
+}catch(e){await browser.contexts()[0]?.pages()[0]?.screenshot({path:folder+'/failure.png'}).catch(()=>{});throw e}finally{await browser.contexts()[0]?.close();await browser.close()}

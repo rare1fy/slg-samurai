@@ -1,3 +1,4 @@
+import {homeRide,lobbyWarning,breakOut,order,remount} from './ranch-timing.ts'
 import type {LandId} from './engine/land-stage'
 
 // An untimed beat is a mandatory action. Only camera beats accept fast-forward.
@@ -39,8 +40,9 @@ export const stories:Record<LandId,[string,...Beat[]]>={
   ['sentence','',2.96]],
  return:['押送黑狼',shot('inbound',7.6),shot('arrive',2.48)],
  ranch:['暴动追逃',
-  ['signal','牢里起了暴动，重犯夺马逃往山口了！',3.33],
-  shot('prepare',2.16),['swing','抛绳'],shot('caught',1.96)],
+  shot('homeRide',homeRide),shot('warning',lobbyWarning),
+  ['signal','牢里起了暴动，重犯夺马逃往山口了！',breakOut],
+  shot('order',order),shot('prepare',remount),['swing','撒网'],shot('caught',1.96)],
  cart:['蛮牛脱身',
   ['decoy','蛮牛留下守卫，自己上了车！',2.84],
   ['escape','车冲过关门，往河边工地跑了！',4.2],

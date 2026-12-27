@@ -50,11 +50,13 @@ export function bindTraining(ui: any, act: (id: string) => void, previewPrize: (
       return ['training_gate']
     }
     const { node, value, tap } = controls('drills')
+    const detailed = node('body').data.children.some((d: { id: string }) => d.id === 'training_drills_care')
     const total = fitTroops(s), max = barracks(s), size = Math.min(batch(s), vacancies(s))
     value('total', '足轻 ' + total + ' / ' + max)
     node('capacity').set({ value: total, max })
     node('clinic').set({ visible: wounded > 0 })
-    value('clinic', '救治伤兵　' + wounded + ' 人')
+    if (detailed) node('care').set({ visible: wounded > 0 })
+    value(detailed ? 'care_caption' : 'clinic', '救治伤兵　' + wounded + ' 人')
     tap('clinic', '伤兵救治')
     value('batch', '训练 ' + size + ' 人')
     for (const k of ['food', 'coin'] as const) {
@@ -71,7 +73,13 @@ export function bindTraining(ui: any, act: (id: string) => void, previewPrize: (
       node(key + '_status').set({ visible: !pending })
       node(key + '_progress').set({ value: q.time - q.left, max: q.time || 1 })
       value(key + '_go', q.ready ? '领取' : pending ? '训练中' : blocked ? '已满' : '训练')
-      node(key + '_go').set({ frame: q.ready ? 'gold' : 'green' })
+      if (detailed) {
+        node(key + '_flag').set({ src: q.ready ? 'assets/b-estate-lane-ready.webp' : 'assets/b-estate-lane.webp' })
+        node(key + '_inactive').set({ visible: pending || blocked })
+        value(key + '_inactive_label', pending ? '训练中' : '已满')
+      }
+      const frame = q.ready ? 'b_gold' : detailed && (pending || blocked) ? 'b_estate_disabled' : 'b_pine'
+      node(key + '_go').set({ frame, color: q.ready ? '#48250d' : '#fff4ce' })
       tap(key + '_go', 'drill-' + (q.ready ? 'take' : 'start') + '-' + q.index, !pending && !blocked)
     }
     return ['training_drills']

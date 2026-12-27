@@ -1,0 +1,372 @@
+[
+ {
+  "file": "b-quality-ur.webp",
+  "w": 60,
+  "h": 32
+ },
+ {
+  "file": "b-medal-ur.webp",
+  "w": 60,
+  "h": 32
+ },
+ {
+  "file": "b-card-ur.webp",
+  "w": 92,
+  "h": 155
+ },
+ {
+  "file": "b-card-ur-off.webp",
+  "w": 92,
+  "h": 155
+ },
+ {
+  "file": "b-quality-ssr.webp",
+  "w": 60,
+  "h": 32
+ },
+ {
+  "file": "b-medal-ssr.webp",
+  "w": 60,
+  "h": 32
+ },
+ {
+  "file": "b-card-ssr.webp",
+  "w": 92,
+  "h": 155
+ },
+ {
+  "file": "b-card-ssr-off.webp",
+  "w": 92,
+  "h": 155
+ },
+ {
+  "file": "b-quality-sr.webp",
+  "w": 60,
+  "h": 32
+ },
+ {
+  "file": "b-medal-sr.webp",
+  "w": 60,
+  "h": 32
+ },
+ {
+  "file": "b-card-sr.webp",
+  "w": 92,
+  "h": 155
+ },
+ {
+  "file": "b-card-sr-off.webp",
+  "w": 92,
+  "h": 155
+ },
+ {
+  "file": "b-quality-r.webp",
+  "w": 60,
+  "h": 32
+ },
+ {
+  "file": "b-medal-r.webp",
+  "w": 60,
+  "h": 32
+ },
+ {
+  "file": "b-card-r.webp",
+  "w": 92,
+  "h": 155
+ },
+ {
+  "file": "b-card-r-off.webp",
+  "w": 92,
+  "h": 155
+ },
+ {
+  "file": "b-petal-5-0.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-5-1.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-5-2.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-5-3.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-5-4.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-5-5.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-5-0-red.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-5-1-red.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-5-2-red.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-5-3-red.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-5-4-red.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-5-5-red.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-6-0.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-6-1.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-6-2.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-6-3.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-6-4.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-6-5.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-petal-6-6.webp",
+  "w": 36,
+  "h": 34
+ },
+ {
+  "file": "b-bust-cut-0.webp",
+  "w": 86,
+  "h": 121
+ },
+ {
+  "file": "b-bust-cut-1.webp",
+  "w": 86,
+  "h": 121
+ },
+ {
+  "file": "b-bust-cut-2.webp",
+  "w": 86,
+  "h": 121
+ },
+ {
+  "file": "b-bust-cut-3.webp",
+  "w": 86,
+  "h": 121
+ },
+ {
+  "file": "b-bust-cut-4.webp",
+  "w": 86,
+  "h": 121
+ },
+ {
+  "file": "b-bust-cut-5.webp",
+  "w": 86,
+  "h": 121
+ },
+ {
+  "file": "b-hero-job.webp",
+  "w": 156,
+  "h": 26
+ },
+ {
+  "file": "b-card-shade.webp",
+  "w": 86,
+  "h": 149
+ },
+ {
+  "file": "b-roster-dark.webp",
+  "w": 12,
+  "h": 732
+ },
+ {
+  "file": "b-portrait-shade.webp",
+  "w": 12,
+  "h": 360
+ },
+ {
+  "file": "b-slot-number.webp",
+  "w": 21,
+  "h": 21
+ },
+ {
+  "file": "b-dot-ready.webp",
+  "w": 18,
+  "h": 18
+ },
+ {
+  "file": "b-power-frame.webp",
+  "w": 160,
+  "h": 38
+ },
+ {
+  "file": "b-hero-arrow-left.webp",
+  "w": 40,
+  "h": 49
+ },
+ {
+  "file": "b-hero-arrow-right.webp",
+  "w": 40,
+  "h": 49
+ },
+ {
+  "file": "b-gear-off.webp",
+  "w": 59,
+  "h": 59
+ },
+ {
+  "file": "b-gear-add.webp",
+  "w": 20,
+  "h": 20
+ },
+ {
+  "file": "b-gear-on.webp",
+  "w": 59,
+  "h": 59
+ },
+ {
+  "file": "b-gear-check.webp",
+  "w": 20,
+  "h": 20
+ },
+ {
+  "file": "b-gear-caption.webp",
+  "w": 72,
+  "h": 22
+ },
+ {
+  "file": "b-spell-normal.webp",
+  "w": 65,
+  "h": 65
+ },
+ {
+  "file": "b-spell-selected.webp",
+  "w": 65,
+  "h": 65
+ },
+ {
+  "file": "b-spell-locked.webp",
+  "w": 65,
+  "h": 65
+ },
+ {
+  "file": "b-hero-disc.webp",
+  "w": 340,
+  "h": 340
+ },
+ {
+  "file": "b-states-tip.webp",
+  "w": 366,
+  "h": 161
+ },
+ {
+  "file": "b-states-pointer.webp",
+  "w": 26,
+  "h": 15
+ },
+ {
+  "file": "b-states-offer.webp",
+  "w": 412,
+  "h": 49
+ },
+ {
+  "file": "b-states-bar.webp",
+  "w": 326,
+  "h": 10
+ },
+ {
+  "file": "b-states-fill.webp",
+  "w": 324,
+  "h": 6
+ },
+ {
+  "file": "b-states-crest.webp",
+  "w": 28,
+  "h": 28
+ },
+ {
+  "file": "b-road-bust-153.webp",
+  "w": 86,
+  "h": 121
+ },
+ {
+  "file": "b-road-bust-170.webp",
+  "w": 86,
+  "h": 121
+ },
+ {
+  "file": "b-road-bust-137.webp",
+  "w": 86,
+  "h": 121
+ },
+ {
+  "file": "b-road-step-0.webp",
+  "w": 21,
+  "h": 11
+ },
+ {
+  "file": "b-road-step-1.webp",
+  "w": 21,
+  "h": 11
+ },
+ {
+  "file": "b-road-promotion.webp",
+  "w": 318,
+  "h": 230
+ },
+ {
+  "file": "b-road-card.webp",
+  "w": 230,
+  "h": 309
+ },
+ {
+  "file": "b-road-reveal.webp",
+  "w": 200,
+  "h": 268
+ },
+ {
+  "file": "b-road-trio.webp",
+  "w": 368,
+  "h": 318
+ }
+]

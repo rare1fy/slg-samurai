@@ -23,10 +23,46 @@ try{
  await p.route('**/payment-test.html',r=>r.fulfill({contentType:'text/html',body:html}))
  await p.goto(server.resolvedUrls.local[0]+'payment-test.html')
  await p.evaluate(async()=>{
-  const [{View},{setup,hud,markers},{posts},{contribute,effect,effects,stepEffects,fraction,tariff},{start}]=await Promise.all(['/src/view.ts','/src/hud.js','/src/design.ts','/src/deposit.ts','/src/game.ts','/src/game.css','/src/guide.css'].map(p=>import(p)))
+  const [{View},{setup,markers},{posts},{contribute,effect,effects,stepEffects,fraction,tariff},{start,power}]=await Promise.all(['/src/view.ts','/src/hud.js','/src/design.ts','/src/deposit.ts','/src/game.ts','/src/game.css','/src/guide.css'].map(p=>import(p)))
+  const [{createUI},{surface},{bindHome},{default:font},{default:layout}]=await Promise.all([
+   '/src/vendor/pxui/pxui.js','/src/pxui/browser.ts','/src/pxui/home.ts','/ui/font.js','/ui/layout.json?import'
+  ].map(p=>import(p)))
   setup()
   document.getElementById('loading').hidden=true
   const view=new View(document.querySelector('canvas'))
+  // Use the live WebGL profile binder. The SVG below holds only world-space
+  // payment markers and cargo particles. It does not own the resource strip.
+  const {platform,gl}=surface(document.querySelector('#play'),document.querySelector('#pxui'))
+  const images=[],loadImage=platform.loadImage
+  platform.loadImage=src=>{const ready=loadImage(src);images.push(ready);return ready}
+  const ui=createUI({platform,gl,font})
+  await ui.load(layout,{base:'/ui/'})
+  const profile=bindHome(ui,()=>{})
+  let powerSlot
+  function drawHeader(s){
+   ui.only(...profile(s,false,true))
+   gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
+   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
+   ui.render()
+   if(!ui.isShown('home_profile'))throw Error('No visible resource strip in '+s.scene)
+   const strip=ui.layout.screens.home_profile.children
+   const expected={...s.stock,gem:s.stock.jade,power:power(s)}
+   return strip.filter(n=>n.children?.some(child=>child.id===n.id+'_value')&&ui.node(n.id)._get('visible')!==false).map(n=>{
+    const key=n.id.slice(5),shown=ui.node(n.id+'_value').vars.v
+    const rect=ui.rect(n.id)
+     if(key==='power')powerSlot=rect
+     if(key==='coin'&&(!powerSlot||rect.x!==powerSlot.x||rect.y!==powerSlot.y||n.act!=='背包'))throw Error('Wrong interior balance slot or tap target')
+    if(!rect||rect.w<=0||rect.h<=0||Number(String(shown).replaceAll(',',''))!==expected[key])throw Error('Bad resource '+key+' in '+s.scene+' '+shown)
+    return key
+   })
+  }
+  // The standalone test has no continuous draw loop. Queue both sets of
+  // images now and let pxui upload them in the next render before capture.
+  for(const scene of ['city','prison','room','wing','world','city']){
+   const state={...start(),scene};state.stock.coin=10250
+   drawHeader(state)
+  }
+  await Promise.all(images)
   window.renderPayment=(step,elapsed)=>{
    const s=start(),post=step===2?'staff':'cell',at=posts[post].gate
    s.step=step;s.pos=[at[0]-.43,at[1]+.38];s.dialogue='';s.clock=elapsed+1
@@ -39,13 +75,8 @@ try{
    }
    view.draw(s,.99,true)
    const charge=fraction(s.deposit,tariff(s))
-   const header=document.querySelector('#hud')
-   const resources=['city','world','prison','wing','room'].map(scene=>{
-    const trial={...s,scene}
-    header.innerHTML=hud(trial,false,false)
-    return [...header.querySelectorAll('[data-rss]')].map(el=>el.dataset.rss)
-   })
-   header.innerHTML=hud(s,false,false)
+   const resources=['city','world','prison','wing','room'].map(scene=>drawHeader({...s,scene}))
+   drawHeader(s)
    const loop=[]
    const amounts=[]
    const time=s.clock
@@ -79,11 +110,11 @@ try{
   assert.equal(result.paid,t<1?0:1)
   assert.deepEqual(result.loop,['scale(1.0500)','scale(1.1000)','scale(1.0500)','scale(1.0000)','scale(1.0500)'])
   assert.equal(result.stable,1)
-  for(const [i,keys] of result.resources.entries())assert.deepEqual(keys,['food','wood','iron','sword',i<2?'gem':'coin'])
+  for(const [i,keys] of result.resources.entries())assert.deepEqual(keys,i<2?['food','wood','iron','power','gem']:['food','wood','iron','coin'])
   if(dir){
    await p.waitForTimeout(180)
    await p.screenshot({path:join(dir,name+'.png')})
   }
  }
- console.log('Passed mobile payment: currency, rice, lumber, balance and breath loop, power + resources in 5 scenes')
+ console.log('Passed mobile payment: currency, rice, lumber, balance and breath loop, interior coin / outdoor power in 5 scenes')
 }finally{await browser.close();await server.close()}

@@ -109,17 +109,19 @@ try{
  }
  async function verify(id){
   if(id==='writ'){
-   await tap('.writ-scroll')
-   await inspect.locator('.case-desk[data-poster="2"]').waitFor()
+   const box=await inspect.boundingBox()
+   await p.touchscreen.tap(box.x+box.width/2,box.y+box.height*.35)
+   await p.waitForSelector('#inspection[data-portrait="166"]')
    await inspect.getByText('点画像提审').waitFor()
-   await portraitsVisible('.writ-poster img',1)
+   assert.equal(await inspect.getAttribute('data-portrait'),'171')
    await shot('writ-poster')
-   await tap('.writ-poster')
+   await tap('canvas')
   }else if(id==='aya'){
-   await p.mouse.move(...await center('canvas'))
-   await p.mouse.down()
-   try{await p.waitForSelector('#inspection[data-compare="unwrap"]')}
-   finally{await p.mouse.up()}
+   if(await inspect.getAttribute('data-compare')==='listen'){
+    await p.waitForSelector('#inspection[data-line=trial_poster][data-ready=yes]')
+    await p.mouse.click(...await center('canvas'))
+   }
+   await p.waitForSelector('#inspection[data-compare="unwrap"]')
    await tap('.sasuke-hood')
    await inspect.locator('.sasuke-pair').waitFor()
    await portraitsVisible('.sasuke-pair img',2)

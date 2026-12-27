@@ -55,21 +55,53 @@ const guide=screen([
  val('guide_explain',34,356,344,53,'修复学问所，开放研究队列。',sky,{wrap:true,outline:ink}),
  action('guide_go',96,438,220,56,'修复学问所','green',{fontSize:24})
 ])
-function card(i){
- const id='class_'+i,slot=[0,1,2,3,6,7,4,5][i]
- return group(id,11+136*(i%3),55+181*Math.floor(i/3),118,168,[
-  group(id+'_tile',0,0,118,168,[
-   art(id+'_art',5,5,108,106,'study-'+slot),
-   block(id+'_band',3,111,112,28,'#1d3d62'),
-   val(id+'_name',3,111,112,28,['发展','经济','家臣','足轻','一番队','四番队','全面发展','繁荣经济'][i],cream,{outline:ink}),
-   val(id+'_progress',3,139,112,25,i>=6?'学问所 Lv.13':'0%',gold,{outline:ink})
-  ],{frame:'item_blue'}),
-  art(id+'_lock',44,39,30,35,'hero-lock',{visible:i>=6}),
-  group(id+'_focus',-2,-2,122,172,[],{frame:'thin',visible:i===1}),
-  val(id+'_busy',3,3,29,23,1,cream,{frame:'green',outline:ink,visible:i===1})
+// The list has its own two-row queue. The tree and the queue popup keep
+// their original dock positions and their independent hit targets.
+function listQueue(i){
+ const id='list_queue_'+i
+ return group(id,14,7+i*65,384,65,[
+  art(id+'_flag',0,20,22,25,'b-study-flag'),
+  text(id+'_slot',0,19,22,23,String(i+1),cream),
+  group(id+'_port',29,10,45,45,[art(id+'_icon',1,1,43,43,i?'research':'food')]),
+  val(id+'_name',77,9,217,25,i?'第二研究队列':'稻作 Lv.1','#31251c',left),
+  val(id+'_state',77,33,217,22,i?'学问所 Lv.5 开放':'研究完成','#8d2c20',left),
+  box(id+'_bar','bar',77,41,163,7,{showValue:false,max:100,value:35,bg:'#544338',fill:'#f2ca86',fillHi:'#ffdfa1',fillLo:'#d3a25b'}),
+  val(id+'_time',241,31,59,26,'03:18','#2a241f'),
+  action(id+'_button',302,11,82,44,'领取','b_pine',{outline:null,visible:!i}),
+  art(id+'_lock',328,17,29,30,'hero-lock',{visible:!!i}),
+  ...(i?[]:[block('list_queue_trim',0,64,384,1,'#c6a677')])
  ])
 }
-const list=screen([...background('list','学问所'),...many(8,card),dock('list')])
+function card(i){
+ const id='class_'+i
+ return group(id,12+199*(i%2),0,189,'fill',[
+  art(id+'_landscape',0,0,189,'fill','b-study-landscape',{fit:'stretch'}),
+  group(id+'_tile',0,0,189,'fill',[
+   art(id+'_art',19,-4,151,'fill','study-'+i,{ay:'stretch',b:10})
+  ]),
+  art(id+'_band',1,1,187,44,'b-study-caption',{ay:'bottom',fit:'stretch'}),
+  val(id+'_name',9,4,78,29,['发展','经济','家臣','足轻','全面发展','繁荣经济','一番队','四番队'][i],cream,{...left,ay:'bottom'}),
+  val(id+'_progress',80,4,100,28,i>=6?'学问所 Lv.8':'0%','#ffe5b1',{align:'right',ay:'bottom'}),
+  art(id+'_lock',158,5,24,24,'hero-lock',{visible:i>=6}),
+  art(id+'_focus',155,5,27,27,'b-study-flag',{fit:'stretch',visible:i===1}),
+  val(id+'_busy',155,5,27,24,1,cream,{visible:i===1})
+ ],{clip:true,ay:'stretch',b:9})
+}
+// A fixed header and dock reserve the queue space. The four category rows
+// divide the remaining safe area, including on a short landscape preview.
+const list=screen([group('list_bg',0,0,'fill','fill',[
+ group('list_head',0,0,412,68,[
+  group('list_back',0,0,60,65,[art('list_arrow',11,12,39,39,'mono-back',{tint:'#fff1cc'})]),
+  val('list_title',61,0,290,63,'学问所',cream,{fontSize:24}),
+  text('list_left',135,0,24,63,'◆','#e3bc80'),
+  text('list_right',253,0,24,63,'◆','#e3bc80'),
+  block('list_rule',0,65,412,1,'#caa36e')
+ ],{fill:'#292723'}),
+ group('list_dock',0,0,412,144,many(2,listQueue),{fill:'#f0dec0'}),
+ block('list_gap',0,0,412,14,'#fbf1d9'),
+ ...many(4,i=>group('list_row_'+i,0,0,412,'fill',[card(2*i),card(2*i+1)])),
+ block('list_foot',0,0,412,13,'#fbf1d9')
+],{layout:{dir:'column'},fill:'#fbf1d9',pe:true})])
 
 // Source positions are in 720-unit coordinates. Paths are drawn behind
 // the buttons, so testing prerequisites can never change the topology.
@@ -153,4 +185,3 @@ const details=popup('info','研究详情',[
  block('info_tail',0,0,378,10,paper)
 ])
 export const screens={study_guide:guide,study_list:list,study_tree:tree,study_info:details,study_queue:queues}
-

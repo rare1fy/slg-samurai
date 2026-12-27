@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
+import {tapPx,pxScreen} from './touch-px.mjs'
 import {chromium} from 'playwright-core'
 import {demonstration} from '../src/game.ts'
 import {beats,openStory} from '../src/land.ts'
@@ -24,7 +25,7 @@ roster.levels.fill(5)
 init(roster)
 const keys=[autoSlot(false),battleSlot(false)]
 const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
-const page=await browser.newPage({viewport:{width:360,height:640},reducedMotion:'reduce',offline:true})
+const page=await browser.newPage({viewport:{width:360,height:640},hasTouch:true,reducedMotion:'reduce',offline:true})
 page.setDefaultTimeout(30000)
 const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
@@ -72,7 +73,7 @@ try{
    sessionStorage.removeItem('resumeStory')
   }
  },{keys,seed,roster})
- await page.goto(pathToFileURL(process.env.SAMURAI_HTML||'dist/index.html').href+'?intro=off')
+ await page.goto(pathToFileURL(process.env.SAMURAI_HTML||'dist/index.html').href+'?intro=off&pxinspect=1')
  await firstStep('order')
  const [opening,openingRoster]=await read()
  assert.equal(opening.land.cursor,cursor)
@@ -106,7 +107,17 @@ try{
  assert.ok(!escort.land.defensePaid)
  for(const id of receipts)assert.equal(escort.seen.filter(key=>key===id).length,1,id)
  assert.deepEqual(beforeClaim,roster)
- await claim.locator('[data-land-action="claim"]').click()
+ await pxScreen(page,'mine_board')
+ await page.reload()
+ await firstStep('claim')
+ await tapPx(page,'mine_accept')
+ await pxScreen(page,'ceremony_reward')
+ const [receipt]=await read()
+ assert.equal(receipt.land.defensePanel,'receipt')
+ await page.reload()
+ await firstStep('receipt')
+ await pxScreen(page,'ceremony_reward')
+ await tapPx(page,'ceremony_reward_next')
  await warrant.waitFor()
  const [paid,finalRoster]=await read()
  assert.equal(paid.land.cursor,cursor+1)

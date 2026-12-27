@@ -1,0 +1,72 @@
+{
+  "build": "E:\\GameProtos\\slg-samurai\\.local\\qa-19\\ready.html",
+  "buildSha256": "aaccdc72767c707f40a6a32f46eebb6bd791d5e31353fe8de2d3a780a45a58a1",
+  "save": "E:\\GameProtos\\slg-samurai\\.local\\qa-wolf\\chain\\castle.json",
+  "saveSha256": "99816eef1181cccbcd657c3d28cb2ffe33df03f78b798b11809f89c1538da3e0",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "captures": [
+    {
+      "name": "01-city",
+      "quest": "117",
+      "scene": "city",
+      "page": "",
+      "castle": 4,
+      "hasOrder": false,
+      "active": true,
+      "fonts": [
+        "Akamatsu Sans",
+        "Akamatsu Song",
+        "West Gate Kai"
+      ]
+    },
+    {
+      "name": "02-wheel",
+      "quest": "117",
+      "scene": "city",
+      "page": "clover",
+      "screen": "building_wheel",
+      "castle": 4,
+      "hasOrder": false,
+      "active": true,
+      "fonts": [
+        "Akamatsu Sans",
+        "Akamatsu Song",
+        "West Gate Kai"
+      ]
+    },
+    {
+      "name": "03-upgrade",
+      "quest": "117",
+      "scene": "city",
+      "page": "l-castle",
+      "screen": "building_upgrade",
+      "castle": 4,
+      "hasOrder": false,
+      "active": true,
+      "fonts": [
+        "Akamatsu Sans",
+        "Akamatsu Song",
+        "West Gate Kai"
+      ]
+    },
+    {
+      "name": "04-duty",
+      "quest": "117",
+      "scene": "city",
+      "page": "轮值",
+      "screen": "world_duty",
+      "castle": 4,
+      "hasOrder": false,
+      "active": true,
+      "fonts": [
+        "Akamatsu Sans",
+        "Akamatsu Song",
+        "West Gate Kai"
+      ]
+    }
+  ],
+  "errors": []
+}

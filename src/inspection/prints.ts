@@ -67,12 +67,12 @@ function paper(c:Brush,tag:string){
  c.lineWidth=3
  for(const r of [14,21])c.strokeRect(r,r,w-r*2,h-r*2)
  c.textAlign='center';c.textBaseline='middle'
- c.font='bold 52px KaiTi,STKaiti,SimSun,serif'
+ c.font='bold 52px "West Gate Kai",KaiTi,STKaiti,SimSun,serif'
  if(exhibit){
   c.fillStyle='#253e48'
   for(let i=0;i<4;i++)c.fillText(tag[i],w-88,105+i*59)
   c.fillStyle='#ae3d29';c.fillRect(w-116,328,56,58)
-  c.fillStyle='#fff0c9';c.font='bold 44px KaiTi,STKaiti,SimSun,serif'
+  c.fillStyle='#fff0c9';c.font='bold 44px "West Gate Kai",KaiTi,STKaiti,SimSun,serif'
   c.fillText('证',w-88,359)
   c.strokeStyle='#af6b42'
   for(const i of [-1,1])for(const j of [-1,1]){
@@ -174,7 +174,7 @@ export function prints({root,scene,camera,hint,progress,finish}:Stage):Activity{
  const seal=layer(target,.59,.59,192,192,c=>{
   c.strokeStyle=c.fillStyle='#b43823'
   c.lineWidth=12;c.strokeRect(12,12,168,168)
-  c.font='bold 139px KaiTi,STKaiti,SimSun,serif'
+  c.font='bold 139px "West Gate Kai",KaiTi,STKaiti,SimSun,serif'
   c.textAlign='center';c.textBaseline='middle'
   c.fillText('合',96,103)
  },.026,.64)

@@ -88,7 +88,12 @@ export function bindMisc(ui:any,act:(id:string)=>void,preview:(p:Prize)=>void,in
    const r=rows[i]
    node('msg_'+i).visible=!!r
    if(!r)continue
-   text('sender_'+i,r[0]);text('body_'+i,plain(r[1]))
+   const own=r[0].startsWith('我　'),msg=plain(r[1])
+   const width=Math.min(362,Math.max(88,Array.from(msg).length*15+27)),x=own?384-width:7
+   node('chat_card_'+i).set({x,w:width,frame:own?'b_pine':'b_row'})
+   node('body_'+i).set({x:x+12,w:width-24,color:own?'#fff8e9':'#382a1c'})
+   node('sender_'+i).set({align:own?'right':'left'})
+   text('sender_'+i,r[0]);text('body_'+i,msg)
   }
   if(opening)update('')
   prev=rows.length

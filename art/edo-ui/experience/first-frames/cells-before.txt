@@ -1,0 +1,52 @@
+2026-12-27T06:28:10.414Z 0_0 {"position":"0.000,21.580","cue":"0_0","phase":"talk","speakers":[["elder",127,325]]}
+2026-12-27T06:28:20.313Z pan {"position":"0.000,21.380","phase":"play","speakers":[]}
+2026-12-27T06:28:23.299Z follow {"position":"5.526,16.430","phase":"play","speakers":[]}
+2026-12-27T06:28:25.225Z turn {"position":"12.542,16.430","phase":"handover","speakers":[]}
+2026-12-27T06:28:27.268Z desk {"position":"11.920,20.195","phase":"handover","speakers":[]}
+2026-12-27T06:28:35.551Z return {"position":"13.580,18.726","phase":"handover","speakers":[]}
+2026-12-27T06:28:37.118Z 1_0 {"position":"13.580,16.120","cue":"1_0","phase":"talk","speakers":[["elder",247,266]]}
+2026-12-27T06:28:38.811Z listen {"position":"13.580,16.120","cue":"1_0","phase":"talk","speakers":[["elder",247,265]]}
+2026-12-27T06:28:48.177Z pause {"position":"9.855,16.120","phase":"play","speakers":[]}
+2026-12-27T06:28:49.502Z reverse {"position":"12.356,16.120","phase":"play","speakers":[]}
+2026-12-27T06:28:50.346Z lead {"position":"9.806,16.120","phase":"play","speakers":[]}
+2026-12-27T06:28:51.874Z aisle {"position":"4.280,16.120","phase":"play","speakers":[]}
+2026-12-27T06:29:13.308Z 2_0 {"position":"0.000,21.680","cue":"2_0","phase":"pan","speakers":[["elder",53,277]]}
+2026-12-27T06:29:14.355Z pan-back {"position":"0.000,21.680","cue":"2_0","phase":"talk","speakers":[["elder",147,302]]}
+2026-12-27T06:29:22.479Z 2_1 {"position":"0.000,21.680","cue":"2_1","phase":"talk","speakers":[["lord",181,337]]}
+2026-12-27T06:29:31.394Z 2_2 {"position":"0.000,21.680","cue":"2_2","phase":"talk","speakers":[["elder",146,302]]}
+2026-12-27T06:29:39.592Z 3_0 {"position":"1.800,21.680","cue":"3_0","phase":"talk","speakers":[["soji",199,280]]}
+2026-12-27T06:29:46.726Z 3_1 {"position":"1.800,21.680","cue":"3_1","phase":"talk","speakers":[["lord",180,227]]}
+2026-12-27T06:29:56.293Z 3_2 {"position":"1.800,21.680","cue":"3_2","phase":"talk","speakers":[["lord",180,338]]}
+2026-12-27T06:30:00.953Z 3_3 {"position":"1.800,21.680","cue":"3_3","phase":"talk","speakers":[["elder",80,301]]}
+2026-12-27T06:30:08.492Z leave {"position":"1.800,21.680","phase":"play","speakers":[]}
+2026-12-27T06:30:11.378Z approach-cell {"position":"0.300,13.730","phase":"play","speakers":[]}
+2026-12-27T06:30:16.440Z 4_0 {"position":"-0.600,5.454","cue":"4_0","phase":"talk","speakers":[]}
+2026-12-27T06:30:23.721Z to-holding {"position":"-0.300,9.504","phase":"play","speakers":[]}
+2026-12-27T06:30:28.227Z pickup {"position":"3.450,16.004","phase":"play","speakers":[]}
+2026-12-27T06:30:34.762Z escort {"position":"2.375,13.329","phase":"play","speakers":[]}
+2026-12-27T06:30:41.236Z 5_0 {"position":"-0.600,5.454","cue":"5_0","phase":"pan","speakers":[["soji",204,312]]}
+2026-12-27T06:30:50.957Z 6_0 {"position":"-0.300,16.979","cue":"6_0","phase":"talk","speakers":[["soji",216,309]]}
+2026-12-27T06:30:55.803Z 6_1 {"position":"-0.300,16.979","cue":"6_1","phase":"talk","speakers":[["gang",199,357]]}
+2026-12-27T06:31:00.143Z 6_2 {"position":"-0.300,16.979","cue":"6_2","phase":"talk","speakers":[["gang",198,356]]}
+2026-12-27T06:31:06.519Z 6_3 {"position":"-0.300,16.979","cue":"6_3","phase":"talk","speakers":[["lord",143,293]]}
+2026-12-27T06:31:13.971Z 6_4 {"position":"-0.300,16.979","cue":"6_4","phase":"talk","speakers":[["soji",334,540]]}
+2026-12-27T06:31:23.013Z 6_5 {"position":"-0.300,16.979","cue":"6_5","phase":"talk","speakers":[]}
+2026-12-27T06:31:25.070Z off-duty {"position":"-0.300,16.979","cue":"6_5","phase":"talk","speakers":[]}
+2026-12-27T06:31:31.971Z 6_6 {"position":"-0.300,16.979","cue":"6_6","phase":"talk","speakers":[["lord",180,338]]}
+2026-12-27T06:31:39.048Z before-second-hire {"position":"-0.300,16.979","phase":"play","speakers":[]}
+2026-12-27T06:31:43.400Z 7_0 {"position":"1.826,21.354","cue":"7_0","phase":"talk","speakers":[["guard",201,414]]}
+2026-12-27T06:31:52.177Z 7_1 {"position":"1.826,21.354","cue":"7_1","phase":"talk","speakers":[["lord",180,338]]}
+2026-12-27T06:32:00.304Z 7_2 {"position":"1.826,21.354","cue":"7_2","phase":"talk","speakers":[]}
+2026-12-27T06:32:07.703Z 7_3 {"position":"1.826,21.354","cue":"7_3","phase":"talk","speakers":[]}
+2026-12-27T06:32:18.826Z 7_4 {"position":"1.826,21.354","cue":"7_4","phase":"talk","speakers":[]}
+2026-12-27T06:32:25.748Z return-cell {"position":"0.300,16.929","phase":"play","speakers":[]}
+2026-12-27T06:32:31.874Z 8_0 {"position":"0.575,5.403","cue":"8_0","phase":"talk","speakers":[]}
+2026-12-27T06:32:38.714Z second-cell {"position":"0.575,5.403","phase":"play","speakers":[]}
+Voice ends 0_0 1_0 street_0 street_1 street_2 street_3 street_4 2_0 2_1 2_2 3_0 3_1 3_2 3_3 4_0 5_0 6_0 6_1 6_2 6_3 6_4 6_5 6_6 7_0 7_1 7_2 7_3 7_4 8_0
+2026-12-27T06:32:46.854Z resumed {"position":"13.580,16.120","cue":"1_0","phase":"talk","speakers":[["elder",246,266]]}
+2026-12-27T06:32:55.627Z failure {"position":"0.575,5.403","phase":"play","speakers":[]}
+    '4_0 missing elder',
+    '6_5 missing elder',
+    '7_2 missing elder',
+    '7_3 missing elder',
+    '8_0 missing elder'

@@ -1,0 +1,24 @@
+2026-12-27T06:41:19.993Z 0_0 {"position":"0.000,21.580","cue":"0_0","phase":"talk","speakers":[["elder",151,213]]}
+2026-12-27T06:41:30.546Z pan {"position":"0.000,20.530","phase":"play","speakers":[]}
+2026-12-27T06:41:33.344Z follow {"position":"6.225,16.405","phase":"play","speakers":[]}
+2026-12-27T06:41:35.032Z turn {"position":"12.394,16.405","phase":"handover","speakers":[]}
+2026-12-27T06:41:37.159Z desk {"position":"11.920,20.281","phase":"handover","speakers":[]}
+2026-12-27T06:41:45.437Z return {"position":"13.580,18.702","phase":"handover","speakers":[]}
+2026-12-27T06:41:46.962Z 1_0 {"position":"13.580,16.120","cue":"1_0","phase":"talk","speakers":[["elder",285,250]]}
+2026-12-27T06:41:48.639Z listen {"position":"13.580,16.120","cue":"1_0","phase":"talk","speakers":[["elder",285,248]]}
+2026-12-27T06:41:57.780Z pause {"position":"9.855,16.120","phase":"play","speakers":[]}
+2026-12-27T06:41:59.049Z reverse {"position":"12.330,16.120","phase":"play","speakers":[]}
+2026-12-27T06:41:59.837Z lead {"position":"9.781,16.120","phase":"play","speakers":[]}
+2026-12-27T06:42:01.299Z aisle {"position":"4.481,16.120","phase":"play","speakers":[]}
+2026-12-27T06:42:22.719Z 2_0 {"position":"0.000,21.680","cue":"2_0","phase":"pan","speakers":[["elder",61,263]]}
+2026-12-27T06:42:23.744Z pan-back {"position":"0.000,21.680","cue":"2_0","phase":"talk","speakers":[["elder",170,292]]}
+2026-12-27T06:42:32.182Z 2_1 {"position":"0.000,21.680","cue":"2_1","phase":"talk","speakers":[["lord",209,332]]}
+2026-12-27T06:42:40.351Z 2_2 {"position":"0.000,21.680","cue":"2_2","phase":"talk","speakers":[["elder",169,292]]}
+2026-12-27T06:42:48.905Z 3_0 {"position":"1.800,21.680","cue":"3_0","phase":"talk","speakers":[["soji",178,265]]}
+2026-12-27T06:42:55.914Z 3_1 {"position":"1.800,21.680","cue":"3_1","phase":"talk","speakers":[["lord",207,205]]}
+2026-12-27T06:43:05.064Z 3_2 {"position":"1.800,21.680","cue":"3_2","phase":"talk","speakers":[["lord",207,334]]}
+2026-12-27T06:43:09.932Z 3_3 {"position":"1.800,21.680","cue":"3_3","phase":"talk","speakers":[["elder",92,290]]}
+2026-12-27T06:43:17.070Z leave {"position":"1.800,21.680","phase":"play","speakers":[]}
+Voice ends 0_0 1_0 street_0 street_1 street_2 street_3 street_4 2_0 2_1 2_2 3_0 3_1 3_2 3_3
+2026-12-27T06:43:22.010Z resumed {"position":"13.580,16.120","cue":"1_0","phase":"talk","speakers":[["elder",285,249]]}
+PASS speaker markers, voice completions and resume 0_0 1_0 2_0 2_1 2_2 3_0 3_1 3_2 3_3

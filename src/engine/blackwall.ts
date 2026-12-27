@@ -48,7 +48,7 @@ function portal(root:T.Group,z:number,width:number,title:string,secure=false){
  })
  const lintel=bar.children[0]
  return (amount:number,heroZ:number)=>{
-  lintel.visible=heroZ>z+.35||heroZ<z-4.7
+  lintel.visible=heroZ<z-4.7||heroZ>z+(amount>.68?3.72:.35)
   // The foreground parapet must not cover the handover on the far side.
   const cut=secure?ease(z-.59,z-1.61,heroZ):0
   bar.scale.y=1-.85*cut
@@ -64,10 +64,13 @@ function portal(root:T.Group,z:number,width:number,title:string,secure=false){
 function grounds(root:T.Group){
  const b=new Carpenter(78)
  b.box(0x383f49,0,-.32,0,38,.49,60)
- for(let i=-7;i<8;i++)for(let j=-11;j<12;j++){
+ // Continue the two apron rows outside the back wall and the entire
+ // approach under the camera. Keep the courtyard's seeded stone pattern.
+ const apron=new Carpenter(88)
+ for(let i=-7;i<8;i++)for(let j=-17;j<18;j++){
   const x=1.64*i+.81*(j%2)
   const stone=j<1?[0x697583,0x5d6b7a,0x64727e]:[0x808084,0x8f8c84,0x888782]
-  b.box(b.pick(stone),x,-.057,j*1.67,1.628,.15,1.657)
+  b.box((Math.abs(j)>11?apron:b).pick(stone),x,-.057,j*1.67,1.628,.15,1.657)
  }
  for(const side of [-1,1]){
   b.at(side*5.72,0,14.4,0,()=>b.house(4.2,5.18,3.21,0,blue,true))
@@ -169,12 +172,13 @@ export function blackwall(root:T.Group){
  const edge=new T.Vector3()
  return (s:State,t:number)=>{
   const q=current(s),stop=s.land?.prisonStop,age=s.workTime
-  const action=stop??(q?.transfer==='warden'?'envoy':q?.transfer)
+  const certificate=q?.scene==='receiptWolf'
+  const action=stop??(q?.transfer==='warden'||certificate?'envoy':q?.transfer)
   const [x,z]=s.wingPos
   const checking=action==='scan',atGate=action==='gate',receiving=action==='warden'
   const locking=action==='cell',award=action==='envoy'
   const checked=action!=='outer'&&(!checking||age>=2.91)
-  const index=q?.actor===166?1:0
+  const index=q?.actor===166||certificate?1:0
   const prisoner=(checked?uniform:custody)[index]
   for(const p of [...custody,...uniform])p.root.visible=p===prisoner
   const opening=ease(.11,1.11,age)
@@ -264,13 +268,13 @@ export function blackwall(root:T.Group){
   }
   // The envoy approaches only as the cell locks, then offers a sealed
   // scroll. Both hands use the same world-space edge during the handoff.
-  envoy.root.visible=award||locking&&age>1.32
-  scroll.visible=award&&age>.65
+  envoy.root.visible=!certificate&&(award||!index&&locking&&age>1.32)
+  scroll.visible=award&&!certificate&&age>.65
   if(envoy.root.visible){
    const arrive=award?1:ease(1.32,2.83,age)
    walk(envoy,mix(7.52,4.89,arrive),-12.79,-pi/2,t)
   }
-  if(award&&age>0){
+  if(award&&!certificate&&age>0){
    if(age<2.9)envoy.reply(age)
    else{
     hero.reply(age-2.9)

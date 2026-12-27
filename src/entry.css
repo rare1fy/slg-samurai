@@ -12,7 +12,7 @@
 #loading::after{content:none;display:none}
 .ld-art{
  position:absolute;inset:-2%;z-index:0;
- background:#0b131c url('./loading-bg.webp') center / cover no-repeat;
+ background:#0b131c var(--entry-cover,none) center / cover no-repeat;
  animation:ld-pan 7s ease-out forwards;will-change:transform;
 }
 .ld-embers{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
@@ -92,11 +92,17 @@
  box-shadow:inset 0 .35cqw .7cqw #020509;
 }
 #ld-fill{
- position:relative;height:100%;width:8%;
+ position:relative;height:100%;width:0;
  background:linear-gradient(90deg,#9c461c,#d98a2e 45%,#f6ca6c 85%,#fff2c2);
- transition:width .32s cubic-bezier(.2,.75,.28,1);
+ transition:width .14s ease-out;
  box-shadow:0 0 1.6cqw #f2b44b99;
 }
+/* The HTML transfer has no observable byte count. Only completed startup
+   tasks switch this to a determinate meter. */
+#loading[data-waiting] #ld-fill{
+ width:32%;animation:ld-download 1.35s ease-in-out infinite alternate;
+}
+@keyframes ld-download{from{transform:translateX(0)}to{transform:translateX(212.5%)}}
 #ld-fill::after{
  content:"";position:absolute;inset:0;
  background:linear-gradient(110deg,transparent 25%,#ffffff66 50%,transparent 75%);
@@ -113,7 +119,7 @@
 }
 
 @keyframes ld-pan{from{transform:scale(1.06)}to{transform:scale(1)}}
-@keyframes ld-rise{from{opacity:0;transform:translateY(-2.4cqw)}to{opacity:1;transform:none}}
+@keyframes ld-rise{from{transform:translateY(-2.4cqw)}to{transform:none}}
 @keyframes ld-sheen{from{background-position:200% 0}to{background-position:-100% 0}}
 @keyframes ld-spark{
  0%{transform:translate(0,0) scale(.5);opacity:0}
@@ -124,4 +130,5 @@
 @media(prefers-reduced-motion:reduce){
  .ld-art,.ld-brand,.ld-embers i,#ld-fill::after{animation:none}
  #ld-fill{transition:none}
+ #loading[data-waiting] #ld-fill{animation:none;opacity:.7;width:100%}
 }

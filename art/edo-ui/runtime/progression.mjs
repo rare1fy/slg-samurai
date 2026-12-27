@@ -95,24 +95,37 @@ export function awaken(r,i){
  r.awake[i]++
  return true
 }
+const armorBase=h=>h.front?60:40
+const incoming=(defense,base,resist=0)=>(1-resist)*500/(500+Math.max(0,defense-base))
+// These two travellers have their own level curves, no city gear or passive
+// skills. Only the defence bought through research mitigates incoming damage.
+export function traveller(h,factor,hpMul,atkMul,research={attack:0,defense:0}){
+ const armor=armorBase(h)*factor
+ const defense=Math.round(armor*(1+research.defense/100))
+ return {hp:Math.round(h.hp*hpMul*factor),attack:Math.round(h.attack*atkMul*factor*(1+research.attack/100)),
+  defense,incoming:incoming(defense,Math.round(armor))}
+}
 export function attributes(r,i,force,h,research={attack:0,defense:0}){
  const multi=j=>{if(j>=count(i))return 0;const s=skill(r,i,j);return s.locked?0:s.effect/100}
  const rank=r.stars[i]+r.steps[i]/5
  const factor=1+.095*(r.levels[i]-1)+.22*(rank-1)+Math.max(0,Math.min(480,force-70))*.001+.12*r.awake[i]
- const base=h.front?60:40
+ const base=armorBase(h)
  const [blade,armor,fan,drum]=r.equipped?.[i]??[]
  const defense=Math.round(base*factor*(1+multi(2)+(armor?0.10:0)+research.defense/100))
  const resist=multi(4)+r.awake[i]/100
  const troops=100+(r.levels[i]-1)*2+Math.round(rank*5)+(drum?10:0)
  return {hp:Math.round(h.hp*factor*(1+multi(3)+(fan?0.05:0)+(drum?0.03:0))),
   attack:Math.round(h.attack*factor*(1+multi(1)+(blade?0.05:0)+research.attack/100)),
-  defense,resist,troops,ability:multi(0),incoming:(1-resist)*500/(500+Math.max(0,defense-base))}
+  defense,resist,troops,ability:multi(0),incoming:incoming(defense,base,resist)}
 }
+// Locked techniques cannot contribute to the current rating. Preserve the
+// normal-attack baseline while waiting for the level-ten unlock.
+export const specialFactor=u=>u.abilityReady===false?1:(u.ability??1)*(u.technique??1)
 // Compare effective durability and a mix of ordinary hits and automatic skills.
 // Enemy units have no training modifiers. The same function feeds both totals.
 export function rating(u){
  const hp=u.max??u.hp
- return Math.round(hp*.15/(u.incoming??1)+u.attack*1.45*(.75+.25*(u.ability??1)))
+ return Math.round(hp*.15/(u.incoming??1)+u.attack*1.45*(.75+.25*specialFactor(u)))
 }
 export function spoils(r,o,won,first,items=[]){
  if(!won)return ''

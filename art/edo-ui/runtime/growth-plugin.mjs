@@ -19,7 +19,6 @@ export function stats(r:Roster,id:number,force:number,study){
   ['const xp=won?','const xp=won&&o.drill?1200:won?'],
   ['const seals=first&&o.boss?1:0','const items=[],loot=Growth.spoils(r,o,won,first,items)'],
   ['r.seals+=seals',''],['return {xp,seals,first}','return {xp,loot,items,first}'],
-  ['const base=a.attack*mul','const base=a.attack*mul*(special?(a.ability??1):1)*(b.incoming??1)'],
   ['Math.round(u.attack*2.65)','Math.round(u.attack*2.65*(u.ability??1))'],
   ['const allowed=available(stage)','const allowed=Growth.team(r,available(stage),stage)'],
   ['for(const id of available(stage))deploy(r,id)','for(const id of Growth.team(r,available(stage),stage))deploy(r,id)']
@@ -40,7 +39,7 @@ export function battle(code,patch){
   ['JSON.stringify(roster)','JSON.stringify(o.drill?{...roster,slots:o.original}:roster)'],
   ['power(u.max,u.attack)','Growth.rating(u)'],
   ["o.boss?'首领战'","o.drill?'武场演习':o.boss?'首领战'"],
-  ['<small>Lv.${roster.levels[id]} · ${h.front?', '<small><b class="x-deck-rank">★${roster.stars[id]}</b> Lv.${roster.levels[id]} ${h.front?']
+  ['<small>Lv.${roster.levels[id]} · ${h.front?', '${rankPetals(roster,id)}<small>Lv.${roster.levels[id]} ${h.front?']
  ])s=patch(s,a,b)
  return s
 }

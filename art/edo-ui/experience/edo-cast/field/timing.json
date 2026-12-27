@@ -1,0 +1,996 @@
+{
+  "snapshots": [
+    {
+      "step": 1103,
+      "reference": 4.4,
+      "slots": [
+        3,
+        4,
+        153,
+        170,
+        -1
+      ],
+      "estimated": false,
+      "power": 3822,
+      "damage": 674,
+      "fallen": [
+        1.85,
+        2.175,
+        4.925,
+        3.575
+      ],
+      "end": 4.925,
+      "delta": 0.525
+    },
+    {
+      "step": 1142,
+      "reference": 5.1,
+      "slots": [
+        4,
+        3,
+        153,
+        170,
+        -1
+      ],
+      "estimated": false,
+      "power": 4448,
+      "damage": 1195,
+      "fallen": [
+        2.575,
+        2.175,
+        5.1,
+        4.475
+      ],
+      "end": 5.1,
+      "delta": 0
+    },
+    {
+      "step": 1148,
+      "reference": 4.9,
+      "slots": [
+        4,
+        -1,
+        153,
+        170,
+        3
+      ],
+      "estimated": false,
+      "power": 4448,
+      "damage": 744,
+      "fallen": [
+        2.175,
+        4.925,
+        4.475,
+        2.725
+      ],
+      "end": 4.925,
+      "delta": 0.025
+    },
+    {
+      "step": 1348,
+      "reference": 5.1,
+      "slots": [
+        3,
+        4,
+        153,
+        170,
+        -1
+      ],
+      "estimated": true,
+      "power": 4622,
+      "damage": 754,
+      "fallen": [
+        1.85,
+        2.825,
+        4.925,
+        4.475
+      ],
+      "end": 4.925,
+      "delta": -0.175
+    },
+    {
+      "step": 1356,
+      "reference": 4.9,
+      "slots": [
+        153,
+        170,
+        3,
+        4,
+        -1
+      ],
+      "estimated": true,
+      "power": 4622,
+      "damage": 595,
+      "fallen": [
+        1.175,
+        1.9,
+        4.375,
+        4.85
+      ],
+      "end": 4.85,
+      "delta": -0.05
+    }
+  ],
+  "formation": [
+    3,
+    4,
+    153,
+    170,
+    -1
+  ],
+  "force": 304,
+  "opening": {
+    "power": 3688,
+    "actors": [
+      {
+        "id": 0,
+        "name": "重信",
+        "ally": true,
+        "hp": 3288,
+        "attack": 333,
+        "power": 1043
+      },
+      {
+        "id": 1,
+        "name": "玄次",
+        "ally": true,
+        "hp": 3069,
+        "attack": 322,
+        "power": 1021
+      },
+      {
+        "id": 2,
+        "name": "山冈甚六",
+        "ally": true,
+        "hp": 2306,
+        "attack": 339,
+        "power": 837
+      },
+      {
+        "id": 3,
+        "name": "关口绫",
+        "ally": true,
+        "hp": 2127,
+        "attack": 323,
+        "power": 787
+      },
+      {
+        "id": 4,
+        "name": "杉山熊藏",
+        "ally": false,
+        "hp": 1909,
+        "attack": 197,
+        "power": 572
+      },
+      {
+        "id": 5,
+        "name": "浪人",
+        "ally": false,
+        "hp": 1909,
+        "attack": 197,
+        "power": 572
+      },
+      {
+        "id": 6,
+        "name": "野伏",
+        "ally": false,
+        "hp": 1335,
+        "attack": 213,
+        "power": 509
+      },
+      {
+        "id": 7,
+        "name": "铁甲弓车",
+        "ally": false,
+        "hp": 3015,
+        "attack": 213,
+        "power": 761
+      },
+      {
+        "id": 8,
+        "name": "野伏",
+        "ally": false,
+        "hp": 1335,
+        "attack": 213,
+        "power": 509
+      }
+    ],
+    "events": [
+      {
+        "at": 0.4,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−1181",
+        "from": 6,
+        "blocked": false,
+        "hp": 2107
+      },
+      {
+        "at": 0.4,
+        "unit": "玄次",
+        "id": 1,
+        "kind": "hit",
+        "text": "−1115",
+        "from": 8,
+        "blocked": false,
+        "hp": 1954
+      },
+      {
+        "at": 0.7,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−798",
+        "from": 4,
+        "blocked": false,
+        "hp": 1309
+      },
+      {
+        "at": 0.7,
+        "unit": "玄次",
+        "id": 1,
+        "kind": "hit",
+        "text": "−556",
+        "from": 5,
+        "blocked": false,
+        "hp": 1398
+      },
+      {
+        "at": 0.725,
+        "unit": "铁甲弓车",
+        "id": 7,
+        "kind": "skill",
+        "text": "连弩齐射",
+        "hp": 3015
+      },
+      {
+        "at": 1,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−281",
+        "from": 7,
+        "blocked": false,
+        "hp": 1028
+      },
+      {
+        "at": 1.1,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−281",
+        "from": 7,
+        "blocked": false,
+        "hp": 747
+      },
+      {
+        "at": 1.225,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−281",
+        "from": 7,
+        "blocked": false,
+        "hp": 466
+      },
+      {
+        "at": 1.85,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−466",
+        "from": 6,
+        "blocked": false,
+        "hp": 0
+      },
+      {
+        "at": 1.85,
+        "unit": "玄次",
+        "id": 1,
+        "kind": "hit",
+        "text": "−1115",
+        "from": 8,
+        "blocked": false,
+        "hp": 283
+      },
+      {
+        "at": 2.175,
+        "unit": "玄次",
+        "id": 1,
+        "kind": "hit",
+        "text": "−283",
+        "from": 5,
+        "blocked": false,
+        "hp": 0
+      },
+      {
+        "at": 3.375,
+        "unit": "关口绫",
+        "id": 3,
+        "kind": "hit",
+        "text": "−320",
+        "from": 7,
+        "blocked": false,
+        "hp": 1807
+      },
+      {
+        "at": 3.45,
+        "unit": "山冈甚六",
+        "id": 2,
+        "kind": "hit",
+        "text": "−1342",
+        "from": 6,
+        "blocked": false,
+        "hp": 964
+      },
+      {
+        "at": 3.45,
+        "unit": "关口绫",
+        "id": 3,
+        "kind": "hit",
+        "text": "−1342",
+        "from": 8,
+        "blocked": false,
+        "hp": 465
+      },
+      {
+        "at": 3.475,
+        "unit": "关口绫",
+        "id": 3,
+        "kind": "hit",
+        "text": "−320",
+        "from": 7,
+        "blocked": false,
+        "hp": 145
+      },
+      {
+        "at": 3.575,
+        "unit": "关口绫",
+        "id": 3,
+        "kind": "hit",
+        "text": "−145",
+        "from": 7,
+        "blocked": false,
+        "hp": 0
+      },
+      {
+        "at": 4.225,
+        "unit": "山冈甚六",
+        "id": 2,
+        "kind": "hit",
+        "text": "−61",
+        "from": 4,
+        "blocked": false,
+        "hp": 903
+      },
+      {
+        "at": 4.925,
+        "unit": "山冈甚六",
+        "id": 2,
+        "kind": "hit",
+        "text": "−903",
+        "from": 6,
+        "blocked": false,
+        "hp": 0
+      }
+    ],
+    "won": false,
+    "end": 4.925,
+    "damage": 634,
+    "fallen": [
+      1.85,
+      2.175,
+      4.925,
+      3.575
+    ]
+  },
+  "spent": 680,
+  "run": {
+    "power": 3822,
+    "actors": [
+      {
+        "id": 0,
+        "name": "重信",
+        "ally": true,
+        "hp": 3288,
+        "attack": 333,
+        "power": 1043
+      },
+      {
+        "id": 1,
+        "name": "玄次",
+        "ally": true,
+        "hp": 3069,
+        "attack": 322,
+        "power": 1021
+      },
+      {
+        "id": 2,
+        "name": "山冈甚六",
+        "ally": true,
+        "hp": 2675,
+        "attack": 393,
+        "power": 971
+      },
+      {
+        "id": 3,
+        "name": "关口绫",
+        "ally": true,
+        "hp": 2127,
+        "attack": 323,
+        "power": 787
+      },
+      {
+        "id": 4,
+        "name": "杉山熊藏",
+        "ally": false,
+        "hp": 1909,
+        "attack": 197,
+        "power": 572
+      },
+      {
+        "id": 5,
+        "name": "浪人",
+        "ally": false,
+        "hp": 1909,
+        "attack": 197,
+        "power": 572
+      },
+      {
+        "id": 6,
+        "name": "野伏",
+        "ally": false,
+        "hp": 1335,
+        "attack": 213,
+        "power": 509
+      },
+      {
+        "id": 7,
+        "name": "铁甲弓车",
+        "ally": false,
+        "hp": 3015,
+        "attack": 213,
+        "power": 761
+      },
+      {
+        "id": 8,
+        "name": "野伏",
+        "ally": false,
+        "hp": 1335,
+        "attack": 213,
+        "power": 509
+      }
+    ],
+    "events": [
+      {
+        "at": 0.4,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−1181",
+        "from": 6,
+        "blocked": false,
+        "hp": 2107
+      },
+      {
+        "at": 0.4,
+        "unit": "玄次",
+        "id": 1,
+        "kind": "hit",
+        "text": "−1115",
+        "from": 8,
+        "blocked": false,
+        "hp": 1954
+      },
+      {
+        "at": 0.7,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−798",
+        "from": 4,
+        "blocked": false,
+        "hp": 1309
+      },
+      {
+        "at": 0.7,
+        "unit": "玄次",
+        "id": 1,
+        "kind": "hit",
+        "text": "−556",
+        "from": 5,
+        "blocked": false,
+        "hp": 1398
+      },
+      {
+        "at": 0.725,
+        "unit": "铁甲弓车",
+        "id": 7,
+        "kind": "skill",
+        "text": "连弩齐射",
+        "hp": 3015
+      },
+      {
+        "at": 1,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−281",
+        "from": 7,
+        "blocked": false,
+        "hp": 1028
+      },
+      {
+        "at": 1.1,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−281",
+        "from": 7,
+        "blocked": false,
+        "hp": 747
+      },
+      {
+        "at": 1.225,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−281",
+        "from": 7,
+        "blocked": false,
+        "hp": 466
+      },
+      {
+        "at": 1.85,
+        "unit": "重信",
+        "id": 0,
+        "kind": "hit",
+        "text": "−466",
+        "from": 6,
+        "blocked": false,
+        "hp": 0
+      },
+      {
+        "at": 1.85,
+        "unit": "玄次",
+        "id": 1,
+        "kind": "hit",
+        "text": "−1115",
+        "from": 8,
+        "blocked": false,
+        "hp": 283
+      },
+      {
+        "at": 2.175,
+        "unit": "玄次",
+        "id": 1,
+        "kind": "hit",
+        "text": "−283",
+        "from": 5,
+        "blocked": false,
+        "hp": 0
+      },
+      {
+        "at": 3.375,
+        "unit": "关口绫",
+        "id": 3,
+        "kind": "hit",
+        "text": "−320",
+        "from": 7,
+        "blocked": false,
+        "hp": 1807
+      },
+      {
+        "at": 3.45,
+        "unit": "山冈甚六",
+        "id": 2,
+        "kind": "hit",
+        "text": "−1342",
+        "from": 6,
+        "blocked": false,
+        "hp": 1333
+      },
+      {
+        "at": 3.45,
+        "unit": "关口绫",
+        "id": 3,
+        "kind": "hit",
+        "text": "−1342",
+        "from": 8,
+        "blocked": false,
+        "hp": 465
+      },
+      {
+        "at": 3.475,
+        "unit": "关口绫",
+        "id": 3,
+        "kind": "hit",
+        "text": "−320",
+        "from": 7,
+        "blocked": false,
+        "hp": 145
+      },
+      {
+        "at": 3.575,
+        "unit": "关口绫",
+        "id": 3,
+        "kind": "hit",
+        "text": "−145",
+        "from": 7,
+        "blocked": false,
+        "hp": 0
+      },
+      {
+        "at": 4.225,
+        "unit": "山冈甚六",
+        "id": 2,
+        "kind": "hit",
+        "text": "−61",
+        "from": 4,
+        "blocked": false,
+        "hp": 1272
+      },
+      {
+        "at": 4.925,
+        "unit": "山冈甚六",
+        "id": 2,
+        "kind": "hit",
+        "text": "−1272",
+        "from": 6,
+        "blocked": false,
+        "hp": 0
+      }
+    ],
+    "won": false,
+    "end": 4.925,
+    "damage": 674,
+    "fallen": [
+      1.85,
+      2.175,
+      4.925,
+      3.575
+    ]
+  },
+  "levels": [
+    {
+      "level": 12,
+      "power": 3314,
+      "won": false,
+      "end": 4.85
+    },
+    {
+      "level": 13,
+      "power": 3461,
+      "won": false,
+      "end": 4.85
+    },
+    {
+      "level": 14,
+      "power": 3609,
+      "won": false,
+      "end": 4.925
+    },
+    {
+      "level": 15,
+      "power": 3755,
+      "won": false,
+      "end": 4.925
+    },
+    {
+      "level": 16,
+      "power": 3906,
+      "won": false,
+      "end": 4.925
+    },
+    {
+      "level": 17,
+      "power": 4055,
+      "won": false,
+      "end": 4.925
+    },
+    {
+      "level": 20,
+      "power": 4577,
+      "won": false,
+      "end": 9.3
+    },
+    {
+      "level": 22,
+      "power": 4887,
+      "won": false,
+      "end": 14.075
+    },
+    {
+      "level": 25,
+      "power": 5361,
+      "won": true,
+      "end": 21.05
+    }
+  ],
+  "legacy": {
+    "slots": [
+      3,
+      4,
+      -1,
+      170,
+      153
+    ],
+    "run": {
+      "power": 3755,
+      "actors": [
+        {
+          "id": 0,
+          "name": "重信",
+          "ally": true,
+          "hp": 3288,
+          "attack": 333,
+          "power": 1043
+        },
+        {
+          "id": 1,
+          "name": "玄次",
+          "ally": true,
+          "hp": 3069,
+          "attack": 322,
+          "power": 1021
+        },
+        {
+          "id": 2,
+          "name": "关口绫",
+          "ally": true,
+          "hp": 2127,
+          "attack": 323,
+          "power": 787
+        },
+        {
+          "id": 3,
+          "name": "山冈甚六",
+          "ally": true,
+          "hp": 2490,
+          "attack": 366,
+          "power": 904
+        },
+        {
+          "id": 4,
+          "name": "杉山熊藏",
+          "ally": false,
+          "hp": 1909,
+          "attack": 197,
+          "power": 572
+        },
+        {
+          "id": 5,
+          "name": "浪人",
+          "ally": false,
+          "hp": 1909,
+          "attack": 197,
+          "power": 572
+        },
+        {
+          "id": 6,
+          "name": "野伏",
+          "ally": false,
+          "hp": 1335,
+          "attack": 213,
+          "power": 509
+        },
+        {
+          "id": 7,
+          "name": "铁甲弓车",
+          "ally": false,
+          "hp": 3015,
+          "attack": 213,
+          "power": 761
+        },
+        {
+          "id": 8,
+          "name": "野伏",
+          "ally": false,
+          "hp": 1335,
+          "attack": 213,
+          "power": 509
+        }
+      ],
+      "events": [
+        {
+          "at": 0.4,
+          "unit": "重信",
+          "id": 0,
+          "kind": "hit",
+          "text": "−1181",
+          "from": 6,
+          "blocked": false,
+          "hp": 2107
+        },
+        {
+          "at": 0.4,
+          "unit": "玄次",
+          "id": 1,
+          "kind": "hit",
+          "text": "−1115",
+          "from": 8,
+          "blocked": false,
+          "hp": 1954
+        },
+        {
+          "at": 0.7,
+          "unit": "重信",
+          "id": 0,
+          "kind": "hit",
+          "text": "−798",
+          "from": 4,
+          "blocked": false,
+          "hp": 1309
+        },
+        {
+          "at": 0.7,
+          "unit": "玄次",
+          "id": 1,
+          "kind": "hit",
+          "text": "−556",
+          "from": 5,
+          "blocked": false,
+          "hp": 1398
+        },
+        {
+          "at": 0.725,
+          "unit": "铁甲弓车",
+          "id": 7,
+          "kind": "skill",
+          "text": "连弩齐射",
+          "hp": 3015
+        },
+        {
+          "at": 1,
+          "unit": "重信",
+          "id": 0,
+          "kind": "hit",
+          "text": "−281",
+          "from": 7,
+          "blocked": false,
+          "hp": 1028
+        },
+        {
+          "at": 1.1,
+          "unit": "重信",
+          "id": 0,
+          "kind": "hit",
+          "text": "−281",
+          "from": 7,
+          "blocked": false,
+          "hp": 747
+        },
+        {
+          "at": 1.225,
+          "unit": "重信",
+          "id": 0,
+          "kind": "hit",
+          "text": "−281",
+          "from": 7,
+          "blocked": false,
+          "hp": 466
+        },
+        {
+          "at": 1.85,
+          "unit": "重信",
+          "id": 0,
+          "kind": "hit",
+          "text": "−466",
+          "from": 6,
+          "blocked": false,
+          "hp": 0
+        },
+        {
+          "at": 1.85,
+          "unit": "玄次",
+          "id": 1,
+          "kind": "hit",
+          "text": "−1115",
+          "from": 8,
+          "blocked": false,
+          "hp": 283
+        },
+        {
+          "at": 2.175,
+          "unit": "玄次",
+          "id": 1,
+          "kind": "hit",
+          "text": "−283",
+          "from": 5,
+          "blocked": false,
+          "hp": 0
+        },
+        {
+          "at": 3.375,
+          "unit": "关口绫",
+          "id": 2,
+          "kind": "hit",
+          "text": "−320",
+          "from": 7,
+          "blocked": false,
+          "hp": 1807
+        },
+        {
+          "at": 3.45,
+          "unit": "关口绫",
+          "id": 2,
+          "kind": "hit",
+          "text": "−1342",
+          "from": 6,
+          "blocked": false,
+          "hp": 465
+        },
+        {
+          "at": 3.45,
+          "unit": "山冈甚六",
+          "id": 3,
+          "kind": "hit",
+          "text": "−1342",
+          "from": 8,
+          "blocked": false,
+          "hp": 1148
+        },
+        {
+          "at": 3.475,
+          "unit": "关口绫",
+          "id": 2,
+          "kind": "hit",
+          "text": "−320",
+          "from": 7,
+          "blocked": false,
+          "hp": 145
+        },
+        {
+          "at": 3.575,
+          "unit": "关口绫",
+          "id": 2,
+          "kind": "hit",
+          "text": "−145",
+          "from": 7,
+          "blocked": false,
+          "hp": 0
+        },
+        {
+          "at": 3.775,
+          "unit": "山冈甚六",
+          "id": 3,
+          "kind": "hit",
+          "text": "−61",
+          "from": 5,
+          "blocked": false,
+          "hp": 1087
+        },
+        {
+          "at": 4.375,
+          "unit": "山冈甚六",
+          "id": 3,
+          "kind": "hit",
+          "text": "−61",
+          "from": 4,
+          "blocked": false,
+          "hp": 1026
+        },
+        {
+          "at": 4.925,
+          "unit": "山冈甚六",
+          "id": 3,
+          "kind": "hit",
+          "text": "−1026",
+          "from": 6,
+          "blocked": false,
+          "hp": 0
+        }
+      ],
+      "won": false,
+      "end": 4.925,
+      "damage": 647,
+      "fallen": [
+        1.85,
+        2.175,
+        3.575,
+        4.925
+      ]
+    }
+  }
+}

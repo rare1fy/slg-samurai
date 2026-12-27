@@ -1,6 +1,7 @@
+import {buildHorse} from '../horse'
 import * as T from 'three'
-import {group,box,put,torus} from '../kit'
-import {Carpenter,beam,cedar,ink,wood,red,blue,pi,gold,paper,sides,clamp} from './joinery'
+import {group,box,torus} from '../kit'
+import {Carpenter,beam,cedar,ink,wood,red,blue,pi,gold,sides,clamp} from './joinery'
 import type {Actor,Cast,Shot} from './stage'
 import {deck,lip,run,rampTilt,transfer,worldStep} from '../custody'
 export type Key = [time:number,x:number,z:number,...values:number[]]
@@ -102,52 +103,31 @@ export function cart(root:T.Group,cage=true){
  }}
 }
 
-// A compact post horse with four two-link legs, saddle cloth and bridle.
-export function mount(root:T.Group,actor:Actor,role?:Cast,light=false){
- const body=group(root),trunk=group(body),b=new Carpenter(9)
+// Post horses share the same head, tack and limb pivots as the field mounts.
+export function mount(root:T.Group,actor:Actor,role?:Cast,light=false,black=false){
+ const body=group(root),trunk=group(body)
  body.userData.noCut=true
- const hide=light?0xd39a5a:0x8f4427,mane=light?0x65382a:0x351e23
- b.box(hide,0,.993,-.077,.562,.489,1.255)
- for(const s of sides)b.ball(hide,0,.968,s*.506-.061,.326,.349,.311,true)
- b.box(mane,0,1.271,.47,.28,.758,.32,0,0,.31)
- b.box(hide,0,1.267,.598,.36,.776,.366,0,0,.39)
- b.box(hide,0,1.555,.807,.355,.325,.502,0,0,.2)
- b.box(0x533331,0,1.454,1.035,.332,.234,.187,0,0,.2)
- b.box(paper,0,1.644,.863,.077,.077,.37,0,0,.2)
- b.box(red,0,1.473,.941,.366,.279,.065,0,0,.19)
- b.box(blue,0,1.159,-.126,.626,.211,.693)
- b.box(beam,0,1.257,-.128,.528,.107,.53)
- for(const s of sides){
-  b.box(gold,.309*s,1.06,-.13,.034,.039,.721)
-  b.box(mane,s*.134,1.729,.689,.082,.192,.095,0,-s*.13,-.22)
-  b.box(ink,s*.18,1.566,.825,.034,.061,.063)
-  b.bar(red,[s*.19,1.47,.99],[s*.24,1.49,.167],.024)
-  b.ball(gold,s*.19,1.476,.955,.041)
- }
- b.bar(mane,[0,1.147,-.746],[0,.55,-.986],.167,true)
- b.flush(trunk,'驿马')
- const legs=sides.flatMap(s=>sides.map(d=>{
-  const hip=group(body,s*.202,.924,d*.499-.062),shin=group(hip,0,-.456,0)
-  box(hip,hide,0,-.208,0,.183,.512,.202,.027)
-  box(shin,hide,0,-.17,0,.117,.396,.135,.013)
-  box(shin,paper,0,-.303,0,.127,.074,.14,.012)
-  box(shin,ink,0,-.397,.022,.151,.109,.206,.021)
-  return {s,d,hip,shin}
- }))
+ trunk.name='驿马' // Prologue tap target, in saddle space.
+ const {legs,stride,breathe}=buildHorse(body,trunk,{
+  coat:black?0x303340:light?0xcf9156:0x954728,mane:black?0x15141e:light?0x67372a:0x341e20,
+  seed:black?3:light?2:0,cloth:black?0x79252c:blue,reins:true
+ })
  const rider=role?actor(trunk,role,0,.543,-.144):undefined
  if(rider)rider.userData.motion='ride'
- function move(keys:Key[],t:number,angle=0){
-  const speed=walk(body,keys,t,.026,angle),gait=clamp(speed*.44),phase=t*13
-  trunk.position.y=gait*.053*Math.sin(phase*2)
-  trunk.rotation.x=.032*gait*Math.cos(phase)
-  for(const {s,d,hip,shin} of legs){
-   const f=phase+(s*d<0?pi:0)+d*.21
-   const knee=.773*gait*Math.max(0,Math.cos(f))
-   hip.rotation.x=gait*Math.sin(f)*.58-d*knee*.52
-   shin.rotation.x=d*knee
+ function move(keys:Key[],t:number,angle=0,strength=1){
+  const speed=walk(body,keys,t,.026,angle),pace=clamp(speed*.44),gait=pace*strength
+  // Accumulate cycles per segment. Braking only shortens the swing,
+  // without rescaling the phase of all the ground already travelled.
+  let phase=0
+  for(let i=1;i<keys.length;i++){
+   const [a,x,z]=keys[i-1],[b,u,v]=keys[i]
+   if(b<=a||t<=a)continue
+   const length=Math.hypot(u-x,v-z),rate=length/(b-a)
+   phase+=length*clamp((t-a)/(b-a))*(rate>2.2?.302:.527)/(.634*Math.max(.45,clamp(rate*.44)))
   }
+  stride(t,phase,gait,speed>2.2?.302:.527,.317*Math.max(.45,pace)*strength*clamp(speed*20))
  }
- return {body,rider,move,legs,trunk}
+ return {body,rider,move,legs,trunk,breathe}
 }
 export function trail(root:T.Group,count:number,color:number){
  const dust=Array.from({length:count},(_,i)=>box(root,i%3?color:0xffdda1,0,0,0,.1,.1,.1,0))

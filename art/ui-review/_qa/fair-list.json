@@ -1,0 +1,104 @@
+[
+ {
+  "id": "b_fair_main",
+  "group": "骑马祭与追逃",
+  "name": "赤松骑马祭 · 项目总览",
+  "covers": [
+   "fair_main"
+  ]
+ },
+ {
+  "id": "b_fair_preview",
+  "group": "骑马祭与追逃",
+  "name": "挑战预览 · 套野牛",
+  "covers": [
+   "fair_preview"
+  ]
+ },
+ {
+  "id": "b_fair_info",
+  "group": "骑马祭与追逃",
+  "name": "套野牛 · 赛规",
+  "covers": [
+   "fair_info"
+  ]
+ },
+ {
+  "id": "b_fair_record",
+  "group": "骑马祭与追逃",
+  "name": "套野牛 · 今日记录",
+  "covers": [
+   "fair_info"
+  ]
+ },
+ {
+  "id": "b_fair_cash",
+  "group": "骑马祭与追逃",
+  "name": "祭券 · 积分兑换",
+  "covers": [
+   "fair_cash"
+  ]
+ },
+ {
+  "id": "b_fair_shop",
+  "group": "骑马祭与追逃",
+  "name": "祭典商店 · 全部商品",
+  "covers": [
+   "fair_shop"
+  ]
+ },
+ {
+  "id": "b_fair_quantity",
+  "group": "骑马祭与追逃",
+  "name": "祭典商店 · 调整兑换量",
+  "covers": [
+   "fair_shop"
+  ]
+ },
+ {
+  "id": "b_fair_gift",
+  "group": "骑马祭与追逃",
+  "name": "兑换回执 · 发放到账",
+  "covers": [
+   "fair_gift"
+  ]
+ },
+ {
+  "id": "b_fair_result",
+  "group": "骑马祭与追逃",
+  "name": "本场积分 · 套中八头",
+  "covers": [
+   "fair_result"
+  ]
+ },
+ {
+  "id": "b_fair_chase",
+  "group": "骑马祭与追逃",
+  "name": "暴动追逃 · 抛绳追缉",
+  "covers": []
+ },
+ {
+  "id": "b_fair_cow",
+  "group": "骑马祭与追逃",
+  "name": "套野牛 · 抛绳",
+  "covers": []
+ },
+ {
+  "id": "b_fair_buck",
+  "group": "骑马祭与追逃",
+  "name": "驯烈马 · 收缰",
+  "covers": []
+ },
+ {
+  "id": "b_fair_race",
+  "group": "骑马祭与追逃",
+  "name": "绕桶竞速 · 引马",
+  "covers": []
+ },
+ {
+  "id": "b_fair_pause",
+  "group": "骑马祭与追逃",
+  "name": "驯烈马 · 暂停",
+  "covers": []
+ }
+]

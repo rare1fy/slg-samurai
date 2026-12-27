@@ -22,7 +22,11 @@ export type FxName=keyof typeof cues
 type Voice={name:FxName,source?:AudioBufferSourceNode}
 const active=new Set<Voice>()
 const last=new Map<FxName,number>(),alternate=new Set<FxName>()
-const buffers=new Map<string,Promise<AudioBuffer>>()
+// Only decode effects used by this scene. Concurrent hits share one request.
+const pending=new Map<string,Promise<AudioBuffer>>()
+const buffers=new Map<string,AudioBuffer>()
+const cacheBudget=2*1024*1024
+let cachedBytes=0
 let ctx:AudioContext|undefined,bus:GainNode|undefined,enabled=true,speech=false
 let resuming:Promise<void>|undefined
 
@@ -34,16 +38,8 @@ function unlock(){
   bus=ctx.createGain()
   bus.gain.value=speech?.46:1
   bus.connect(ctx.destination)
-  // Decode once, between input and the first scene. The entire mono bank
-  // is under 4 MiB decoded at 48 kHz. Share pending decodes with fx().
-  const context=ctx
-  setTimeout(()=>{
-   for(const key of Object.keys(bank))if(key.startsWith('fx/')){
-    void decode(context,key).catch(()=>buffers.delete(key))
-   }
-  },0)
  }
- if(ctx.state==='suspended'){
+ if(ctx.state==='suspended'&&!resuming){
   resuming=ctx.resume().catch(()=>{}).finally(()=>{resuming=undefined})
  }
 }
@@ -60,7 +56,7 @@ export function stopFx(group?:'battle'){
 }
 export function enableFx(on:boolean){
  enabled=on
- if(!on)stopFx()
+ if(!on){stopFx();buffers.clear();cachedBytes=0}
 }
 export function duckFx(on:boolean){
  speech=on
@@ -71,15 +67,40 @@ export function duckFx(on:boolean){
  if(active.size)gain.setTargetAtTime(target,ctx.currentTime,on?.025:.085)
  else{gain.cancelScheduledValues(0);gain.value=target}
 }
-function decode(context:AudioContext,key:string){
- let queued=buffers.get(key)
- if(!queued){
-  const data=bank[key]
-  const bytes=Uint8Array.from(atob(data.slice(data.indexOf(',')+1)),c=>c.charCodeAt(0))
-  queued=context.decodeAudioData(bytes.buffer)
-  buffers.set(key,queued)
+async function load(context:AudioContext,url:string){
+ if(url.startsWith('data:')){
+  const raw=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(raw.length)
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+  return context.decodeAudioData(bytes.buffer)
  }
- return queued
+ const response=await fetch(url)
+ if(!response.ok)throw Error('Missing sound effect: '+response.status)
+ return context.decodeAudioData(await response.arrayBuffer())
+}
+const byteSize=(b:AudioBuffer)=>b.length*b.numberOfChannels*Float32Array.BYTES_PER_ELEMENT
+function decode(context:AudioContext,key:string){
+ const cached=buffers.get(key)
+ if(cached){
+  buffers.delete(key)
+  buffers.set(key,cached)
+  return cached
+ }
+ const task=pending.get(key)
+ if(task)return task
+ const request=load(context,bank[key]).then(buffer=>{
+  if(!enabled)return buffer
+  buffers.set(key,buffer)
+  cachedBytes+=byteSize(buffer)
+  // Active sources retain their own buffer references until playback ends.
+  while(cachedBytes>cacheBudget){
+   const [oldest,entry]=buffers.entries().next().value!
+   buffers.delete(oldest)
+   cachedBytes-=byteSize(entry)
+  }
+  return buffer
+ }).finally(()=>pending.delete(key))
+ pending.set(key,request)
+ return request
 }
 export function fx(name:FxName,gain:number=cues[name][0],cooldownMs:number=cues[name][1]){
  if(!enabled||typeof document==='undefined'||document.hidden)return
@@ -111,5 +132,5 @@ export function fx(name:FxName,gain:number=cues[name][0],cooldownMs:number=cues[
   voice.source=source
   source.onended=()=>{active.delete(voice);source.disconnect();level.disconnect()}
   source.start()
- }).catch(()=>{active.delete(voice);buffers.delete(key)})
+ }).catch(()=>{active.delete(voice)})
 }

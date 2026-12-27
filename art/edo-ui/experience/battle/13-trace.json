@@ -1,0 +1,173 @@
+[
+  {
+    "t": 17593,
+    "action": "result",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 17626,
+    "action": "frame",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 17731,
+    "action": "pointerdown touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 17732,
+    "action": "pointerup touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 17736,
+    "action": "click touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18093,
+    "action": "pointerdown touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18094,
+    "action": "pointerup touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18112,
+    "action": "click touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18391,
+    "action": "pointerdown touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18392,
+    "action": "pointerup touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18404,
+    "action": "click touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18683,
+    "action": "pointerdown touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18683,
+    "action": "pointerup touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18687,
+    "action": "click touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18989,
+    "action": "pointerdown touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18989,
+    "action": "pointerup touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 18994,
+    "action": "click touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 19243,
+    "action": "pointerdown touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  },
+  {
+    "t": 19243,
+    "action": "pointerup touch",
+    "phase": "lost",
+    "screens": [
+      "ceremony_loss"
+    ],
+    "next": false
+  }
+]

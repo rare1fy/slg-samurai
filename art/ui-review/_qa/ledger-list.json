@@ -1,0 +1,122 @@
+[
+ {
+  "id": "b_ledger_events",
+  "name": "每日必做",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_events"
+  ]
+ },
+ {
+  "id": "b_ledger_daily",
+  "name": "每日任务 · 可领取",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_daily"
+  ]
+ },
+ {
+  "id": "b_ledger_done",
+  "name": "每日任务 · 活跃度已满",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_daily"
+  ]
+ },
+ {
+  "id": "b_ledger_box",
+  "name": "活跃度宝箱 · 预览",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_box"
+  ]
+ },
+ {
+  "id": "b_ledger_taken",
+  "name": "活跃度宝箱 · 已领取",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_box"
+  ]
+ },
+ {
+  "id": "b_ledger_bag",
+  "name": "背包 · 全部",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_bag"
+  ]
+ },
+ {
+  "id": "b_ledger_resource",
+  "name": "背包 · 资源去向",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_bag"
+  ]
+ },
+ {
+  "id": "b_ledger_hero",
+  "name": "背包 · 专属碎片",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_bag"
+  ]
+ },
+ {
+  "id": "b_ledger_wild",
+  "name": "背包 · 通用碎片",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_bag"
+  ]
+ },
+ {
+  "id": "b_ledger_awake",
+  "name": "背包 · 觉醒碎片",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_bag"
+  ]
+ },
+ {
+  "id": "b_ledger_special",
+  "name": "背包 · 药草",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_bag"
+  ]
+ },
+ {
+  "id": "b_ledger_full",
+  "name": "背包 · 体力已满",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_bag"
+  ]
+ },
+ {
+  "id": "b_ledger_jade",
+  "name": "背包 · 勾玉兑换",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_bag"
+  ]
+ },
+ {
+  "id": "b_ledger_dose",
+  "name": "药草用量",
+  "group": "日常与背包",
+  "covers": [
+   "misc_dose"
+  ]
+ },
+ {
+  "id": "b_ledger_total",
+  "name": "资源总览",
+  "group": "日常与背包",
+  "covers": [
+   "ledger_total"
+  ]
+ }
+]

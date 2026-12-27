@@ -1,0 +1,32 @@
+/* Keep the hot rectangle stationary and the building visible through
+   the edges. The green tick does not inherit the hammer's pivot. */
+#markers :is(.build-harvest,.production-bubble,.study-bubble,.construction-clock,.camp-bubble){
+ filter:drop-shadow(0 3px 2px #20150d88)
+}
+#markers .production-bubble .number{
+ stroke:#223327;
+ stroke-width:5.2px;
+ stroke-linejoin:round;
+ paint-order:stroke fill;
+ font-weight:800
+}
+#markers .site-check{
+ filter:drop-shadow(0 2px 1.5px #1d4d16) drop-shadow(0 0 1.5px #183912)
+}
+#markers .post-arrow{
+ filter:brightness(0) saturate(100%) invert(87%) sepia(55%) saturate(581%) hue-rotate(335deg) drop-shadow(0 2px 2px #3f2512)
+}
+#markers .hammer-swing{
+ transform-origin:-27px 16px;
+ animation:site-accept 2s 1s ease-in-out infinite
+}
+@keyframes site-accept{
+ 0%,45%,100%{transform:rotate(0)}
+ 9%{transform:rotate(-12deg)}
+ 18%{transform:rotate(12deg)}
+ 27%{transform:rotate(-5deg)}
+ 36%{transform:rotate(2.5deg)}
+}
+@media(prefers-reduced-motion:reduce){
+ #markers .hammer-swing{animation:none}
+}

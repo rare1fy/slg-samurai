@@ -1,3 +1,5 @@
+import {exerciseTitles} from '../../src/inspection/profile.ts'
+
 // A shared dialog shape with independent proposal nodes for every screen.
 const ink='#162f48',cream='#fff8e8',paper='#e4edf1',slate='#c1d2df',muted='#44637b'
 const many=(n,f)=>Array.from({length:n},(_,i)=>f(i))
@@ -73,7 +75,7 @@ const avatar=dialog('avatar','赤松奉行所',[
  ]),
  stat('opened','已开放街区','10 / 11',28),
  stat('jail','牢房 · 审讯间','3 · 2',28),
- stat('drills','步兵训练','2 / 4',28),
+ stat('drills','已训练步兵','2',28),
  stat('manual','手动存档','尚未保存'),
  group('saves',0,0,370,57,['存档','读档','从头开始'].map((label,i)=>
   btn('save_'+i,14+i*116,6,110,44,label,['green','blue','red'][i]))),
@@ -92,9 +94,12 @@ const confirm=dialog('confirm','读取存档',[
   btn('confirm_go',190,5,165,48,'确认读档','red',big)
  ])
 ])
+const replayButtons=Object.values(exerciseTitles).map((title,i)=>btn('ex_'+i,0,0,168,48,title,'blue',big))
+const replayGap=6
+const replayHeight=Math.ceil(replayButtons.length/2)*(replayButtons[0].h+replayGap)-replayGap
 const exercises=dialog('exercises','亲手查验',[
  text('replay_intro',0,0,370,40,'回看不会推进任务或发放报酬。',muted),
- ...['悬赏卷','火铳验痕录','收押','冲洗泥污','核对悬赏令','比对劫案弹痕','关口绫试骑射','官银劫案画像','比对庄门指纹'].map((v,i)=>link('ex_'+i,v)),
+ group('replays',0,0,370,replayHeight,replayButtons,{layout:{dir:'row',wrap:true,gap:replayGap,justify:'center'}}),
  link('replay_back','返回','nav')
 ])
 const mail=screen([

@@ -1,0 +1,314 @@
+[
+ {
+  "id": "b_world_home_squads",
+  "group": "世界与行军",
+  "name": "世界 · 行军队列",
+  "covers": [
+   "home_world",
+   "home_field"
+  ]
+ },
+ {
+  "id": "b_world_home_map",
+  "group": "世界与行军",
+  "name": "世界 · 侧栏收起",
+  "covers": [
+   "home_world",
+   "home_field"
+  ]
+ },
+ {
+  "id": "b_world_search",
+  "name": "世界搜索",
+  "group": "世界与行军",
+  "covers": [
+   "world_search"
+  ]
+ },
+ {
+  "id": "b_world_teams",
+  "name": "编队和行军队列",
+  "group": "世界与行军",
+  "covers": [
+   "world_teams"
+  ]
+ },
+ {
+  "id": "b_world_dispatch",
+  "name": "选择小队出阵",
+  "group": "世界与行军",
+  "covers": [
+   "world_dispatch"
+  ]
+ },
+ {
+  "id": "b_world_gather",
+  "name": "占领后采集",
+  "group": "世界与行军",
+  "covers": [
+   "world_dispatch"
+  ]
+ },
+ {
+  "id": "b_world_charge",
+  "name": "战力不足时强攻",
+  "group": "世界与行军",
+  "covers": [
+   "world_dispatch"
+  ]
+ },
+ {
+  "id": "b_world_drained",
+  "name": "体力不足时补给",
+  "group": "世界与行军",
+  "covers": [
+   "world_dispatch"
+  ]
+ },
+ {
+  "id": "b_world_order",
+  "name": "行军跟进",
+  "group": "世界与行军",
+  "covers": [
+   "world_order"
+  ]
+ },
+ {
+  "id": "b_world_campaign",
+  "name": "探路与驱雾",
+  "group": "世界与行军",
+  "covers": [
+   "world_campaign"
+  ]
+ },
+ {
+  "id": "b_world_duel",
+  "name": "街口守军",
+  "group": "世界与行军",
+  "covers": [
+   "world_campaign"
+  ]
+ },
+ {
+  "id": "b_world_cache",
+  "name": "街口宝箱",
+  "group": "世界与行军",
+  "covers": [
+   "world_campaign"
+  ]
+ },
+ {
+  "id": "b_world_duty",
+  "name": "值班安排",
+  "group": "世界与行军",
+  "covers": [
+   "world_duty"
+  ]
+ },
+ {
+  "id": "b_world_archive",
+  "name": "烽火楼情报与押送",
+  "group": "世界与行军",
+  "covers": [
+   "world_archive"
+  ]
+ },
+ {
+  "id": "b_world_field_trade",
+  "name": "马车贸易",
+  "group": "贸易与情报",
+  "covers": [
+   "field_trade"
+  ]
+ },
+ {
+  "id": "b_world_trade_onroad",
+  "name": "贸易途中",
+  "group": "贸易与情报",
+  "covers": [
+   "field_trade"
+  ]
+ },
+ {
+  "id": "b_world_trade_arrival",
+  "name": "回城签收",
+  "group": "贸易与情报",
+  "covers": [
+   "field_trade"
+  ]
+ },
+ {
+  "id": "b_world_field_history",
+  "name": "运单记录",
+  "group": "贸易与情报",
+  "covers": [
+   "field_history"
+  ]
+ },
+ {
+  "id": "b_world_field_secret",
+  "name": "秘密行动",
+  "group": "贸易与情报",
+  "covers": [
+   "field_secret"
+  ]
+ },
+ {
+  "id": "b_world_field_treasure",
+  "name": "街区秘藏",
+  "group": "贸易与情报",
+  "covers": [
+   "field_treasure"
+  ]
+ },
+ {
+  "id": "b_world_field_brief",
+  "name": "选择执行人",
+  "group": "贸易与情报",
+  "covers": [
+   "field_brief"
+  ]
+ },
+ {
+  "id": "b_world_brief_active",
+  "name": "侦察途中",
+  "group": "贸易与情报",
+  "covers": [
+   "field_brief"
+  ]
+ },
+ {
+  "id": "b_world_field_radar",
+  "name": "烽火楼侦察",
+  "group": "贸易与情报",
+  "covers": [
+   "field_radar"
+  ]
+ },
+ {
+  "id": "b_world_field_locked",
+  "name": "烽火楼未启用",
+  "group": "贸易与情报",
+  "covers": [
+   "field_locked"
+  ]
+ },
+ {
+  "id": "b_world_training_drills",
+  "name": "士兵训练",
+  "group": "训练与疗伤",
+  "covers": [
+   "training_drills"
+  ]
+ },
+ {
+  "id": "b_world_training_clinic",
+  "name": "药师寮救治",
+  "group": "训练与疗伤",
+  "covers": [
+   "training_clinic"
+  ]
+ },
+ {
+  "id": "b_world_training_gate",
+  "name": "足轻长屋未解锁",
+  "group": "训练与疗伤",
+  "covers": [
+   "training_gate"
+  ]
+ },
+ {
+  "id": "b_world_misc_supply",
+  "name": "确认补给",
+  "group": "训练与疗伤",
+  "covers": [
+   "misc_supply"
+  ]
+ },
+ {
+  "id": "b_world_missing",
+  "name": "扩建材料不足",
+  "group": "训练与疗伤",
+  "covers": [
+   "misc_supply"
+  ]
+ },
+ {
+  "id": "b_world_source",
+  "name": "查看物资产地",
+  "group": "训练与疗伤",
+  "covers": [
+   "misc_supply"
+  ]
+ },
+ {
+  "id": "b_world_study_guide",
+  "name": "开放学问所",
+  "group": "学问所",
+  "covers": [
+   "study_guide"
+  ]
+ },
+ {
+  "id": "b_world_study_list",
+  "name": "研究门类",
+  "group": "学问所",
+  "covers": [
+   "study_list"
+  ]
+ },
+ {
+  "id": "b_world_study_tree",
+  "name": "发展 · 科技树",
+  "group": "学问所",
+  "covers": [
+   "study_tree"
+  ]
+ },
+ {
+  "id": "b_world_study_info",
+  "name": "研习详情",
+  "group": "学问所",
+  "covers": [
+   "study_info"
+  ]
+ },
+ {
+  "id": "b_world_study_locked",
+  "name": "查看前置条件",
+  "group": "学问所",
+  "covers": [
+   "study_info"
+  ]
+ },
+ {
+  "id": "b_world_study_busy",
+  "name": "研究中",
+  "group": "学问所",
+  "covers": [
+   "study_info"
+  ]
+ },
+ {
+  "id": "b_world_study_newfarm",
+  "name": "管理新田",
+  "group": "学问所",
+  "covers": [
+   "study_info"
+  ]
+ },
+ {
+  "id": "b_world_study_queue",
+  "name": "研究队列与领取",
+  "group": "学问所",
+  "covers": [
+   "study_queue"
+  ]
+ },
+ {
+  "id": "b_world_battle",
+  "name": "交锋 · 自动战斗",
+  "group": "世界与行军",
+  "covers": []
+ }
+]

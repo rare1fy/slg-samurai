@@ -1,0 +1,174 @@
+<style>
+body{margin:0;background:#101419;color:#ecedea;min-height:100vh;font:500 14px/1.45 "Microsoft YaHei",Arial,sans-serif}
+header,nav,.wrap,footer{width:min(100%,2100px);margin:0 auto;padding-inline:clamp(12px,2.2vw,38px)}
+header,nav,footer,figcaption,.filters{display:flex;align-items:center}
+header{justify-content:space-between;min-height:69px;gap:16px;padding-block:12px}
+header h1{font-size:19px;font-weight:670;letter-spacing:.07em;white-space:nowrap}
+header h1 small{font-size:12px;letter-spacing:.17em;color:#e3c69a;margin-right:13px;font-weight:550}
+nav{gap:4px;flex-wrap:wrap;border-top:1px solid #32383c;padding-block:10px}
+nav button,.filters button,figcaption button{font:500 13px/1.36 "Microsoft YaHei",Arial,sans-serif;color:#b8c0c6;background:none;padding:7px 11px;cursor:pointer;border-radius:6px;white-space:nowrap}
+.filters{gap:3px;padding:3px;background:#1f252b;border-radius:9px}
+.filters button{font-weight:650;min-width:33px}
+nav button:hover,.filters button:hover,figcaption button:hover{background:#2d343b;color:white}
+.filters button[aria-pressed=true],nav button[aria-pressed=true]{color:#151a1f;background:#f0e6d3}
+nav i{width:1px;height:14px;background:#495059;margin:0 8px}
+.wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;max-width:min(100%,calc((100svh - 255px)*2.82 + 130px));justify-content:center}
+figure{margin:0;min-width:0}
+figcaption{height:44px;gap:8px;justify-content:space-between}
+figcaption button{display:flex;align-items:center;gap:8px;color:#f4f2ea;font-size:14px;font-weight:600;padding:4px 6px 4px 0;letter-spacing:.07em}
+figcaption b{font:bold 14px Arial;color:#141a1e;display:grid;place-items:center;background:var(--tone);width:23px;height:23px;border-radius:5px}
+figcaption .open{font-size:12px;color:#abb8c0;letter-spacing:0;padding:5px}
+.view{overflow:hidden;position:relative;aspect-ratio:412/732;isolation:isolate;outline:1px solid #ffffff24;border-radius:4px;background:#162531;box-shadow:0 10px 20px #05091145}
+.view .screen{transform-origin:0 0;touch-action:none;user-select:none;cursor:default;color:#2f2921;font:550 14px/1.32 var(--sans)}
+.view .screen .mock{font-weight:700}
+.view .mock:not(.m-expanded) .m-map{cursor:grab}
+.view img{pointer-events:none}
+.view .m-hero,.view .m-work,.view .m-entry{pointer-events:none}
+.view .m-map,.view .estate{transition:transform .3s ease}
+.view .panning .m-map,.view .panning .estate{transition:none}
+.view .ch-confirm{cursor:pointer}
+.view .ch-pointer,.view .ch-tip{pointer-events:none}
+.view .has-arc .lot-action{animation:bloom .3s var(--delay,0s) both}
+.view .m-expanded .ch-panel{animation:intro .25s both}
+.view .m-guided .ch-badge{animation:intro .22s both}
+@keyframes intro{from{opacity:.2;transform:translateY(7px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes bloom{0%{transform:translate(0,0) scale(0);opacity:0}65%{transform:translate(calc(var(--u)*1.045),calc(var(--v)*1.045)) scale(1.045);opacity:1}100%{transform:translate(var(--u),var(--v)) scale(1)}}
+.view .ch-pointer i{animation:ring 1.25s ease-in-out infinite}
+@keyframes ring{0%,100%{scale:.85;opacity:.7}50%{scale:1;opacity:1}}
+.wrap.solo{grid-template-columns:min(100%,max(345px,calc((100svh - 244px)*.563)));}
+footer{justify-content:center;text-align:center;color:#adb6be;font-size:12px;gap:5px;flex-wrap:wrap;padding-block:15px 23px;letter-spacing:.015em}
+footer em{font-style:normal;color:#edd6a4}
+@media(max-width:1350px){.wrap:not(.solo){grid-template-columns:repeat(3,minmax(0,1fr));max-width:1140px}}
+@media(max-height:660px){.wrap:not(.solo){max-width:100%}}
+@media(max-width:820px){.wrap:not(.solo){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}header h1 small{display:none}nav{gap:3px}nav button{padding:6px 8px}nav i{display:none}header{min-height:53px}}
+@media(max-width:540px){.view .screen{touch-action:pan-y}header h1{font-size:16px}header{gap:6px}nav{padding-block:6px}.wrap:not(.solo){grid-template-columns:1fr}.filters button{min-width:26px;padding:6px 8px}.view{margin-bottom:5px}figcaption{height:37px}nav button{font-size:12px;padding:6px 7px}}
+@media(prefers-reduced-motion:reduce){.view *{animation:none!important;transition:none!important}}
+</style>
+<body>
+<header><h1><small>赤松奉行所</small>主城五案</h1><div class="filters"></div></header>
+<nav aria-label="展示状态"></nav>
+<main class="wrap"></main>
+<footer><em id="tip"></em><span id="detail"></span></footer>
+<script>
+/* ASSETS */
+const variants=['玄铁金漆','浮世朱印','琉璃青金','松风玉璧','樱庭晴昼'], colors=['#e3be72','#eea68d','#90cdfc','#80d8b7','#ffadc3']
+const modes=[['','主城'],['_drag','拖动显名'],['_one','引导单键'],['_wheel','常态轮盘'],['_speed','施工轮盘'],['_first','得力干将'],['_chapter','章节开启'],['_focus','限时入口'],['_claim','完成领奖'],['_wanted','通缉令']]
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
+const host=$('.wrap'), letters='abcde'
+const say=(x,y='')=>{$('#tip').textContent=x;$('#detail').textContent=y}
+let solo=-1,scene=0,previous=0,fade,reset,countdown,clockStart=0
+function key(i){return letters[i]+modes[scene][0]}
+function scale(){for(const v of all('.view'))v.firstElementChild.style.transform='scale('+v.getBoundingClientRect().width/412+')'}
+
+function draw(){
+ clearTimeout(fade);clearTimeout(reset);clearInterval(countdown)
+ all('.filters button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i-1===solo)))
+ all('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===scene)))
+ host.classList.toggle('solo',solo>=0)
+ host.innerHTML=''
+ variants.forEach((name,i)=>{
+  if(solo>=0&&i!==solo)return
+  const figure=document.createElement('figure')
+  figure.style.setProperty('--tone',colors[i])
+  figure.innerHTML='<figcaption><button><b>'+letters[i].toUpperCase()+'</b>'+name+'</button><button class="open">'+(solo>=0?'全部 ↙':'放大 ↗')+'</button></figcaption><div class="view"><div class="screen">'+boards[key(i)]+'</div></div>'
+  for(const img of figure.querySelectorAll('[data-ref]'))img.src=assets[img.dataset.ref]
+  for(const button of figure.querySelectorAll('figcaption button'))button.onclick=()=>choose(solo<0?i:-1)
+  for(const [n,b] of [...figure.querySelectorAll('.lot-action')].entries())b.style.setProperty('--delay',n*50+'ms')
+  host.append(figure)
+  bind(figure.querySelector('.view'))
+ })
+ scale()
+ const hints=[
+ ['拖动城景看楼名，点天守阁开轮盘，点木材气泡看收取。','效果稿仅演示这些交互，数值为样例。'],
+ ['拖动显名',' 松手后约 1.5 秒恢复等级牌。'],
+ ['升级引导只显示一个按钮。',' 点空地收起。'],
+ ['点空地收起轮盘。',' 点按钮可查看操作去向。'],
+ ['施工中按武士版当前配置显示五个操作。',' 点空地收起。'],
+ ['得力干将',' 任务完成后，左上倒计时换为完成提示。'],
+ ['围剿赤鬼众',' 点「知道了」看收起后的左上入口。'],
+ ['围剿赤鬼众',' 点左上合照看章节，点天守阁看引导单键。'],
+ ['围剿赤鬼众',' 完成后不再倒计时。奖励数量按武士版展示。'],
+ ['赤鬼六恶',' 后续通缉令复用左上位置，常态的奉行、建造和研究入口不同时出现。']
+ ]
+ say(...hints[scene])
+ if(scene===7||scene===6){
+  const sec=clockStart?Math.floor((Date.now()-clockStart)/1000):0, remaining=Math.max(0,(clockStart?86399:85486)-sec)
+  const two=n=>String(Math.floor(n)).padStart(2,'0');for(const t of all('.ch-hour,.ch-tick span'))t.textContent=[two(remaining/3600),two(remaining%3600/60),two(remaining%60)].join(':')
+ }
+ const times=all('.ch-hour,.ch-tick span,.arc-time').filter(e=>/^[0-9]+:/.test(e.textContent))
+ const start=Date.now(),values=times.map(e=>e.textContent.split(':').reduce((n,x)=>60*n+Number(x),0))
+ countdown=setInterval(()=>times.forEach((el,i)=>{const s=Math.max(0,values[i]-Math.floor((Date.now()-start)/1000)), pad=v=>String(Math.floor(v)).padStart(2,'0');el.textContent=(values[i]>=3600?pad(s/3600)+':':'')+pad(s/60%60)+':'+pad(s%60)}),500)
+}
+function choose(i){solo=i;draw()}
+function show(i){previous=scene;scene=i;if(i===6&&previous!==7)clockStart=Date.now();if(i===7&&!clockStart)clockStart=Date.now()-913000;draw()}
+function moveScene(x,y,drag){
+ for(const el of all('.view .mock')){
+  el.classList.toggle('panning',drag)
+  if(drag)el.classList.add('is-drag')
+  for(const layer of el.querySelectorAll('.m-map,.estate'))layer.style.transform=drag?'translate('+x+'px,'+y+'px) scale(1.09)':''
+ }
+}
+function bind(v){
+ let down
+ v.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return
+  const r=v.getBoundingClientRect(),k=412/r.width
+  down={id:e.pointerId,x:e.clientX,y:e.clientY,k,hit:e.target,px:(e.clientX-r.left)*k,py:(e.clientY-r.top)*k}
+  v.setPointerCapture(e.pointerId)
+ })
+ v.addEventListener('pointermove',e=>{
+  if(!down||down.id!==e.pointerId)return
+  const x=(e.clientX-down.x)*down.k,y=(e.clientY-down.y)*down.k
+  if(Math.hypot(x,y)<5&&!down.moved)return
+  down.moved=true
+  if(scene>1||down.hit.closest('.town-hud'))return
+  clearTimeout(fade)
+  moveScene(Math.max(-17,Math.min(17,x)),Math.max(-31,Math.min(31,y)),true)
+ })
+ const end=()=>{moveScene(0,0,false);clearTimeout(fade);fade=setTimeout(()=>{if(scene===0)all('.view .mock').forEach(el=>el.classList.remove('is-drag'))},1500)}
+ v.onpointercancel=()=>{down=null;if(scene<2)end()}
+ v.onpointerup=e=>{
+  if(!down||down.id!==e.pointerId)return
+  const {hit,px,py,moved}=down;down=null
+  if(moved){if(scene<2)end();return}
+  const act=hit.closest('[data-action]')?.dataset.action, id=hit.closest('[data-target]')?.dataset.target
+  if(scene>=2&&scene<=4){
+   const next=scene===2?7:0, wheel=scene
+   show(next)
+   if(act)say('天守阁 · '+({upgrade:'打开升级详情',ronin:wheel===4?'打开职人名册':'打开轮值派工',clinic:'进入奉行所',detail:'查看建筑详情',shield:'打开防护罩',speed:'打开加速',paint:'打开装扮'})[act], ' 此处仅预览轮盘，未执行游戏操作。')
+   return
+  }
+  if(hit.closest('.ch-confirm')){if(scene===6)show(7);else say('领取奖励',' 此处结束章节展示，不写入存档。');return}
+  if(hit.closest('.ch-badge')){
+   if(scene===7)show(6)
+   else say(scene===9?'此入口打开六人悬赏榜':'此入口打开得力干将领奖页',' 本次先看主城入口。')
+   return
+  }
+  if(scene>1&&scene!==7&&scene!==9)return
+  if(id==='wood'){
+   all('.bubble-wood').forEach(el=>{
+    const fly=el.animate([{opacity:1},{transform:'translate(85px,-432px) scale(.4)',opacity:.85}],{duration:460,easing:'ease-in',fill:'forwards'})
+    fly.onfinish=()=>el.style.visibility='hidden'
+   })
+   say('收取木材 +166',' 气泡独立响应，建筑轮盘保持关闭。')
+   clearTimeout(reset);reset=setTimeout(()=>draw(),2150)
+   return
+  }
+  if(id==='door'){say('奉行所入口',' 直接进入室内，不经过建筑轮盘。仅示意点击去向。');return}
+  if(hit.closest('.town-hud'))return
+  if((px>80&&px<318&&py>154&&py<381)||hit.closest('.lot-castle')){if(scene!==9)show(scene===7?2:3)}
+ }
+}
+function tab(node,label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;node.append(b)}
+tab($('.filters'),'并排',()=>choose(-1))
+variants.forEach((n,i)=>tab($('.filters'),letters[i].toUpperCase(),()=>choose(i)))
+modes.forEach((m,i)=>{if(i===2||i===5)$('nav').append(document.createElement('i'));tab($('nav'),m[1],()=>show(i))})
+addEventListener('resize',scale)
+addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase()
+ if(k==='escape')choose(-1)
+ else if(k.length===1&&letters.includes(k))choose(letters.indexOf(k))
+ else if(k==='arrowright'||k==='arrowleft')choose((solo+(k==='arrowright'?1:4)+5)%5)
+})
+draw()
+</script></body></html>

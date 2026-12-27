@@ -6,13 +6,18 @@ import hudSkin from './hud.mjs'
 import dialoguePlugin from './dialog-plugin.mjs'
 import hero21 from './hero21.mjs'
 const dir=fileURLToPath(new URL('../',import.meta.url)),root=path.resolve(dir,'../..')
-export default function edoPlugins(){
+export default function edoPlugins({mobile=false}={}){
 const read=f=>fs.readFileSync(path.resolve(dir,f),'utf8')
 const raw=f=>'data:image/'+(f.endsWith('.webp')?'webp':'png')+';base64,'+fs.readFileSync(path.resolve(dir,f)).toString('base64')
 const manifest=JSON.parse(read('slices/manifest.json'))
 const all=Object.fromEntries(manifest.entries.map(({key})=>[key,raw('slices/webp/'+key+'.webp')]))
-const assets={...all,...JSON.parse(read('slices/compact.json')),'icon-lord':raw('../edo-cast/avatars/141.webp')}
-const panelCSS=['panels','campaign','drawer','war-battle','hero21','growth'].map(k=>read('runtime/'+k+'.css')).join('\n')
+const assets={...all,...JSON.parse(read('slices/compact.json')),hand:raw('../../ui/assets/hand.webp'),'icon-lord':raw('../edo-cast/avatars/141.webp')}
+assets['cast-mon']=raw('../../ui/assets/crest.webp')
+for(const key of ['b-mine-dialog','b-mine-name','b-mine-arrow','b-tag','b-mine-clouds','b-mine-gold',
+ 'b-red','b-pine','b-gold','b-seal','b-paper','b-study-landscape','b-mine-shade']){
+ assets[key]=raw('../../ui/assets/'+key+'.webp')
+}
+const panelCSS=['panels','campaign','drawer','war-battle','hero21','growth','dialogue','story-pass'].map(k=>read('runtime/'+k+'.css')).join('\n')
  // Bespoke panels already own their buttons, headings and layouts.
  .replace(/#sheet\b/g, '#sheet:where(:not(:has(>section>:is(.study-view,.daily-view,.daily-drawer,.retainer-view,.field-view,.works-tray,.works-view,.works-panel,.ceremony-view,.upgrade-view))))')
 const sheets=read('runtime/panels.js')
@@ -61,9 +66,11 @@ const publish={
  },
  writeBundle(opts,bundle){
   const html=bundle['index.html']?.source
-  if(typeof html!=='string')throw new Error('Missing single-file build')
-  for(const q of ['akamatsu-demo-v2','akamatsu-story-v2','akamatsu-battle-','ui-cut-price-dual','ui-cut-quest-scroll','id="edo-skin"'])assert(html.includes(q),q)
+  if(typeof html!=='string')throw new Error('Missing game entry')
+  const pages=mobile?Object.values(bundle).map(f=>f.type==='chunk'?f.code:f.source).filter(s=>typeof s==='string'):[html]
+  for(const q of ['akamatsu-demo-v2','akamatsu-story-v2','akamatsu-battle-','ui-cut-price-dual','ui-cut-quest-scroll','id="edo-skin"'])assert(pages.some(p=>p.includes(q)),q)
   assert(!html.includes('src="/src/main.ts"'))
+  if(mobile)return
   const dest=path.resolve(opts.dir)===path.resolve(root,'dist')?path.resolve(dir,'play'):path.resolve(opts.dir)
   fs.mkdirSync(dest,{recursive:true})
   if(dest!==path.resolve(opts.dir))fs.writeFileSync(path.join(dest,'index.html'),html)

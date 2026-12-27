@@ -5,6 +5,8 @@ import {registerHooks} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import original from '../voice/recording/script.json' with {type:'json'}
 import pickups from '../voice/recording/playback.json' with {type:'json'}
+import captions from '../src/plain-zh.json' with {type:'json'}
+import {beats} from '../src/land.ts'
 const script=[...pickups,...original]
 const changed=new Set(pickups.map(p=>p.id))
 
@@ -22,12 +24,13 @@ const url=new URL('file:///game/dist/index.html?'+query+'&subtitles='+subs)
 globalThis.location=url
 Object.defineProperty(globalThis,'localStorage',{value:{getItem:()=>lang==='off'?'off':null,setItem(){}}})
 const elements={}
-const make=()=>({setAttribute(){},remove(){},dataset:{},classList:{toggle(){}}})
+const make=()=>({setAttribute(){},remove(){},dataset:{},classList:{toggle(){}},querySelector(s){return s==='.jc-tale'&&this.innerHTML?.includes('class="jc-tale"')?make():null}})
 globalThis.document={baseURI:url.href,getElementById:id=>elements[id]??=make(),createElement:make}
-const played=[]
+const played=[],created=[]
 let active=''
 globalThis.Audio=class {
  dataset={}
+ constructor(){created.push(this)}
  play(){
   assert.equal(active,'','a previous voice is still playing')
   active=this.src
@@ -39,7 +42,14 @@ globalThis.Audio=class {
  load(){}
 }
 const {bank}=await import('../src/audio-bank.ts')
+// The old coach_0 recording request refers to taking one plate. No take was
+// delivered for this exchange. Never fabricate a player for that stale key.
+const silent=new Map([
+ ['sendRiders_0',beats.find(b=>b.id===111).detail],
+ ['dojoOpen_0',captions.coach_0],['dojoOpen_1',captions.coach_1],['coach_0',captions.coach_2]
+])
 for(const {id} of script){
+ if(silent.has(id))continue
  bank['akamatsu/ja/'+id]='data:audio/ogg;base64,AA=='
  bank['akamatsu/zh/'+id]='data:audio/ogg;base64,AA=='
 }
@@ -55,6 +65,7 @@ const hooks=registerHooks({resolve(path,ctx,next){
 }})
 const {paint,nextLine}=await import('../src/dialog.ts')
 const {scenes,residents}=await import('../src/story.ts')
+const {streetCues}=await import('../src/street-cues.ts')
 const {dialogue:localized}=await import('../src/lines.ts')
 const {incidentOverlay,streetAt,stopSounds,toggleSound}=await import('../src/incident.ts')
 const {openCase,newCase}=await import('../src/judgment.ts')
@@ -70,6 +81,30 @@ for(const [dialogue,beat] of Object.entries(scenes)){
  const state={dialogue,line:0,seen:[]}
  for(const line of beat.lines.keys()){
   const id=dialogue+'_'+line
+  if(dialogue==='riot'&&line>0){
+   // The two responses belong to the scene inside the gate. Verify that
+   // neither started at the roadblock, even when both mock takes exist.
+   assert.equal(state.dialogue,'')
+   assert.deepEqual(state.seen,['riot'])
+   assert.equal(active,'')
+   const step=line===1?'warning':'order'
+   assert.deepEqual(streetCues('ranch').filter(c=>c.step===step).map(c=>[c.actor,c.bubble]),
+    [[line===1?5:0,beat.lines[line][1]]])
+   continue
+  }
+  if(silent.has(id)){
+   const before=played.length
+   for(let i=0;i<20;i++)assert.equal(paint(state,.25),false,id+' ended before reading time')
+   assert.equal(elements.say.textContent,silent.get(id),id)
+   assert.equal(active,'',id)
+   assert.equal(played.length,before,id)
+   let ready=false
+   for(let i=0;i<8&&!ready;i++)ready=paint(state,.25)
+   assert.equal(ready,true,id+' waited for a missing recording')
+   silent.delete(id)
+   if(line<beat.lines.length-1)nextLine(state,false)
+   continue
+  }
   for(let i=0;i<4;i++)paint(state,1)
   if(beat.lines[line][0] in residents){
    assert.equal(active,'','No old voice under a town reaction')
@@ -83,6 +118,7 @@ for(const [dialogue,beat] of Object.entries(scenes)){
  nextLine(state,true)
  assert.equal(active,'')
 }
+assert.equal(silent.size,0,'registration and training handoffs must be present')
 const events={
  street:[[.5,'street_0',false],[3,'street_1',false],[6,'street_2',false],[8,'street_3',false],[12,'street_4',false]],
  bridge:[[.4,'bridge_0',false],[3,'bridge_1',false],[5,'bridge_2',false],[5.5,'bridge_3',true],[7.5,'bridge_4',true],[10,'bridge_5',true]],
@@ -93,6 +129,18 @@ for(const [kind,cases] of Object.entries(events)){
   const incident=kind==='street'?{time:time+streetAt}:{time,[kind]:true,command}
   for(let j=0;j<60;j++)incidentOverlay({incident})
   check(id)
+ }
+ if(enabled&&kind!=='rescue'){
+  const next=kind==='street'?'2_0':'32_0'
+  const primed=created.at(-1)
+  assert.equal(primed.dataset.voice,next,'next dialogue must load before the scene cut')
+  assert.notEqual(primed.src,active)
+  stopSounds()
+  const {speak}=await import('../src/voice.ts')
+  speak('story',next)
+  check(next)
+  assert.equal(active,primed.src,'reuse the prepared voice after the scene cut')
+  assert.equal(created.at(-1),primed)
  }
  stopSounds()
  assert.equal(active,'')

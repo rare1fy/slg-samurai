@@ -1,6 +1,6 @@
 /* Measurements use the playable viewport, not the browser's outer size. */
 #play {
-  --paper-brush: KaiTi, STKaiti, "Kaiti SC", "Songti SC", SimSun, serif;
+  --paper-brush: var(--script);
   --paper-ink: #192e38;
   --paper-gold: #e4be7f;
   --paper-seal: #9f3524;

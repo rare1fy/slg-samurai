@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
 import {build} from 'esbuild'
-import {mkdirSync} from 'node:fs'
+import {mkdirSync,readFileSync} from 'node:fs'
+import {streetLines} from '../src/raid-cues.ts'
 
 const body=`
  import * as T from 'three'
  import {raid} from './src/engine/raid'
+ import {streetPreviews} from './src/raid-cues'
  import {incidentOverlay,streetAt,raidLength} from './src/incident'
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,9/16,.1,160)
  const root=new T.Group(),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
@@ -37,11 +39,40 @@ const body=`
   }
   const bomb=get('尾车飞弹'),held=get('尾车待掷')
   const label=overlay.textContent,count=overlay.querySelectorAll('polygon').length/2
-  return {count,held:held.visible,flying:bomb.visible,attendant:get('elder').userData.actorId,
+  const speakers=[],ids=[]
+  root.traverse(o=>{
+   if(o.userData.actorId)ids.push(o.userData.actorId)
+   if(o.userData.speaking)speakers.push(o.userData.actorId)
+  })
+  return {speakers,ids,count,held:held.visible,flying:bomb.visible,attendant:get('elder').userData.actorId,
    aim:m.aim,fov:camera.fov,shot:m.shot,label,raidLength,hand:pos('尾车待掷'),bomb:pos('尾车飞弹'),
    points:[pos('尾车'),pos('尾车飞弹'),[6.116,.133,16.139],[-12.555,.123,24.704],[5.997,3.485,33.055],[-13.651,.466,42.14]].map(project)}
  }
  window.render=render
+ window.checkPreviews=()=>{
+  const frustum=new T.Frustum(),projection=new T.Matrix4()
+  const visibleAt=(time,visit)=>{
+   draw(time,camera)
+   root.updateMatrixWorld(true)
+   frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+   root.traverseVisible(node=>{
+    if(node.isMesh&&(!node.frustumCulled||frustum.intersectsObject(node)))visit(node)
+   })
+  }
+  const missing=[]
+  for(const aspect of [9/16,390/740,320/568,412/900]){
+   camera.aspect=aspect
+   const prepared=new Set()
+   for(const t of streetPreviews)visibleAt(t,node=>prepared.add(node))
+   for(const t of [0,1.4,1.99,2.03,2.05,2.06,2.17,2.4,2.98,3.12]){
+    visibleAt(t,node=>{
+     if(!prepared.has(node)&&missing.length<8)missing.push([aspect,t,node.name,node.parent?.name])
+    })
+   }
+  }
+  camera.aspect=9/16
+  return missing
+ }
 `
 const test=await build({stdin:{contents:body,resolveDir:process.cwd()},bundle:true,write:false,loader:{'.mp3':'empty'}})
 const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
@@ -62,13 +93,26 @@ try{
   }
   return m
  }
+ assert.deepEqual(await p.evaluate(()=>window.checkPreviews()),[],'first rider cut should not upload new meshes')
  const bang=await frame(-1.16)
  assert.equal(bang.count,0,'no comic starburst polygons')
  const start=await frame(0,true)
  assert.equal(start.raidLength,15)
  assert.equal(start.fov,37.84922)
  assert.deepEqual(start.aim,[1.005,0,-39.849])
- assert.equal(start.attendant,'147')
+ assert.equal(start.attendant,'130')
+ assert.ok(!start.ids.includes('147')&&!start.ids.includes('163'))
+ assert.equal(new Set(start.ids).size,start.ids.length,'no duplicate actors in market')
+ const script=JSON.parse(readFileSync('voice/recording/script.json','utf8'))
+ const spoken=script.filter(r=>r.id.startsWith('street_'))
+ assert.equal(spoken.length,streetLines.length)
+ const speaker={spokesman:'130',lord:'141',gang:'cart-leader'}
+ for(const [i,l] of streetLines.entries()){
+  assert.equal(l.text,spoken[i].zh)
+  assert.equal(l.speaker,spoken[i].speaker)
+  assert.deepEqual((await frame(l.at+.08)).speakers,[speaker[spoken[i].speaker]],l.id)
+ }
+ for(const t of [1.98,4.35,9.33,11.51,15.23])assert.deepEqual((await frame(t)).speakers,[])
  await frame(1.43,true)
  await frame(2.39,true)
  const wide=await frame(3.3,true)

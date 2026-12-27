@@ -158,11 +158,14 @@ talk('pasture','牧马归来',buildings[13].at,
  ['aya','这儿的草，够养一队战马呢！'],
  ['lord','那就把骑马营开起来。'],
  ['aya','我去招工处找两个驯马的好手！'])
+export const riderOrder='让半藏与守纲一同进驻骑马营。'
+talk('sendRiders','派遣骑手',posts.claim.at,
+ ['elder',riderOrder])
 talk('roadblock','假修路队',points[11].at,
  ['aya','瞧，马群安顿好了！'],
  ['lord','修路的车把关口堵了。等等。'],
  ['veteran','修路的，腰里怎么还藏着刀？'])
-talk('riot','牢中暴动',lots.castle.at,
+talk('riot','牢中暴动',points[11].at,
  ['guard','紧急！紧急！大人速回奉行所！大事不好，牢里犯人暴动了！'],
  ['elder','犯人暴动冲出牢门，捕吏根本按不住，快去看看！'],
  ['lord','我去追！绝不能让重犯逃进山里！'])
@@ -173,8 +176,12 @@ talk('drill','为何守不住',lots.castle.at,
  ['lord','开个道场。明早就操练！'],
  ['elder','大人，每天的饷钱可不少。'],
  ['lord','这钱得花。拿嘉奖令来！'])
+// The original coach exchange straddles the roll call outside the hall.
+talk('dojoOpen','亲授武艺',[0,0],
+ ['elder','武道训练场落成了，开始排捕吏进场操练吧！'],
+ ['lord','诸位同僚，为杜绝暴动重演，我亲自下场操练你们！唯有本领过硬，才能真正镇住恶徒、护住百姓！'])
 talk('coach','亲授武艺',[0,0],
- ['elder','大人，去架上取一片铁饼。'])
+ ['elder','大人，先在一号道场练出两名捕吏试试火候吧！'])
 talk('teacher','委任教头',[0,0],
  ['elder','大人要出征，谁来带新兵？'],
  ['envoy','我练过十年兵。交给我！'])

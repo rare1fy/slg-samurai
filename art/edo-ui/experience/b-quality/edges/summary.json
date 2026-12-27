@@ -1,0 +1,154 @@
+{
+  "source": "dist/浮世朱印全界面试玩.html",
+  "fitPreview": false,
+  "screens": 113,
+  "cases": 678,
+  "views": [
+    {
+      "width": 320,
+      "height": 568,
+      "canvas": [
+        320,
+        568
+      ],
+      "logical": [
+        412,
+        731
+      ],
+      "safe": {
+        "top": 0,
+        "bottom": 0
+      },
+      "nodes": 4402,
+      "controls": 603,
+      "texts": 1465,
+      "glyphs": 5880,
+      "issues": 0,
+      "art": 23,
+      "clipped": 78,
+      "intentional": 3
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "canvas": [
+        390,
+        844
+      ],
+      "logical": [
+        412,
+        891
+      ],
+      "safe": {
+        "top": 0,
+        "bottom": 0
+      },
+      "nodes": 4409,
+      "controls": 603,
+      "texts": 1468,
+      "glyphs": 5892,
+      "issues": 0,
+      "art": 22,
+      "clipped": 77,
+      "intentional": 2
+    },
+    {
+      "width": 412,
+      "height": 732,
+      "canvas": [
+        412,
+        732
+      ],
+      "logical": [
+        412,
+        732
+      ],
+      "safe": {
+        "top": 0,
+        "bottom": 0
+      },
+      "nodes": 4402,
+      "controls": 603,
+      "texts": 1465,
+      "glyphs": 5880,
+      "issues": 0,
+      "art": 23,
+      "clipped": 78,
+      "intentional": 3
+    },
+    {
+      "width": 360,
+      "height": 600,
+      "canvas": [
+        360,
+        600
+      ],
+      "logical": [
+        412,
+        686
+      ],
+      "safe": {
+        "top": 0,
+        "bottom": 0
+      },
+      "nodes": 4400,
+      "controls": 603,
+      "texts": 1464,
+      "glyphs": 5878,
+      "issues": 0,
+      "art": 28,
+      "clipped": 79,
+      "intentional": 3
+    },
+    {
+      "width": 393,
+      "height": 852,
+      "canvas": [
+        393,
+        852
+      ],
+      "logical": [
+        412,
+        893
+      ],
+      "safe": {
+        "top": 49.5,
+        "bottom": 35.5
+      },
+      "nodes": 4405,
+      "controls": 603,
+      "texts": 1466,
+      "glyphs": 5885,
+      "issues": 0,
+      "art": 23,
+      "clipped": 77,
+      "intentional": 2
+    },
+    {
+      "width": 375,
+      "height": 612,
+      "canvas": [
+        370.25,
+        612
+      ],
+      "logical": [
+        412,
+        681
+      ],
+      "safe": {
+        "top": 0,
+        "bottom": 0
+      },
+      "nodes": 4400,
+      "controls": 603,
+      "texts": 1464,
+      "glyphs": 5878,
+      "issues": 0,
+      "art": 28,
+      "clipped": 79,
+      "intentional": 3
+    }
+  ],
+  "uniqueFindings": 0,
+  "sha256": "A11C0C3C39DCC6F734B4EC3E06A0EE6CC92D8B36301C6526CBA51DE1A015CF2B"
+}

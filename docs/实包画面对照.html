@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赤松奉行所 · 实包画面对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f0e6;color:#27211d;font:16px/1.65 "Microsoft YaHei",sans-serif}
+main{display:grid;grid-template-columns:minmax(280px,430px) minmax(310px,490px);max-width:1040px;padding:32px;gap:clamp(28px,5vw,76px);margin:auto;align-items:center;min-height:100svh}
+figure{margin:0;text-align:center}img{display:block;max-height:84svh;max-width:100%;margin:auto;object-fit:contain}figcaption,small{color:#796654;font-size:13px;letter-spacing:.05em}figcaption{margin-top:10px}
+h1{font:700 clamp(23px,3vw,36px) "SimSun",serif;margin:14px 0 24px}b{font-size:14px;color:#97412a}p{min-height:100px}button,select{font:inherit;background:transparent;border:1px solid #b8a487;padding:7px 12px;color:inherit;cursor:pointer}
+select{width:100%;margin:0 0 10px;padding:12px;background:#fffcf6;font-weight:700}button:hover,a:hover{color:#a82a18}button[aria-pressed=true]{color:#fffcf1;background:#40362e;border-color:#40362e}
+nav,footer,.pages{display:flex;gap:10px;align-items:center;flex-wrap:wrap}footer{padding:20px 0;margin-top:20px;border-top:1px solid #d2c3aa;font-size:14px}a{color:#91442c;text-underline-offset:5px}.pages{justify-content:space-between}
+@media(max-width:680px){main{display:flex;flex-direction:column;gap:18px;padding:18px}img{height:56svh}article{width:100%;max-width:410px}h1{display:none}p{min-height:0;font-size:14px}select{margin-top:8px}button{font-size:14px}}
+</style>
+<main>
+<figure><a id="full" target="_blank"><img id="shot" alt=""></a><figcaption id="label"></figcaption></figure>
+<article>
+<b>赤松奉行所　/　浮世朱印</b>
+<h1>实包画面对照</h1>
+<select id="items" aria-label="选择核对场景"></select>
+<nav><button id="live">实包</button><button id="past">修前</button><button id="art">视觉稿</button></nav>
+<p id="notes"></p>
+<div class="pages"><button id="prev">上一个</button><small id="position"></small><button id="next">下一个</button></div>
+<footer><a id="log" target="_blank">操作记录</a><a href="体验复测.md">逐段核对</a><a href="人物形象核对.html">人物对照</a><a href="城外试玩入口.html">分段试玩</a><a href="../dist/index.html">启动主包</a></footer>
+<small>左右键切换场景，点图查看原尺寸。实包图来自不同轮次。设计稿中的数值仅作示意。</small>
+</article>
+</main>
+<script>
+const root='../art/edo-ui/experience/',draft='../art/ui-review/浮世朱印/原图/'
+const entries=[
+['天守阁 · 四升五','govern/033-four-five','任务 117 实档。核对西门城防、三项建材、战力增量和 60 秒。点右上角关闭，未开工。','b_govern_upgrade_0'],
+['天守阁 · 材料不足','govern/034-short','320 × 568 排版样本。木材不够时显示获取入口和缺口按钮。','b_govern_upgrade_1'],
+['天守阁 · 施工中','govern/035-ongoing','自由施工样本。实测剩余时间递减，关窗不改变工期。','b_govern_upgrade_2'],
+['天守阁 · 五升六','govern/castle-six','排版样本。西门城防 5 级、抓捕杉山熊藏和三行资源同时可见。点不可用的升级区没有扣料。'],
+['稻田 · 派遣','govern-farm/18-empty-slots','从防守战分段起跑。进所招工后点派遣。四个工位在上，产出与产满用时在下。','b_govern_farm','farm-restore/18-empty-slots'],
+['稻田 · 已派遣','govern-farm/20-assigned-ready','派遣后停留，关闭提示移至右上。此时第一批粮食还没有出现。','b_govern_farm_done','farm-restore/20-assigned-ready'],
+['稻田 · 重进','govern-farm/21-assigned-resumed','重新加载后仍保留农夫。空白点击不收窗，关闭后才等首收。'],
+['铁山 · 读档','govern-mine/22-resumed','铁山案实档。朝仓义胤被捕后接回押送，修矿、登记、招工，派驻时刷新。首槽仍有矿师。',null,'seal-mine/22-resumed'],
+['围剿 · 关窗后','govern-mine/06-trial_rebuild','宣战与修矿分开。章窗出现时保存期限，关闭后才播放这句修矿提示。'],
+['主城 · 拖动显名','seal-city/1107-dragging','任务 117 主城控件。松开约 3 秒开始淡出，未误点建筑。','b_drag'],
+['建筑 · 引导单键','govern-city/217-single','天守阁引导只开放升级。右侧气泡和楼体各有自己的响应。','b_one'],
+['建筑 · 升级条件','govern-city/218-upgrade','任务 57 实档。西门城防 2 级已达成，升级耗时来自本阶段配置。','b_govern_upgrade_0','seal-city/218-upgrade'],
+['建筑 · 三键轮盘','govern-city/1073-trio','升级、轮值与入内。右上角仍显示邻楼铁砂，点它只会收起轮盘。','b_guide117'],
+['建筑 · 施工单键','govern-city/1078-timed','任务 117 施工。天守阁 4 升 5 只开放加速。','b_quick117'],
+['建筑 · 加速窗','govern-city/1078-speed-panel','打开核对剩余时间和持有勾玉。没有点击立即完成。','b_govern_quick','seal-city/1078-speed-panel'],
+['建筑 · 自由施工','govern-city/006-free-five','自由施工测试样本。与引导中的单键状态分开。','b_speed'],
+['主城 · 通缉与悬赏','hud-late/both','引导结束的计时样本。左上临时入口和右上常驻悬赏同时存在，职责不同。','b_notice_late'],
+['主城 · 通缉到期','hud-late/reloaded','同一样本自然跨零再刷新。左上恢复奉行和建造，未解锁的研究未出现。',null,'hud-late/both'],
+['押送 · 城门','escort-road/escort-inbound-02','左侧路人与护卫分开，路人气泡跟随说话人。',null,'escort-road-old/escort-inbound-03'],
+['押送 · 桥后','escort-road/escort-inbound-29','近路树群移向林内。沿用原镜头、原速度和对白。',null,'escort-road-old/escort-inbound-29'],
+['黑狼 · 押送','wolf-road/948-road','从烽火楼侦察进入，点任务、查看路线、确认后才押送。'],
+['酒屋 · 等待翻牌','inn/sealed-return','保留背面，读档和重新进入都不能替代玩家翻牌。'],
+['扩建 · 原走廊','annex-live/739-corridor','交铁后对面开放三间。造完近、远、中三间才轮到审讯间。'],
+['开场 · 第 13 项','fresh-third/00549.163-step-13','第三次空档，原速走到审讯桌。这里曾在门边卡住。'],
+['开场 · 第 38 项','fresh-third/01122.194-complete','第三次空档完成第 38 项。全程 18 分 42 秒。这个进程启动早于最后一次建筑窗合并。'],
+["骑马营 · 双人派遣","edo-riders/1005-dispatch","各点一次招募确认。回城只点一次派遣，两位骑手按先后顺序填进同一张派遣窗。"],
+["骑马营 · 派驻读档","edo-riders/1005-resumed","两人仍在原位，战力增量不重复播放。关闭派遣窗才跟随军马。"],
+["骑马营 · 引马入栏","edo-camp/herd","马厩朝向围场。六匹散马分两列入栏，两名派驻者各牵一匹鞍马走向桩。"],
+["奉行所 · 下马","edo-riders/1014-threshold","官道急报只保留清水千代的口信。回所后下马、走进门，捕网只在后面的追逃场景出现。"],
+["奉行所 · 牢廊","edo-riders/1015-clerk","老牢番的警告固定在本人头顶，廊内看守列阵。"],
+["奉行所 · 冲阵","edo-riders/1016-rush","看守挥棍阻拦后后退，囚犯穿过中廊。"],
+["奉行所 · 追令","edo-riders/1017-order","人物转向，头顶短句结束后出门上马。"],
+["追逃 · 等候点按","edo-capture/ranch-ready","首次进入时保留 30 秒。点场地空处不会开始，点朱印捕网才起跑。"],
+["追逃 · 撒网","edo-capture/ranch-cast","捕网从手上展开，落在逃犯身上。此时计数尚未增加。"],
+["追逃 · 擒获","edo-capture/ranch-hit","网面随头、腰下沉。到达目标后才计数，冷却中再次点按无效。"],
+["追逃 · 收势","edo-capture/ranch-stop","归零后先收起操作键，显示本局计数，收缰后回到剧情。"],
+["赤松骑马祭 · 菜单","edo-archery/menu","三个项目各自保存次数和得分。滑动可看第三项。"],
+["流镝马 · 射箭","edo-archery/flight-1","抬弓、放箭、箭飞向路边固定木靶。门楼只淡去上部，保留门柱。"],
+["流镝马 · 收势","edo-archery/halt","第十靶入靶后同步计数、收掉按键。箭仍留在靶上。"],
+["流镝马 · 记录","edo-archery/record","命中十靶得 200 分，只扣一次参赛次数，保留到今日记录。"],
+["御马术 · 收缰","edo-riding/start-1","点收缰开始，调节指针。等待时不计时，暂停层拦截误触。"],
+["回旗竞速 · 阵旗","edo-riding/flag-1","用手指按住场地转向。连续绕过五旗，再沿指示回场。"],
+["回旗竞速 · 回场","edo-small/flag-5","320 × 568 小屏。绕完五面阵旗仍需回到起点。"],
+["到案 · 玄次","edo-cast/early/genji-anger","第 6 步。红衣怒容朝向厅内，头顶气泡跟随被押来的玄次。",null,"edo-cast/early/anger-before","anger"],
+["受审 · 玄次","edo-cast/early/genji-court","第 14 步。浅色囚衣与剃鬓发髻保持一致，立绘视线朝向对面。",null,"edo-cast/early/court-before","after-court"],
+["守住制材所 · 敌军","edo-cast/early/formation","第 16 步。右上角显示场内带头敌人，服刑中的玄次不再充当敌将。",null,"edo-cast/early/before-formation","after-court"],
+["读档 · 制材所","edo-cast/early/restored","第 17 步刚开口时读档，镜头留在制材所，待三句说完后再操作。",null,"edo-cast/early/restore-before","restore"],
+["水车重转 · 弥七","edo-cast/early/yahichi","第 19 步第一句。弥七黄头巾，气泡出现在右侧工匠头顶。",null,null,"restore"],
+["水车重转 · 玄次","edo-cast/early/genji","第 19 步第二句。玄次接话，气泡移至左侧红衣人物，避开树冠。",null,"edo-cast/early/before-trees","restore"],
+["首批木材 · 领取前","edo-cast/early/receipt","第 20 步。报收和实际点击领取分开，派驻仍是一人。",null,null,"restore"],
+["制材所 · 领木后","edo-cast/early/lord","第 21 步。奉行与源藏在通道交谈，立绘给发言人留出位置。",null,null,"restore"],
+["试射 · 关口绫","edo-cast/field/trial-offer","试射结束，绫开口争取入队。仍需点击招募确认。",null,null,"trial"],
+["受伤 · 山冈甚六","edo-cast/field/hunter-hurt","打赢营救战后，伤者仍需回所取药和治疗。",null,null,"hunter"],
+["治疗后 · 山冈甚六","edo-cast/field/hunter-ready","包扎后抬眼说话，保留鬓角、额伤和箭袋。",null,null,"hunter"]
+]
+const $=id=>document.getElementById(id)
+const el=$('items')
+entries.forEach(([title],i)=>el.add(new Option(title,i)))
+let selected=0
+function image(mode){
+ const [title,src,notes,concept,old]=entries[selected]
+ const url=mode==='art'?draft+concept+'.png':root+(mode==='past'?old:src)+'.jpg'
+ $('shot').src=$('full').href=url
+ $('shot').alt=title
+ $('label').textContent=title+'　/　'+$(mode).textContent
+ for(const k of ['live','art','past'])$(k).setAttribute('aria-pressed',String(k===mode))
+ $('art').hidden=!concept;$('past').hidden=!old
+}
+function show(i){
+ selected=(i+entries.length)%entries.length;el.selectedIndex=selected
+ const [,src,notes]=entries[selected],folder=src.split('/')[0]
+ $('log').href=folder==='edo-cast'?root+src.slice(0,src.lastIndexOf('/')+1)+entries[selected][5]+'.log':root+folder+'/'+(folder==='govern-farm'?'run.log':['edo-riding','edo-small'].includes(folder)?'events.json':'events.log')
+ $('position').textContent=(selected+1)+' / '+entries.length
+ $('notes').textContent=notes;image('live')
+ history.replaceState(null,'','#'+(selected+1))
+}
+el.onchange=()=>show(el.selectedIndex)
+for(const mode of ['live','art','past'])$(mode).onclick=()=>image(mode)
+$('prev').onclick=()=>show(selected-1);$('next').onclick=()=>show(selected+1)
+document.onkeydown=e=>{
+ if(e.target===el)return
+ if(e.key==='ArrowRight')show(selected+1)
+ if(e.key==='ArrowLeft')show(selected-1)
+}
+const hash=Number(location.hash.slice(1))
+show(Number.isInteger(hash)&&hash>=1&&hash<=entries.length?hash-1:0)
+</script></html>

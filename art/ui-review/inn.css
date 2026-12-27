@@ -1,0 +1,66 @@
+@import url('hero.css');
+.hr-host .hr-frame{width:342px;padding-bottom:24px}
+.hr-restored{position:relative;height:202px;background:url(../../ui/assets/inn-room.webp) center/cover;overflow:hidden}
+.hr-restored img{position:absolute;top:3px;width:237px;height:264px;object-fit:cover;object-position:top;left:49px}
+.hr-restored>div{position:absolute;bottom:0;width:100%;padding:32px 0 10px;background:linear-gradient(transparent,#231510e6 56%);color:var(--hr-p);font-size:13px}
+.hr-restored h4{font:900 22px var(--serif);margin-bottom:4px}
+.hr-staffbonus,.hr-post,.hr-post span{display:flex;align-items:center;justify-content:center;gap:8px}
+.hr-staffbonus,.hr-post{margin:17px auto}
+.hr-staffbonus b,.hr-post b{color:var(--seal)}
+.hr-staffbonus img,.hr-post img{width:26px;height:26px}
+.hr-post{gap:15px;font-size:13px}
+.hr-occup{padding-top:15px;border-top:1px solid var(--rule);margin:0 18px;font:900 17px var(--serif)}
+.hr-seats{display:flex;gap:8px;margin:15px 16px 26px}
+.hr-seats>div{flex:1;height:81px;position:relative;display:grid;place-items:center;font-size:26px;color:#876744;border:1px solid #b68d59;background:#dfc5987a}
+.hr-seats img{position:absolute;width:100%;height:100%;object-fit:cover}
+.hr-seats span{position:absolute;bottom:0;width:100%;background:#332116dc;color:#fff3d8;font-size:12px;padding:3px}
+.hr-leadillustration{position:absolute;inset:24px 0 198px;overflow:hidden}
+.hr-leadillustration img{position:absolute;left:50%;width:624px;transform:translateX(-50%);filter:drop-shadow(3px 5px 8px #230e07b5)}
+.hr-hunter .hr-leadillustration img{width:522px;top:56px}
+.hr-leadillustration:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 61%,#241205d8 95%)}
+.hr-intro .hr-disc{top:94px;width:350px;height:350px}
+.hr-sash{left:18px;right:auto;top:40px;z-index:2;background:var(--seal)}
+.hr-titlecall{position:absolute;bottom:228px;width:100%;text-shadow:0 2px 5px #160805}
+.hr-titlecall h2{font:900 42px var(--serif);letter-spacing:.15em;margin:3px auto}
+.hr-titlecall small{font-size:15px}
+.hr-introfoot{position:absolute;inset:auto 0 0;height:210px;padding:19px 16px}
+.hr-introfoot p{font:800 16px var(--serif)}
+.hr-talent{display:flex;justify-content:center;gap:36px;margin:14px auto 18px}
+.hr-talent img{width:51px;height:51px;margin-bottom:3px;background:#502a1d;border:2px solid #cc9c63;outline:1px solid #442614;border-radius:4px}
+.hr-rest{position:absolute;top:123px;width:100%;text-shadow:0 3px 4px #120700}
+.hr-rest .hr-disc{top:12px;width:345px;height:345px}
+.hr-rest h1,.hr-rest h2{font:900 36px var(--serif);letter-spacing:.18em;position:relative}
+.hr-rest>div:nth-of-type(2){position:relative;height:262px;overflow:hidden;mask-image:linear-gradient(#000 81%,transparent)}
+.hr-rest img{width:285px;margin:12px auto}
+.hr-rest h2{font-size:26px}
+.hr-rest p{margin-top:50px}
+.hr-stage.hr-guest{background:radial-gradient(ellipse at 53% 42%,#fde4d6 0%,#aa7d9e 30%,#553453 57%,#322138 90%)}
+.hr-guestland{position:absolute;inset:-4px 0 auto;height:150px;mix-blend-mode:luminosity;opacity:.42;mask-image:linear-gradient(#000,transparent)}
+.hr-guestlight{position:absolute;left:-189px;top:-112px;opacity:.42;mix-blend-mode:screen}
+.hr-guestsprite{position:absolute;inset:0 0 220px;overflow:hidden}
+.hr-guestsprite img{position:absolute;width:474px;height:474px;left:-9px;top:96px;filter:drop-shadow(3px 2px 5px #35182f80)}
+.hr-guestsprite:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 76%,#3b1f39cb)}
+.hr-guest header{position:absolute;left:24px;top:55px;text-align:left;color:#fff4d3;text-shadow:0 3px 4px #28132b}
+.hr-guest header b{display:block;font:italic 900 48px/1.12 var(--num);padding-bottom:7px;margin-bottom:-7px;color:#f5d1fc;letter-spacing:-1px}
+.hr-guest h1{font:900 25px var(--serif);margin:8px 0;letter-spacing:.06em}
+.hr-guest header img{filter:drop-shadow(0 1px 1px #21141d)}
+.hr-guestfoot{position:absolute;inset:510px 0 0;background:var(--parchment);border-top:4px double #a5794c}
+.hr-guestfoot:before{content:'';position:absolute;inset:0;background:url(b-covers.png) center 33.65%/100% 400%;mask-image:linear-gradient(transparent,#000);opacity:.16;mix-blend-mode:multiply}
+.hr-guestskills{display:flex;justify-content:center;gap:10px;margin:-41px auto 40px}
+.hr-guestskills .u-item{background:linear-gradient(130deg,#cba3be,#906795);border:2px solid #ebcf9d;box-shadow:0 0 0 1px #57364c,0 3px 6px #331c2844}
+.hr-guestfoot .u-button{width:157px;height:52px;font:900 23px var(--kai);margin:auto}
+.hr-wantmap{position:absolute;inset:-8px;background:linear-gradient(#201410a6,#1c110bbc),url(../../.local/qa-expedition-target/cancel.jpg) center/cover;filter:blur(3px)}
+.hr-wanted article{position:absolute;width:354px;height:457px;left:29px;top:137px;transform:rotate(-1deg);padding:18px 25px 0;color:#361d13;background:url(../../ui/assets/inn-paper.webp) center/100% 100%;filter:drop-shadow(0 8px 18px #170b08a8)}
+.hr-wanted header,.hr-wantstars{display:flex;justify-content:space-around;align-items:center}
+.hr-wanted header{height:67px;border-bottom:2px solid #553420}
+.hr-wanted header b{font:900 18px/1.15 var(--kai);writing-mode:vertical-rl}
+.hr-wanted h1{font:900 49px/1.3 var(--kai);letter-spacing:.15em;text-indent:.15em}
+.hr-wantpic{position:relative;width:260px;height:222px;overflow:hidden;margin:14px auto 0;border:2px solid #412311;background:linear-gradient(155deg,#a7794870,transparent)}
+.hr-wantpic img{position:absolute;left:-18px;top:4px;width:295px;height:274px;filter:grayscale(1) sepia(.57) contrast(1.17)}
+.hr-wantpic b{position:absolute;right:14px;bottom:12px;padding:6px;transform:rotate(5deg);background:#982d1c;outline:2px solid #982d1c;border:1px solid #f3cd97;color:#ffe3b4;writing-mode:vertical-rl;font:900 23px/1.1 var(--kai);letter-spacing:3px}
+.hr-wanted h2{font:900 36px/52px var(--kai);letter-spacing:.16em;text-indent:.16em}
+.hr-wantstars{width:253px;margin:auto;gap:5px}
+.hr-wantstars img{filter:brightness(.32) sepia(.9)}
+.hr-wantstars:before,.hr-wantstars:after{content:'';height:2px;flex:1;background:#482913}
+.hr-wanted p{font:900 20px var(--kai);margin-top:8px;letter-spacing:.06em}
+

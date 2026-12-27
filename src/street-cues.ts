@@ -1,3 +1,5 @@
+import {districtScenes} from './districtStory.ts'
+import {dialogue} from './lines.ts'
 import type {LandId} from './engine/land-stage'
 import type {Callout} from './engine/siege-bubbles'
 
@@ -29,8 +31,11 @@ export function streetCues(id:LandId){
   call('confess',1,0,1.04,'赃银在庄后。')
   call('track',0,.25,2.33,'跟住他的同伙！')
  }else if(id==='ranch'){
-  call('signal',1,.14,1.6,'拦住他们！')
-  call('prepare',0,.28,1.24,'追！')
+  const line=(i:number)=>dialogue('riot_'+i,districtScenes.riot.lines[i][1])
+  call('warning',5,.08,3.32,line(1),7,4)
+  call('signal',1,1.55,1.6,'拦住他们！')
+  call('order',0,.04,2.6,line(2),-8,5)
+  call('prepare',0,2.51,1.21,'追！')
  }else if(id==='cart'){
   call('decoy',2,.17,1.83,'他上车了！')
   call('reveal',2,1.21,1.83,'空甲！追到河边去！')

@@ -16,7 +16,7 @@ function plaque(root:T.Group,text:string,x:number,y:number,z:number,w:number,h:n
  const a=c.getContext('2d')!
  a.fillStyle='#332321';a.fillRect(0,0,768,210)
  a.strokeStyle='#cea469';a.lineWidth=6;a.strokeRect(9,9,750,192)
- a.fillStyle='#ffdea0';a.textAlign='center';a.textBaseline='middle';a.font='bold 146px KaiTi,STKaiti,serif'
+ a.fillStyle='#ffdea0';a.textAlign='center';a.textBaseline='middle';a.font='bold 146px "West Gate Kai",KaiTi,STKaiti,SimSun,serif'
  a.fillText(text,384,112,702)
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
  put(root,new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map})),x,y,z)

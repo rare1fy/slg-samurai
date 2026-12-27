@@ -25,13 +25,40 @@ export function archiveIncome(s:State,now=Date.now()){
  return Math.min(idleMinutes(s)*perHour/60,(l.archiveStored??0)+accrued)
 }
 
-// The introductory notice is timed for this session. Quest rewards remain in land.ts.
-let expires=0
-export function startWantedClock(){expires ||= Date.now()+86400000}
-export function wantedRemaining(){
- return expires?Math.max(0,Math.ceil((expires-Date.now())/1000)):86400
+// The siege and the later manhunt are separate, durable one-day notices.
+export function startDefenseClock(t:NonNullable<State['trial']>,now=Date.now()){
+ if(!Number.isFinite(t.defenseUntil))t.defenseUntil=now+86400000
 }
-export const wantedClock=()=>campClock(wantedRemaining())
+export function defenseClock(s:State,now=Date.now()){
+ const end=s.trial?.defenseUntil
+ return campClock(end?Math.max(0,Math.ceil((end-now)/1000)):0)
+}
+// Share this mask with world-space labels, so a hidden event column does
+// not occupy the area above neighbouring buildings.
+export function cityGuidance(s:State){
+ const l=s.land
+ if(s.scene!=='city'||!l?.active||l.done.includes(119))return 'free'
+ if(l.done.includes(57)||l.done.includes(79))return 'hero'
+ if(s.trial?.defenseUntil&&!l.done.includes(64))return 'chapter'
+ return 'free'
+}
+export function timedNotice(s:State,now=Date.now()){
+ const l=s.land
+ if(!l?.active||s.scene==='world'||s.scene==='wing')return
+ // Retain expired deadlines on disk. Refreshing or migrating an old save
+ // must never issue a second 24-hour period or revive the earlier notice.
+ if(Number.isFinite(l.wantedUntil))return l.wantedUntil!>now?'pursuit':undefined
+ if((s.trial?.defenseUntil??0)>now&&!l.defensePaid&&!l.done.includes(64))return 'defense'
+}
+// One notice period per save, shared by the board and the field shortcut.
+export function startWantedClock(s:State,now=Date.now()){
+ if(s.land&&!Number.isFinite(s.land.wantedUntil))s.land.wantedUntil=now+86400000
+}
+export function wantedRemaining(s:State,now=Date.now()){
+ const expires=s.land?.wantedUntil
+ return expires!=null&&Number.isFinite(expires)?Math.max(0,Math.ceil((expires-now)/1000)):86400
+}
+export const wantedClock=(s:State)=>campClock(wantedRemaining(s))
 export function wolfBoardStep(b?:Beat){
  if(b?.scene==='wolf')return 'trial'
  if(b?.index===2){

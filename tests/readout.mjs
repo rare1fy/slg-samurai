@@ -12,7 +12,7 @@ export async function recordHandoffs(page,log=console.log){
    if(!seen.has(this)){
     seen.add(this)
     const label=this.dataset.voice||(this.dataset.track?'BGM/'+this.dataset.track:'')
-    if(label)for(const name of ['playing','ended','pause','error'])this.addEventListener(name,()=>say(label,name,this.currentTime,this.duration))
+    if(label)for(const name of ['playing','waiting','ended','pause','error'])this.addEventListener(name,()=>say(label,name,this.currentTime,this.duration))
    }
    return original.apply(this,args)
   }

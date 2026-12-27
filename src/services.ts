@@ -78,7 +78,7 @@ export function handleService(s:State,id:string,api:Controls){
    api.act('l-'+arg)
   }else api.show('建造队列')
  }else if(action==='cloth'&&robes[Number(arg)]){
-  office(s).banner=Number(arg);api.save();api.toast('已使用'+robes[Number(arg)]+'旗')
+  office(s).banner=Number(arg);api.save()
  }else if(action==='peace'){
   if(arg==='on'&&!s.march&&!peace(s))office(s).shieldUntil=s.clock+3600
   if(arg==='off')office(s).shieldUntil=0

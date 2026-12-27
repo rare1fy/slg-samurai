@@ -23,7 +23,7 @@ const frame=new T.Group()
 frame.rotation.y=.59;frame.position.set(8,2,2);frame.scale.setScalar(.81)
 world.add(frame)
 let error=0,sole=0,blade=0,clearance=1
-for(const [j,role] of ['149-work','142-work','146','171-wood'].entries()){
+for(const [j,role] of ['149-work','142-work','146','171-wood','131-work','165-work'].entries()){
  const cast=new T.Group()
  frame.add(cast)
  const station=workbench(cast,j%2?1:-1)
@@ -66,12 +66,13 @@ for(const [j,role] of ['149-work','142-work','146','171-wood'].entries()){
  assert(parked.equals(saw.position),'unattended saw')
 }
 const hero=new Person(frame,'lord',1.05),draw=prisonActions(frame,hero)
+const stationState={cells:6,guards:8,levels:{prison:1}}
 const lever=frame.getObjectByName('工坊铜闩')
 let latch=0
 for(let i=0;i<=90;i++){
  const t=i/60
  hero.pose(1.2,-18.55,2.5,t)
- draw({pos:[1.2,-18.55],step:11,leverTime:t,workTime:t},t,2,true)
+ draw({...stationState,pos:[1.2,-18.55],step:11,leverTime:t,workTime:t},t,1/60,2,true)
  if(t<.46)continue
  for(const hand of ['L','R']){
   const target=vec().set(hand==='L'?-.216:.216,.58,0)
@@ -103,10 +104,10 @@ for(let i=0;i<=120;i++){
  const t=i/120
  task='sweep'
  hero.pose(1.2,-18.55,2.5,t)
- draw({pos:[1.2,-18.55],step:3,deposit:{dwell:t},workTime:t},t,2,true)
+ draw({...stationState,pos:[1.2,-18.55],step:3,deposit:{dwell:t},workTime:t},t,1/120,2,true)
  task='pipe'
  hero.pose(-2.1,5.3,-1.2,t)
- draw({pos:[-2.1,5.3],step:15,workTime:.46+t*1.04},t,2,true)
+ draw({...stationState,pos:[-2.1,5.3],step:15,workTime:.46+t*1.04},t,1/120,2,true)
  task='stamp'
  for(let j=0;j<9;j++)stamp(t+j*1.41,true,t*3)
  task='print'

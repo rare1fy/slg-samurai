@@ -1,0 +1,56 @@
+1-1  stage 4  127=127 archer=157 174=174  leader 127    
+1-1  stage 5  127=127 162=162 bandit=171  leader 127    
+1-1  stage 6  127=127 162=162 bandit=171  leader 127    
+1-2  stage 4  165=165 archer=157 174=174  leader 165    
+1-2  stage 5  165=165 162=162 bandit=171  leader 165    
+1-2  stage 6  165=165 162=162 bandit=171  leader 165    
+1-3  stage 4  126=126 archer=157 174=174  leader 126    
+1-3  stage 5  126=126 162=162 bandit=171  leader 126    
+1-3  stage 6  126=126 162=162 bandit=171  leader 126    
+1-4  stage 7  155=155 162=162 128=128  leader 128    
+2-1  stage 8  159=159 162=162 bandit=171  leader 159    
+2-1  stage 9  159=159 162=162 bandit=171  leader 159    
+2-1  stage 10  159=159 162=162 bandit=171  leader 159    
+2-2  stage 8  160=160 162=162 bandit=171  leader 160    
+2-2  stage 9  160=160 162=162 bandit=171  leader 160    
+2-2  stage 10  160=160 162=162 bandit=171  leader 160    
+2-3  stage 8  171=171 162=162 bandit=163  leader 171    
+2-3  stage 9  171=171 162=162 bandit=163  leader 171    
+2-3  stage 10  171=171 162=162 bandit=163  leader 171    
+2-4  stage 11  155=155 162=162 172=172  leader 172    
+2-5  stage 12  155=155 162=162 171=171 166=166 127=127  leader 166    
+3-0  stage 13  126=126 162=162 archer=157 bandit=171 174=174  leader 126    
+3-1  stage 14  127=127 162=162 archer=157 bandit=171 174=174  leader 127    
+3-2  stage 15  165=165 162=162 archer=157 bandit=171 174=174  leader 165    
+3-3  stage 16  155=155 162=162 archer=157 174=174 bandit=171  leader 174    
+4-1  stage 17  155=155 162=162 archer=157 bandit=171 174=174  leader 155    
+4-2  stage 18  160=160 162=162 archer=157 bandit=171 174=174  leader 160    
+4-3  stage 19  155=155 162=162 archer=157 126=126 174=174  leader 126    
+5-1  stage 20  158=158 162=162 archer=157 bandit=171 174=174  leader 158    
+5-2  stage 21  160=160 162=162 archer=157 bandit=171 174=174  leader 160    
+5-3  stage 22  159=159 162=162 archer=157 bandit=171 174=174  leader 159    
+5-4  stage 23  155=155 162=162 archer=157 165=165 174=174  leader 165    
+6-1  stage 24  165=165 162=162 archer=157 bandit=171 174=174  leader 165    
+6-2  stage 25  174=174 162=162 archer=157 bandit=171 bandit=163  leader 174    
+6-3  stage 26  165=165 162=162 archer=157 bandit=171 174=174  leader 165    
+6-4  stage 27  155=154 162=162 archer=157 155=155 174=174  leader 155    
+7-1  stage 28  159=159 162=162 archer=157 bandit=171 174=174  leader 159    
+7-2  stage 29  155=155 162=162 archer=157 bandit=171 174=174  leader 155    
+7-3  stage 30  160=160 162=162 archer=157 bandit=171 174=174  leader 160    
+7-4  stage 31  155=155 155=154 archer=157 162=162 174=174  leader 162    
+8-1  stage 32  159=159 162=162 archer=157 bandit=171 174=174  leader 159    
+8-2  stage 33  162=162 155=155 archer=157 bandit=171 174=174  leader 162    
+8-3  stage 34  160=160 162=162 archer=157 bandit=171 174=174  leader 160    
+8-4  stage 35  155=155 162=162 archer=157 156=156 174=174  leader 156    
+9-1  stage 36  159=159 162=162 archer=157 bandit=171 174=174  leader 159    
+9-2  stage 37  127=127 162=162 archer=157 bandit=171 174=174  leader 127    
+9-3  stage 38  174=174 162=162 archer=157 bandit=171 bandit=163  leader 174    
+9-4  stage 39  155=155 162=162 archer=157 131=131 174=174  leader 131    
+10-1  stage 40  165=165 162=162 archer=157 bandit=171 174=174  leader 165    
+10-2  stage 41  159=159 162=162 archer=157 bandit=171 174=174  leader 159    
+10-3  stage 42  160=160 162=162 archer=157 bandit=171 174=174  leader 160    
+10-4  stage 43  155=155 162=162 archer=157 boss=176 174=174  leader 176    
+11-1  stage 44  160=160 162=162 archer=157 bandit=171 174=174  leader 160    
+11-2  stage 45  127=127 162=162 archer=157 bandit=171 174=174  leader 127    
+11-3  stage 46  165=165 162=162 archer=157 bandit=171 174=174  leader 165    
+11-4  stage 47  155=155 162=162 archer=157 156=156 174=174  leader 156    

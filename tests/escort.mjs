@@ -27,11 +27,22 @@ const plain=new Person(room,'149-held',.934),bound=new Person(room,'145',.92)
 const line=tether(room,'line'),mesh=room.getObjectByName('line')
 let minGap=10,maxGap=0,maxLength=0,maxError=0,samples=0
 const local=g=>room.worldToLocal(g.getWorldPosition(new T.Vector3()))
+function checkCarry(person,side){
+ const n=person.nodes,sign=side==='R'?-1:1
+ const at=o=>n.Torso.worldToLocal(o.getWorldPosition(new T.Vector3()))
+ const shoulder=at(n['Arm_'+side]),elbow=at(n['Forearm_'+side]),fist=at(person.grip[side])
+ assert(fist.z>elbow.z+.14&&fist.z>0,'hand twisted behind the elbow or back')
+ assert(sign*fist.x>.32&&Math.abs(fist.y)<.21,'grip must stay outside the belt')
+ const angle=shoulder.sub(elbow).angleTo(fist.clone().sub(elbow))
+ assert(angle>1.1&&angle<2.25,'collapsed or locked elbow')
+ return fist
+}
 function frame(leader,tail,dt){
  line()
  line(leader,tail)
  line.draw(dt)
  assert(mesh.visible)
+ checkCarry(leader,'R')
  const attr=mesh.geometry.attributes.position
  const a=local(leader.grip.R),b=local(tail.grip.R).lerp(local(tail.grip.L),.5)
  let previous,length=0
@@ -96,6 +107,24 @@ for(const p of [[-8.55,-9.11],[8.55,-9.04],[8.51,15.9],[1.24,-19.02],[-7.24,-22.
 }
 line();line.draw(1/60)
 assert(!mesh.visible)
+
+// Both ropes are held through a quick reversal. The wrists turn with the
+// torso while the prisoners catch up, even on the very first frame.
+const second=tether(room,'second','L')
+for(const dt of [1/60,1/30,1/15]){
+ let prior
+ for(let i=0;i<90;i++){
+  const t=i*dt,yaw=i<30?0:i<60?Math.PI:-Math.PI/2
+  front.pose(0,0,yaw,t,i<75?1:0)
+  plain.pose(.7,-1.42,0,t,1)
+  bound.pose(-.7,-1.42,0,t,1)
+  line(front,bound);second(front,plain)
+  line.draw(dt);second.draw(dt)
+  const fists=['R','L'].map(side=>checkCarry(front,side))
+  if(prior)fists.forEach((p,j)=>assert(p.distanceTo(prior[j])<.22,'grip snapped on turn'))
+  prior=fists
+ }
+}
 
 // Hold the hand-off, then walk a straight run and turn a right angle.
 // The target is measured on the travelled path, not on the new heading.

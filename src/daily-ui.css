@@ -9,7 +9,7 @@
 }
 #play #sheet .daily-view {
  --sun:#ffda87; --night:#142f4a; --ink:#243349; --stamp:#a33728; --umber:#866748;
- --jade-dark:#195436; --paper-light:#fff6de; --reading:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+ --jade-dark:#195436; --paper-light:#fff6de;
  position:relative;display:flex;flex-direction:column;width:100%;height:100%;
  text-align:left;color:var(--ink);font:500 3.65cqw/1.4 var(--reading);
  text-shadow:none;background:linear-gradient(100deg,#e8d4ab,#f8eed7 31%,#f7e9c9 71%,#e0ca9f)

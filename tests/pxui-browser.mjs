@@ -11,7 +11,7 @@ const page=await browser.newPage({viewport:{width:405,height:720},hasTouch:true,
 page.setDefaultTimeout(24000)
 const errors=[]
 page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
-const output='.local/pxgame'
+const output=process.env.PXUI_CAPTURE||'.local/pxgame'
 mkdirSync(output,{recursive:true})
 const snap=async name=>{await page.waitForTimeout(380);await page.screenshot({path:output+'/'+name+'.png'})}
 const find=selector=>page.locator(selector).first()
@@ -29,7 +29,7 @@ for(const [i,b] of buildings.entries())if(['camp','alliance','barracks','clinic'
 }
 Object.assign(state.stock,{food:45003,wood:33882,coin:32000,herb:30,iron:5555,jade:55})
 record(state,'trade')
-const url=pathToFileURL(process.cwd()+'/dist/index.html').href+'?intro=off&pxinspect=1'
+const url=pathToFileURL(process.env.SAMURAI_HTML||'dist/index.html').href+'?intro=off&pxinspect=1'
 try{
  await page.addInitScript(s=>{
   if(!sessionStorage.getItem('tested')){
@@ -87,8 +87,8 @@ try{
  }
  const baseline=[
   'ss:city','home_drawer','is:ledger_queues','ss:queues','esc',
-  'home_daily','is:ledger_events','ledger_event_0_go','is:ledger_daily','ss:daily',
-  'ledger_stop_1','is:ledger_box','ledger_box_return','ledger_duty_0_take','is:ceremony_reward','ss:reward',
+  'home_daily','is:ledger_events','ss:events','ledger_event_0_go','is:ledger_daily','ss:daily',
+  'ledger_stop_1','is:ledger_box','ss:box','ledger_box_return','ledger_duty_0_take','is:ceremony_reward','ss:reward',
   'ceremony_reward_prize_0','is:shared_prize','check:anchor','ss:item','esc','ceremony_reward_next','is:ledger_daily','esc',
   'home_hero','is:hero_list','ss:hero','hero_list_card_0','is:hero_attr','ss:attr','hero_attr_tab_1','is:hero_rank','ss:rank',
   'hero_rank_tab_2','is:hero_skill','ss:skill','hero_skill_back','hero_list_recruit','is:hero_pub','ss:pub','esc',

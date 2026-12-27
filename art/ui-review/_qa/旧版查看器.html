@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>主城四案</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --gold: #edce93;
+    --line: #dbc59929;
+    --muted: #a8adb2;
+    --song: "Songti SC","STSong","SimSun",serif;
+    --gutter: clamp(12px, 1.7vw, 36px);
+    --gap: clamp(10px, 1.15vw, 24px);
+    --bar: 60px;
+    --tag: 48px;
+    --h: 100vh;
+  }
+  @supports (height: 100dvh) { :root {--h: 100dvh} }
+  * { box-sizing: border-box }
+  body,figure,h1,h2 { margin: 0 }
+  body {
+    min-height:var(--h); display:flex; flex-direction:column;
+    background: radial-gradient(ellipse at 50% 0%,#1b242a 0,transparent 72%) fixed,#0a0e12;
+    color:#eeeae1;
+    font: 14px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  button,a {
+    color:inherit; background:none; border:none; padding:0; font:inherit;
+    cursor:pointer; text-decoration:none; touch-action:manipulation;
+  }
+  button,a,figcaption { display:flex; align-items:center; justify-content:center }
+  button:focus-visible,a:focus-visible { outline:2px solid var(--gold); outline-offset:-2px }
+  svg { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:1.5; flex-shrink:0 }
+  header,.viewer-head {
+    width:100%; display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+    height:var(--bar); padding:0 var(--gutter); border-bottom:1px solid var(--line);
+    background:#0d1216ef;
+  }
+  header { position:sticky; top:0; z-index:1; backdrop-filter:blur(16px); flex-shrink:0 }
+  h1,h2 { display:flex; align-items:center; gap:12px; font:700 20px/1.2 var(--song); letter-spacing:.12em }
+  h1 svg { color:var(--gold); width:30px; height:30px }
+  .scenes,.letters,.tools { display:flex; align-items:stretch; height:100% }
+  .scenes button {
+    color:var(--muted); padding:0 clamp(13px,2vw,36px); letter-spacing:.09em;
+    position:relative; font-weight:600;
+  }
+  .scenes button[aria-pressed="true"] {
+    background:linear-gradient(transparent,#dfbd7d12); color:var(--gold);
+    box-shadow:inset 0 -2px var(--gold);
+  }
+  .scenes button[aria-pressed="true"]::after {
+    content:""; width:6px; height:6px; position:absolute; bottom:-2px; left:calc(50% - 3px);
+    background:currentColor; transform:rotate(45deg);
+  }
+  .letters,.tools { justify-self:end; gap:7px; align-items:center }
+  .letters button {
+    border:1px solid var(--line); width:30px; height:30px; color:var(--muted);
+    font:500 15px Georgia,serif;
+  }
+  main {
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--gap);
+    width:calc(100% - 2 * var(--gutter)); margin:auto; flex-shrink:0;
+    max-width:calc((var(--h) - var(--bar) - var(--tag) - 16px) * 2.251366 + 3 * var(--gap));
+    padding-bottom:14px;
+  }
+  figure { min-width:0 }
+  figcaption { height:var(--tag); gap:9px; font:700 17px var(--song); letter-spacing:.08em }
+  b { color:var(--tone); font:500 22px Georgia,serif; letter-spacing:0 }
+  figcaption a,.tools a { margin-left:auto; color:var(--muted); height:100%; gap:5px; font:12px "Microsoft YaHei",sans-serif }
+  figcaption a { min-width:36px; justify-content:flex-end }
+  .swatches { display:flex; margin-left:3px; gap:3px }
+  .swatches i { width:9px; height:9px; box-shadow:inset 0 0 0 1px #fff2 }
+  .art {
+    width:100%; aspect-ratio:412 / 732; cursor:zoom-in; position:relative;
+    box-shadow:0 7px 22px #0006; background:#171c20;
+  }
+  .art::after { content:""; position:absolute; inset:0; border:1px solid #f7e4b838 }
+  .art img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+  body:has(dialog[open]) { overflow:hidden }
+  dialog {
+    color:inherit; background:#080b0e; border:none; width:100%; max-width:none;
+    height:var(--h); max-height:none; margin:0; padding:0;
+  }
+  dialog[open] { display:grid; grid-template-rows:auto 1fr }
+  .viewer-head { --bar:48px }
+  h2 { font-size:17px }
+  .tools { gap:16px }
+  .tools a { font-size:14px }
+  .tools button { width:36px; height:36px; font-size:19px }
+  .view { min-height:0; position:relative; display:grid; grid-template-columns:52px minmax(0,1fr) 52px }
+  .step { height:60px; align-self:center; color:#e4dccb; font-size:24px; z-index:1 }
+  .viewport { min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; display:flex; scrollbar-color:#706755 #15171a }
+  #large { display:block; flex-shrink:0; margin:auto; max-width:100%; max-height:100%; cursor:zoom-in }
+  .zoom #large { max-width:none; max-height:none; cursor:zoom-out }
+  @media (hover:hover) {
+    .art:hover::after { border-color:var(--tone) }
+    a:hover,.tools button:hover,.step:hover,.scenes button:hover,.letters button:hover { color:var(--gold); border-color:currentColor }
+    .step:hover,.letters button:hover { background:#dbc59912 }
+  }
+  @media (max-height:730px) {
+    :root { --bar:48px; --tag:39px }
+  }
+  @media (max-width:1050px), (max-height:560px) {
+    main { max-width:none }
+    figcaption { font-size:15px; gap:7px }
+    .swatches { display:none }
+  }
+  @media (max-width:840px) {
+    :root { --bar:50px; --tag:42px }
+    h1,h2 { font-size:16px; gap:6px; letter-spacing:.04em }
+    h1 svg { width:22px; height:22px }
+    .letters { display:none }
+    header { grid-template-columns:1fr auto }
+    .scenes button { font-size:13px; padding:0 9px; letter-spacing:.03em }
+    main { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  }
+  @media (max-width:620px) {
+    .viewer-head { height:auto; grid-template-columns:1fr auto }
+    .viewer-head .scenes { grid-row:2; grid-column:1/-1; height:36px; justify-content:center }
+    .viewer-head .scenes button { flex:1 }
+    .view { grid-template-columns:minmax(0,1fr) }
+    .step { position:absolute; width:32px; height:50px; background:#0008; font-size:18px }
+    .step:last-child { right:0 }
+  }
+  @media (max-width:420px) {
+    h1 svg { display:none }
+    header .scenes button { padding:0 6px }
+    figcaption { font-size:14px; letter-spacing:0 }
+    figcaption a { min-width:28px }
+    figcaption a span { display:none }
+  }
+  @media (max-width:325px) {
+    main { grid-template-columns:1fr }
+    h1 { display:none }
+    header { grid-template-columns:1fr; justify-items:center }
+  }
+</style>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <symbol id="crest" viewBox="0 0 36 36">
+      <circle cx="18" cy="18" r="16"/>
+      <path stroke="none" fill="currentColor" d="M18 5 24 11 18 17 12 11ZM18 19 24 25 18 31 12 25ZM5 18 11 12 17 18 11 24ZM19 18 25 12 31 18 25 24Z"/>
+    </symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M10 14 20 4M12 4h8v8"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m16 3-9 9 9 9"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m8 3 9 9-9 9"/></symbol>
+  </defs>
+</svg>
+<header>
+  <h1><svg aria-hidden="true"><use href="#crest"/></svg>主城四案</h1>
+  <nav class="scenes" aria-label="场景"></nav>
+  <nav class="letters" aria-label="放大方案"></nav>
+</header>
+<main aria-label="四案对比"></main>
+<dialog aria-labelledby="view-title">
+  <div class="viewer-head">
+    <h2 id="view-title" aria-live="polite"></h2>
+    <nav class="scenes" aria-label="场景"></nav>
+    <div class="tools">
+      <a target="_blank" rel="noopener">原图<svg aria-hidden="true"><use href="#link"/></svg></a>
+      <button title="关闭 (Esc)" aria-label="关闭" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+  </div>
+  <div class="view">
+    <button class="step" aria-label="上一案" title="上一案 (←)"><svg aria-hidden="true"><use href="#left"/></svg></button>
+    <div class="viewport"><img id="large" alt="" draggable="false" title="点击切换原始尺寸"></div>
+    <button class="step" aria-label="下一案" title="下一案 (→)"><svg aria-hidden="true"><use href="#right"/></svg></button>
+  </div>
+</dialog>
+<script>
+  const designs = [
+    ['A','玄铁金漆','#dec18a','#394552','#a3412f'],
+    ['B','浮世朱印','#f49576','#f4e3bc','#294059'],
+    ['C','琉璃青金','#82cbea','#14678b','#dca355'],
+    ['D','松风玉璧','#a3d7ba','#275f50','#f4e8ba']
+  ];
+  const scenes = [['完整主城',''],['引导主城','_focus'],['悬赏面板','_wanted']];
+  const $ = selector => document.querySelector(selector);
+  const modal = $('dialog'), viewport = $('.viewport'), large = $('#large');
+  let scene = 0, active = 0;
+  const path = i => 'boards/style_' + designs[i][0].toLowerCase() + scenes[scene][1] + '.png';
+  const label = i => designs[i].slice(0,2).join(' ') + ' · ' + scenes[scene][0];
+  const cards = designs.map(([letter,name,...colors], i) => {
+    const shortcut = document.createElement('button');
+    shortcut.textContent = letter;
+    shortcut.title = '放大 ' + name + ' (' + letter + ')';
+    shortcut.onclick = () => show(i);
+    $('.letters').append(shortcut);
+    const figure = document.createElement('figure');
+    figure.style.setProperty('--tone', colors[0]);
+    figure.innerHTML = '<figcaption><b>' + letter + '</b>' + name +
+      '<span class="swatches" aria-hidden="true">' + colors.map(c => '<i style="background:'+c+'"></i>').join('') +
+      '</span><a target="_blank" rel="noopener" aria-label="打开' + name + '原图"><span>原图</span><svg aria-hidden="true"><use href="#link"/></svg></a></figcaption>' +
+      '<button class="art" aria-label="放大' + name + '"><img alt=""></button>';
+    figure.querySelector('button').onclick = () => show(i);
+    $('main').append(figure);
+    return { image:figure.querySelector('img'), link:figure.querySelector('a') };
+  });
+  for(const nav of document.querySelectorAll('.scenes')) {
+    scenes.forEach(([name], i) => {
+      const button = document.createElement('button');
+      button.textContent = name;
+      button.title = name + ' (' + (i+1) + ')';
+      button.onclick = () => selectScene(i);
+      nav.append(button);
+    });
+  }
+  function selectScene(i) {
+    scene = (i + scenes.length) % scenes.length;
+    document.querySelectorAll('.scenes').forEach(nav => {
+      Array.from(nav.children).forEach((button,j) => button.setAttribute('aria-pressed', String(j===scene)));
+    });
+    cards.forEach(({image,link},j) => {
+      image.src = link.href = path(j);
+      image.alt = label(j);
+    });
+    if(modal.open) show(active);
+  }
+  function show(i) {
+    active = (i + designs.length) % designs.length;
+    const [letter,name,tone] = designs[active];
+    $('#view-title').innerHTML = '<b style="--tone:'+tone+'">'+letter+'</b>'+name;
+    viewport.classList.remove('zoom');
+    large.alt = label(active);
+    large.src = $('.tools a').href = path(active);
+    if(!modal.open) modal.showModal();
+    viewport.scrollTo(0,0);
+  }
+  $('.tools button').onclick = () => modal.close();
+  document.querySelectorAll('.step').forEach((button,i) => button.onclick = () => show(active + (i ? 1 : -1)));
+  viewport.onclick = e => {
+    if(e.target !== large) { modal.close(); return; }
+    const rect = large.getBoundingClientRect();
+    const x = (e.clientX-rect.left)/rect.width, y = (e.clientY-rect.top)/rect.height;
+    if(viewport.classList.toggle('zoom')) {
+      viewport.scrollTo(x*large.width - viewport.clientWidth/2, y*large.height - viewport.clientHeight/2);
+    }
+  };
+  document.addEventListener('keydown', e => {
+    if(e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    const k = e.key.toUpperCase();
+    if(/^[A-D]$/.test(k)) show(k.charCodeAt(0)-65);
+    else if(/^[1-3]$/.test(k)) selectScene(Number(k)-1);
+    else if(k==='ARROWLEFT' || k==='ARROWRIGHT') {
+      const by = k==='ARROWLEFT' ? -1 : 1;
+      if(modal.open) show(active + by);
+      else {
+        selectScene(scene + by);
+        if(e.target.closest('.scenes')) $('header .scenes').children[scene].focus();
+      }
+    } else return;
+    e.preventDefault();
+  });
+  selectScene(0);
+</script>
+</html>

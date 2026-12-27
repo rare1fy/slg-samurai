@@ -2,17 +2,27 @@ import type {BuildingMenu} from '../building-menu.ts'
 import type {View} from '../view.ts'
 import {stage} from '../viewport.ts'
 import {timerLabel} from '../scene-tags.ts'
-import {buildings,districtCapacity,districtCost,production} from '../campaign.ts'
+import {buildings,districtCapacity,districtCost,guidedDistrictTime,production,warehouseProtection,warehouses} from '../campaign.ts'
 import {keys,lots,type Lot} from '../design.ts'
-import {baseBuildTime,buildTime,capacity,castlePrerequisites,free,maxLotLevel,names,price,rates,task,type Cost,type State} from '../game.ts'
+import {normalBuildTime,buildTime,power,capacity,castlePrerequisites,free,maxLotLevel,names,price,rates,task,type Cost,type State} from '../game.ts'
 import {gainRows} from '../upgrade.ts'
 import {peace} from '../services.ts'
 import {appointment,builder,millHand,riceHead,riceHand,worker,type Worker} from '../workers.ts'
 import {shiftPost,shifts,workerPortrait,mineRate} from '../worker-shifts.ts'
 import {attendants,wingIds,wingNames} from '../wings.ts'
 import {current} from '../land.ts'
+import {estatePortraitSrc} from './estate-portrait.ts'
 
 const lotModel:Record<Lot,number>={castle:0,house:1,mill:2,farm:3,prison:4}
+function panorama(art:string){
+ const model=Number(art.replace('building-',''))
+ const district=buildings[model-6]
+ const use=district?.style
+ if(model===lotModel.farm||use==='farm'||district?.name==='米仓')return 'view-farm'
+ if(model===lotModel.mill||use==='lumber'||district?.name==='木仓')return 'view-mill'
+ if(use==='iron'||district?.name==='铁仓')return 'view-mine'
+ return 'view-town'
+}
 const format=(v:number)=>v.toLocaleString('zh-CN',{maximumFractionDigits:2})
 type Site={lot?:Lot,index:number,level:number,name:string,model:number}
 type Need={ok:boolean,icon:string,title:string,qty:string,link:string,caption:string}
@@ -53,6 +63,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
  const node=(id:string)=>ui.node('building_'+id)
  const show=(id:string,visible:boolean)=>node(id).set({visible})
  const picture=(id:string,key:string)=>node(id).set({src:'assets/'+key+'.webp'})
+ const detailed=node('service').data.children.some((d:{id:string})=>d.id==='building_estate_flags')
  function value(id:string,v:string|number){
   const h=node(id)
   if(h.vars?.v!==v)h.set({vars:{v}})
@@ -107,20 +118,35 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   if(!n||n>arcs.length)return []
   const k='arc_'+n,hq=menu.at===lots.castle.at
   arcs.forEach((arc,i)=>arc.set({visible:i===n-1}))
-  show(k+'_castle',hq)
+  // Only the short castle menus use the closer row. Four and five
+  // actions keep the full 26-degree arc, leaving room for the work clock.
+  const compact=hq&&n<=3
+  const upgrade=n===1&&menu.actions[0].order===2
+  show('invitation_hand',n===1&&(menu.actions[0].icon==='ticket'||compact&&upgrade))
+  show(k+'_plaque',hq)
+  show(k+'_work',hq&&!!menu.timer)
   show(k+'_site',!hq)
-  const title=k+(hq?'_castle':'_site')
-  show(title+'_level',!!menu.level)
-  value(title+'_level',menu.level)
-  value(title+'_name',menu.name)
-  show(k+'_timer',!!menu.timer)
+  if(hq)value(k+'_caption',(menu.level?menu.level+'级  ':'')+menu.name)
+  else{
+   show(k+'_site_level',!!menu.level)
+   value(k+'_site_level',menu.level)
+   value(k+'_site_name',menu.name)
+  }
+  show(k+'_timer',!!menu.timer&&!hq)
   if(menu.timer){
    const {time,left}=menu.timer
-   value(k+'_time',timerLabel(left))
-   node(k+'_progress').set({value:Math.round(100*(1-left/Math.max(time,.01)))})
+   value(k+(hq?'_clock':'_time'),timerLabel(left,hq))
+   node(k+(hq?'_meter':'_progress')).set({value:Math.round(100*(1-left/Math.max(time,.01)))})
   }
   menu.actions.forEach((a,i)=>{
    const id=k+'_item_'+i
+   if(n<=3){
+    const h=node(id),{x,y,h:height}=h.data
+    h.set(compact?h.data.compact:{x,y,h:height})
+   }
+   const green=a.order===2||a.act==='prison'
+   const orange=a.icon==='ronin'||a.icon==='speed'
+   node(id+'_face').set({tint:green?'#368f79':orange?'#cd7138':'#496b8a'})
    picture(id+'_icon','mono-'+(a.order===2?'upgrade':a.icon))
    value(id+'_text',a.label)
    tap(id,a.act)
@@ -136,11 +162,15 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
  }
 
  function submit(action:string,caption:string,disabled=false,clock=''){
-  show('submit_title',!!clock)
-  show('submit_clock',!!clock)
-  show('submit_single',!clock)
-  value(clock?'submit_title':'submit_single',caption)
-  if(clock)value('submit_clock',clock)
+  const split=clock.length>6
+  show('submit_title',split)
+  show('submit_clock',split)
+  show('submit_single',!split)
+  value(split?'submit_title':'submit_single',clock&&!split?caption+' · '+clock:caption)
+  if(split)value('submit_clock',clock)
+  show('submit',!disabled)
+  show('submit_locked',disabled)
+  if(disabled)value('submit_reason',clock?caption+' · '+clock:caption)
   tap('submit',action,!disabled)
  }
  function needs(rows:Need[]){
@@ -150,7 +180,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    show(k,!!r)
    if(!r)continue
    picture(k+'_icon',r.link==='b-6'?'building-12':r.icon)
-   node(k+'_title').set({w:r.qty?90:215,color:!r.ok&&!r.qty?'#a62316':'#203950'})
+   node(k+'_title').set({w:r.qty?90:215,color:!r.ok&&!r.qty?'#a62316':'#342820'})
    value(k+'_title',r.title)
    show(k+'_qty',r.ok)
    show(k+'_missing',!r.ok)
@@ -185,6 +215,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   }
   show('actions',!full)
   show('active',working)
+  show('submit_locked',false)
   show('submit',!working)
   const q=task(s)
   const offTask=!free(s)&&(q.where!==lot||!['build','upgrade'].includes(q.action))
@@ -193,7 +224,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    if(full)return
    if(active&&working){
     node('progress').set({value:Math.round(100*(1-active.left/active.time))})
-    value('remaining',Math.ceil(active.left))
+    value('remaining',timerLabel(active.left))
    }else if(pending)submit(id,'前往确认')
    else submit('令','查看当前任务')
    return
@@ -208,9 +239,11 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   }
   let clock=''
   if(lot&&level){
-   const actual=buildTime(s,lot),original=baseBuildTime(level)
+   const actual=buildTime(s,lot),original=normalBuildTime(s,lot)
    clock=(actual<original?format(original)+' 秒 → ':'')+format(actual)+' 秒'
   }
+  const gateTime=guidedDistrictTime(s,index)
+  if(gateTime)clock=format(gateTime)+' 秒'
   submit(action,level?'升级':lot?'建造':'修复',cost.locked,clock)
  }
  for(const id of ['catalog_out','catalog_back','roster_out','roster_back','service_out','service_back'])tap(id,'关')
@@ -292,7 +325,14 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    tap(k,action)
    picture(k+'_art','building-'+b.model)
    value(k+'_name',b.name)
-   value(k+'_status',(b.level?b.level+'级　':'')+status)
+   value(k+'_status',(b.level?(detailed?'Lv.'+b.level:b.level+'级')+'　':'')+status)
+   if(detailed){
+    const order=s.order?.lot===b.lot?s.order:undefined,locked=status==='需升级天守阁'
+    const ready=status==='待确认'
+    node(k+'_status').set({color:locked?'#735438':ready?'#885016':'#a6321b'})
+    node(k+'_progress').set({visible:!!order||ready,value:order?100*(1-order.left/Math.max(order.time,.01)):100})
+    show(k+'_lock',locked)
+   }
    const costs=keys(cost)
    for(let j=0;j<3;j++){
     const key=costs[j],amount=cost[key]||0,short=s.stock[key]<amount
@@ -300,13 +340,13 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
     show(k+'_low_'+j,!!key&&short)
     show(k+'_price_'+j,!!key&&!short)
     if(key){
-     picture(k+'_cost_'+j,key)
+     picture(k+'_cost_'+j,['food','wood','iron'].includes(key)?'b-icon-'+key:key)
      value(k+(short?'_low_':'_price_')+j,amount)
     }
    }
   })
-  node('tab_0').set({frame:economic?'blue':'gold'})
-  node('tab_1').set({frame:economic?'gold':'blue'})
+  node('tab_0').set({frame:economic?'b_dark':'b_red'})
+  node('tab_1').set({frame:economic?'b_red':'b_dark'})
   tap('tab_0','建造')
   tap('tab_1','营造-生产')
   tap('tab_2','职人名册')
@@ -332,8 +372,8 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    for(const k of wingIds)add(wingNames[k],attendants[k],['待聘','在岗','领班'][s.wings.rooms[k].staff])
   }
   value('book_town','街区　'+c.workers.length+' / '+buildings.length)
-  node('book_local').set({frame:town?'blue':'gold'})
-  node('book_town').set({frame:town?'gold':'blue'})
+  node('book_local').set({frame:town?'b_dark':'b_red'})
+  node('book_town').set({frame:town?'b_red':'b_dark'})
   tap('book_local',()=>{town=false;roster(s)})
   tap('book_town',()=>{town=true;roster(s)})
   drawWorkers(town?'town':'local',rows,(k,r,index)=>{
@@ -341,23 +381,31 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    value(k+'_site',r.name)
    value(k+'_role',r.person.job)
    value(k+'_name',r.person.fullName)
+   if(node(k).data.children.some((d:{id:string})=>d.id==='building_'+k+'_face')){
+    node(k+'_face').set({src:estatePortraitSrc(r.person.role,town?'building-'+(index+6):'ronin')})
+   }
    value(k+'_status',r.status)
+   if(detailed)node(k+'_status').set({color:r.status==='未收复'?'#81674d':/^待/.test(r.status)?'#a6321b':'#226347'})
    show(k+'_arrow',!!r.link)
    tap(k,r.link)
   })
   const goHome=town&&s.scene!=='city'
-  value('book_visit',goHome?'返回主城':'巡查分馆')
+  value('book_visit',goHome?'返回主城':s.land?'奉行所':'巡查分馆')
   tap('book_visit',goHome?'city':'wing')
   show('book_new',!!s.research?.levels[2007])
   tap('book_new','tech-info-2007')
  }
 
  let assignedAt = 0
+ // This is a receipt animation, not a second award. Reopening a saved pair
+ // should reveal both seats at once, without replaying the power increase.
+ let pendingCamp:{state:State,rows:[string,string][],power:number}|undefined
  function service(s:State,id:string,opening=false){
   const rows:[string,string][]=[]
   let guideFarm=false,settled=false
   let title='',art='',name='',note='',action='',caption='',blocked=false,occupied=false,dispatch=false
   let posts:Worker[]|undefined
+  show('dispatch_gain',false)
   const queue=id==='建造队列',speed=id.startsWith('加速-'),dress=id==='装扮'
   const order=s.order
   const clock=(left:number)=>left>3599?timerLabel(left):'00:'+timerLabel(left)
@@ -371,7 +419,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
     action='l-'+order.lot
     caption=order.left?'定位建筑':'前往确认'
     node('job_bar').set({value:Math.round(100*(1-order.left/order.time))})
-    value('job_time',order.left?clock(order.left):'待确认')
+    value('job_time',order.left?detailed?timerLabel(order.left):clock(order.left):'待确认')
    }else{
     name='建造队列空闲'
     caption='前往建造'
@@ -383,7 +431,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    if(opening)assignedAt=performance.now()
    blocked=s.trial?.phase==='collect'
    settled=blocked&&performance.now()-assignedAt>=950
-   const speed=settled?mineRate(s):0,seconds=speed?Math.ceil(districtCapacity(1,0)/speed):0
+   const speed=settled?mineRate(s):0,seconds=speed?Math.ceil(districtCapacity(1,0,s)/speed):0
    rows.push(['每小时产出','+'+format(speed*3600)],['产满用时',seconds?Math.floor(seconds/60)+' 分 '+seconds%60+' 秒':'—'])
    posts=blocked?[buildings[0].staff]:[]
    action='assign';caption=blocked?'已派遣':'派遣'
@@ -391,11 +439,24 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    const k=id.slice(6),q=task(s),shift=shiftPost(s,k)
    title='派工'
    if(shift){
-    dispatch=true
-    art='building-'+(k==='mill'||k==='farm'?lotModel[k]:6+Number(k))
+    if(opening)assignedAt=performance.now()
+    dispatch=guideFarm=true
+    settled=shift.done&&performance.now()-assignedAt>=950
+    art=k==='13'&&s.land?.seals.includes(2)?'rider-stable':'building-'+(k==='mill'||k==='farm'?lotModel[k]:6+Number(k))
     name=shift.name
-    rows.push(...shift.rows)
-    posts=shift.people
+    if(k==='13'&&!shift.done)pendingCamp={state:s,rows:shift.rows,power:power(s)}
+    const pair=k==='13'&&shift.done
+    const before=pair&&pendingCamp?.state===s?pendingCamp:undefined
+    if(pair&&!before)settled=true
+    rows.push(...(before&&!settled?before.rows:shift.rows))
+    posts=before&&performance.now()-assignedAt<545?shift.people.slice(0,1):shift.people
+    if(before&&settled){
+     const total=power(s),change=total-before.power
+     if(change>0&&performance.now()-assignedAt<3200){
+      show('dispatch_gain',true)
+      value('dispatch_gain_value','战力　'+format(total)+'　↑ '+format(change))
+     }else pendingCamp=undefined
+    }
     action=shift.action;caption=shift.done?'已派遣':'派遣';blocked=shift.done
    }else if(k==='mill'||k==='farm'){
     const person=k==='mill'?millHand:riceHand
@@ -432,12 +493,13 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
      if(opening)assignedAt=performance.now()
      const seated=occupied&&performance.now()-assignedAt>=350
      settled=occupied&&performance.now()-assignedAt>=950
-     rows.push([seated?'已入岗':'候选',b.staff.fullName],['在岗库管',seated?'1 / 4':'0 / 4'])
+     const site=warehouses.find(w=>w.site===i)!
+     rows.push([site.resource+'保护','+'+(seated?warehouseProtection(s,i):0)+'%'],['在岗库管',seated?'1 / 4':'0 / 4'])
      posts=seated?[b.staff]:[];action='入驻-'+i;caption=occupied?'已派遣':'派遣';blocked=occupied
     }else{
      rows.push([occupied?'在岗':'候选',appointment(b.staff)])
      if(s.land?.seconds.includes(k))rows.push(['第二班',i===0?'岩井石松':'益田萩'])
-     rows.push(['空闲工匠',s.artisans+' 人'],[names[production(i)]+'库存',Math.floor(s.campaign.stored[i]||0)+' / '+districtCapacity(level,i)])
+     rows.push(['空闲工匠',s.artisans+' 人'],[names[production(i)]+'库存',Math.floor(s.campaign.stored[i]||0)+' / '+districtCapacity(level,i,s)])
      action=(occupied?'召回-':'入驻-')+i;caption=occupied?'召回':'派工'
     }
    }
@@ -447,6 +509,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    art='build'
    if(order&&order.lot===id.slice(3)&&order.left){
     name=lots[order.lot].name
+    art='building-'+(order.lot==='castle'&&s.levels.castle>=4?5:lotModel[order.lot])
     rows.push(['剩余时间',clock(order.left)],['持有勾玉',String(s.stock.jade)])
     action='quick-'+order.lot+'-'+s.levels[order.lot]
     caption='1　立即完成'
@@ -458,7 +521,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    art='building-'+(s.levels.castle>=4?5:0)
   }else if(id==='防护罩'||id.startsWith('撤防-')){
    const left=peace(s),leaving=id.startsWith('撤防-')
-   title='防护罩';art='city';name=left?'守城中　'+clock(left):'天守阁'
+   title=leaving?'解除防护':'防护罩';art='city';name=left?'守城中　'+clock(left):'天守阁'
    note=leaving?'出征会解除防护罩。确定继续？':'本地守城状态持续一小时。主动出征时需要先解除。'
    action=leaving?'confirm-'+id.slice(3):left?'peace-off':'peace-on'
    caption=leaving?'解除并出征':left?'解除防护':'开启防护'
@@ -471,11 +534,14 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   tap('service_out',guideFarm?()=>{}:'关')
   show('service_head',!dispatch)
   show('dispatch_head',dispatch)
+  show('dispatch_scene',dispatch)
   if(dispatch){
    picture('dispatch_icon',art)
+   picture('dispatch_back',detailed?'view-farm':panorama(art))
    value('dispatch_name',name)
-   tap('dispatch_close','关')
-   // A single heading replaces the duplicate building name on the summary card.
+   value('dispatch_site',name.split('　')[0])
+   value('dispatch_count',(posts?.length??0)+' / 4')
+   tap('dispatch_close','关',id!=='staff-13'||!blocked||settled)
    name=''
   }
   show('dispatch_hand',guideFarm&&!blocked)
@@ -484,6 +550,10 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   show('summary',!!name)
   if(name){
    picture('summary_pic',art)
+   const tower=art==='building-5'||art==='building-0'
+   const shield=detailed&&art==='city'
+   picture('summary_back',shield?id.startsWith('撤防-')?'b-quest-battle':'cover-night':tower||queue?'cover-town':panorama(art))
+   show('service_tone',tower||queue||shield)
    show('summary_name',name.length<=8)
    show('summary_detail',name.length>8)
    value(name.length<=8?'summary_name':'summary_detail',name)
@@ -493,7 +563,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    show(k,!!row)
    if(row){
      value(k+'_key',row[0]);value(k+'_value',row[1])
-     node(k+'_value').set({color:settled?'#24752c':'#203950'})
+     node(k+'_value').set({color:settled?'#245646':'#342820'})
     }
   }
   show('job',queue&&!!order)
@@ -501,8 +571,14 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   if(posts)for(let i=0;i<4;i++){
    const k='post_'+i,person=posts[i]
    show(k+'_plus',!person)
+   if(detailed)show(k+'_vacant',!person)
    show(k+'_person',!!person)
+   const keeper=person&&warehouses.find(w=>buildings[w.site].staff.role===person.role)
+   const rider=id==='staff-13'&&person
+   const trades=person&&['107','111','118'].includes(person.role)
+   const rarity=rider?i===0:keeper?keeper.site===3:trades?person.role==='118':undefined
    if(person){
+    node(k+'_wash').set({fill:rarity===undefined?'#ad825d':rarity?'#829374':'#8d867b'})
     value(k+'_name',person.fullName)
     picture(k+'_pic',workerPortrait(person))
    }
@@ -511,15 +587,23 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   if(note)value('service_note',note)
   show('service_action',!!action)
   show('service_gem',action.startsWith('quick-'))
+  const held=dispatch&&blocked
+  show('service_go',!held)
+  show('assigned_strip',held)
+  if(held)value('assigned_caption',caption)
   if(action){
-   node('service_go').set({frame:dispatch?'blue':'green'})
+   node('service_go').set({frame:blocked?'brush_pale':dispatch?'brush_pine':'brush_red'})
    value('service_go',caption);tap('service_go',action,!blocked)
   }
+  if(detailed)show('estate_flags',dress)
   ;['绀青','朱赤','松绿'].forEach((color,i)=>{
    show('fabric_'+i,dress)
    if(dress){
     const selected=i===(s.civic?.banner||0)
-    value('cloth_'+i,color+(selected?'　已使用':''))
+    if(detailed){
+     show('flag_'+i+'_selected',selected)
+     node('flag_'+i+'_name').set({w:selected?48:104})
+    }else value('cloth_'+i,color+(selected?'　已使用':''))
     tap('cloth_'+i,'cloth-'+i,!selected)
    }
   })
@@ -530,7 +614,8 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    const k='receipt_'+i,index=receipts[i]
    show(k,index!==undefined)
    if(index!==undefined){
-    value(k+'_go',buildings[index].name+'　待确认　›')
+    if(detailed)value(k+'_site',buildings[index].name)
+    else value(k+'_go',buildings[index].name+'　待确认　›')
     tap(k+'_go','b-'+index)
    }
   }
@@ -543,7 +628,11 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   const b=site(s,id)
   if(!b)return
   picture('model','building-'+b.model)
+  const cover=!b.lot&&!b.level?'cover-night':b.lot==='castle'?'cover-town':panorama('building-'+b.model)
+  picture('landscape',cover)
+  show('cover_shade',cover.startsWith('cover-'))
   value('name',b.name)
+  value('banner_name',b.name)
   construction(s,id,b)
   return ['building_upgrade']
  }

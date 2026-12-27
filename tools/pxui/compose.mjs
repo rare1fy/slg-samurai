@@ -26,7 +26,22 @@ const frames={glass:frame('circle',56,9),thin:frame('thin',12,4),circle:frame('c
 for(const k of ['green','red','blue','gold'])frames[k]=frame('skin-'+k,[24,36,26,36],4)
 for(const k of ['nav','header','row','panel'])frames[k]=frame('skin-'+k,[18,30,18,30],4)
 for(const k of ['silver','green','blue','purple','gold'])frames['item_'+k]=frame('item_'+k,26,4)
-frames.button=frames.blue
+// The seal kit uses independent slices so other pages keep their own materials.
+for(const [name,asset] of Object.entries({paper:'paper',ink:'ink',vermilion:'seal'}))
+ frames['seal_'+name]=frame('seal-'+asset,19,3)
+for(const name of ['red','ivory'])frames['disc_'+name]=frame('seal-'+name,stretch)
+for(const name of ['red','pine','pale','ink'])frames['brush_'+name]=frame('brush-'+name,[16,64,16,64],3)
+// Extracted from the project's B component sources by tools/b-parts.mjs.
+// Keep the existing state keys: binders swap them for unlocks and selection.
+for(const name of ['red','pine','ivory','dark','gold'])frames['b_'+name]=frame('b-'+name,[15,36,15,36])
+for(const name of ['paper','ink','row','seal'])frames['b_'+name]=frame('b-'+name,18)
+for(const name of ['silver','green','blue','purple','gold'])frames['item_'+name]=frame('b-item-'+name,15)
+Object.assign(frames,{
+ header:frames.b_ink,panel:frames.b_paper,row:frames.b_row,nav:frames.b_dark,
+ green:frames.b_pine,blue:frames.b_pine,button:frames.b_pine,gold:frames.b_red,red:frames.b_red,
+ badge:frame('b-dot',stretch),brush_red:frames.b_red,brush_pine:frames.b_pine,brush_pale:frames.b_ivory,
+ seal_paper:frames.b_paper,seal_vermilion:frames.b_seal
+})
 frames.thin.fill=false
 const ids=new Set()
 function check(n){
@@ -41,7 +56,7 @@ function check(n){
 for(const s of Object.values(screens))s.children.forEach(check)
 const proposal={pxui:1,game:'slg-samurai',title:'赤松奉行所',unit:{artPx:1},column:{maxWidth:412},theme:{palette:{ink:'#17253f',cream:'#fff4d5',gold:'#ffda81'},frames},assets,screens}
 fs.mkdirSync('.local',{recursive:true})
-fs.writeFileSync('.local/proposal.json',JSON.stringify(proposal,null,2)+'\n')
+fs.writeFileSync(process.env.PXUI_PROPOSAL||'.local/proposal.json',JSON.stringify(proposal,null,2)+'\n')
 if(!fs.existsSync('ui/layout.json'))fs.writeFileSync('ui/layout.json','{"pxui":1,"screens":{},"assets":{},"theme":{}}\n',{flag:'wx'})
 console.log(Object.keys(screens).length,'screens',ids.size,'nodes',Object.keys(assets).length,'textures')
 if(process.argv.includes('--font')){

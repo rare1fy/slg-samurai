@@ -7,10 +7,11 @@ import {build} from 'esbuild'
 const entry=`
 import {View} from './src/view'
 import {start,demonstration} from './src/game'
-import {markers} from './src/hud.js'
+import {markers,setup} from './src/hud.js'
 import {workDuration} from './src/deposit'
 const view=new View(document.querySelector('canvas'))
-const hud=document.querySelector('svg')
+setup()
+const hud=document.querySelector('#markers')
 let s
 window.sample=(i,job,dialogue='',line=0)=>{
  const patrol=i===38
@@ -41,7 +42,7 @@ try{
  const page=await browser.newPage({viewport:{width:486,height:864}})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- await page.setContent('<style>canvas,svg{position:absolute;inset:0;width:100%;height:100%}text{font-family:Microsoft Yahei;font-weight:bold}</style><canvas></canvas><svg viewBox="0 0 824 1464"></svg><div id="speech" hidden></div>')
+ await page.setContent('<style>canvas,svg{position:absolute;inset:0;width:100%;height:100%}text{font-family:Microsoft Yahei;font-weight:bold}</style><canvas></canvas><svg id="defs" hidden></svg><svg id="markers" viewBox="0 0 824 1464"></svg><div id="speech" hidden></div>')
  await page.addScriptTag({content:result.outputFiles[0].text})
  assert.deepEqual(errors,[])
  const frame=async(name,...p)=>{

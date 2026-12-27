@@ -1,33 +1,70 @@
+import {fitSpeech} from '../speech-fit.ts'
+import {acting} from '../expressions'
+import {frameGate} from '../engine/frame-budget'
 import {battlePortrait} from '../engine/portraits'
-import {roadSave,prepareRoad,roadParty,roadLevel,roadTrain,roadLabels,roadCap} from './road'
+import {roadSave,prepareRoad,roadParty,roadLevel,roadCap} from './road'
+import {roadCourse} from '../road-house'
 import './road.css'
 import {hand} from '../feedback.js'
 import {BattleNumbers} from './numbers.ts'
 import './battle.css'
 import './heroes.css'
+import gold0 from '../../ui/assets/b-petal-5-0.webp?inline'
+import red0 from '../../ui/assets/b-petal-5-0-red.webp?inline'
+import gold1 from '../../ui/assets/b-petal-5-1.webp?inline'
+import red1 from '../../ui/assets/b-petal-5-1-red.webp?inline'
+import gold2 from '../../ui/assets/b-petal-5-2.webp?inline'
+import red2 from '../../ui/assets/b-petal-5-2-red.webp?inline'
+import gold3 from '../../ui/assets/b-petal-5-3.webp?inline'
+import red3 from '../../ui/assets/b-petal-5-3-red.webp?inline'
+import gold4 from '../../ui/assets/b-petal-5-4.webp?inline'
+import red4 from '../../ui/assets/b-petal-5-4-red.webp?inline'
+import gold5 from '../../ui/assets/b-petal-5-5.webp?inline'
+import red5 from '../../ui/assets/b-petal-5-5-red.webp?inline'
 import '../ceremony.css'
 import {relief,clearPrize,inspectPrize} from '../items.ts'
 import {battlePrizes,performanceList,reportHeader,tabs,setBattleReport} from './report.ts'
-import {battleOverlay} from '../pxui/battle.ts'
+import {battleAction} from '../pxui/road'
+import {battleDeploy} from '../pxui/deploy'
+import {battleOverlay,closeBattleTip} from '../pxui/battle.ts'
 import {ids as characterIds,roster as cast} from '../../art/edo-cast/roster.js'
-import {busts,fulls} from '../cast-art.ts'
+import {busts,fulls,raiderFaces} from '../cast-art.ts'
 const kagehisa=fulls[141],chiyo=fulls[132],genzo=fulls[139],veteran=busts[138],bountyHunter=busts[137],genji=fulls[142],yashichi=fulls[149]
 import {Skirmish,step,slots,heroes,available,createRoster,usableLineup,auto,deploy,power,formationBuff,vitality,stats,cost,strengthen,reward,
- ayaId,fighter,ironHeroes,ironPass,ironSlots} from './combat'
+ ayaId,fighter,ironHeroes,ironPass,ironSlots,roadMerit} from './combat'
 import type {Challenge,Roster,Unit} from './combat'
 import {Field} from './field'
+import {battleSite} from './sites'
 import {rescueTarget,rescueLines,type Line} from './sake-yard'
 import {hunter} from './hunter-post'
 import {arakiId,challengeAt,rideIn,wolfRoad} from './wolf-relief'
 import {wolfTalk} from './wolf-talk'
 import {fx as playCue,stopFx} from '../foley'
 import {BattleSounds} from './sounds'
+import {farmLines,fieldLettersPerSecond,victoryDialogue} from './victory-dialogue'
+import {holdIronVictory,payIronVictory,restoreIronVictory} from './iron-save'
 import {lesson,quickDeploy,confirmDeployment,formationRules,takeLesson} from './lessons'
 import {battleSlot as slot,validRoster} from '../saves'
 
 const illustrations:Partial<Record<string,string>>={lord:kagehisa,guard:chiyo,elder:genzo,ronin:veteran,genji,carpenter:yashichi}
 const offices:Record<string,string>={lord:'赤松奉行',guard:'捕吏',elder:'老牢番',ronin:'归乡武士',genji:'赤鬼众',carpenter:'木匠'}
 const troopTag=(role:string,front:boolean)=>role==='guard'?'枪':role==='genji'||role==='ronin'&&front?'刀':role==='elder'?'医':role==='carpenter'?'火':front?'盾':'弓'
+// Shared by the standalone training panel and the gallery injected by hero21.
+// The red series replaces a gold socket one petal at a time from star five.
+const goldPetals=[gold0,gold1,gold2,gold3,gold4,gold5],redPetals=[red0,red1,red2,red3,red4,red5]
+function rankPetal(petals:number,red=false){
+ const art=(red?redPetals:goldPetals)[petals]
+ return '<img class="bt-petal" src="'+art+'" alt="" draggable="false">'
+}
+function rankPetals(r:Roster&{steps?:number[]},i:number){
+ const n=r.stars[i],part=r.steps?.[i]??0
+ const slots=Array.from({length:5},(_,k)=>{
+  const red=n>=5&&k<=n-5
+  const petals=red?(k<n-5?5:part):k<n?5:k===n?part:0
+  return rankPetal(petals,red)
+ })
+ return '<span class="x-stars bt-petals" role="img" aria-label="'+n+'星'+part+'阶">'+slots.join('')+'</span>'
+}
 function read(o:Challenge){
  const r=createRoster()
  try{
@@ -56,12 +93,13 @@ const total=(units:Unit[])=>units.reduce((n,u)=>n+power(u.max,u.attack),0)
 const percent=(value:number)=>Math.max(0,Math.min(100,value*100))+'%'
 
 export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>void){
+ const due=frameGate()
  if(parent.querySelector('#battle'))return
 
- const iron=ironPass(o),rescue=rescueTarget(o),wolf=wolfRoad(o)
+ const iron=ironPass(o),rescue=rescueTarget(o),wolf=wolfRoad(o),site=battleSite(o)
  const objective=rescue?'救出'+cast.get(String(rescue))!.fullName:o.guided&&o.stage===12?'擒拿水野源太':o.guided&&o.stage===16?'夺回刀锻冶':''
  const layer=document.createElement('div')
- layer.id='battle';layer.tabIndex=-1
+ layer.id='battle';layer.tabIndex=-1;layer.dataset.site=site.label
  if(iron)layer.dataset.field='iron'
  if(wolf)layer.dataset.field='wolf'
  if(rescue)layer.dataset.field=rescue===hunter?'hunter':'sake'
@@ -86,11 +124,11 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  const positions=el('.bt-positions'),heads=el('.bt-hp'),fx=el('.bt-fx')
  const banner=el('.bt-banner'),deck=el('.bt-deck'),modal=el('.bt-mask')
  const numbers=new BattleNumbers(fx)
- const field=new Field(layer.querySelector('canvas')!,o.boss,iron,rescue,wolf)
+ const field=new Field(layer.querySelector('canvas')!,o.boss,iron,rescue,wolf,!!o.road,site)
  const cry=rescue?document.createElement('div'):undefined
  if(cry){
   cry.className='bt-cry'
-  cry.innerHTML='<svg viewBox="0 0 138 90" aria-hidden="true"><path d="M23 61Q7 57 10 39Q1 19 33 17Q51 1 72 10Q100 0 113 15L131 10L123 26Q140 49 111 57Q101 69 78 67L68 83L60 68Q34 76 23 61Z"/></svg><b>救命！</b>'
+  cry.innerHTML='<b>救命！</b>'
   cry.hidden=true
   positions.before(cry)
  }
@@ -106,7 +144,11 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  let drag:DragState|null=null
  let now=performance.now(),duration=0,acc=0,clock=0,raf=0,closed=false
  let report:ReturnType<typeof reward>|null=null
- let overlay=false,confirmAt=0
+ let overlay=false,confirmAt=0,hud=false,forming=false
+ function clearDeploy(){if(forming){forming=false;battleDeploy()}}
+ const projectHead=(u:Unit)=>field.projectUnit(u,u.boss||u.hero===arakiId?3.48:2.65)
+ const showAction=()=>battleAction({sim,r:roster,numbers,project:projectHead,bannerVisible:()=>!banner.hidden},act)
+ function clearAction(){if(hud){hud=false;battleAction()}}
  function leaveReport(){
   if(!overlay)return
   overlay=false
@@ -115,6 +157,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  }
  let signalDue=wolf||!!o.guided&&o.stage===12,skipAfterSignal=false
  let wolfLine:ReturnType<typeof wolfTalk>|undefined
+ const reportReady=()=>!wolfLine&&performance.now()>=confirmAt
  // The lesson remembers Aya. Keep the shared formation limited to retainers
  // that the tavern, manual save and training hall can all resolve.
  const persist=()=>{try{localStorage.setItem(slot(o.demo),iron?JSON.stringify({...roster,slots:ironSlots(false)}):o.road?JSON.stringify(roadSave(roster)):JSON.stringify(roster))}catch{}}
@@ -122,8 +165,9 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  const icon=(id:number)=>`<img src="${id>=100?busts[id]:field.portraits[id]}" alt="" draggable="false" ${id===ayaId?'class="bt-aya"':''}>`
  function close(cancel:boolean){
   if(closed)return
+  speech?.close()
   wolfLine?.remove()
-  cancelTraining();leaveReport()
+  cancelTraining();leaveReport();clearAction();clearDeploy()
   closed=true;cancelAnimationFrame(raf);persist()
   stopFx('battle')
   playCue(cancel?'uiBack':'uiConfirm')
@@ -131,6 +175,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   numbers.clear();field.destroy();layer.remove()
   if(cancel&&o.onCancel)o.onCancel()
   else finish(!cancel&&phase==='won')
+  if(iron&&roster.ironEnding){delete roster.ironEnding;persist()}
  }
  function mark(next:Phase){layer.dataset.phase=phase=next}
  function totals(){
@@ -142,16 +187,17 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   const allyLead=allies.find(u=>u.hero===0)||allies[0]
   const foeLead=foes.find(u=>u.boss)||foes[0]
   el('.bt-av-ally').innerHTML=allyLead?unitIcon(allyLead):icon(0)
-  // Some captains (notably 128) only have a field model. Never request
-  // a named hero portrait for a numeric commander or use another actor.
-  const face=foeLead&&(foeLead.role==='genji'?battlePortrait('genji'):busts[Number(foeLead.role)||characterIds[foeLead.role as keyof typeof characterIds]])
+  // Use the same commander as the target card, including the square
+  // portraits for captains without speaking parts.
+  const enemyId=foeLead&&(Number(foeLead.role)||characterIds[foeLead.role as keyof typeof characterIds])
+  const face=enemyId&&(busts[enemyId]||raiderFaces[enemyId])
   el('.bt-av-foe').innerHTML=face?'<img src="'+face+'" alt="" draggable="false">':relief('hero')
   return {allyPow,foePow}
  }
- function layout(){
+ function layout(initial=false){
   mark('formation');field.reset();modal.hidden=true;banner.hidden=true
-  if(wolf){
-   signalDue=true;skipAfterSignal=false
+  if(o.road){
+   signalDue=wolf;skipAfterSignal=false
    heads.hidden=false;deck.hidden=false;el('.bt-top').hidden=false
   }
   if(rescue){
@@ -173,6 +219,22 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    {name:'前后呼应',req:'前排≥1 且 后排≥1',fx:'全队攻+5% · 体+5%',on:buff.title==='前后呼应'},
    {name:'同袍并进',req:'任意出阵≥2名家臣',fx:'全队攻+3%',on:buff.title==='同袍并进'}
   ]
+  if(o.road){
+   field.setFormation(true,roster.slots,selected,foes)
+   // Creating the battle canvas replaces the map immediately. Draw the posed
+   // formation in this task so the HUD never lands over an empty canvas.
+   if(initial)field.draw(sim,0,clock,true)
+   forming=battleDeploy({o,r:roster,team,selected,filter:roleFilter,allyPow,foePow,
+    foe:el('.bt-av-foe img')?.getAttribute('src')||'',buffOpen,tiers,
+    project:(i,h)=>field.project(slots[i][0],slots[i][1],h),
+    highlight:i=>field.setDragTarget(i),drop:resolveDrop},act)
+   if(forming){
+    deck.hidden=true;deck.replaceChildren();el('.bt-top').hidden=true
+    el('.bt-time').textContent='布 阵';positions.replaceChildren()
+    persist()
+    return
+   }
+  }
   const synergyPop=buffOpen?`<div class="bt-synergy-pop" role="region" aria-label="阵型羁绊详情">
    <div class="bt-sp-head"><strong>阵型羁绊</strong><span>当前 前${buff.frontRow} · 后${buff.backRow}</span></div>
    ${tiers.map(t=>`<div class="bt-sp-row ${t.on?'is-on':''}"><div><b>${t.name}</b><small>${t.req}</small></div><em>${t.on?'✓ ':''}${t.fx}</em></div>`).join('')}
@@ -192,7 +254,11 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    const h=fighter(o,id),index=roster.slots.indexOf(id)
    const badge=index>=0?(id===0?'✓ 督':'✓ '+(index+1)):'待命'
    const tag=troopTag(h.role,h.front)
-   const rank=id>=100?'<small>Lv.'+level(id)+' · 后</small>':`<small>Lv.${roster.levels[id]} · ${h.front?'前':'后'}</small>`
+   // The district roster earns a full star every six marks, independently of city ranks.
+   const earned=o.road?Math.floor(roadMerit(roster,id)/6):0
+   const star=earned?'<b class="x-deck-rank">★'+earned+'</b> ':''
+   const rank=o.road?'<small>'+star+'Lv.'+level(id)+' '+(h.front?'前':'后')+'</small>':
+    id>=100?'<small>Lv.'+level(id)+' · 后</small>':`<small>Lv.${roster.levels[id]} · ${h.front?'前':'后'}</small>`
    return button('hero-'+id,`<b class="bt-type ${h.front?'is-front':'is-back'}">${tag}</b><em>${badge}</em><span class="bt-thumb">${icon(id)}</span><strong>${h.name}</strong>${rank}`,'bt-card '+(index>=0?'bt-active':'')+(next?.id===id?' bt-prompt':''),iron||guided&&next?.id!==id)
   }).join('')
   const filters=`<div class="bt-filters" role="tablist" aria-label="兵种筛选">
@@ -277,65 +343,17 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   layout()
  }
  let cancelTraining=()=>{}
+ let trainingRoad:ReturnType<typeof roadCourse>|undefined
  function roadCard(id:number){
   cancelTraining()
   if(!team.includes(id))return
-  training=id
-  let delay=0,lock=false
-  const stop=()=>{clearTimeout(delay);delay=0}
-  const back=()=>{stop();training=-1;modal.replaceChildren();layout()}
-  const go=document.createElement('section')
-  go.className='road-course'
-  const portrait=id>=100?fulls[id]??busts[id]:illustrations[fighter(o,id).role]
-  go.innerHTML='<div class="rc-art"><img alt=""><i></i></div><header></header><div class="rc-scroll"><div class="rc-stats"></div><strong></strong><p></p></div><div class="rc-bar"><button class="rc-prev">‹</button><button class="rc-up"></button><button class="rc-next">›</button></div><button class="rc-dismiss" aria-label="回阵" data-battle="back">×</button><aside hidden></aside>'
-  go.querySelector('img')!.src=portrait||busts[ayaId]
-  const find=(key:string)=>go.querySelector<HTMLElement>(key)!
-  const levelButton=find('.rc-up') as HTMLButtonElement
-  const dismiss=find('.rc-dismiss') as HTMLButtonElement
-  const ability=find('aside')
-  const paint=()=>{
-   const {lv,h,hp,atk}=roadLabels(roster,o,id),q=lesson(roster,o)
-   find('header').textContent=h.name+'　Lv.'+lv
-   find('.rc-stats').innerHTML='<div>攻击<b>'+atk+'</b></div><div>体力<b>'+hp+'</b></div><div>战力<b>'+power(hp,atk)+'</b></div>'
-   find('strong').textContent=h.skill+(lv<10?'　十级解锁':'')
-   find('p').textContent=h.description
-   find('i').textContent=q?'修行至 '+q.level+' 级':'修行经验　'+roster.experience
-   const capped=lv>=levelLimit
-   levelButton.textContent=capped?'需提升天守阁':(q?'按住升级':'升级')+'　'+cost(lv)
-   levelButton.disabled=capped||!q&&roster.experience<cost(lv)
-   dismiss.disabled=!!q
-   for(const k of ['.rc-prev','.rc-next'])(find(k) as HTMLButtonElement).disabled=!!q
-  }
-  const once=()=>{
-   if(lock||!go.isConnected||levelButton.disabled)return false
-   const required=lesson(roster,o)
-   if(!roadTrain(roster,o,id))return false
-   paint();persist();playCue('upgrade')
-   levelButton.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:150})
-   if(level(id)===10){
-    lock=true
-    const h=fighter(o,id)
-    ability.innerHTML='<div><button aria-label="收起新招式">×</button><small>习得新招式</small><strong>'+h.skill+'</strong><p>'+h.description+'</p></div>'
-    ability.hidden=false
-    ability.querySelector('button')!.onclick=()=>{ability.hidden=true;lock=false;playCue('uiBack')}
-    return false
-   }
-   return !required||!!lesson(roster,o)
-  }
-  const repeat=()=>{if(once())delay=window.setTimeout(repeat,218)}
-  levelButton.onpointerdown=e=>{
-   if(e.button!==0||!e.isPrimary)return
-   e.preventDefault();stop();levelButton.setPointerCapture(e.pointerId)
-   if(once())delay=window.setTimeout(repeat,330)
-  }
-  levelButton.onpointerup=levelButton.onpointercancel=levelButton.onlostpointercapture=stop
-  levelButton.onclick=e=>{if(!e.detail&&!(e instanceof PointerEvent&&e.pointerType))once()}
-  find('.rc-prev').onclick=()=>roadCard(team[(team.indexOf(id)+team.length-1)%team.length])
-  find('.rc-next').onclick=()=>roadCard(team[(team.indexOf(id)+1)%team.length])
-  dismiss.onclick=e=>{e.stopPropagation();if(!lock)back()}
-  go.oncontextmenu=e=>e.preventDefault()
-  cancelTraining=stop
-  modal.replaceChildren(go);modal.hidden=false;paint()
+  clearDeploy()
+  training=id;modal.hidden=true
+  trainingRoad=roadCourse(roster,o,team,id,persist,()=>{
+   trainingRoad=undefined;training=-1;cancelTraining=()=>{}
+   modal.replaceChildren();layout()
+  })
+  cancelTraining=()=>trainingRoad?.dispose()
  }
  function train(id:number,completed=false){
   training=id
@@ -357,7 +375,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
     <img class="bt-standing" alt="${h.name}全身立绘" draggable="false">
     <div class="bt-dossier">
       <small>${offices[h.role]}　·　${canTrain?(h.front?'前阵':'后阵'):'本战留守'}</small>
-      <h3>${fullName||h.name} <sup>Lv.${lv}</sup><span>${'★'.repeat(stars)}</span></h3>
+      <h3>${fullName||h.name} <sup>Lv.${lv}</sup>${rankPetals(roster,id)}</h3>
       <div class="bt-numbers"><div>体力 <b>${hp}</b></div><div>攻击 <b>${attack}</b></div><div>战力 <b>${power(hp,attack)}</b></div></div>
       <div class="bt-ability"><strong>${h.skill}</strong>${h.description}</div>
     </div>
@@ -373,6 +391,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  }
  function start(){
   if(!formationRules(roster,o,team).ready)return
+  clearDeploy()
   mark('fighting');selected=-1;buffOpen=false
   field.setFormation(false,[-1,-1,-1,-1,-1],-1)
   el('.bt-synergy').hidden=true
@@ -382,6 +401,14 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   el('[data-battle=exit]').hidden=true
   banner.hidden=false;banner.textContent=wolf?'黑狼结阵 · 铁壁':objective||(o.boss?'迎战大将':'开 战')
   now=performance.now()
+  if(o.road){
+   hud=showAction()
+   if(hud){
+    deck.hidden=true;deck.replaceChildren()
+    el('.bt-top').hidden=true
+    return
+   }
+  }
   const cards=allies.map(u=>`<div class="bt-card" data-bt-id="${u.id}">${unitIcon(u)}
    <strong>${fighter(o,u.hero).skill}</strong>${iron||o.road?'<small class="bt-countdown"></small>':''}<i></i><i></i></div>`).join('')
   deck.innerHTML=`<div class="bt-strip">${cards}</div>
@@ -395,10 +422,13 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   banner.hidden=true
   if(wolf){
    numbers.clear();sim.events=[];heads.hidden=true;deck.hidden=true;el('.bt-top').hidden=true
+   const resumeAction=hud
+   clearAction()
    field.speak(arakiId,clock)
    wolfLine=wolfTalk(parent,()=>{
     wolfLine=undefined
-    heads.hidden=false;deck.hidden=false;el('.bt-top').hidden=false
+    if(resumeAction)hud=showAction()
+    heads.hidden=false;deck.hidden=hud;el('.bt-top').hidden=hud
     field.speak(-1,clock);playCue('skillRush')
    },()=>field.speakerHead(arakiId))
    return
@@ -433,6 +463,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   else finishBattle()
  }
  function celebrate(){
+  clearAction()
   duration=1.32
   heads.replaceChildren();numbers.clear();deck.hidden=true
   el('.bt-top').hidden=true
@@ -442,9 +473,10 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  // Keep the field on screen for the exchange. The reward is
  // committed once after the last line, including when combat was skipped.
  let callIndex=0,callTime=0,callDuration=0,dialogue=''
- let fieldLines:readonly Line[]=iron?[[173,'朝仓义胤','敢绑我？赤鬼众会踏平赤松！']] as const:o.stage===2?[
-  [141,'景久','好身手，重信！'],[138,'重信','这是我家乡的稻田。'],[139,'源藏','趁天还亮，快复耕！']
- ] as const:o.road&&o.stage===8?[[141,'景久','烽火台还没点亮。'],[138,'重信','黑狼在背后守着。'],[141,'景久','先救人！']] as const:[]
+ const farm=o.stage===2&&!!o.guided&&!o.road&&!o.drill
+ let speech:ReturnType<typeof victoryDialogue>|undefined
+ let fieldLines:readonly Line[]=iron?[[173,'朝仓义胤','敢绑我？赤鬼众会踏平赤松！']] as const:farm?farmLines:
+  o.road&&o.stage===8?[[141,'景久','烽火台还没点亮。'],[138,'重信','黑狼在背后守着。'],[141,'景久','先救人！']] as const:[]
  const call=document.createElement('button')
  call.className='bt-exchange '+(rescue?'sake-exchange':iron?'iron-exchange':'farm-exchange');call.hidden=true;layer.append(call)
  function followSpeaker(bubble:HTMLElement,id:number){
@@ -457,37 +489,51 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  }
  function typeLine(){
   const span=call.querySelector('span')!
-  const text=dialogue.slice(0,1+Math.floor(callTime*13))
-  if(span.textContent!==text)span.textContent=text
+  const text=dialogue.slice(0,1+Math.floor(callTime*fieldLettersPerSecond))
+  if(span.textContent!==text){span.textContent=text;span.dataset.unread=dialogue.slice(text.length);fitSpeech(span,dialogue)}
  }
  function finishBattle(){
+  clearAction()
+  speech?.close();speech=undefined
   if(!o.guided&&!rescue||!sim.result||callIndex===fieldLines.length){call.hidden=true;call.replaceChildren();showReport();return}
   const [id,name,text]=fieldLines[callIndex++]
   heads.replaceChildren();numbers.clear();deck.hidden=true
-  if(iron)el('.bt-top').hidden=true
+  if(iron||farm){
+   el('.bt-top').hidden=true
+   if(iron){holdIronVictory(roster,sim);persist()}
+   speech=victoryDialogue(farm,callIndex-1,text)
+   call.dataset.ready='no'
+  }
   call.hidden=false;callTime=0
-  call.dataset.side=(rescue?id===rescue:id===138||id===173)?'right':'left'
+  call.dataset.side=(rescue?id===rescue:id===138||id===173||farm&&id===139)?'right':'left'
   call.dataset.speaker=String(id)
-  callDuration=rescue?1.58+text.length/13:iron?3.2:1.92
+  callDuration=rescue?1.58+text.length/fieldLettersPerSecond:1.92
   dialogue=text
   call.innerHTML='<img alt=""><strong>'+name+'</strong><span>'+(rescue?'':text)+'</span>'+
    '<i class="bt-speaking" aria-hidden="true"><i></i><i></i><i></i></i>'
-  call.querySelector('img')!.src=busts[id]
-  field.speak(id,clock)
-  if(rescue)typeLine()
+  call.querySelector('img')!.src=id===hunter&&rescue===hunter?acting.wounded:iron&&id===173?busts[133]:busts[id]
+  field.speak(id,clock,farm)
+  if(rescue||speech)typeLine()
+  else fitSpeech(call.querySelector('span')!,text)
   followSpeaker(call.querySelector<HTMLElement>('.bt-speaking')!,id)
   playCue('page')
  }
- call.onclick=e=>{e.stopPropagation();if(callTime>.16)finishBattle()}
+ function requestLine(){
+  if(callTime<=.16)return
+  if(speech)speech.request()
+  else finishBattle()
+ }
+ call.onclick=e=>{e.stopPropagation();requestLine()}
  function showReport(){
   if(report)return
+  clearAction()
   stopFx('battle')
   numbers.clear()
   heads.replaceChildren()
   const won=!!sim.result
   if(wolf)totals()
   mark(won?'won':'lost')
-  report=reward(roster,o,won)
+  report=payIronVictory(roster,sim)??reward(roster,o,won)
   persist()
   const retreat=!!o.scriptedLoss&&o.stage===13,scripted=!!o.scriptedLoss&&!won
   const course=!won&&!scripted?lesson(roster,o):undefined
@@ -495,13 +541,15 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   const caption=objective&&won?(o.stage===12?'擒获水野源太':objective):o.title
   const prompt=course?'让'+fighter(o,course.id).name+'升至 '+course.level+' 级再战':'提升家臣等级和技能'
   const back=won?(o.drill?'返回培养':'点击空白处继续'):retreat?'撤离追击':scripted?'撤离':'返回'
-  setBattleReport({won,scripted,retreat,recruit:!!o.onRecruit,caption,prompt,course:course?.id,time:sim.time,allies,result:report,inventory:roster,back})
-  overlay=battleOverlay(won?'战斗胜利':'战斗失败',act)
+  setBattleReport({won,scripted,retreat,roadRewards:o.roadRewards,recruit:!!o.onRecruit,caption,prompt,course:course?.id,time:sim.time,allies,result:report,inventory:roster,back})
+  // Arm the lock now. Start its clock on the frame after the first draw,
+  // so decoding reward textures never spends the player's reading time.
+  confirmAt=won?Infinity:0
   if(wolf&&won){
-   wolfLine=wolfTalk(parent,()=>{wolfLine=undefined;confirmAt=performance.now()+250})
+   wolfLine=wolfTalk(parent,()=>{wolfLine=undefined;confirmAt=Math.max(confirmAt,performance.now()+250)})
   }
+  overlay=battleOverlay(won?'战斗胜利':'战斗失败',act,won?reportReady:undefined)
   if(overlay){
-   confirmAt=performance.now()+(won?1000:0)
    el('[data-battle=exit]').hidden=true
    return
   }
@@ -530,7 +578,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   modal.hidden=false
   if(won){
    const confirm=modal.querySelector<HTMLButtonElement>('[data-battle=confirm]')!
-   window.setTimeout(()=>{confirm.disabled=false},1000)
+   confirm.hidden=true
   }
  }
  function reportTab(key:string){
@@ -538,11 +586,12 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   modal.querySelectorAll<HTMLElement>('[role=tab]').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.battle===key)))
   modal.querySelectorAll<HTMLElement>('[data-result]').forEach(p=>{p.hidden=p.dataset.result!==key})
  }
+ let retryGuardUntil=0
  function act(value:string){
-  if(wolfLine)return
+  if(wolfLine||speech)return
   const [key,id]=value.split('-')
   if(overlay){
-   if(key==='confirm'&&performance.now()<confirmAt)return
+   if(key==='confirm'&&!reportReady())return
    if(key==='confirm'||key==='train'||key==='retry')leaveReport()
   }
   if(key==='exit'){close(true);return}
@@ -561,7 +610,13 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    const targetId=id!==undefined?Number(id):next?.id??selectedHero??upgradeable??team[0]??1
    if(o.road)roadCard(targetId);else train(targetId);return
   }
-  if(key==='back'||key==='retry'){cancelTraining();playCue(key==='back'?'uiBack':'uiConfirm');training=-1;layout();return}
+  if(key==='back'||key==='retry'){
+   cancelTraining();playCue(key==='back'?'uiBack':'uiConfirm');training=-1;layout()
+   // Retry and Attack occupy the same part of the screen. Consume the
+   // second tap of a double-tap without delaying rearrangement or exit.
+   if(key==='retry')retryGuardUntil=performance.now()+280
+   return
+  }
   if(key==='level'||key==='star'){
    if(next){
     if(key==='level'&&takeLesson(roster,o,training)){playCue('upgrade');persist();train(training,true)}
@@ -582,12 +637,12 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    }
    if(key==='hero'){if(next){playCue('cardLift');if(o.road)roadCard(next.id);else train(next.id)}else toggle(Number(id))}
    if(key==='slot')pick(Number(id))
-   if(key==='start')start()
+   if(key==='start'&&performance.now()>=retryGuardUntil)start()
   }else if(phase==='fighting'){
    if(key==='speed'){
     playCue('uiTap')
     roster.speed=roster.speed===1?2:1
-    el('[data-battle=speed]').textContent=roster.speed+' ×'
+    if(!hud)el('[data-battle=speed]').textContent=roster.speed+' ×'
    }
    if(key==='skip'){playCue('uiTap');skipFight()}
   }else{
@@ -597,6 +652,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  }
  function keyboard(e:KeyboardEvent){
   e.stopPropagation()
+  if(trainingRoad){if(e.key==='Escape'&&!e.repeat)trainingRoad.back();e.preventDefault();return}
   if(wolfLine){
    if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();if(!e.repeat)wolfLine.next()}
    return
@@ -607,13 +663,16 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    return
   }
   if(e.key!=='Escape')return
-  if(clearPrize(modal)){e.preventDefault();return}
+  if(e.repeat&&(phase==='won'||phase==='lost')){e.preventDefault();return}
+  if((overlay&&closeBattleTip())||clearPrize(modal)){e.preventDefault();return}
   e.preventDefault()
-  if(!call.hidden)finishBattle()
+  if(!call.hidden){if(!e.repeat)requestLine()}
   else if(!modal.hidden&&modal.querySelector('[data-battle=continue]'))act('continue')
   else if(training>=0)act('back')
   else if(buffOpen){buffOpen=false;playCue('uiBack');layout()}
-  else if(phase==='formation')close(true)
+  else if(phase==='formation'){
+   if(!forming||!lesson(roster,o))close(true)
+  }
   else if(phase==='fighting')act('skip')
   else act('confirm')
  }
@@ -634,7 +693,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   blue.style.width=percent(vitality(allies));red.style.width=percent(vitality(foes))
   if(phase!=='fighting')return
   el('.bt-time').textContent=sim.time.toFixed(1)+' 秒'
-  for(const u of sim.units){
+  if(!hud)for(const u of sim.units){
    let hp=heads.children[u.id] as HTMLElement|undefined
    if(!hp){
     hp=document.createElement('div')
@@ -642,13 +701,13 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
     heads.append(hp)
    }
    hp.hidden=!u.hp
-   const pos=field.projectUnit(u,u.boss||u.hero===arakiId?3.48:2.65)
+   const pos=projectHead(u)
    hp.style.left=Math.max(6,Math.min(94,pos.left))+'%';hp.style.top=Math.max(14,pos.top)+'%'
    const ratio=percent(u.hp/u.max)
    hp.firstElementChild!.setAttribute('style','width:'+ratio)
    if(!u.ally)continue
    let card=deck.querySelector<HTMLElement>('[data-bt-id="'+u.id+'"]')
-   if(!card&&u.hero===arakiId){
+   if(!card&&u.hero===arakiId&&sim.time>=challengeAt){
     card=document.createElement('div')
     card.className='bt-card bt-relief'
     card.dataset.btId=String(u.id)
@@ -658,7 +717,9 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    if(!card)continue
    card.classList.toggle('bt-dead',!u.hp)
    card.querySelector<HTMLElement>('i')!.style.width=ratio
-   card.querySelector<HTMLElement>('i:last-child')!.style.width=percent(1-u.skill/u.cooldown)
+   const gauge=card.querySelector<HTMLElement>('i:last-child')!
+   gauge.hidden=u.hero===arakiId||!!o.road&&!u.abilityReady
+   if(!gauge.hidden)gauge.style.width=percent(1-u.skill/u.cooldown)
    if(iron||o.road&&u.abilityReady){
     const timer=card.querySelector<HTMLElement>('.bt-countdown')!
     const ready=u.hp>0&&u.skill<=0
@@ -669,23 +730,33 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   if(sim.events.length){
    const ratio=fx.clientHeight/Math.max(1,fx.clientWidth)
    const blocked=sim.units.filter(u=>u.hp>0).map(u=>{
-    const p=field.projectUnit(u,u.boss?3.48:2.65)
+    const p=projectHead(u)
+    if(hud)return {x:p.left,y:p.top*ratio,w:7,h:1.5}
     return {x:Math.max(6,Math.min(94,p.left)),y:Math.max(14,p.top)*ratio,w:10.5,h:2}
    })
    // Give simultaneous criticals first choice of the space over the unit.
    const frame=performance.now()
    for(const ev of [...sim.events].sort((a,b)=>Number(!!b.critical)-Number(!!a.critical))){
     const {unit,kind}=ev
-    numbers.pop(ev,field.projectUnit(unit,(unit.boss?3.48:2.65)+(kind==='skill'?.92:.36)),blocked,frame)
     if(ev.critical)field.hit(ev.direction)
     if(kind==='ally')totals()
+    // The rider crosses several lanes in one stroke. Four overlapping critical
+    // labels would cover both the swing and the captive's disarm.
+    if(wolf&&(kind==='ally'||ev.impact&&sim.units[ev.impact.source]?.hero===arakiId))continue
+    numbers.pop(ev,field.projectUnit(unit,(unit.boss?3.48:2.65)+(kind==='skill'?.92:.36)),blocked,frame,hud)
    }
   }
   sim.events=[]
  }
  function frame(timestamp:number){
   if(closed)return
+  if(!due(timestamp)){raf=requestAnimationFrame(frame);return}
   const realDt=Math.max(0,(timestamp-now)*.001),dt=Math.min(.16,realDt);now=timestamp
+  if(!document.hidden&&phase==='won'&&confirmAt===Infinity)confirmAt=performance.now()+1000
+  if(!document.hidden&&!overlay&&!modal.hidden&&phase==='won'&&reportReady()){
+   const next=modal.querySelector<HTMLButtonElement>('[data-battle=confirm]:disabled')
+   if(next)next.hidden=next.disabled=false
+  }
   if(!document.hidden&&wolfLine){
    if(!report){clock+=dt;field.draw(sim,dt,clock,false,0,realDt)}
    wolfLine.draw(dt)
@@ -693,9 +764,12 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    callTime+=dt;clock+=dt
    field.draw(sim,dt,clock,false,0,realDt)
    followSpeaker(call.querySelector<HTMLElement>('.bt-speaking')!,fieldLines[callIndex-1][0])
-   if(rescue)typeLine()
-   if(callTime>=callDuration)finishBattle()
-  }else if(!document.hidden&&modal.hidden&&!overlay){
+   if(rescue||speech)typeLine()
+   if(speech){
+    if(call.dataset.ready!=='yes'&&speech.ready(callTime))call.dataset.ready='yes'
+    if(speech.advance(callTime))finishBattle()
+   }else if(callTime>=callDuration)finishBattle()
+  }else if(!document.hidden&&modal.hidden&&!overlay&&!trainingRoad){
    const speed=wolf&&sim.time>=rideIn?1:roster.speed
    clock+=dt*(phase==='fighting'&&!(rescue&&sim.result)?speed:1)
    if(phase==='fighting'){
@@ -793,6 +867,9 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   if(!cur.active||cancelled)return
   suppressClick=true
   setTimeout(()=>{suppressClick=false},80)
+  resolveDrop(cur,e.clientY>=deck.getBoundingClientRect().top)
+ }
+ function resolveDrop(cur:Pick<DragState,'kind'|'index'|'heroId'|'over'>,remove:boolean){
   const {opening}=formationRules(roster,o,owned)
   if(cur.over>=0){
    if(cur.kind==='slot'){
@@ -815,7 +892,8 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
      playCue('cardSet');selected=-1;layout()
     }
    }
-  }else if(cur.kind==='slot'&&cur.heroId!==0&&!opening&&e.clientY>=deck.getBoundingClientRect().top){
+   if(cur.over!==cur.index&&roster.slots[cur.over]===cur.heroId)field.flashPlacement(cur.over)
+  }else if(cur.kind==='slot'&&cur.heroId!==0&&!opening&&remove){
    roster.slots[cur.index]=-1
    playCue('cardLift');selected=-1;layout()
   }else playCue('uiBack')
@@ -825,6 +903,9 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  layer.addEventListener('wheel',e=>e.stopPropagation())
  layer.addEventListener('click',e=>{
   e.stopPropagation()
+  // A touchscreen can dispatch a compatibility click to the battlefield
+  // after pxui consumed the tap. Never route that through the fallback UI.
+  if(forming||hud||overlay||trainingRoad)return
   if(suppressClick){suppressClick=false;return}
   if(phase==='won'&&training<0&&inspectPrize(modal,e.target))return
   const btn=(e.target as Element).closest<HTMLButtonElement>('button[data-battle]')
@@ -834,6 +915,18 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
     !(e.target as Element).closest('.prize,.score-line,.report-tabs'))act('confirm')
  })
  window.addEventListener('keydown',keyboard,true)
- layout();raf=requestAnimationFrame(frame)
+ const savedField=iron&&roster.ironEnding?new Skirmish(o,roster):undefined
+ const ending=savedField&&restoreIronVictory(roster,savedField)
+ if(savedField&&ending){
+  sim=savedField
+  mark('fighting')
+  totals()
+  el('.bt-top').hidden=deck.hidden=true
+  field.setFormation(false,[-1,-1,-1,-1,-1],-1)
+  field.draw(sim,0,clock,false)
+  if(ending==='report')showReport()
+  else finishBattle()
+ }else layout(true)
+ now=performance.now();raf=requestAnimationFrame(frame)
 }
 

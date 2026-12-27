@@ -1,0 +1,410 @@
+{
+  "sha256": "1224abd84ef0a8d4e7042c6c5d0986d16666bba14de025828edc115c07a5ce17",
+  "events": [
+    {
+      "key": "390x844-01-list",
+      "cards": [
+        {
+          "id": 4,
+          "face": "assets/hero-face-4.webp",
+          "status": "玄次  1级",
+          "act": "ret-detail-4-0-0-0",
+          "rect": {
+            "x": 13,
+            "y": 268,
+            "w": 94,
+            "h": 143
+          }
+        },
+        {
+          "id": 5,
+          "face": "assets/hero-face-5.webp",
+          "status": "点击招募",
+          "act": "ret-recruit-5-0",
+          "rect": {
+            "x": 110,
+            "y": 268,
+            "w": 94,
+            "h": 143
+          }
+        }
+      ]
+    },
+    {
+      "key": "390x844-142-0-attr",
+      "name": "坂井玄次",
+      "src": "assets/hero-full-4.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 581,
+        "w": 380,
+        "h": 254
+      },
+      "power": {
+        "x": 103,
+        "y": 538,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "390x844-142-1-rank",
+      "name": "坂井玄次",
+      "src": "assets/hero-full-4.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 483,
+        "w": 380,
+        "h": 352
+      },
+      "power": {
+        "x": 103,
+        "y": 440,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "390x844-142-2-skill",
+      "name": "坂井玄次",
+      "src": "assets/hero-full-4.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 559,
+        "w": 380,
+        "h": 276
+      },
+      "power": {
+        "x": 103,
+        "y": 516,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "390x844-149-0-attr",
+      "name": "松井弥七",
+      "src": "assets/hero-full-5.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 581,
+        "w": 380,
+        "h": 254
+      },
+      "power": {
+        "x": 103,
+        "y": 538,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "390x844-149-1-rank",
+      "name": "松井弥七",
+      "src": "assets/hero-full-5.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 483,
+        "w": 380,
+        "h": 352
+      },
+      "power": {
+        "x": 103,
+        "y": 440,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "390x844-149-2-skill",
+      "name": "松井弥七",
+      "src": "assets/hero-full-5.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 559,
+        "w": 380,
+        "h": 276
+      },
+      "power": {
+        "x": 103,
+        "y": 516,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "390x844-02-list",
+      "cards": [
+        {
+          "id": 4,
+          "face": "assets/hero-face-4.webp",
+          "status": "玄次  1级",
+          "act": "ret-detail-4-0-0-0",
+          "rect": {
+            "x": 13,
+            "y": 268,
+            "w": 94,
+            "h": 143
+          }
+        },
+        {
+          "id": 5,
+          "face": "assets/hero-face-5.webp",
+          "status": "弥七  1级",
+          "act": "ret-detail-5-0-0-0",
+          "rect": {
+            "x": 110,
+            "y": 268,
+            "w": 94,
+            "h": 143
+          }
+        }
+      ]
+    },
+    {
+      "key": "320x568-01-list",
+      "cards": [
+        {
+          "id": 4,
+          "face": "assets/hero-face-4.webp",
+          "status": "玄次  1级",
+          "act": "ret-detail-4-0-0-0",
+          "rect": {
+            "x": 13,
+            "y": 268,
+            "w": 94,
+            "h": 143
+          }
+        },
+        {
+          "id": 5,
+          "face": "assets/hero-face-5.webp",
+          "status": "点击招募",
+          "act": "ret-recruit-5-0",
+          "rect": {
+            "x": 110,
+            "y": 268,
+            "w": 94,
+            "h": 143
+          }
+        }
+      ]
+    },
+    {
+      "key": "320x568-142-0-attr",
+      "name": "坂井玄次",
+      "src": "assets/hero-full-4.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 421,
+        "w": 380,
+        "h": 254
+      },
+      "power": {
+        "x": 103,
+        "y": 378,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "320x568-142-1-rank",
+      "name": "坂井玄次",
+      "src": "assets/hero-full-4.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 323,
+        "w": 380,
+        "h": 352
+      },
+      "power": {
+        "x": 103,
+        "y": 280,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "320x568-142-2-skill",
+      "name": "坂井玄次",
+      "src": "assets/hero-full-4.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 399,
+        "w": 380,
+        "h": 276
+      },
+      "power": {
+        "x": 103,
+        "y": 356,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "320x568-149-0-attr",
+      "name": "松井弥七",
+      "src": "assets/hero-full-5.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 421,
+        "w": 380,
+        "h": 254
+      },
+      "power": {
+        "x": 103,
+        "y": 378,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "320x568-149-1-rank",
+      "name": "松井弥七",
+      "src": "assets/hero-full-5.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 323,
+        "w": 380,
+        "h": 352
+      },
+      "power": {
+        "x": 103,
+        "y": 280,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "320x568-149-2-skill",
+      "name": "松井弥七",
+      "src": "assets/hero-full-5.webp",
+      "visible": true,
+      "full": {
+        "x": -19,
+        "y": 80,
+        "w": 450,
+        "h": 675
+      },
+      "sheet": {
+        "x": 16,
+        "y": 399,
+        "w": 380,
+        "h": 276
+      },
+      "power": {
+        "x": 103,
+        "y": 356,
+        "w": 206,
+        "h": 42
+      }
+    },
+    {
+      "key": "320x568-02-list",
+      "cards": [
+        {
+          "id": 4,
+          "face": "assets/hero-face-4.webp",
+          "status": "玄次  1级",
+          "act": "ret-detail-4-0-0-0",
+          "rect": {
+            "x": 13,
+            "y": 268,
+            "w": 94,
+            "h": 143
+          }
+        },
+        {
+          "id": 5,
+          "face": "assets/hero-face-5.webp",
+          "status": "弥七  1级",
+          "act": "ret-detail-5-0-0-0",
+          "rect": {
+            "x": 110,
+            "y": 268,
+            "w": 94,
+            "h": 143
+          }
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

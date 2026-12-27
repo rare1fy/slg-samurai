@@ -1,3 +1,4 @@
+import {fitSpeech} from '../speech-fit.ts'
 import {busts} from '../cast-art'
 import type {Camera, Object3D} from 'three'
 import {speakingDots} from './comic'
@@ -5,9 +6,9 @@ import {speakingDots} from './comic'
 const clamp=(x:number)=>Math.min(1,Math.max(0,x))
 const cutins:[number,number,number,string,string,string][]=[
  [20.04,22.58,137,'荒木甚内','鬼头，来战！','high'],
- [22.62,24.24,176,'鬼头玄蕃','谁敢退！','right'],
- [24.28,25.89,155,'赤鬼众','左翼破了！','left'],
- [26.1,28.35,162,'赤鬼众','快撤！','right']
+ [22.62,24.5,176,'鬼头玄蕃','谁敢退！','right'],
+ [24.54,26.13,155,'赤鬼众','左翼破了！','left'],
+ [26.22,28.35,162,'赤鬼众','快撤！','right']
 ]
 export function battlePanels(canvas:HTMLCanvasElement){
  const el=document.createElement('div')
@@ -50,7 +51,10 @@ export function portraitSpeech(canvas:HTMLCanvasElement){
    name.textContent=title
   }
   const text=words.slice(0,1+Math.floor(t*23))
-  if(text!==copy.textContent)copy.textContent=text
+  if(text!==copy.textContent||copy.dataset.unread!==words.slice(text.length)){
+   copy.textContent=text;copy.dataset.unread=words.slice(text.length)
+   fitSpeech(copy,words)
+  }
   const k=1-clamp(t/.19)
   art.style.transform='translateX('+(id===141?-1:1)*22*k*k+'%)'
   dots(cam,actor,String(id),t)

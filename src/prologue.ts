@@ -1,4 +1,7 @@
+import {fitSpeech} from './speech-fit.ts'
 import {daylight} from './engine/edo-scenes/daylight'
+import {drawWarm,releaseWarm} from './engine/warm-render'
+import {frameGate,mobile,sizeScene,adjustScene} from './engine/frame-budget'
 import * as T from 'three'
 import {chase,escort,mountAt,arrestAt} from './engine/edo-scenes/postroad'
 import {splashAt} from './engine/edo-scenes/chase-shot'
@@ -8,14 +11,14 @@ import {bindings,escortActing} from './engine/edo-scenes/escort-acting'
 import {receive,stepDown} from './engine/edo-scenes/disembark'
 import {fx} from './foley.ts'
 import {partyOrigin,returningParty,bridgeLift} from './engine/edo-scenes/street'
-import {roadside} from './engine/roadside'
+import {roadside,streetVoices} from './engine/roadside'
 import {cityAt,cityUnit} from './city-plan'
 import type {View} from './view'
 import {weather} from './engine/edo-scenes/weather'
 import type {Actor,Builder,Cast,Shot} from './engine/edo-scenes/stage'
 import {box,cyl,group,shade} from './engine/kit'
 import {ease} from './engine/edo-scenes/joinery'
-import {prepareVoice,speak,stopVoice,voicePending} from './voice'
+import {prepareVoice,speak,stopVoice,voicePending,voiceClock} from './voice'
 import {dialogue} from './lines'
 import {pursuit,farewell,gateTalk,type OpeningLine} from './prologue-lines'
 import {busts} from './cast-art.ts'
@@ -359,10 +362,10 @@ function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:Live
   const fog=scene.fog as T.Fog
   fog.near=dist+haze[0]*k;fog.far=dist+haze[1]*k
   wind(ambient,shot)
-  const taunt=crowd?.pose(t)
+  const taunt=crowd?.pose(t,true,ambient)
   for(const actor of performers)actor.update(t,speaker,ambient)
   mud?.draw(t)
-  renderer.render(scene,camera)
+  drawWarm(renderer,scene,camera,part==='arrival'?'city':'outdoor',dist)
   crowd?.project(camera)
   return {name:shot.name,taunt}
  }
@@ -489,7 +492,8 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
  try{
   await nextFrame()
   if(skipped)return
-  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
+  const due=frameGate()
+  renderer=new T.WebGLRenderer({canvas,antialias:!mobile,alpha:false})
   renderer.setPixelRatio(Math.min(2,devicePixelRatio))
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -504,11 +508,15 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
    layer.dataset.time='0'
    layer.dataset.stage=part
    layer.dataset.wait=''
-   if(part==='arrival')town=getTown()
+   if(part==='escort')prepareVoice('opening',farewell[0].id)
+   if(part==='arrival'){
+    prepareVoice('opening',streetVoices[0].line.id)
+    town=getTown()
+   }
    const view=stageView(renderer,part,build,town)
    try{
     let t=0,last=0,gate=0,width=0,height=0,held=0
-    let cue:OpeningLine|undefined,next=0,age=0
+    let cue:OpeningLine|undefined,next=0,age=0,streetIndex=-1,streetStart=0
     const exchange=exchanges[part]
     const showLine=(line?:OpeningLine,letVoiceFinish=false)=>{
      if(line?.id===cue?.id)return
@@ -525,6 +533,7 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
       talk.querySelector('strong')!.textContent=person.fullName
       talk.querySelector('em')!.textContent=person.job
       talk.querySelector('span')!.textContent=text
+      fitSpeech(talk.querySelector('span')!,text)
       talk.querySelector('i')!.textContent=(next+1)+' / '+exchange.lines.length
       const after=exchange.lines[next+1]
       if(after)prepareVoice('opening',after.id)
@@ -532,6 +541,10 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
       bubble.dataset.speaker=person.job+' · '+person.fullName
       bubble.textContent=text
       if(pursuit[next])prepareVoice('opening',pursuit[next].id)
+     }else if(part==='arrival'){
+      streetIndex=streetVoices.findIndex(entry=>entry.line===line)
+      streetStart=t
+      prepareVoice('opening',streetVoices[streetIndex+1]?.line.id??gateTalk[0].id)
      }
     }
     reset=true
@@ -541,12 +554,13 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
     while(!skipped){
      const now=await nextFrame()
      if(skipped)break
+     if(!queued&&!reset&&!due(now))continue
      const w=canvas.clientWidth,h=canvas.clientHeight
      if(document.hidden||!w||!h){reset=true;continue}
      let dt=reset?0:Math.min(.25,Math.max(0,(now-last)*.001))
      last=now;reset=false
      const resized=w!==width||h!==height
-     if(resized){width=w;height=h;renderer.setSize(w,h,false)}
+     if(resized){width=w;height=h;sizeScene(renderer,w,h)}
      if(queued){
       if(wait==='talk'){
        showLine(undefined)
@@ -556,6 +570,7 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
       queued=false;wait='';layer.dataset.wait='';dt=0
      }
      if(wait&&wait!=='talk'&&!resized)continue
+     adjustScene(renderer,now)
      const old=t
      // Urgent full-speed choreography; pause smoothly right at mountAt until urgent cues finish.
      if(!wait||wait==='talk'&&exchange&&clock.frame(t)<exchange.hold){
@@ -579,6 +594,19 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
       }
      }
      if(t>=duration)break
+     // The bubble can leave the screen before the recording ends. Keep
+     // its cue until the next speaker, even after showLine clears it.
+     if(streetIndex>=0&&!wait&&next===0){
+      const boundary=streetVoices[streetIndex+1]?.at??exchange!.start
+      const id=streetVoices[streetIndex].line.id
+      if(voicePending('opening',id)){
+       // A slow decoder should not leave the speaker behind the cart.
+       const audio=voiceClock(id,'opening')!
+       const lead=old-streetStart-audio.time
+       if(lead>.16)t=old+dt*Math.exp(-4.8*(lead-.16))
+       if(clock.frame(t)>=boundary)t=old
+      }else streetIndex=-1
+     }
      held+=dt-(t-old)
      let frame=clock.frame(t)
      if(exchange&&next<exchange.lines.length&&frame>=exchange.start){
@@ -616,6 +644,7 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
   stopVoice('opening')
   document.removeEventListener('visibilitychange',vis)
   window.removeEventListener('keydown',key,true)
+  if(renderer)releaseWarm(renderer)
   renderer?.dispose()
   renderer?.forceContextLoss()
   layer.remove()

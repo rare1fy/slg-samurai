@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {bake,box,cyl,group,put} from '../kit'
+import {bake,box,cyl,group,put,torus} from '../kit'
 import {Person} from '../people'
 import {beam,wood,gold,red,pi,ease,clamp} from './joinery'
 import {path,type Key} from './procession'
@@ -13,28 +13,32 @@ const forward=v(0,0,1),up=v(0,1,0)
 function checkpoint(root:T.Group){
  const pivot=group(root,30.72,.46,-46.16)
  const frame=group(pivot),arm=group(pivot),angle=.72
+ const hemp=0xcd9b5a,vermilion=0xe5351b
  arm.name='挡木'
  for(const z of [-.25,.25]){
   box(frame,beam,0,1.51,z,.27,3.93,.22)
   box(frame,0x4e5153,0,.03,z,.35,.79,.32)
-  box(frame,gold,0,2.98,z,.32,.12,.29)
+  for(const y of [2.948,3.022,3.364])cyl(frame,hemp,0,y,z,.189,.065,.189,8)
  }
  box(frame,wood,1.1,3.19,0,3.18,.24,.42)
  box(frame,beam,.42,2.77,0,1.41,.17,.26).rotation.z=pi/4
- cyl(frame,gold,0,0,0,.122,.943).rotation.x=pi/2
+ cyl(frame,wood,0,0,0,.122,.943).rotation.x=pi/2
  bake(frame)
  const timber=group(arm)
- box(timber,0xb0442b,1.78,0,0,3.96,.325,.31)
- for(const x of [.12,.61,1.47,2.34,2.79,3.69]){
-  box(timber,beam,x,0,0,.143,.368,.36,.018)
-  box(timber,gold,x,0,0,.064,.383,.372,.01)
+ cyl(timber,wood,1.78,0,0,.161,3.93,.184,10).rotation.z=-pi/2
+ for(const [x,r] of [[-.1925,.184],[3.7525,.161]]){
+  cyl(timber,0xd7a569,x,0,0,r,.015,r,10).rotation.z=pi/2
  }
+ for(const x of [.075,.159,3.439,3.523])cyl(timber,hemp,x,0,0,.197,.075,.197,10).rotation.z=pi/2
  box(timber,beam,3.49,-.236,0,.41,.249,.387,.025)
  bake(timber)
  const catchPin=group(arm,2.79,.257,.219)
  catchPin.name='绳结'
- cyl(catchPin,gold,0,0,-.14,.177,.26,.177,8).rotation.x=pi/2
- for(const x of [-.12,0,.12])cyl(catchPin,0xd83c24,x,0,-.166,.217,.112,.217,8).rotation.z=pi/2
+ // The arrow anchors at the knot, above the three turns around the log.
+ for(const x of [-.116,0,.116])cyl(catchPin,x?vermilion:0xb42412,x,-.257,-.219,.211,.111,.211,10).rotation.z=pi/2
+ cyl(catchPin,vermilion,0,0,-.136,.152,.276,.152,8).rotation.x=pi/2
+ torus(catchPin,0xff5327,0,0,-.019,.149,.059)
+ for(const side of [-1,1])box(catchPin,vermilion,side*.164,-.143,-.019,.082,.301,.068,.015).rotation.z=side*.58
  bake(catchPin)
  arm.rotation.z=angle
  const target=catchPin.localToWorld(v())

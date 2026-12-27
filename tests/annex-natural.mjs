@@ -40,6 +40,26 @@ async function axis(n,goal){
   },[n,goal,sign],{timeout:11000})
  }finally{await page.keyboard.up(code)}
 }
+async function walkToWall(at){
+ const client=await page.context().newCDPSession(page)
+ const point=(x,y)=>({x,y,radiusX:4,radiusY:4,force:1,id:5})
+ const send=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+ const [x,z]=(await view()).position.split(',').map(Number)
+ const dx=at[0]-x,dz=at[1]-z,d=Math.hypot(dx,dz)
+ if(d>.45){
+  const before=(await save()).stock.iron
+  await send('touchStart',point(129,451))
+  try{
+   await send('touchMove',point(129+dx*115/d,451+dz*115/d))
+   await page.waitForFunction(([x,z])=>{
+    const [u,v]=document.querySelector('main').dataset.position.split(',').map(Number)
+    return Math.hypot(x-u,z-v)<.41
+   },at,{timeout:6000})
+   await snap('held-wall')
+   assert.equal((await save()).stock.iron,before,'must release before paying iron')
+  }finally{await send('touchEnd');await client.detach()}
+ }
+}
 const waitStep=q=>page.locator('main[data-quest="'+q+'"]').waitFor()
 const mark=async id=>page.locator('#markers [data-act="'+id+'"]').first().tap()
 const ready=async()=>page.locator('main[data-phase="play"][data-talk=""]').waitFor()
@@ -59,22 +79,37 @@ try{
  let v=await view()
  for(let guard=0;guard<8&&+v.quest>=44&&+v.quest<=48;guard++){
   const cursor=+v.cursor,b=beats[cursor]
-  await ready()
-  if(b.id===44){
-   await page.waitForTimeout(3700)
-   await snap('survey')
-   await page.waitForTimeout(4200)
-   await ready()
+  if(b.id===44&&!start.seen.includes('plot44')&&!start.seen.includes('east')){
+   for(let line=start.dialogue==='east'?start.line:0;line<2;line++){
+    await page.locator('main[data-scene=room][data-talk=east][data-line="'+line+'"]').waitFor()
+    await page.locator('#story.ready:not([hidden])').waitFor()
+    await snap('pen-'+line)
+    if(!line){
+     await page.waitForTimeout(1450)
+     await snap('pen-moving')
+     await record('pen')
+    }
+   }
   }
+  await ready()
+  if(b.id===44)await page.waitForTimeout(500)
   await snap('before-'+cursor)
   await record('before-'+cursor)
   const [x,z]=b.at
-  await axis(0,x)
-  await axis(1,z)
+  if(b.id===44)await walkToWall(b.at)
+  else{
+   await axis(0,x)
+   await axis(1,z)
+  }
   await snap('standing-'+cursor)
   await next(cursor)
   await page.waitForTimeout(550)
   await snap('complete-'+cursor)
+  if(b.id===44){
+   const s=await save()
+   assert.equal(s.stock.iron,start.stock.iron-500)
+   assert.ok(s.seen.includes('east')||s.seen.includes('plot44'))
+  }
   v=await view()
  }
  if(+v.quest<=51){
@@ -110,6 +145,14 @@ try{
     await page.waitForFunction(k=>samuraiInspect.page===(k?'库管-'+(k-1):'招工'),k)
     await page.waitForTimeout(550)
     await snap('receipt-'+k)
+    const hire=await page.evaluate(()=>({
+     occupants:Array.from({length:4},(_,i)=>PXUI.node('ceremony_hire_worker_'+i).visible),
+     active:PXUI.node('ceremony_hire_contract').visible,
+     description:PXUI.node('ceremony_hire_contract_bonus').vars?.value
+    }))
+    assert.equal(hire.active,k>0)
+    if(!k)assert.deepEqual(hire.occupants,[true,true,true,false])
+    else assert.equal(hire.description,['木材保护 +1.3%','铁砂保护 +1.3%','稻米保护 +2.5%'][k-1])
     if(k===2){
      await page.reload()
      await pxScreen(page,'ceremony_hire')
@@ -156,6 +199,9 @@ try{
    await page.waitForTimeout(1400)
    assert.equal((await view()).page,'staff-'+i)
    await snap('held-'+i)
+   await page.touchscreen.tap(24,54)
+   await page.waitForTimeout(520)
+   assert.equal((await view()).page,'staff-'+i)
   }
   await tapPx(page,'building_dispatch_close')
   await pxScreen(page,'building_service',false)

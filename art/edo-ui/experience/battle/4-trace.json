@@ -1,0 +1,431 @@
+[
+  {
+    "t": 24333,
+    "action": "result",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24350,
+    "action": "frame",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24413,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24413,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24414,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24440,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24440,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24441,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24468,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24468,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24469,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24488,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24488,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24489,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24502,
+    "action": "frame",
+    "phase": "won",
+    "screens": [
+      "shared_prize",
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24514,
+    "action": "frame",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 24523,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 25389,
+    "action": "frame",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25399,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25400,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25564,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25565,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25566,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25577,
+    "action": "frame",
+    "phase": "won",
+    "screens": [
+      "shared_prize",
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 25725,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "shared_prize",
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 25725,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "shared_prize",
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 25726,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "shared_prize",
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 25737,
+    "action": "frame",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25759,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25759,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25760,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25771,
+    "action": "frame",
+    "phase": "won",
+    "screens": [
+      "shared_prize",
+      "ceremony_win"
+    ],
+    "next": false
+  },
+  {
+    "t": 25778,
+    "action": "frame",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25800,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25801,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25802,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25974,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25974,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 25975,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 26154,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 26154,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 26155,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 26336,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 26336,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 26338,
+    "action": "click touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 26509,
+    "action": "pointerdown touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  },
+  {
+    "t": 26510,
+    "action": "pointerup touch",
+    "phase": "won",
+    "screens": [
+      "ceremony_win"
+    ],
+    "next": true
+  }
+]

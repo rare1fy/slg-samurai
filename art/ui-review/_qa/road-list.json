@@ -1,0 +1,114 @@
+[
+ {
+  "id": "b_road_house",
+  "name": "战后寻访 · 赤松酒屋",
+  "covers": [
+   "road_house"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_card",
+  "name": "战后寻访 · 名帖",
+  "covers": [
+   "road_card"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_flip",
+  "name": "战后寻访 · 获得碎片",
+  "covers": [
+   "road_card"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_team",
+  "name": "出阵家臣",
+  "covers": [
+   "road_team"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_profile",
+  "name": "家臣修行 · 长按升级",
+  "covers": [
+   "road_profile"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_rank",
+  "name": "家臣修行 · 六段升星",
+  "covers": [
+   "road_profile"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_tip",
+  "name": "晋升一星",
+  "covers": [
+   "road_tip"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_skill",
+  "name": "家臣修行 · 招式",
+  "covers": [
+   "road_profile"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_learn",
+  "name": "习得新招式",
+  "covers": [
+   "road_tip"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_deploy",
+  "name": "城外布阵",
+  "covers": [
+   "road_deploy"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_drag",
+  "name": "调换阵位",
+  "covers": [
+   "road_deploy"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_buff",
+  "name": "阵型羁绊",
+  "covers": [
+   "road_deploy"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_action",
+  "name": "城外交战",
+  "covers": [
+   "road_action"
+  ],
+  "group": "出阵与战后寻访"
+ },
+ {
+  "id": "b_road_target",
+  "name": "选定据点 · 杉山熊藏",
+  "covers": [
+   "road_target"
+  ],
+  "group": "出阵目标"
+ }
+]

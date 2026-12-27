@@ -1,5 +1,6 @@
 import {wolfOfficeSet} from './engine/wolf-office-set'
 import type {Speech} from './engine/panels-film'
+import type {LandState} from './land'
 import {busts} from './cast-art'
 import {fx} from './foley'
 import './land-scenes.css'
@@ -28,7 +29,7 @@ function recommendation(){
    <button class="wo-dismiss" aria-label="关闭推荐">×</button>
    <div class="wo-name"><em>UR</em>荒木甚内</div>
    <div class="wo-profile">
-    <strong>赏金猎人　·　骑将</strong>
+    <strong>赏金浪人　·　骑将</strong>
     <div class="wo-skill"><i></i><div>破阵<p>策马冲破铁壁阵，直取敌将。</p></div></div>
    </div>
    <button class="wo-keep">收起名帖</button>
@@ -36,10 +37,11 @@ function recommendation(){
  </div>`
 }
 
-export function playWolfOffice(play:HTMLElement,onDone:()=>void){
+type Visit=NonNullable<LandState['wolfVisit']>
+export function playWolfOffice(play:HTMLElement,onDone:()=>void,resume?:Visit,record?:(visit:Visit)=>void){
  const layer=document.createElement('div')
  layer.id='wolf-office';layer.tabIndex=-1
- layer.setAttribute('role','dialog');layer.setAttribute('aria-label','奉行所 · 赏金猎人')
+ layer.setAttribute('role','dialog');layer.setAttribute('aria-label','奉行所 · 赏金浪人')
  layer.innerHTML=`<canvas aria-label="赤松奉行间"></canvas>
   <div class="wo-intro">黑狼收押后</div>
   ${recommendation()}
@@ -65,7 +67,9 @@ export function playWolfOffice(play:HTMLElement,onDone:()=>void){
   entry.hidden=phase!=='entry'
   card.hidden=phase!=='card'
   star.hidden=phase!=='star'
-  home.hidden=badge.hidden=phase!=='home'
+  home.hidden=phase!=='home'
+  badge.hidden=phase!=='home'&&phase!=='order'
+  if(phase!=='entry'&&phase!=='star')record?.(shown?{phase:'home',line:0}:{phase,line:index})
   if(phase==='offer'||phase==='order'){
    const [id,name,text]=(phase==='offer'?offer:order)[index]
    line=[now,id,undefined,name,text]
@@ -140,7 +144,14 @@ export function playWolfOffice(play:HTMLElement,onDone:()=>void){
   e.preventDefault()
   if(!e.repeat&&(e.key!=='Escape'||phase!=='home'))act(e.target,true)
  },{capture:true,signal:control.signal})
- set('entry')
+ if(resume){
+  arrival=1
+  if(resume.phase!=='offer'||resume.line>=2)paid=4
+  if(resume.phase==='home'||resume.phase==='order')exit=4
+  if(resume.phase==='home')shown=true
+  index=resume.line
+  set(resume.phase)
+ }else set('entry')
  raf=requestAnimationFrame(frame)
  return close
 }

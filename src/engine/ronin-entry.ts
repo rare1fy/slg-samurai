@@ -75,7 +75,7 @@ function tether(root:T.Group){
 // A diagonal trot, driven by metres travelled. Each hoof keeps its world
 // contact through the stance phase, then folds up and arcs forward.
 function escortHorse(root:T.Group){
- const {body,trunk,legs}=mount(root,parent=>group(parent),undefined,true)
+ const {body,trunk,legs,breathe}=mount(root,parent=>group(parent),undefined,true)
  shade(body,0,0,1.44,2.8,.023,.58)
  return (time:number,dust:BrushFX)=>{
   const brake=clamp((time-3.45)/.78),rest=ease(3.45,4.23,time)
@@ -99,6 +99,7 @@ function escortHorse(root:T.Group){
    const age=(time+.17*s+.08*d+.7)%.7
    if(time-age<3.69)dust.dust(x-.2*s,.066,z-d*.53+3.12*age,age,.32,s+d*17)
   }
+  breathe(time,gait,phase)
   return {x,z,travel,bounce,gait,yaw:body.rotation.y}
  }
 }
@@ -185,7 +186,10 @@ export function roninEntry(root:T.Group,camera:T.PerspectiveCamera){
   araki.nodes.Torso.rotation.x+=.19*wind-.255*pull
   araki.nodes.Torso.rotation.y+=.31*wind-.56*pull
   araki.nodes.Head.rotation.y-=.49*e(5.13,5.64)+.31*e(9.61,10.54)
-  araki.reach('R',v(-.37+.16*wind-.11*(1-e(1,1.62)),-.041+.176*wind+.09*pull,-.14+.49*turn+.12*wind-.13*pull))
+  // Bring the lead to the hip as he lands, then blend into the scripted tug.
+  const carry=e(1,1.62)*(1-turn)
+  araki.reach('R',v(-.37+.16*wind-.11*(1-e(1,1.62))-.055*carry,-.041+.176*wind+.09*pull,
+   -.14+.49*turn+.12*wind-.13*pull+.27*carry))
 
   const run=e(7.83,8.47),drop=e(8.18,8.49),shock=pulse(8.39,8.53,8.92)
   const kx=.65+.58*e(3.33,4.56)-.82*run,kz=time<4.23?ride.z+2.76:11.43-march-.45*turn-1.05*run+1.074*(1-e(.23,1.36))
@@ -245,6 +249,7 @@ export function roninEntry(root:T.Group,camera:T.PerspectiveCamera){
    const j=impact(hit)*.092+impact(t-8.49)*.084
    camera.position.set(x+j*.48,y+j,z)
    camera.lookAt(tx,ty,tz)
+   camera.userData.focusDistance=Math.hypot(x+j*.48-tx,y+j-ty,z-tz)
    camera.fov=360/pi*Math.atan(Math.tan(fov*pi/360)*Math.max(1,.5625/camera.aspect))
    camera.updateProjectionMatrix()
    camera.updateMatrixWorld()

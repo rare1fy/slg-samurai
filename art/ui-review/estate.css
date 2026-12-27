@@ -1,0 +1,42 @@
+.estate{position:absolute;inset:0;pointer-events:none}
+.lot,.lot-bubble{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;pointer-events:auto;cursor:pointer}
+.lot{filter:drop-shadow(0 1.5px .7px #251b17a6)}
+.lot-sign{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.lot-sign b{box-sizing:border-box;display:grid;place-items:center;position:relative;background:linear-gradient(160deg,#855238,#603a27);width:26px;height:18px;border:1.3px solid #442915;box-shadow:inset 0 0 0 1px #d6a266,0 2px #412513;border-radius:3px;color:#fff7d7;font:800 13px/1 var(--num);text-shadow:0 1px #391d10;transform:skewY(-5deg)}
+.lot-sign b:before,.lot-sign b:after{content:'';position:absolute;left:4px;bottom:-7px;width:3px;height:6px;background:#633f28;box-shadow:inset 1px 0 #cfa069}
+.lot-sign b:after{left:auto;right:4px}
+.lot-sign span{display:none}
+.is-drag .lot-sign{border-radius:5px;background:#131e29df;border:1px solid #fff1bd98;padding:3px 7px 3px 3px}
+.is-drag .lot-sign b{transform:none;box-shadow:inset 0 0 0 1px #d6a266}
+.is-drag .lot-sign b:before,.is-drag .lot-sign b:after{display:none}
+.is-drag .lot-sign span{display:inline;color:white;font:680 13px/1.1 var(--sans)}
+.is-drag .lot-house{margin-left:-12px}
+.lot-bubble{display:grid;place-items:center;width:38px;height:38px;background:#f6f8f4;border:2px solid #fff;box-shadow:inset 0 0 0 2px #66bf6c;filter:drop-shadow(0 1px .5px #0a25239e) drop-shadow(0 2px 2px #38281d4d);border-radius:50%;color:#8c583f}
+.lot-bubble i{position:absolute;background:#ffffff;left:10px;top:32px;width:14px;height:9px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.lot-bubble img{margin-top:-4px;position:relative}
+.lot-bubble span{position:absolute;color:white;text-shadow:0 1px 1px #281807;paint-order:stroke fill;-webkit-text-stroke:2.6px #223327;font:800 13px/1 var(--num);bottom:0}
+.lot-bubble.side{height:35px;width:35px;background:#fff4dc;border-width:1.5px;box-shadow:inset 0 0 0 1px #b18654}
+.lot-bubble.side i{left:-5px;top:24px;transform:rotate(35deg)}
+.arc{position:absolute;left:215px;top:311px;z-index:3;font:800 14px var(--sans);color:white;white-space:nowrap;filter:drop-shadow(0 2px 2px #140d1047)}
+.arc:before{content:'';position:absolute;left:-114px;top:6px;width:228px;height:161px;background:radial-gradient(ellipse 62% 99% at 50% 0,transparent 43%,#1e151329 78%,transparent 100%);mask-image:linear-gradient(90deg,transparent,black 15% 85%,transparent)}
+.arc-title{position:absolute;top:33px;left:0;translate:-50% -50%;text-align:center;color:#fffdf7;background:linear-gradient(90deg,transparent,#12202bce 15% 85%,transparent);padding:3px 19px 4px;letter-spacing:.6px;border-radius:5px;text-shadow:0 1px #23170b}
+.arc-title b{font:800 13px var(--sans);margin-right:6px;color:#ffe195;letter-spacing:0}
+.lot-action{position:absolute;left:0;top:0;translate:-50% -22px;transform:translate(var(--u),var(--v));width:55px;height:65px;display:flex;align-items:center;flex-direction:column;gap:2px;background:none;color:white;cursor:pointer}
+.lot-action i{width:44px;height:44px;background:#367cba;display:grid;place-items:center;border-radius:50%;border:2px solid #fff5db;box-shadow:0 0 0 1px #15212d95,0 2px 2px #1221267a,inset 0 -3px #203b611c}
+.lot-action b{font:750 13.5px/1.1 var(--sans);paint-order:stroke fill;-webkit-text-stroke:2.8px #292622;text-shadow:0 1px #14151b}
+.lot-action img{filter:drop-shadow(0 1px 1px #19282366)}
+.lot-action.act-upgrade i,.lot-action.act-clinic i{background:#42ac68}
+.lot-action.act-ronin i,.lot-action.act-speed i{background:#e08240}
+.lot-action:hover i{filter:brightness(1.1)}
+.lot-action:active i{transform:scale(.93)}
+.arc-time{background:linear-gradient(90deg,#139554 40%,#1d241ee8 40%);color:white;font:700 14px/21px var(--num);border:1px solid #fbf7d6;border-radius:3px;position:absolute;left:-40px;top:-7px;width:80px;text-align:center;text-shadow:0 1px #14221a}
+.has-arc .lot-castle,.has-arc .bubble-door,.has-arc .town-hud{display:none}
+.m-b .lot-action i{border-color:#fff4d9}
+.m-b .arc-title{font:800 16px var(--kai)}
+.m-c .lot-action i{border:2.4px solid white;box-shadow:0 2px #154077,0 0 0 1px #173355}
+.m-d .lot-action i{border:1.5px solid #e6f9ea}
+.m-d .arc-title{background:#0d3634de;border-radius:18px;font-weight:650}
+.m-e .lot-sign b{background:#623d34;box-shadow:inset 0 0 0 1px #f8bd7f,0 2px #432b33}
+.m-e .lot-action i{border:2.5px solid white;box-shadow:0 0 0 1.5px #262847,0 3px #262847}
+.m-e .arc-title,.m-e.is-drag .lot-sign{background:#262847ed}
+

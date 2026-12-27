@@ -11,13 +11,16 @@ import {distance,posts} from '../src/design.ts'
 const require=createRequire(import.meta.url)
 const T=require('three')
 const canvas=new Proxy({},{get:()=>()=>canvas})
-globalThis.document={createElement:()=>({getContext:()=>canvas}),addEventListener(){}}
+const element=()=>({style:{},dataset:{},getContext:()=>canvas,getBoundingClientRect:()=>({width:84,height:36}),setAttribute(){},append(){},remove(){},querySelector:element,querySelectorAll:()=>[]})
+globalThis.document={createElement:element,createElementNS:element,addEventListener(){}}
+globalThis.matchMedia=()=>({matches:false})
 globalThis.window={addEventListener(){}}
 globalThis.requestAnimationFrame=()=>0
 globalThis.devicePixelRatio=1
 Object.defineProperty(globalThis,'localStorage',{value:{getItem(){return null}},configurable:true})
 globalThis.SceneProbe=class {
  shadowMap={}
+ setClearColor(){}
  setPixelRatio(){}
  setSize(){}
  render(scene){globalThis.shot=scene}
@@ -30,14 +33,17 @@ const files=await build({
   export {escort} from './src/engine/edo-scenes/postroad'
   export {arrival} from './src/engine/edo-scenes/street'
   export {landStage} from './src/engine/land-stage'
+  export {wolfOfficeSet} from './src/engine/wolf-office-set'
+  export {playDojoBriefing} from './src/dojo-briefing'
   export {rescue} from './src/engine/rescue'
   export {indoor} from './src/view'
   export {wash} from './src/inspection/wash'
   export {start} from './src/game'
+  export {openStory,beats} from './src/land'
  `},
  write:false,bundle:true,format:'cjs',platform:'node',external:['three'],
  plugins:[{name:'headless',setup(build){
-  build.onLoad({filter:/[\\/]land-stage\.ts$/},({path})=>({
+  build.onLoad({filter:/[\\/](land-stage|wolf-office-set|dojo-briefing)\.ts$/},({path})=>({
    loader:'ts',contents:readFileSync(path,'utf8').replace('new T.WebGLRenderer','new globalThis.SceneProbe')
   }))
   build.onLoad({filter:/[\\/]view\.ts$/},({path})=>({
@@ -49,6 +55,39 @@ const files=await build({
 const api={exports:{}}
 new Function('module','require',files.outputFiles[0].text)(api,require)
 const {Person,escort,arrival,landStage,indoor,start,rescue}=api.exports
+
+// Both cutaways occur long after Yashichi and Genji left custody.
+{
+ const background=()=>{
+  const roles=[]
+  shot.traverseVisible(o=>{if(o.name.startsWith('Actor_'))roles.push(o.name.slice(6))})
+  assert(!roles.some(role=>/^(142|143|145|149)(-|$)/.test(role)))
+  const residents=roles.filter(role=>role.endsWith('-cell'))
+  assert.equal(residents.length,1)
+  return residents[0]
+ }
+ const office=api.exports.wolfOfficeSet({clientWidth:390,clientHeight:844,after(){}})
+ office.draw(1,1,0,0)
+ const witness=background()
+ office.dispose()
+ const layers=element(),oldRAF=globalThis.requestAnimationFrame
+ const attached={...element(),focus(){},addEventListener(){},isConnected:true}
+ let tick
+ const oldCreate=document.createElement
+ document.createElement=()=>attached
+ globalThis.requestAnimationFrame=fn=>{tick=fn;return 1}
+ globalThis.cancelAnimationFrame=()=>{}
+ try{
+  const close=api.exports.playDojoBriefing(layers,()=>{},()=>{})
+  tick(50)
+  assert.notEqual(background(),witness)
+  close()
+ }finally{
+  document.createElement=oldCreate
+  globalThis.requestAnimationFrame=oldRAF
+  delete globalThis.cancelAnimationFrame
+ }
+}
 
 // Run the same aim path at a slow mobile frame rate and at 60 fps. A
 // miss, and the last drops after release, must never advance the task.
@@ -167,17 +206,20 @@ for(const [factory,a,b] of [[escort,4.5,19.5],[arrival,15,47.63]]){
  }
 }
 for(const id of ['escort','return']){
- const scene=landStage({clientWidth:390,clientHeight:844},id)
+ const scene=landStage({clientWidth:390,clientHeight:844,after(){}},id)
  let last
- for(const [part,n] of [['warrant',1],['board',120],['depart',1],['inbound',210],['arrive',120]]){
+ for(const [part,n] of [['warrant',90],['board',120],['depart',1],['inbound',600],['arrive',120]]){
   for(let i=0;i<=n;i++){
-   scene.draw(part,i/n,i/50,0,'',1/50,{hidden:true})
+   scene.draw(part,i/n,i/50,0,'',1/50,{hidden:true},i/50)
    const van=shot.getObjectByName('竹笼押车').parent
    const person=shot.getObjectByName('Actor_'+(id==='escort'?'133':'166')+'-held').parent
    const p=van.worldToLocal(person.position.clone())
-   assert(Math.abs(p.x)<.001)
-   assert.equal(van.getObjectByName('伸缩踏板').parent.visible,false)
    const u=i/n
+   // At the first warrant the prisoner steps away from the magistrate
+   // before joining the centre line of the cart.
+   if(id==='escort'&&part==='warrant'&&u<.69)assert(p.z<-lip-.32,'warrant staging overlaps the rear door '+p.toArray())
+   else assert(Math.abs(p.x)<.001,id+' '+part+' '+i+' '+p.toArray())
+   assert.equal(van.getObjectByName('伸缩踏板').parent.visible,false)
    if(part==='warrant'||part==='board'&&u<.45||part==='arrive'&&u>=.70)
     assert(Math.abs(p.y-road)<.001,'not grounded at '+part+' '+u)
    else if(part==='board'&&u>=.64||part==='depart'||part==='inbound'||part==='arrive'&&u<.52)
@@ -303,4 +345,51 @@ for(let j=0;j<125;j++){
 }
 assert(min.every(x=>x>1.1),'Soji and Genji overlapped during handoff '+min)
 console.log('Second arrest clearance',min)
+
+// When the sixth resident is brought to work, the camera can see his
+// escort and all four occupied benches. Check the actual visible rigs.
+{
+ const state=start(),{openStory,beats}=api.exports
+ state.step=38
+ openStory(state)
+ Object.assign(state,{scene:'prison',pos:[0,-19.5],cells:6,guards:8,step:98,phase:'play',dialogue:''})
+ state.land.done=Array.from({length:60},(_,i)=>39+i)
+ state.land.cursor=beats.findIndex(b=>b.id===99)
+ // The cross passage can also show the near gallery and the workbenches.
+ const lenses=[[320,568],[390,844]].flatMap(([w,h])=>[state.pos,[0,-14.5],[7.8,-11]].map(([x,z])=>{
+  const c=new T.PerspectiveCamera(2*Math.atan(45/228.34474*h/w)*180/Math.PI,w/h,.1,120)
+  const pitch=55*Math.PI/180
+  c.position.set(x,1+23.8*Math.sin(pitch),z+23.8*Math.cos(pitch))
+  c.lookAt(x,1,z);c.updateMatrixWorld()
+  return c
+ }))
+ const arrivals=new Set(),discharges=new Set()
+ for(let n=0;n<=1100;n++){
+  draw(state,n*.2,.2,false)
+  const faces=lenses.map(()=>new Map())
+  room.traverseVisible(o=>{
+   if(!o.name.startsWith('Actor_'))return
+   const head=o.getObjectByName('Head')?.getWorldPosition(new T.Vector3())
+   if(!head)return
+   const role=o.name.slice(6),id=role.split('-')[0]
+   const resident=id==='146'||/-(held|cell|wood|work)$/.test(role)
+   // The two routes share the passage beside the benches. Identify its
+   // outbound occupant by the real stamp window, not a story farmer's id.
+   if(role.endsWith('-cell')){
+    if(head.x>0&&head.x<1&&head.z< -17)arrivals.add(id)
+    if(Math.hypot(o.parent.position.x+3.38,o.parent.position.z-13.48)<.01)discharges.add(id)
+   }
+   for(const [i,camera] of lenses.entries()){
+    const p=head.clone().project(camera)
+    if(Math.abs(p.x)>1||Math.abs(p.y)>1)continue
+    if(resident||faces[i].get(id)||id==='150'||id==='163')assert(!faces[i].has(id),'duplicate resident '+id+' in workshop shot at '+n*.2)
+    faces[i].set(id,resident)
+   }
+  })
+ }
+ assert.equal(discharges.size,1)
+ for(const id of discharges)arrivals.delete(id)
+ assert.deepEqual(arrivals,new Set(['164','127','155','159','160','162']))
+ console.log('Six distinct workshop arrivals',Array.from(arrivals))
+}
 console.log('Passed both prologue transfers, both land convoys, first two shifts and',samples,'escort samples.')

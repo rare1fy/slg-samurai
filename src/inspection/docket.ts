@@ -1,9 +1,10 @@
 import * as T from 'three'
 import {Person} from '../engine/people'
 import {Carpenter,ink,wood,beam,cedar,gold,paper,blue,ease} from '../engine/edo-scenes/joinery'
-import {busts} from '../cast-art'
+import {courtScroll} from './poster'
 import {fx} from '../foley'
 import type {Activity,Stage} from './types'
+import {hearingCut} from './hearing-cut'
 import './docket.css'
 
 function overlay(host:HTMLElement,html:string){
@@ -34,18 +35,19 @@ export function writ({host,root,camera,scene,finish,hint}:Stage):Activity{
  a.rod(gold,-.8,.922,1.48,.067,.19)
  a.flush(root,'奉行所 · 当值案头')
  const magistrate=new Person(root,'141'),bounty=new Person(root,'137'),thief=new Person(root,'171-held')
- const el=overlay(host,'<div class="writ-scroll"><span>御用</span>悬赏卷</div><div class="writ-poster"><strong>悬　赏　令</strong><img><span></span><em>缉</em></div>')
- const pic=el.querySelector('img')!,name=el.querySelector('.writ-poster span')!
+ const shutter=hearingCut(root)
+ const scroll=courtScroll(root,camera,host)
  let pick=-1,clock=0,from=-1,at=-1,down=-1,cut=false
- const rows:[number,string][]=[[166,'水野源太'],[133,'朝仓义胤'],[171,'黑田佐助']]
+ let startX=0,startY=0
  hint('点开悬赏卷')
  return {
   pointer(action,x,y){
-   if(action==='down'){down=clock;return}
+   if(action==='down'){down=clock;startX=x;startY=y;return}
+   if(action==='cancel'||Math.hypot(x-startX,y-startY)>.088){down=-1;return}
    if(action!=='up'||down<0||at>=0)return
-   if(from<0&&y>.15&&y<.8){from=clock;el.dataset.search='';fx('page');hint('')}
-   else if(pick===2&&down>from+1.28&&x>.08&&x<.92&&y>.15&&y<.85){
-    at=clock;el.dataset.found='';fx('seal');hint('')
+   if(from<0&&x>.19&&x<.81&&y>.13&&y<.58){from=clock;hint('')}
+   else if(pick===1&&down>from+1.28&&x>.055&&x<.945&&y>.15&&y<.82){
+    at=clock;fx('seal');hint('')
    }
    down=-1
   },
@@ -53,11 +55,9 @@ export function writ({host,root,camera,scene,finish,hint}:Stage):Activity{
    clock=time
    const t=from<0?0:time-from
    if(from>=0&&at<0){
-    const idx=t<.44?0:t<.86?1:2
+    const idx=t<.72?0:1
     if(pick!==idx){
-     pick=idx;pic.src=busts[rows[idx][0]];name.textContent=rows[idx][1]
-     el.dataset.poster=String(idx);fx('page')
-     pic.parentElement!.animate([{transform:'translate(-105%, -48%) rotate(-9deg)'},{transform:'translate(-50%,-50%)'}],{duration:225})
+     pick=idx;scroll.show(idx);fx('page')
     }
     if(t>1.28)hint('点画像提审')
    }
@@ -65,13 +65,16 @@ export function writ({host,root,camera,scene,finish,hint}:Stage):Activity{
    const track=ease(.05,1.6,step)
    camera.position.set(-.54+.54*track,7.66-3.41*track,4.61-.43*track)
    camera.lookAt(0,.44+.38*track,.87-1.29*track)
+   scroll.draw(time,pick===1?t-.72:t,step)
    magistrate.pose(0,2.28,Math.PI,time,0,.2);magistrate.kneel(.83)
    const z=-2.52+track*2.64
    thief.pose(.18,z,0,time,step>0&&step<1.6?.68:0,0,0,'hurt',2.64*track)
    thief.bound()
    bounty.pose(-.56,z-.61,.22,time,step>0&&step<1.6?.72:0,0,0,'idle',2.64*track)
    if(!cut&&step>1.51){cut=true;finish('提审黑田佐助')}
-  }
+   shutter.close((step-1.83)/.88)
+  },
+  dispose(){shutter.dispose();scroll.dispose()}
  }
 }
 

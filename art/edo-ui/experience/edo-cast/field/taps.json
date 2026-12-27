@@ -1,0 +1,80 @@
+{
+  "userSpeed": [
+    "1 ×"
+  ],
+  "headCoverageWithBanner": 0,
+  "headCoverageWithAction": 9,
+  "firstField": {
+    "time": 63148,
+    "state": "/0/play/formation/road_deploy",
+    "pending": 0,
+    "pendingKeys": [],
+    "failedAssets": 0,
+    "ready": 44
+  },
+  "pairs": [
+    {
+      "key": "road_target_go",
+      "issuedMs": 144,
+      "actualMs": 133,
+      "points": [
+        [
+          182.83981323242188,
+          360.2457275390625
+        ],
+        [
+          182.83981323242188,
+          360.2457275390625
+        ]
+      ]
+    },
+    {
+      "key": "ceremony_loss_retry",
+      "issuedMs": 150,
+      "actualMs": 161,
+      "points": [
+        [
+          294.4114074707031,
+          664.9556274414062
+        ],
+        [
+          294.4114074707031,
+          664.9556274414062
+        ]
+      ]
+    },
+    {
+      "key": "ceremony_loss_confirm",
+      "issuedMs": 142,
+      "actualMs": 247,
+      "points": [
+        [
+          110.58859252929688,
+          664.9556274414062
+        ],
+        [
+          110.58859252929688,
+          664.9556274414062
+        ]
+      ]
+    }
+  ],
+  "peakFloats": 11,
+  "floatsWhileBanner": 0,
+  "doubleEnemy": [
+    "road_deploy"
+  ],
+  "doubleRetry": [
+    "road_deploy"
+  ],
+  "doubleExit": [
+    "home_profile",
+    "home_common",
+    "home_quest",
+    "shared_notice",
+    "home_pursuit"
+  ],
+  "reached": "118",
+  "losses": 3,
+  "errors": 0
+}

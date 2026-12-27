@@ -1,0 +1,652 @@
+[
+ {
+  "id": "style_a",
+  "group": "主城方向",
+  "name": "玄铁金漆 · 常态主城",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_a_drag",
+  "group": "主城方向",
+  "name": "玄铁金漆 · 拖动显名",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_a_wheel",
+  "group": "主城方向",
+  "name": "玄铁金漆 · 常态轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_a_one",
+  "group": "主城方向",
+  "name": "玄铁金漆 · 引导轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_a_speed",
+  "group": "主城方向",
+  "name": "玄铁金漆 · 施工轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_a_first",
+  "group": "主城方向",
+  "name": "玄铁金漆 · 得力干将 · 完成",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_a_focus",
+  "group": "主城方向",
+  "name": "玄铁金漆 · 围剿赤鬼众 · 进行中",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_a_wanted",
+  "group": "主城方向",
+  "name": "玄铁金漆 · 赤鬼六恶 · 追缉",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_a_chapter",
+  "group": "主城方向",
+  "name": "玄铁金漆 · 围剿赤鬼众 · 开启",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_a_claim",
+  "group": "主城方向",
+  "name": "玄铁金漆 · 围剿赤鬼众 · 完成",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_b",
+  "group": "主城方向",
+  "name": "浮世朱印 · 常态主城",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_b_drag",
+  "group": "主城方向",
+  "name": "浮世朱印 · 拖动显名",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_b_wheel",
+  "group": "主城方向",
+  "name": "浮世朱印 · 常态轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_b_one",
+  "group": "主城方向",
+  "name": "浮世朱印 · 引导轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_b_speed",
+  "group": "主城方向",
+  "name": "浮世朱印 · 施工轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_b_first",
+  "group": "主城方向",
+  "name": "浮世朱印 · 得力干将 · 完成",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_b_focus",
+  "group": "主城方向",
+  "name": "浮世朱印 · 围剿赤鬼众 · 进行中",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_b_wanted",
+  "group": "主城方向",
+  "name": "浮世朱印 · 赤鬼六恶 · 追缉",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_b_chapter",
+  "group": "主城方向",
+  "name": "浮世朱印 · 围剿赤鬼众 · 开启",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_b_claim",
+  "group": "主城方向",
+  "name": "浮世朱印 · 围剿赤鬼众 · 完成",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_c",
+  "group": "主城方向",
+  "name": "琉璃青金 · 常态主城",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_c_drag",
+  "group": "主城方向",
+  "name": "琉璃青金 · 拖动显名",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_c_wheel",
+  "group": "主城方向",
+  "name": "琉璃青金 · 常态轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_c_one",
+  "group": "主城方向",
+  "name": "琉璃青金 · 引导轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_c_speed",
+  "group": "主城方向",
+  "name": "琉璃青金 · 施工轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_c_first",
+  "group": "主城方向",
+  "name": "琉璃青金 · 得力干将 · 完成",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_c_focus",
+  "group": "主城方向",
+  "name": "琉璃青金 · 围剿赤鬼众 · 进行中",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_c_wanted",
+  "group": "主城方向",
+  "name": "琉璃青金 · 赤鬼六恶 · 追缉",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_c_chapter",
+  "group": "主城方向",
+  "name": "琉璃青金 · 围剿赤鬼众 · 开启",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_c_claim",
+  "group": "主城方向",
+  "name": "琉璃青金 · 围剿赤鬼众 · 完成",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_d",
+  "group": "主城方向",
+  "name": "松风玉璧 · 常态主城",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_d_drag",
+  "group": "主城方向",
+  "name": "松风玉璧 · 拖动显名",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_d_wheel",
+  "group": "主城方向",
+  "name": "松风玉璧 · 常态轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_d_one",
+  "group": "主城方向",
+  "name": "松风玉璧 · 引导轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_d_speed",
+  "group": "主城方向",
+  "name": "松风玉璧 · 施工轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_d_first",
+  "group": "主城方向",
+  "name": "松风玉璧 · 得力干将 · 完成",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_d_focus",
+  "group": "主城方向",
+  "name": "松风玉璧 · 围剿赤鬼众 · 进行中",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_d_wanted",
+  "group": "主城方向",
+  "name": "松风玉璧 · 赤鬼六恶 · 追缉",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_d_chapter",
+  "group": "主城方向",
+  "name": "松风玉璧 · 围剿赤鬼众 · 开启",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_d_claim",
+  "group": "主城方向",
+  "name": "松风玉璧 · 围剿赤鬼众 · 完成",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_e",
+  "group": "主城方向",
+  "name": "樱庭晴昼 · 常态主城",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_e_drag",
+  "group": "主城方向",
+  "name": "樱庭晴昼 · 拖动显名",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_e_wheel",
+  "group": "主城方向",
+  "name": "樱庭晴昼 · 常态轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_e_one",
+  "group": "主城方向",
+  "name": "樱庭晴昼 · 引导轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_e_speed",
+  "group": "主城方向",
+  "name": "樱庭晴昼 · 施工轮盘",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_e_first",
+  "group": "主城方向",
+  "name": "樱庭晴昼 · 得力干将 · 完成",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_e_focus",
+  "group": "主城方向",
+  "name": "樱庭晴昼 · 围剿赤鬼众 · 进行中",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_e_wanted",
+  "group": "主城方向",
+  "name": "樱庭晴昼 · 赤鬼六恶 · 追缉",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_e_chapter",
+  "group": "主城方向",
+  "name": "樱庭晴昼 · 围剿赤鬼众 · 开启",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ },
+ {
+  "id": "style_e_claim",
+  "group": "主城方向",
+  "name": "樱庭晴昼 · 围剿赤鬼众 · 完成",
+  "covers": [
+   "home_city",
+   "home_common",
+   "home_profile",
+   "home_field",
+   "home_bag",
+   "home_quest"
+  ]
+ }
+]

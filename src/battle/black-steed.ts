@@ -8,23 +8,11 @@ import {breakLine,challengeAt,rideIn,takeWolf} from './wolf-relief'
 const ease=T.MathUtils.smoothstep
 const up=new T.Vector3(0,1,0)
 
-// Use the same post horse and black coat as Araki's ride through the west
-// gate. Only recolour this instance. His foot rig and sword remain attached
-// during the transfer from the saddle, including after fast-forward.
+// Araki keeps his foot rig and sword through the transfer from the saddle.
 export function blackSteed(root:T.Group,rider:Person){
- const {body,trunk,legs}=mount(root,p=>group(p))
- const coat=new T.MeshLambertMaterial({color:0x262838}),mane=new T.Color(0x14121b),tint=new T.Color()
+ const {body,trunk,legs,breathe}=mount(root,p=>group(p),undefined,false,true)
  body.name='荒木甚内 · 黑马'
  body.scale.setScalar(1.19)
- body.traverse(obj=>{
-  if(obj instanceof T.InstancedMesh){
-   for(let i=0;i<obj.count;i++){
-    obj.getColorAt(i,tint)
-    if(tint.getHex()===0x8f4427)obj.setColorAt(i,coat.color)
-    else if(tint.getHex()===0x351e23)obj.setColorAt(i,mane)
-   }
-  }else if(obj instanceof T.Mesh&&obj.material.color.getHex()===0x8f4427)obj.material=coat
- })
  shade(body,0,0,1.55,2.78,.023,.6)
  const dirt=trail(root,9,0xb98e59)
  const ring=torus(root,0x79ccff,0,.063,0,.93,.052)
@@ -62,6 +50,7 @@ export function blackSteed(root:T.Group,rider:Person){
    hip.rotation.x=-Math.atan2(dz,dy)-Math.atan2(b*Math.sin(knee),a+b*Math.cos(knee))
    shin.rotation.x=knee
   }
+  breathe(t,gait,phase)
   dirt(u.x,u.z+1.06,time,gait)
   const lift=ease(time,rideIn,challengeAt),cut=ease(time,breakLine-.18,breakLine+.11)
   for(const {stroke,side} of crescents){
@@ -95,7 +84,6 @@ export function blackSteed(root:T.Group,rider:Person){
  }
  function dispose(){
   body.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
-  coat.dispose()
  }
  return {draw,dispose}
 }

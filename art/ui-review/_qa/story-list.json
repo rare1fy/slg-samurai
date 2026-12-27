@@ -1,0 +1,304 @@
+[
+ {
+  "id": "b_story_ronin_entry",
+  "name": "荒木甚内 · 押犯登场",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_case_writ",
+  "name": "悬赏卷 · 点卷查人",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_case_portrait",
+  "name": "悬赏令 · 点画像提审",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_case_mask",
+  "name": "提审 · 按住嫌犯",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_case_likeness",
+  "name": "核验 · 刀疤与肩缝",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_case_report",
+  "name": "验痕录 · 上推对准",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_case_marks",
+  "name": "弹痕 · 转动铅弹",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_case_cuffs",
+  "name": "定罪 · 押入重牢",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_mine_board",
+  "name": "章赏 · 得力干将",
+  "group": "剧情与审案",
+  "covers": [
+   "mine_board"
+  ]
+ },
+ {
+  "id": "b_story_post",
+  "name": "招贤榜 · 马场之约",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_range",
+  "name": "关口绫 · 马上试射",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_pledge",
+  "name": "骑射侍大将 · 关口绫",
+  "group": "剧情与审案",
+  "covers": [
+   "mine_pledge"
+  ]
+ },
+ {
+  "id": "b_story_mine_cut",
+  "name": "章节转场 · 赤鬼众密议",
+  "group": "剧情与审案",
+  "covers": [
+   "mine_cut"
+  ]
+ },
+ {
+  "id": "b_story_mine_dialog",
+  "name": "重牢 · 立绘与场内气泡",
+  "group": "剧情与审案",
+  "covers": [
+   "mine_dialog",
+   "mine_skip"
+  ]
+ },
+ {
+  "id": "b_story_mine_cart",
+  "name": "囚车 · 铁山押解",
+  "group": "剧情与审案",
+  "covers": [
+   "mine_skip"
+  ]
+ },
+ {
+  "id": "b_story_mine_field",
+  "name": "铁山 · 驱逐山匪",
+  "group": "剧情与审案",
+  "covers": [
+   "mine_field"
+  ]
+ },
+ {
+  "id": "b_story_mine_repair",
+  "name": "铁山 · 修复矿井",
+  "group": "剧情与审案",
+  "covers": [
+   "mine_field"
+  ]
+ },
+ {
+  "id": "b_story_mine_time",
+  "name": "铁山 · 施工进度",
+  "group": "剧情与审案",
+  "covers": [
+   "mine_field"
+  ]
+ },
+ {
+  "id": "b_story_mine_iron",
+  "name": "铁山 · 铁砂入库",
+  "group": "剧情与审案",
+  "covers": [
+   "mine_field"
+  ]
+ },
+ {
+  "id": "b_story_mine_desk",
+  "name": "案房 · 柜台招工",
+  "group": "剧情与审案",
+  "covers": [
+   "mine_desk"
+  ]
+ },
+ {
+  "id": "b_story_mine_return",
+  "name": "奉行所 · 返回主城",
+  "group": "剧情与审案",
+  "covers": [
+   "mine_return"
+  ]
+ },
+ {
+  "id": "b_story_mine_hall",
+  "name": "案房 · 路标与主城入口",
+  "group": "剧情与审案",
+  "covers": [
+   "home_hall",
+   "home_return"
+  ]
+ },
+ {
+  "id": "b_story_prison",
+  "name": "奉行所 · 轮值与评星",
+  "group": "剧情与审案",
+  "covers": [
+   "home_prison"
+  ]
+ },
+ {
+  "id": "b_story_defense",
+  "name": "赤松保卫战 · 乡亲齐上阵",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_escort",
+  "name": "押送少主 · 护车过桥",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_fire",
+  "name": "火场 · 抬开断梁",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_wash",
+  "name": "提审 · 冲洗泥污",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_wolf",
+  "name": "官银劫案 · 查找证物",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_scroll",
+  "name": "劫案 · 推开密鉴卷",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_dust",
+  "name": "拓印 · 顺着红点划过",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_prints",
+  "name": "庄门 · 比对指纹",
+  "group": "剧情与审案",
+  "covers": []
+ },
+ {
+  "id": "b_story_rewards",
+  "name": "得力干将 · 章赏入库",
+  "group": "战报与礼赏",
+  "covers": [
+   "ceremony_reward"
+  ]
+ },
+ {
+  "id": "b_story_welcome",
+  "name": "上任礼物 · 贺礼",
+  "group": "战报与礼赏",
+  "covers": [
+   "ceremony_reward"
+  ]
+ },
+ {
+  "id": "b_story_festival",
+  "name": "丰收祭 · 消耗与奖励",
+  "group": "战报与礼赏",
+  "covers": [
+   "ceremony_reward"
+  ]
+ },
+ {
+  "id": "b_story_built",
+  "name": "营造回执 · 升级",
+  "group": "战报与礼赏",
+  "covers": [
+   "ceremony_built"
+  ]
+ },
+ {
+  "id": "b_story_hire",
+  "name": "招工 · 矿师入职",
+  "group": "战报与礼赏",
+  "covers": [
+   "ceremony_hire"
+  ]
+ },
+ {
+  "id": "b_story_win",
+  "name": "胜利 · 战利品",
+  "group": "战报与礼赏",
+  "covers": [
+   "ceremony_win"
+  ]
+ },
+ {
+  "id": "b_story_output",
+  "name": "胜利 · 输出明细",
+  "group": "战报与礼赏",
+  "covers": [
+   "ceremony_win"
+  ]
+ },
+ {
+  "id": "b_story_damage",
+  "name": "战败 · 承伤明细",
+  "group": "战报与礼赏",
+  "covers": [
+   "ceremony_loss"
+  ]
+ },
+ {
+  "id": "b_story_failed",
+  "name": "战败 · 整备与重试",
+  "group": "战报与礼赏",
+  "covers": [
+   "ceremony_loss"
+  ]
+ },
+ {
+  "id": "b_story_preview",
+  "group": "战报与礼赏",
+  "name": "奖励 · 道具详情",
+  "covers": [
+   "shared_prize"
+  ]
+ },
+ {
+  "id": "b_story_notice",
+  "name": "提示 · 短时反馈",
+  "group": "战报与礼赏",
+  "covers": [
+   "shared_notice"
+  ]
+ }
+]

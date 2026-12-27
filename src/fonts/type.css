@@ -1,0 +1,13 @@
+/* West Gate Kai is also used by the standalone performances in land-scenes.css. */
+@font-face{
+ font-family:"Akamatsu Sans";font-style:normal;font-weight:600;
+ src:url("./reading.woff") format("woff");font-display:swap
+}
+@font-face{
+ font-family:"Akamatsu Sans";font-style:normal;font-weight:700;
+ src:url("./strong.woff") format("woff");font-display:swap
+}
+@font-face{
+ font-family:"Akamatsu Song";font-style:normal;font-weight:650;
+ src:url("./print.woff") format("woff");font-display:swap
+}

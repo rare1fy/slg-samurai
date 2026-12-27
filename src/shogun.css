@@ -1,6 +1,6 @@
 /* Calibrated at 824 x 1464. No baked-in labels or opaque HUD surroundings. */
 #play #hud .edo-type{
- font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;font-weight:900;
+ font-family:var(--reading);font-weight:900;
  paint-order:stroke fill;stroke:#122032;stroke-width:3.9px;stroke-linejoin:round;letter-spacing:.15px
 }
 #hud .tap:hover rect[fill=transparent]{fill:transparent}
@@ -64,11 +64,11 @@
    Feature modules with their own card grids and tab bars keep their geometry. */
 #play #sheet>section:has(>h1#heading):not(:has(.staff-head)){
  border-image:none;background:#e6e9e7;color:#203447;border-radius:1.7cqw;box-shadow:0 .4cqw #0d182f40;
- --paper-ink:#203449;--paper-faint:#425467;--paper-gold:#ffde88;--paper-brush:var(--reading)
+ --paper-ink:#203449;--paper-faint:#425467;--paper-gold:#ffde88;--paper-brush:var(--script)
 }
 #play #sheet>section:has(>h1#heading):not(:has(.staff-head))::after{display:none}
 #play #sheet section>h1#heading{
- border:0;border-image:none;background:#314e69;box-shadow:inset 0 -.6cqw #233b54;font:800 5cqw/1.2 var(--reading);
+ border:0;border-image:none;background:#314e69;box-shadow:inset 0 -.6cqw #233b54;font:800 5cqw/1.2 var(--script);
  letter-spacing:.1cqw;color:#fff7e8;text-shadow:0 .3cqw #23384b
 }
 #play #sheet section>h1#heading button.close{
@@ -93,7 +93,7 @@
 #play #sheet .study-view .study-head strong{margin:0;padding:0;background:none;min-height:0;color:white}
 #play #sheet #heading:is(h1,strong)::before,#play #sheet #heading:is(h1,strong)::after{display:none}
 #play #enable-audio{top:17cqw;right:31cqw;padding:1cqw 1.6cqw;border:0;border-radius:.85cqw;background:#1d3549dc;font-size:2.9cqw;box-shadow:none}
-#play #toast{z-index:8;top:26%;font:700 3.65cqw/1.4 var(--reading);border:0;border-image:none;background:#132635e8;border-radius:1.6cqw;color:#fff6da;text-shadow:none;box-shadow:none}
+#play #toast{z-index:8;font:700 3.65cqw/1.4 var(--reading);border:0;border-image:none;background:#132635e8;border-radius:1.6cqw;color:#fff6da;text-shadow:none;box-shadow:none}
 
 /* The inventory frame and stackable slots have separate selected states. */
 #play #sheet>section:has(>h1#heading):has(>.pack-grid){background:#c9d6e1;border-radius:0;animation:none}

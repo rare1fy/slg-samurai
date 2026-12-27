@@ -4,6 +4,7 @@ import {story} from '../src/design.ts'
 import {openStory,beats,mainQuestCount} from '../src/land.ts'
 import {newDeposit} from '../src/deposit.ts'
 import {taskBanner} from '../src/task-banner.ts'
+import {towerDeparture} from '../src/landRoute.ts'
 const state=start()
 state.dialogue=''
 let t=0
@@ -62,7 +63,17 @@ for(const [i,b] of beats.entries()){
  if(b.hall)l.hall=b.hall
  state.scene=b.hall?'room':b.post?'prison':'city'
  state.deposit=newDeposit()
+ if(b.kind==='explore'){
+  assert.equal(towerDeparture(b),b.index===2)
+  if(b.index===2){
+   // The first tap after the flag must guide the party, not open the quest book.
+   const now=taskBanner(state,t)
+   assert.equal(now.text,'探索第 6 关')
+   assert.equal(now.action,'令')
+  }
+ }
  const row=sample()
+ if(b.before==='tower')assert.equal(row.text,'探索第 6 关')
  if(b.kind==='reward')assert.equal(row.action,'办妥-'+i)
  if(b.id===45)assert.equal(row.text,'打扫3间牢房 ('+state.progress+'/3)')
  if(b.id===65)assert.equal(row.text,'救治2名轻伤员 ('+state.progress+'/2)')

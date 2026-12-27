@@ -9,6 +9,7 @@ import {fx} from './foley'
 import './ceremony.css'
 import './camp-income.css'
 
+type Payout=(r:DOMRect|undefined,amount:Partial<Record<'experience'|'food'|'wood'|'iron',number>>)=>void
 const goods=['food','wood','iron'] as const
 
 export function startCampIncome(s:State,now=Date.now()){
@@ -63,7 +64,7 @@ export function finishArchive(s:State,now=Date.now()){
  delete l.archiveDue
  return message
 }
-export function collectArchive(s:State,demo:boolean,now=Date.now()){
+export function collectArchive(s:State,demo:boolean,now=Date.now(),deliver?:Payout){
  const accrued=archiveIncome(s,now),amount=Math.floor(accrued)
  if(!amount||s.land?.archiveDue!==undefined)return '史料馆尚在编修'
  const error=credit(s,demo,amount,next=>{
@@ -73,44 +74,15 @@ export function collectArchive(s:State,demo:boolean,now=Date.now()){
  if(!error&&typeof document!=='undefined'){
   fx('chest')
   const play=document.getElementById('play')
-  if(play)flyGoods(play,play.querySelector('[data-act="史料馆经验"]')?.getBoundingClientRect(),true)
+  if(play)deliver?.(play.querySelector('[data-act="史料馆经验"]')?.getBoundingClientRect(),{experience:amount})
  }
- return error||'史料馆 · 修行经验 +'+amount.toLocaleString('en-US')
+ return error
 }
 
-function flyGoods(play:HTMLElement,source:DOMRect|undefined,archive=false){
- if(!source?.width||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
- const bounds=play.getBoundingClientRect(),unit=bounds.width/100
- const x=source.x-bounds.x+source.width/2,y=source.y-bounds.y+source.height/2
- const kinds=archive?['star']:[...goods,'star']
- for(const [index,kind] of kinds.entries()){
-  const selector=kind==='star'?'[data-act="英雄"]':'[data-rss="'+kind+'"]'
-  const target=play.querySelector(selector)?.getBoundingClientRect()
-  const dx=target?.width?target.x-bounds.x+target.width*(kind==='star'?.5:.17):unit*(kind==='star'?10:18+index*20)
-  const dy=target?.width?target.y-bounds.y+target.height/2:kind==='star'?bounds.height-12*unit:4*unit
-  for(let j=0;j<4;j++){
-   const icon=document.createElement('span')
-   icon.className='ci-fly'
-   icon.setAttribute('aria-hidden','true')
-   icon.innerHTML=relief(kind)
-   play.append(icon)
-   const arc=Math.sin(j*1.14+index*3.55)*unit*11
-   const frames=Array.from({length:15},(_,n)=>{
-    const t=n/14,u=t*t
-    const a=x+(dx-x)*u+Math.sin(t*Math.PI)*arc
-    const b=y+(dy-y)*u-Math.sin(t*Math.PI)*unit*12
-    return {transform:`translate(${a}px,${b}px) scale(${1-.38*u})`,opacity:n<2?n/2:n===14?0:1}
-   })
-   const flight=icon.animate(frames,{duration:657,delay:index*85+j*97,fill:'both'})
-   flight.onfinish=flight.oncancel=()=>icon.remove()
-  }
- }
-}
-
-export function showCampIncome(play:HTMLElement,s:State,demo:boolean,done:(result:string)=>void){
+export function showCampIncome(play:HTMLElement,s:State,demo:boolean,done:()=>void,deliver?:Payout){
  if(play.querySelector('#camp-income'))return
  const income=campIncome(s)
- if(!income){done('');return}
+ if(!income){done();return}
  const origin=play.querySelector('[data-act="营地物资"]')?.getBoundingClientRect()
  const panel=document.createElement('div')
  panel.id='camp-income'
@@ -145,13 +117,13 @@ export function showCampIncome(play:HTMLElement,s:State,demo:boolean,done:(resul
  }
  render()
  const timer=window.setInterval(render,500)
- function leave(result=''){
+ function leave(){
   if(closed)return
   closed=true
   window.clearInterval(timer)
   window.removeEventListener('keydown',key,true)
   panel.remove()
-  done(result)
+  done()
  }
  function key(e:KeyboardEvent){
   if(e.key==='Escape'){e.stopPropagation();leave()}
@@ -169,7 +141,7 @@ export function showCampIncome(play:HTMLElement,s:State,demo:boolean,done:(resul
   const error=collectCampIncome(s,demo,now)
   if(error||!gain){msg.textContent=error;return}
   fx('chest')
-  flyGoods(play,origin)
-  leave(`稻米 +${gain.food}　木材 +${gain.wood}　铁 +${gain.iron}　修行经验 +${gain.experience}`)
+  deliver?.(origin,{food:gain.food,wood:gain.wood,iron:gain.iron,experience:gain.experience})
+  leave()
  })
 }

@@ -1,84 +1,39 @@
 import './payment-pad.css'
-import {hammerBubble,guideBubble} from './building-icons.ts'
+import {badgeImage,hammerBubble,repairBubble,guideBubble} from './building-icons.ts'
 import {homeHandoff,pickupAt,task} from './game.ts'
 import {at,shadow,wash,label,txt,num,meter,disc,white,gold,red,stamp} from '../art/preview/woodcut.mjs'
-import {levelPlate,siteName,storageBubble,studyTip,doorPlate,targetRibbon,workMarker,prisonerBadge} from './scene-tags.ts'
+import {levelPlate,storageBubble,campBubble,studyTip,doorPlate,targetRibbon,workMarker,constructionClock,prisonerBadge,taskArt,taskDial} from './scene-tags.ts'
 import {g,rect,circle,path,icon} from '../art/preview/icons.mjs'
+import {guidedSite} from './landRoute.ts'
 import {current,mayMarch} from './land.ts'
 import {tariff,materials,effects,waiting,padMotion,breathing} from './deposit.ts'
+import {cashLabel} from './cash-pickup.ts'
 import {lots,posts,cells} from './design.ts'
 import {buildings,zones,points,production,districtAt} from './campaign.ts'
 import {encounterState} from './engine/encounter-stage.ts'
-import {wantedClock,wolfBoardStep,campIncome,campClock,archiveIncome} from './field-status.ts'
+import {cityGuidance,wantedClock,wolfBoardStep,campIncome,campClock,archiveIncome} from './field-status.ts'
 import {wingTask,wingNames,attendants} from './wings.ts'
 import {appointment} from './workers.ts'
 import {stage,topOffset,bottomOffset} from './viewport.ts'
 const inFrame=(x,y)=>x>36&&x<788&&y>stage.safeTop+150&&y<stage.h-stage.safeBottom-290
-const guideRays=[0,60,120,180,240,300].map(a=>
- '<g transform="rotate('+a+')"><path class="guide-ray" d="M32 -3.4L62 0L32 3.4L39 0Z" fill="#fff1b8" stroke="#e89c28" stroke-width="1"/></g>'
+// Place the glow at the actual interaction point. The hand pivots about its
+// painted fingertip, leaving the amount and the target visible under it.
+const glints=[-162,-92,-28,54,120].map((a,i)=>
+ g('transform="rotate('+a+')"','<path class="guide-glint" style="animation-delay:-'+(i%3)*.043+'s" d="M-14 0Q-2-1-1-7Q1-1 11 0Q1 1 0 7Q-1 1-14 0" fill="#fff7d4"/>')
 ).join('')
-const guideGlove=path('M0 2Q-6 -6 2 -9Q8 -12 13 -5L31 15Q36 8 43 12Q51 6 58 14Q68 9 73 18L86 40Q92 51 80 65L59 82Q47 87 35 77L2 55Q-7 43 6 40L27 46Z','#f0d4a6','#192834',4)+path('M55 84L87 54L104 73L72 102Z','#2d5664','#192834',4)
-export const hand=(focus=true)=>focus?g('class="guide-pointer" pointer-events="none"',
- g('class="guide-converge"',
-  circle(0,0,34,'none','#ffd97a',5.5)+
-  circle(0,0,26,'none','#fff6cf',2.5))+
- g('class="guide-converge guide-converge-2"',
-  circle(0,0,34,'none','#ffb83c',4.5))+
- g('class="guide-rays"',guideRays)+
- g('class="guide-impact"',
-  circle(0,0,13,'#fff7d077','#ffdf7f',3.2)+
-  circle(0,0,5.5,'#ffffff'))+
- g('class="guide-hand"',guideGlove)
-):g('class="guide-hand" pointer-events="none"',guideGlove)
-// Symbols drawn for the price pad. Keep emblems clear of the two resource rows.
-const mallet=g('transform="translate(5 -42) rotate(34)" stroke-linejoin="round"',
- path('M-7 -24H7L8 49Q-1 54 -8 49Z','#8e5129','#301e18',3)+
- path('M-4 -5H0L-1 47H-5Z','#e4a95d')+
- path('M-9 23H8V43H-9Z','#9e3220','#532315',2)+
- path('M-8 25L8 30M-8 32L8 37M-8 39L3 43','none','#eb7650',2.5)+
- path('M-42 -42Q-54 -25 -42 -7H44Q54 -22 45 -42Z','#744126','#301e18',3)+
- path('M-41 -40H44V-23H-46Z','#af6c36')+
- path('M-42 -36H43M-42 -28L39 -30M-43 -14L38 -17','none','#edb769',2)+
- '<ellipse cx="43" cy="-24" rx="10" ry="18" fill="#dda461" stroke="#432818" stroke-width="3"/>'+
- '<ellipse cx="44" cy="-24" rx="5" ry="11" fill="none" stroke="#a26338" stroke-width="2"/>'+
- [-32,24].map(x=>at(x,0,path('M0 -43H9Q0 -23 8 -6H-1Q-10 -24 0 -43Z','#dfaa54','#422917',2)+
-  path('M-1 -36H6','none','#fff2ac',4)+circle(-1,-17,2,'#623716'))).join(''))
-const kasa=g('transform="translate(0 -49)" stroke-linejoin="round"',
- path('M-54 4Q-1 -3 54 4Q46 18 0 18Q-46 18 -54 4Z','#432518','#291c14',3)+
- path('M-29 10Q-23 33 -2 37Q21 34 28 10','none','#a24324',4)+
- path('M-5 37L-9 52H7L3 36Z','#bc4223','#542211',2)+circle(-1,37,4,'#e9b564')+
- path('M-56 5Q-51 -7 -32 -19L-5 -42H5L33 -18Q50 -8 56 5Q1 -8 -56 5Z','#c48b3e','#302017',3)+
- path('M-2 -39L-36 -5L-13 -8L3 -38Z','#ffe09a')+
- path('M5 -37L14 -10L41 -3Z','#8a4526')+
- path('M-36 -15Q1 -26 36 -15L45 -8Q0 -18 -45 -8Z','#923422')+
- path('M-52 4Q0 -7 52 4M-7 -39H7','none','#ffdb82',3))
-
-// Distinct silhouettes for the moving payments. A small HUD wheat sprig
-// reads poorly in flight, so dispatch a tied bag of rice and a bundle of logs.
-const log=at(0,0,
- path('M-31 -9H27V10H-31Q-40 1 -31 -9Z','#a75927','#472615',3.4)+
- path('M-30 -7H28V0H-34Z','#e59442')+
- path('M-26 -5H18M-25 6L10 5','none','#ffd08b',2)+
- circle(27,.5,10.9,'#ffd58a','#512c16',3)+circle(27,.5,5,'none','#b56e33',2))
-export const cargoSymbols='<g id="cargo-wood" transform="rotate(-25)" stroke-linejoin="round">'+
- at(-2,-19,log)+at(3,-2,log)+at(-4,16,log)+
- path('M-16 -29Q-24 -4 -16 27H-5Q-13 -4 -5 -29Z','#264f52','#352516',2.8)+
- path('M-14 -27Q-21 0 -14 25','none','#8ebdaf',3.5)+'</g>'+
- '<g id="cargo-coin" stroke-linejoin="round">'+
- circle(0,5,35,'#b75e1d','#56290d',4)+circle(0,0,35,'#ffbd25','#67350f',3.7)+
- circle(0,-1,30,'#df8715','#ffe790',3.7)+circle(0,-2,25,'#ffcb39')+
- path('M-30 -9Q-21 -34 8 -31L1 -24Q-15 -25 -25 -8Z','#fffbc1')+
- path('M-11 -11H11V11H-11Z','#513019','#ae5514',4)+
- path('M-12 12H12V-11M-21 0H-16M16 0H21M0 -16V-21M0 16V21','none','#fff2a8',3)+
- path('M21 -35L24 -26L33 -23L24 -20L21 -11L18 -20L9 -23L18 -26Z','#fffcd7')+'</g>'+
- '<g id="cargo-food" stroke-linejoin="round">'+
- path('M-13 -19L-24 -34L-13 -39L-3 -32L8 -39L23 -35L14 -17Q32 -7 34 17Q35 36 1 36Q-35 36 -34 17Q-32 -8 -13 -19Z','#d7933f','#4c2b1e',4)+
- path('M-12 -16Q-27 -6 -29 14Q-29 26 -12 28H9Q28 25 26 9Q24 -6 10 -16Z','#ffe6a0')+
- path('M-11 -17Q-23 0 -19 15M6 -16Q14 -9 17 1M-14 -34L-8 -26','none','#fff7cc',4)+
- path('M-17 -24H17L14 -15H-14Z','#b64224','#682717',2.6)+
- path('M-5 -17L-13 -5M-2 -17L7 -7','none','#ad4126',4.5)+
- circle(0,10,14,'#347466','#fffad0',2.9)+
- path('M0 -1V20M-10 9H10M-7 2L7 16M7 2L-7 16','none','#fff8c0',2.7)+'</g>'
+const halo='<circle r="83" fill="url(#tap-rim)"/>'
+export function hand(focus=true,x=412,mode='tap'){
+ const strike=mode==='attack',sx=x>594||strike&&x>245?-1:1,sy=strike?-1:1
+ const size=strike?211:mode==='site'?196:182
+ const body='<use href="#ui-cut-hand" x="-16" y="-16" width="'+size+'" height="'+size+'"/>'
+ if(!focus)return g('class="guide-hand" pointer-events="none"',body)
+ return g('class="guide-pointer" pointer-events="none" aria-hidden="true"',
+  g('class="guide-echo"',halo)+g('class="guide-rim"',halo)+glints+
+  g('transform="scale('+sx+' '+sy+')"',
+   at(18,18,g('class="guide-impact"','<circle r="37" fill="url(#tap-core)"/>'))+
+   at(mode==='harvest'?15:0,mode==='harvest'?-11:0,g('class="guide-hand"',body))))
+}
+// Payment props use the same bitmaps as the corresponding overhead action.
 
 const sprite=(...args)=>typeof tile==='function'?tile(...args):''
 const airTime=padMotion.flight
@@ -92,7 +47,7 @@ function paymentFlight(view,e){
  const [x,y]=view.project(p,h)
  const [right]=view.project([p[0]+.5,p[1]],h)
  const size=Math.max(23,Math.min(48,Math.abs(right-x)||36))
- return g('class="cargo-flight" data-cargo="'+e.kind+'"',icon(e.kind,x,y,size))
+ return g('class="cargo-flight" data-cargo="'+e.kind+'"',badgeImage(e.kind,x,y,size))
 }
 
 function amountRows(rows,bubble,court=false){
@@ -104,7 +59,7 @@ function amountRows(rows,bubble,court=false){
    g('class="price-check"',bubble?sprite('paid',0,0,36,27)||path('M-12 0L-4 8L13 -10','none','#236556',5):sprite('price-check',0,0,50,37.5)||path('M-12 0L-4 8L13 -10','none','#a1fb83',6)):
    num(0,0,due,(bubble?25.2:36.5)-(due>=100?3:0),short?'#ff4d4d':bubble?'#433f3f':'#fff')
   return g('class="price-row" data-material="'+material+'" data-due="'+due+'"'+(short?' data-short="true"':''),
-   icon(material,bubble?-30.9:-41.4,y,size)+at(bubble?16.7:24.8,y-(bubble?(i?6.3:3.2):.5),price))
+   badgeImage(material,bubble?-30.9:-41.4,y,size)+at(bubble?16.7:24.8,y-(bubble?(i?6.3:3.2):.5),price))
  }).join('')
 }
 
@@ -180,26 +135,14 @@ function floorLayer(view,pos,p,x,y,ink){
 
 // A player should be able to read the next action from the floor, even
 // when the top of the corridor is outside the camera.
-const annexEmblems={
- expand:g('stroke-linejoin="round"', [0,90,180,270].map(deg=>
-  g('transform="rotate('+deg+')"',path('M3 -15L19 -31L9 -41H43V-7L32 -18L16 -2Z','#fff3cf','#482b1f',4))
- ).join('')),
- grille:g('stroke-linecap="round"',
-  path('M-44 -30H44M-44 30H44M-35 -27V28M-12 -27V28M12 -27V28M35 -27V28','none','#40261d',16)+
-  path('M-44 -30H44M-44 30H44M-35 -27V28M-12 -27V28M12 -27V28M35 -27V28','none','#fff2d3',9)+
-  rect(8,-9,24,21,'#e7a54c','#472210',3,4)+circle(20,1,3.6,'#39240f')),
- questioning:g('stroke-linejoin="round"',
-  path('M5 -8Q49 -17 49 8Q49 26 35 27L39 39L20 29Q-4 29 -4 9Z','#e9be76','#42251d',4)+
-  path('M-48 -13Q-48 -36 -15 -36Q21 -36 21 -13Q21 10 -10 10L-32 25L-29 8Q-48 4 -48 -13Z','#fff6d8','#452c20',4)+
-  [-30,-14,2].map(x=>circle(x,-13,4.1,'#43291d')).join('')),
- recruit:kasa
-}
-const annexSigns={44:'expand',45:'grille',46:'questioning',47:'recruit',48:'recruit',93:'expand',94:'grille',95:'questioning',96:'recruit',97:'recruit'}
+const annexSigns={44:'expand',45:'grille',46:'questioning',47:'recruit',48:'recruit',93:'expand',94:'grille',95:'questioning',96:'recruit',97:'recruit',112:'blade'}
 function priceGround(s,view,p,x,y,rows,hire,narrow,court,emblem,upgrade,born){
  const width=narrow?170:204
  const scale=breathing(Math.max(0,s.clock-born)).toFixed(4)
  const bg=sprite(narrow?'price-single':'price-dual',0,0,width,204)||rect(-width/2,-102,width,204,'#0008','#fffd',3,25)
- const sign=emblem==='recruit'?kasa:at(court?-4:0,narrow?-34.5:-46,g('transform="scale(1 '+(hire?1:.8)+')"',annexEmblems[emblem]||icon(emblem,0,0,hire?110.4:124)))
+ const sign=at(court?-4:0,narrow?-34.5:-46,
+  g('transform="scale(1 '+(hire?1:.8)+')"',emblem==='recruit'||Object.values(annexSigns).includes(emblem)||emblem==='sickbed'||emblem==='healer'
+    ?taskArt(emblem,hire?110:102):icon(emblem,0,0,hire?110.4:124)))
  const transform=groundTransform(view,p,x,y,s.scene==='wing'?1.16:.87)
  const corners=g('class="price-corners" transform="scale('+scale+')"',bg)
  return g('class="price-ground" transform="'+transform+'"',corners+sign+upgrade+amountRows(rows,false,court))
@@ -212,7 +155,7 @@ export function pad(s,view,p,cost=tariff(s)){
  const action=wing?wingTask(s.wings):null
  const hire=wing?action?.kind==='hire':!!cost.food
  const court=!wing&&(p===posts.court.gate||p===posts.court2.gate)
- const tag=s.scene==='room'&&annexSigns[current(s)?.id]
+ const tag=s.scene==='room'&&(s.land?.hall==='clinic'?(hire?'healer':'sickbed'):annexSigns[current(s)?.id])
  const emblem=tag||(hire?'ronin':court?'stamp':({clinic:'clinic',stable:'horse',range:'bow',dojo:'sword'})[action?.wing??(s.scene==='room'?s.land?.hall:undefined)]||'build')
  const upgrade=action?.kind==='promote'?sprite('upgrade',44,-30,32):''
  const rows=priceRows(cost,d)
@@ -229,7 +172,7 @@ export function pad(s,view,p,cost=tariff(s)){
  return floorLayer(view,pos,p,x,y,ground)
 }
 export function effectsLayer(s,view){
- let out=''
+ let out=cashLabel(s,view)
  const words=[]
  for(const e of effects){
   if(e.scene!==s.scene)continue
@@ -280,7 +223,16 @@ export function indoorHints(s,view,p,charge,pin,offscreen=false){
  if(s.step===15){
   const [a,b]=view.project([-2.85,2.95],1.97)
   if(charge>0)return at(a,b,workMarker('堵住漏水',charge,'water'))
-  return pin(a,b,'止水',disc('build',104)+at(43,7,hand()),182,185,'点击止水')
+  return pin(a,b,'止水',repairBubble+hand(true,a),182,185,'点击止水')
+ }
+ if(p==='claim'&&current(s)?.id===110){
+  const [gx,gy]=view.project(gate,.12),head=view.inmateHeads?.get('register-elder')
+  const [dx,dy]=head?view.project([head[0],head[2]],head[1]+.46):view.project(posts.claim.at,2.75)
+  const a=Math.min(1,Math.max(0,charge))
+  const seal=taskArt('stamp',54)
+  const dial=taskDial('stamp',a,a===1,1.08)
+  return at(dx,dy,dial)+at(gx,gy,rect(-90,-30,180,60,'#38281663','none',0,7)+
+   rect(-89,30-a*60,178,a*60,'#54bf39','none',0,6)+badgeImage('floor',0,0,184,66)+seal)
  }
  if(offscreen)return out
  if(tariff(s))return out+pad(s,view,gate)
@@ -301,7 +253,7 @@ export function indoorHints(s,view,p,charge,pin,offscreen=false){
  return out
 }
 // Sheriff Wars style overhead radial progress badges over active inmates in cells & carpentry benches.
-// Only real timers draw radial progress; ambient inmates after Step 22 show static status icons (no fake loops).
+// Inmates without an active escort queue retain a static status icon.
 export function prisonerBadges(s,view){
  let out=''
  const putBadge=(pos,kind,ratio,ready=false,key='')=>{
@@ -326,7 +278,13 @@ export function prisonerBadges(s,view){
    const key='exp-cell-'+j
    if(!view.inmateHeads?.has(key))continue
    const [cx,cz]=posts[cells[j]].at,side=Math.sign(cx)
-   putBadge([side*3.3,cz+0.4],'jail',null,false,key)
+   const ratio=view.inmateProgress?.get(key)??null
+   putBadge([side*3.3,cz+0.4],'jail',ratio,ratio!==null&&ratio>=.99,key)
+  }
+  if(s.land?.done.includes(93))for(let j=0;j<6;j++){
+   const key='gallery-cell-'+j
+   const ratio=view.inmateProgress?.get(key)
+   if(ratio!==undefined&&view.inmateHeads?.has(key))putBadge([0,0],'jail',ratio,false,key)
   }
   // Live autonomous courtroom interrogation progress rings (Step 29+)
   for(const cIdx of [0,1,'east','west']){
@@ -369,6 +327,40 @@ export function prisonerBadges(s,view){
  }
  return out
 }
+// One-line names appear only while panning and during the release hold.
+// Alpha comes from the same clock for every site, including newly visible ones.
+export function townName(name,level,alpha=1){
+ const w=name.length*25+(level?68:20)
+ return g('class="site-name" pointer-events="none" opacity="'+Number(alpha)+'"',
+  rect(-w/2,-17,w,34,'#16171cab','none',0,4)+txt(0,0,(level?'Lv.'+level+'  ':'')+name,22,'#fff'))
+}
+
+// While the wheel owns input its neighbouring production markers are scenery.
+// Project them anew as the camera recentres. Never copy hit areas from the HUD.
+export function nearbyResources(s,view,selected){
+ if(s.scene!=='city'||s.step<38||!selected||view.zoom>1.87)return ''
+ const c=s.campaign
+ const focus=selected.startsWith('l-')?lots[selected.slice(2)].at:districtAt(s,Number(selected.slice(2)))
+ const [cx,cy]=view.project(focus)
+ const occupied=[]
+ let out=''
+ function bubble(id,pos,height,resource,value){
+  if(id===selected||!(value>=1))return
+  const [x,y]=view.project(pos),v=y-height
+  if(x<39||x>785||v<stage.safeTop+44||v>stage.h-stage.safeBottom-52)return
+  if(Math.abs(x-cx)<320&&v>cy-164&&v<cy+248)return
+  if(occupied.some(([u,w])=>Math.abs(x-u)<92&&Math.abs(v-w)<93))return
+  occupied.push([x,v])
+  out+=at(Math.round(x),Math.round(v),storageBubble(resource,Math.floor(value)))
+ }
+ for(const k of ['farm','mill'])if(s.order?.lot!==k)bubble('l-'+k,lots[k].at,152,k==='farm'?'food':'wood',s.stockpile[k])
+ buildings.forEach((b,i)=>{
+  if(b.area>c.cleared||c.ready?.includes(i)||i===11||((i===13||i===14)&&s.land?.seals.includes(2))||i===21&&current(s)?.kind==='summon')return
+  bubble('b-'+i,districtAt(s,i),92,production(i),c.stored[i])
+ })
+ return out?g('class="nearby-production" pointer-events="none"',out):''
+}
+
 export function cityHints(s,view,pin,namesVisible=false,taken=[]){
  let out=''
  const c=s.campaign
@@ -376,12 +368,18 @@ export function cityHints(s,view,pin,namesVisible=false,taken=[]){
   if((s.homeAt??0)>s.clock)return ''
   const [x,y]=view.project(lots.castle.at,0)
   return pin(Math.max(90,Math.min(734,x+53)),Math.max(stage.safeTop+209,Math.min(stage.h-stage.safeBottom-364,y+14)),'prison',
-   guideBubble('clinic')+at(31,6,g('transform="scale(.72)"',hand())),164,160,'进入奉行所')
+   guideBubble('office')+hand(true,x+53),164,160,'进入奉行所')
  }
  if(s.step<38)return ''
  // Reserve the active command and battlefield marker first. A tucked-away
  // building label can still be reached by touching the building itself.
  const beat=current(s)
+ // Match the active city HUD: a hidden event column must not suppress
+ // production bubbles before or after the player opens the action wheel.
+ if(cityGuidance(s)==='free'){
+  const eventHeight=s.levels.castle>=3?224:108
+  taken.push([692,stage.safeTop+116+eventHeight/2,228,eventHeight])
+ }
  if(beat?.at&&!beat.hall&&!beat.post&&!s.order&&!c.moving&&!['upgrade','build','assign','camp','second'].includes(beat.kind)){
   const [u,v]=view.project(beat.at,2)
   taken.push([Math.max(218,Math.min(u,606)),v-86,252,77])
@@ -405,22 +403,18 @@ export function cityHints(s,view,pin,namesVisible=false,taken=[]){
    if(due!==undefined){
     const left=Math.max(0,due-Date.now())
     taken.push([x,top,172,152])
-    out+=at(x,top,workMarker(campClock(Math.ceil(left/1000)),1-left/5000,'labor'))
+    out+=at(x,top,workMarker(campClock(Math.ceil(left/1000)),1-left/5000,'build'))
     continue
    }
    if(!c.ready?.includes(11)){
     if(!c.levels[11]){
      taken.push([x,top,138,134])
-     out+=pin(x,top,'修建-11',hammerBubble,138,134,'修建史料馆')
+     out+=pin(x,top,'修建-11',repairBubble,138,134,'修建史料馆')
     }else if(earned&&room(x,top,142,137)){
-     const badge=shadow(circle(0,-11,43,'#fff5dd','#432f20',4)
-      +path('M-19 21L-3 44L21 19','#fff5dd','#432f20',3)
-      +path('M0 -48L10 -25L34 -23L16 -6L21 17L0 5L-21 17L-16 -6L-34 -23L-10 -25Z','#ed9a19','#713711',3)
-      +path('M0 -42L0 -12L-28 -21L-9 -20Z','#ffef92')
-      +rect(-55,31,110,38,'#432318eb','#f4dbab',2,7)+num(0,50,String(earned),25))
+     const badge=storageBubble('star',earned)
      out+=pin(x,top,'史料馆经验',badge,142,137,'收取修行经验 '+earned)
     }
-    if(namesVisible&&room(x,y+45,216,54))out+=pin(x,y+45,'b-11',siteName(b.name,c.levels[11]||0),216,54,b.name)
+    if(namesVisible&&room(x,y+45,216,54))out+=pin(x,y+45,'b-11',townName(b.name,c.levels[11]||0,namesVisible),216,54,b.name)
     continue
    }
   }
@@ -430,20 +424,15 @@ export function cityHints(s,view,pin,namesVisible=false,taken=[]){
    if(i===13&&beat?.kind==='camp'&&!s.dialogue&&!view.herding){
     const top=view.project(districtAt(s,i),2.44)[1]
     taken.push([x,top,150,147])
-    out+=pin(x,top,'b-13',guideBubble('ronin')+at(32,9,hand()),150,147,'骑马营 · 派遣守卫')
+    out+=pin(x,top,'b-13',guideBubble('ronin')+hand(true,x),150,147,'骑马营 · 派遣守卫')
    }else if(i===13&&!view.herding&&!s.dialogue&&!s.land.herdPending){
     const supply=campIncome(s)
     if(supply){
      const top=view.project(districtAt(s,i),2.72)[1]
-     const chest=shadow(circle(0,-22,42,'#fff2cd','#452a20',4)
-      +path('M-32 -20V-35Q-30 -49 -13 -49H16Q32 -47 32 -35V0H-32Z','#7f3c1c','#362118',4)
-      +path('M-22 -48V0H-13V-48Z M13 -48V0H21V-48Z M-32 -30H32V-20H-32Z','#f5b547','#4c260d',2)
-      +rect(-7,-29,14,18,'#ffdc67','#4e291d',2,3)+circle(0,-22,3,'#301e21')
-      +rect(-78,18,156,41,'#291e1adc',supply.seconds>=supply.cap?'#ffc846':'#f7dbc0',2,7)
-      +num(0,39,campClock(supply.seconds),26))
+     const chest=campBubble(campClock(supply.seconds),supply.seconds>=supply.cap)
      taken.push([x,top,162,126])
      out+=pin(x,top,'营地物资',chest,162,126,'领取骑马营物资')
-     if(namesVisible&&room(x,y+43,218,51))out+=pin(x,y+43,'b-13',siteName('骑马营',c.levels[i]||1),218,51,'骑马营')
+     if(namesVisible&&room(x,y+43,218,51))out+=pin(x,y+43,'b-13',townName('骑马营',c.levels[i]||1,namesVisible),218,51,'骑马营')
     }
    }
    continue
@@ -452,7 +441,7 @@ export function cityHints(s,view,pin,namesVisible=false,taken=[]){
    const top=Math.max(stage.safeTop+210,y-Math.min(275,165/view.zoom))
    if(s.warehouseAt!==undefined&&beat?.index===i){
     const rem=Math.max(0,s.warehouseAt-s.clock)
-    out+=at(x,top,workMarker('施工中　'+Math.ceil(rem)+' 秒',1-rem/5))
+    out+=at(x,top,i===22&&beat.id===107?constructionClock({time:5,left:rem},true):workMarker('施工中　'+Math.ceil(rem)+' 秒',1-rem/5,'build'))
     continue
    }
    const u=Math.max(69,Math.min(755,x))
@@ -464,9 +453,9 @@ export function cityHints(s,view,pin,namesVisible=false,taken=[]){
   const target=beat?.index===i&&['build','assign','camp','second'].includes(beat.kind)
   if(target){
    taken.push([x,y-60,160,128])
-   if(beat.kind==='build'&&(beat.id>=49&&beat.id<=51||beat.id>=84&&beat.id<=88||beat.id===107))out+=pin(x,y-95,'修建-'+i,hammerBubble+at(32,9,hand()),160,155,b.name)
-   else if(beat.kind==='assign'&&(beat.id===84||beat.id>=90&&beat.id<=92)||beat.kind==='second'||beat.id>=53&&beat.id<=55)out+=pin(x,y-95,'staff-'+i,guideBubble('ronin')+at(32,9,hand()),160,155,b.name)
-   else out+=pin(x,y-60,'b-'+i,at(0,-34,hand()),160,128,b.name)
+   if(guidedSite(beat))out+=pin(x,y-95,'修建-'+i,repairBubble+hand(true,x),160,155,b.name)
+   else if(beat.kind==='assign'&&(beat.id===84||beat.id>=90&&beat.id<=92)||beat.kind==='second'||beat.id>=53&&beat.id<=55)out+=pin(x,y-95,'staff-'+i,guideBubble('ronin')+hand(true,x),160,155,b.name)
+   else out+=pin(x,y-60,'b-'+i,at(0,-34,hand(true,x)),160,128,b.name)
   }
   let storeX=x,storeY=y-92
   if(!target&&b.style==='institute'){
@@ -484,35 +473,32 @@ export function cityHints(s,view,pin,namesVisible=false,taken=[]){
     }
    }
   }
-  if(value>0&&room(storeX,storeY,104,108)){
+  if(value>0&&!(i===21&&beat?.kind==='summon')&&room(storeX,storeY,104,108)){
    out+=pin(storeX,storeY,'入库-'+i,storageBubble(production(i),value),100,108,b.name+'入库')
   }
   const level=c.levels[i]||0,w=b.name.length*25+68
   if(namesVisible&&room(x,y+47,w,60))
-   out+=pin(x,y+47,'b-'+i,siteName(b.name,level),w,60,b.name)
+   out+=pin(x,y+47,'b-'+i,townName(b.name,level,namesVisible),w,60,b.name)
   else if(!namesVisible&&level&&room(x,y+47,58,43))
    out+=at(Math.round(x),Math.round(y+47),levelPlate(level))
-  if(namesVisible&&view.zoom<=1&&Math.hypot(x-412,y-stage.h/2)<95&&c.workers.includes(i)&&room(x,y+103,250,41))
-   out+=at(x,y+103,wash(-126,-20,252,40)+txt(0,0,appointment(b.staff),24))
  }
  if(!beat&&c.opened===c.cleared&&c.cleared<zones.length){
   const z=zones[c.cleared],[x,y]=view.project(z.at,2)
-  if(inFrame(x,y))out+=pin(x,y,'zone',disc('search',80)+label(0,65,z.name+' · '+z.gate+'级',26),220,146)
+  if(inFrame(x,y))out+=pin(x,y,'zone',guideBubble('world')+label(0,65,z.name+' · '+z.gate+'级',26),220,146)
  }
  if(beat?.kind==='flag'&&beat.at&&!s.dialogue&&!view.raisingFlag&&!s.land?.seals.includes(beat.index)){
   const [x,y]=view.project(beat.at,1.46)
-  if(inFrame(x,y))out+=pin(x,y,'插旗',hand(),165,206,'插旗开放'+zones[beat.index-1].name)
+  if(inFrame(x,y))out+=pin(x,y,'插旗',hand(true,x),165,206,'插旗开放'+zones[beat.index-1].name)
  }
  if(wolfBoardStep(beat)==='poster'&&!s.dialogue){
-  const art=shadow('<use href="#shogun-wanted" x="-61" y="-64" width="122" height="122"/>'+rect(-77,28,154,40,'#412317e8','#eec57d',2,7)+num(0,48,wantedClock(),26))
-  out+=pin(87,topOffset()+264,'黑狼悬赏',art+at(39,20,hand()),161,148,'黑狼悬赏榜')
+  const art=shadow('<use href="#shogun-wanted" x="-61" y="-64" width="122" height="122"/>'+rect(-77,28,154,40,'#412317e8','#eec57d',2,7)+num(0,48,wantedClock(s),26))
+  out+=pin(87,topOffset()+264,'黑狼悬赏',art+hand(true,87),161,148,'黑狼悬赏榜')
  }
  const patrol=s.land?.done.includes(108)&&s.levels.castle<6
  if((patrol||beat?.title==='重燃烽火')&&!s.dialogue){
   const [x,y]=view.project(buildings[22].at,3.44)
   if(inFrame(x,y)){
-   const notice=path('M-43 -31Q-47 -60 -15 -60H25Q51 -60 51 -30V1Q51 27 26 27H0L-28 49L-22 27Q-43 22 -43 1Z','#fff0d6','#291b1c',4)
-   out+=pin(x+69,y,'烽火侦察',notice+'<use href="#shogun-quest" x="-34" y="-57" width="76" height="76"/>'+(patrol?'':at(29,-25,hand())),166,163,'烽火楼侦察图')
+   out+=pin(x+69,y,'烽火侦察',guideBubble('quest')+(patrol?'':at(0,-18,hand(true,x+69))),166,163,'烽火楼侦察图')
   }
  }
  return out+encounterHints(s,view,pin)
@@ -565,6 +551,7 @@ export function encounterHints(s,view,pin){
 }
 export function wingHints(s,view,pin,charge){
  const q=wingTask(s.wings),topY=topOffset(),botY=bottomOffset()
+ if(!s.land&&s.wingPos[0]<-9.56)return ''
  if(!q)return at(412,topY+222,label(0,0,'四馆开始轮班',32))
  let out=at(412,topY+203,label(0,0,wingNames[q.wing],34))
  if(s.wings.rooms[q.wing].staff||q.kind==='hire'){
@@ -578,7 +565,7 @@ export function wingHints(s,view,pin,charge){
   const edge=46+q.title.length*13
   out+=pin(x<80?edge:824-edge,y,'令',targetRibbon(q.title,x-412,0),2*edge,110,q.title)
  }else{
-  const body=cost?'' :circle(0,0,53,'#e1a64051',gold,4)+icon(q.site?'sword':'quest',0,-6,68)
+  const body=cost?'':guideBubble(q.site?'sword':'quest')
   if(cost)out+=pad(s,view,q.at,q.cost)
   if(charge&&!cost){
    const [u,v]=view.project(s.wingPos,3)

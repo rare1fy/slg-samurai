@@ -16,6 +16,7 @@ export function bindStudy(ui:any,act:(id:string)=>void){
  const show=(key:string,visible:boolean)=>node(key).set({visible})
  const value=(key:string,v:string|number)=>node(key).set({vars:{v}})
  const image=(key:string,icon:string)=>node(key).set({src:asset(icon)})
+ const detailed=node('subject_1001').data.children.some((d:{id:string})=>d.id==='study_subject_1001_flag')
  function tap(key:string,route:string,enabled=true){
   if(!routes.has(key))node(key).on('tap',()=>{
    const dest=routes.get(key)
@@ -40,6 +41,7 @@ export function bindStudy(ui:any,act:(id:string)=>void){
    value(id+'_name',job?tag+job.name+' Lv.'+job.level:locked?'第二研究队列':'队列空闲')
    image(id+'_icon',t?.icon||'research')
    node(id+'_icon').disabled=locked
+   if(detailed)show(id+'_port',!locked)
    show(id+'_lock',locked)
    show(id+'_bar',running)
    show(id+'_time',running)
@@ -50,6 +52,8 @@ export function bindStudy(ui:any,act:(id:string)=>void){
     value(id+'_time',duration(job.left))
    }else value(id+'_state',locked?'学问所 Lv.'+secondAt+' 开放':job?'研究完成':'')
    if(action){
+    const reward=!!job&&!running
+    node(id+'_button').set({frame:reward?'b_gold':'b_pine',color:reward?'#48250d':'#fff5db'})
     value(id+'_button',job?running?'查看':'领取':'研究')
     tap(id+'_button',job?running?'info-'+job.id:'claim-'+job.id+'-'+job.level:'list')
    }
@@ -89,7 +93,12 @@ export function bindStudy(ui:any,act:(id:string)=>void){
    const id='subject_'+t.id,job=occupied.find(j=>j.id===t.id),done=complete(s,t)
    const locked=!ready(s,t)&&!done
    // Grey only the artwork. A locked node must still open its requirements.
-   node(id+'_tile').disabled=locked
+   node(id+(detailed?'_art':'_tile')).disabled=locked
+   if(detailed){
+    image(id+'_disc',locked?'b-estate-disc-locked':'b-estate-disc')
+    show(id+'_flag',!!job)
+    node(id+'_band').set({fill:locked?'#584633':'#a53620'})
+   }
    show(id+'_lock',locked)
    show(id+'_slot',!!job)
    show(id+'_focus',!!job||done)
@@ -109,6 +118,11 @@ export function bindStudy(ui:any,act:(id:string)=>void){
    show(key,!!row)
    if(!row)continue
    image(key+'_icon',row.icon)
+   if(detailed){
+    const material=materials.some(k=>row.icon===k)
+    show(key+'_icon',material)
+    node(key+'_title').set({x:material?66:24})
+   }
    value(key+'_title',row.name)
    value(key+'_count',row.value)
   }
@@ -129,13 +143,18 @@ export function bindStudy(ui:any,act:(id:string)=>void){
   const back='tree-'+group(t),school=schoolLevel(s)
   tap('info_close',back)
   tap('info_shade',back)
+  value('info_title',t.name)
+  if(node('info_panel').data.children.some((d:{id:string})=>d.id==='study_needs_title')){
+   show('needs_title',!!row&&!job)
+  }
   image('effect_art',t.icon)
+  if(detailed)image('effect_back',row&&(job||ready(s,t))?'b-estate-banner-red':'b-estate-banner')
   node('effect_name').set({vars:{v:t.name,level:rank}})
   value('effect_desc',t.effect)
   value('effect_gain',t.percent?'+'+rank*t.percent+'%'+(row?'  →  +'+(rank+1)*t.percent+'%':''):'')
   show('field',!row&&t.id===2007)
   show('busy',!!job)
-  show('duration',!!row&&!job&&row[3]>0)
+  show('duration',!!row&&!job&&row[3]>0&&(!detailed||ready(s,t)))
   show('message',false)
   show('cta',false)
   function note(text:string){

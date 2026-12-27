@@ -1,9 +1,9 @@
-// Police-Chief-inspired sculpted low-poly hard-edge facial features.
-// Static 3D polygonal facets and micro-relief prisms built directly on the
+// Faceted expression shapes share a single mesh and the
 // block head's vertex-colored material (Dyed cloth): zero pixel stickers,
 // zero anime eye shine/blush, razor-sharp at any zoom and automatically
 // compatible with 3D mud shaders and flat-shaded samurai silhouettes.
 import * as T from 'three'
+import {fitHead} from './likeness.js'
 
 const UNIT = 0.002
 const HEAD_Y = 235
@@ -24,7 +24,7 @@ const mixHex = (a, b, t) => {
 // socket shadow planes, minimal dark geometric eyes, and angular lips/mouths.
 const FACELESS_IDS = new Set([
   101, 102, 103, 104, 105, 106, 107, 108, 109, 110,
-  111, 112, 113, 114, 115, 116, 117, 118, 119, 120,
+  111, 112, 113, 114, 116, 117, 118, 119, 120,
   121, 122, 123, 125, 127, 146,
 ])
 
@@ -157,6 +157,8 @@ function buildFaceGeometry(cfg) {
   const hasMoustache = mark === 'moustache' || mark === 'beard' || idStr === '138'
   const hasBeard = mark === 'beard' || idStr === '138'
   const hasPatch = mark === 'patch'
+  const {profile}=cfg
+  const restrained=cfg.prop==='prison'||cfg.prop==='patch'||cfg.prop==='apron'
 
   // Palette derived cleanly from character hair and skin (warm cohesive low-poly values).
   const deepInk = mixHex(hair, 0x141016, 0.78)
@@ -167,6 +169,32 @@ function buildFaceGeometry(cfg) {
   const mouthMaleCol = mixHex(skin, 0x3a1816, 0.56)
   const mouthFemCol = senior ? mixHex(skin, 0x8f3a36, 0.58) : mixHex(skin, 0xa82e2b, 0.74)
   const eyeCol = female ? mixHex(hair, 0x12151e, 0.82) : 0x151116
+
+  if(seed===139)flat(0x773f2c,[[-39,176],[-35,172],[-31,177],[-35,181]],.65,false)
+  if (profile === 'yashichi') {
+    for (const s of [-1,1]) {
+      for (const [x,y,r] of [[21,178,1.7],[28,183,1.6],[35,176,2.2],[40,184,1.7],[15,183,1.3]]) {
+        const v=y+(s<0?1:-1)
+        flat(0xa35232,mirrorX([[x-r,v],[x,v-r],[x+r,v],[x,v+r]],s),.45,false)
+      }
+    }
+  }
+  if (profile==='jinroku'||profile==='genji'||profile==='soji') {
+    relief(mixHex(skin,0x773321,.19),[[-9,179],[-4,173],[6,174],[11,182],[3,186],[-7,184]],.3,3)
+  }
+  if (profile==='araki'||profile==='shino') {
+    const s=profile==='shino'?-1:1
+    flat(mixHex(skin,0x802018,.71),mirrorX([[46,169],[43,177],[18,197],[24,188]],s),.54,false)
+    if(profile==='araki'){
+      flat(0x7e392e,[[24,176],[30,177],[43,193]],.61,false)
+      relief(beardCol,[[-48,185],[-39,207],[-12,226],[14,226],[39,204],[48,185],
+       [46,214],[18,232],[-19,232],[-46,214]],.4,2.2)
+      for(const side of [-1,1])flat(beardCol,mirrorX([[2,190],[14,189],[25,198],[12,194],[2,194]],side),.5,false)
+    }
+  }
+  if (profile==='denji'){
+    flat(0xed9324,[[-50,173],[-15,188],[-36,188],[-49,203],[-43,188]],.65,false)
+  }
 
   // 1) SCULPTED FACIAL HAIR / STUBBLE / WAR PAINT / SCARS / GLASSES (both Tier 1 & Tier 2)
   if (!hasMask) {
@@ -214,6 +242,11 @@ function buildFaceGeometry(cfg) {
     if (idStr === '141') {
       // Kagehisa's signature vertical brow/forehead scar on viewer's left (character right, x < 0)
       flat(scarCol, [[-23, 129], [-19.5, 129], [-21.5, 152], [-25, 152]], 0.34, false)
+    } else if (seed===171) {
+      // His right cheek (viewer left), between the eye and the black wrap.
+      flat(scarCol,[[-17,169],[-25,176],[-42,182],[-32,174]],.65,false)
+    } else if (profile === 'gonroku') {
+      flat(scarCol, [[-24,128],[-19,128],[-37,187],[-47,210],[-40,183]],.36,false)
     } else if (!hasMask) {
       const s = seed % 2 ? 1 : -1
       flat(scarCol, mirrorX([[18, 146], [21.5, 146], [33.5, 196], [30, 196]], s), 0.33, false)
@@ -248,6 +281,8 @@ function buildFaceGeometry(cfg) {
   }
 
   // Character-left eye is at x > 0 (s = +1), matching character.js 3D eyepatch at x = +26.
+  const regions = []
+  const tag = (kind, from) => regions.push({kind, from, to: pos.length})
   const glassesLift = mark === 'glasses' ? -3.5 : 0
   for (const s of [-1, 1]) {
     const underPatch = hasPatch && s === 1
@@ -282,7 +317,14 @@ function buildFaceGeometry(cfg) {
         // Stern / calm / warm male: compact resolute dark geometric block tucked under brow
         eyePoly = [[16, 160], [30, 159], [30, 168], [16, 168]]
       }
+      if(profile==='ine'||profile==='tatsukichi')eyePoly=[[12,166],[19,159],[30,158],[37,164],[28,162],[20,163],[14,168]]
+      if(profile==='soji')eyePoly=[[13,162],[34,158],[33,165],[18,168]]
+      if(profile==='aya')eyePoly=[[14,162],[37,155],[30,166],[16,168]]
+      if(profile==='genji')eyePoly=[[14,163],[35,156],[33,165],[15,170]]
+      if(profile==='heir'&&seed===133)eyePoly=[[14,157],[32,157],[33,170],[15,170]]
+      const first = pos.length
       flat(eyeCol, mirrorX(eyePoly, s), 0.44, false)
+      tag('eye', first)
     }
 
     // C) Sculpted 3D beveled blade brow (the unmistakable silhouette of Police Chief heroes!)
@@ -313,8 +355,13 @@ function buildFaceGeometry(cfg) {
       // Stern samurai magistrate brow (Kagehisa / Genzo / Kurose — matches director_m_1/4)
       browPoly = [[9, 152.5], [38, 143], [43, 150], [11, 159.5]]
     }
+    if(profile==='soji')browPoly=[[9,148],[41,140],[43,149],[13,157]]
+    if(profile==='genji')browPoly=[[6,151],[17,151],[36,139],[45,141],[40,151],[14,162],[7,159]]
+    if(profile==='yashichi'&&restrained)browPoly=[[9,142],[15,144],[39,151],[39,155],[15,151],[10,148]]
     if (glassesLift) browPoly = browPoly.map(([x, y]) => [x, y + glassesLift])
+    const first = pos.length
     relief(browCol, mirrorX(browPoly, s), 0.35, female ? 1.5 : 2.3)
+    tag('brow', first)
   }
 
   // Subtle clean beauty mark mole (geometric diamond, never blurry)
@@ -323,56 +370,111 @@ function buildFaceGeometry(cfg) {
     flat(deepInk, mirrorX([[24, 189], [27, 191.5], [24, 194], [21, 191.5]], s), 0.36, false)
   }
 
-  // D) Minimal Mouth — ZERO pixel nose, ZERO puffy male lips!
-  if (!hasMask && !hasMoustache) {
-    if (female) {
-      if (temper === 'warm' || temper === 'calm') {
-        // Graceful angular smile lip (Police Chief secretary_w_1 style)
-        flat(mouthFemCol, [
-          [-13, 197.5], [-6, 199.5], [6, 199.5], [13, 197.5],
-          [8.5, 204.5], [0, 206.5], [-8.5, 204.5],
-        ], 0.38, false)
-      } else {
-        // Resolute sculpted bow lip (Police Chief director_w_1 style)
-        flat(mouthFemCol, [
-          [-12, 200], [-4.5, 197.5], [0, 199], [4.5, 197.5], [12, 200],
-          [6.5, 205], [0, 205.5], [-6.5, 205],
-        ], 0.38, false)
-      }
-    } else {
-      // Stoic minimalist male mouth bar (Police Chief director_m_4 style)
-      const w = temper === 'fierce' ? 12 : 10.5
-      if (temper === 'smug') {
-        flat(mouthMaleCol, [[-w, 201], [w, 198.5], [w, 202], [-w, 204]], 0.36, false)
-      } else if (temper === 'fierce') {
-        flat(mouthMaleCol, [[-w, 202.5], [0, 199.5], [w, 202.5], [w, 205.5], [0, 202.8], [-w, 205.5]], 0.36, false)
-      } else {
-        flat(mouthMaleCol, [[-w, 200.5], [w, 200.5], [w - 1, 203.8], [-w + 1, 203.8]], 0.36, false)
+  // The corners stay pinned when the jaw opens. Split both lips at the
+  // same five points so each cheek has a clean edge even at full voice.
+  if (!hasMask) {
+    const grin = profile==='ine'||profile==='tatsukichi'||!restrained&&['genji','yashichi','denji'].includes(profile)
+    const worried = restrained || profile==='jinroku'
+    const gentle = profile==='soji'||female && (temper==='warm'||temper==='calm')
+    const w = grin ? (profile==='genji'||profile==='tatsukichi'?29:21) : hasMoustache?11 : worried?16 : profile==='soji'?19 : female?13:12
+    const lip = grin?0x582429 : female?mouthFemCol : mixHex(mouthMaleCol,0x411820,.26)
+    const y = hasMoustache?202 : grin?198 : profile==='heir'?196 : worried?198 : female?199:200
+    const bend = grin?-6 : worried?5 : gentle?-3 : temper==='fierce'?2.5:0
+    const thickness = grin?(profile==='genji'?16:12) : profile==='heir'?10 : female?6 : 3.7
+    const top = u=>y+bend*Math.abs(u)+(temper==='smug'?-1.8*u:0)
+    const height = u=>thickness*(1-Math.abs(u)*(grin?.7:.49))
+    for (const x of [-1,-.5,0,.5]) {
+      const a=x, b=x+.5, corner=u=>[w*u,top(u)], edge=u=>[w*u,top(u)+height(u)]
+      const first=pos.length
+      flat(lip,[corner(a),corner(b),edge(b),edge(a)],.51,false)
+      // Linear interpolation between ends also handles a vertex introduced
+      // by clipping a triangle at x = ±12.
+      regions.push({kind:'lip',from:first,to:pos.length,top,height,w,grin,hasMoustache})
+      if(grin){
+        const l=Math.max(a,-.81),r=Math.min(b,.81)
+        const tooth=(u,d)=>[w*u,top(u)+1.1+d*height(u)*.31]
+        const first=pos.length
+        flat(0xffedce,[tooth(l,0),tooth(r,0),tooth(r,1),tooth(l,1)],.81,false)
+        regions.push({kind:'teeth',from:first,to:pos.length,w,grin})
       }
     }
   }
-
-  return finishGeo(pos, colors)
+  return finishGeo(pos, colors, regions)
 }
 
-function finishGeo(pos, colors) {
+function finishGeo(pos, colors, regions) {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   g.computeVertexNormals()
+  if (!regions) return g
+  // Only these four relative offsets live in the shared geometry. A clone
+  // gets its own influences, never new geometry, materials or draw calls.
+  const targets=['lid','brow','jaw','corners'].map(name=>{
+    const a=new T.BufferAttribute(new Float32Array(pos.length),3)
+    a.name=name
+    return a
+  })
+  for (const r of regions) {
+    for (let i=r.from;i<r.to;i+=3) {
+      const x=pos[i]/UNIT,y=HEAD_Y-pos[i+1]/UNIT,k=i/3
+      if(r.kind==='eye')targets[0].setY(k,(y-165)*.87*UNIT)
+      else if(r.kind==='brow')targets[1].setY(k,(Math.abs(x)-23)*.34*UNIT)
+      else {
+        const u=x/r.w,v=Math.abs(u)
+        const bottom=r.kind==='lip' && y>r.top(u)+r.height(u)*.5
+        const dy=bottom?(r.hasMoustache?6:r.grin?7:11):-1.75
+        targets[2].setY(k,-dy*(1-v*v)*UNIT)
+        // On a broad grin, lowering the corners also relaxes the jaw.
+        // Keep the narrow teeth strip inside the lip in both shapes.
+        targets[3].setY(k,(r.grin?v*9+(bottom?6*(1-v):0):v*5)*UNIT)
+      }
+    }
+  }
+  g.userData.grin=regions.some(r=>r.grin)
+  g.morphTargetsRelative=true
+  g.morphAttributes.position=targets
   return g
 }
 
 const geoCache = new Map()
-// The cast driver still sends mood and time to static heads.
-/** @type {(mood?:string, seconds?:number)=>void} */
 const noop = () => {}
+const drivers=new WeakMap()
+
+// Blink time stays on the scene clock, independent of play/pause or a line
+// switch. Non-voiced calls (e.g. a guard yawning) retain their own rhythm.
+function animate(mesh,seed){
+  const weights=mesh.morphTargetInfluences
+  const period=3.15+(seed%13)*.139
+  const grin=mesh.geometry.userData.grin
+  return (mood='idle',t=0,opening)=>{
+    const cycle=(t+seed*.731)%period
+    const close=Math.max(0,1-Math.abs(cycle-.085)/.085)
+    const pain=mood==='hurt'||mood==='wounded'
+    const hard=mood==='angry'||mood==='battle'||mood==='command'||mood==='report'
+    const soft=mood==='soft'
+    const wary=mood==='alarm'||mood==='alarmed'
+    const pleased=mood==='pleased'
+    const inquiry=mood==='inquiry'
+    const proud=mood==='defiant'
+    const talk=mood==='talk'?Math.max(0,Math.sin(17*t+.3))*.67:0
+    weights[0]=Math.max(close,pain?.85:pleased?.72:soft?.55:hard?.27:proud?.24:inquiry?.16:0)
+    weights[1]=pain||wary?-.94:soft||pleased?-.56:hard?.88:inquiry?.61:proud?.4:mood==='rally'?.6:0
+    weights[2]=opening??(pain?.42:hard&&mood==='battle'?.25:talk)
+    weights[3]=mood==='smile'||pleased?(grin?0:1):proud?.52:pain||wary?-.9:hard?(grin?-1:-.49):inquiry?-.34:0
+  }
+}
+
+export function speakFace(head,mood,time,opening){
+  drivers.get(head)?.(mood,time,opening)
+}
 
 export function attachFace(head, cfg) {
-  const key = String(cfg?.id ?? cfg?.seed ?? 'actor')
+  const key = String(cfg?.id ?? cfg?.seed ?? 'actor') + (cfg?.profile ? '/' + cfg.prop : '')
   let geo = geoCache.get(key)
   if (!geo) {
     geo = buildFaceGeometry(cfg || {})
+    if(cfg?.profile)fitHead(geo,cfg)
     geoCache.set(key, geo)
   }
   if (geo.attributes.position.count > 0) {
@@ -381,6 +483,11 @@ export function attachFace(head, cfg) {
     const mesh = new T.Mesh(geo, mat)
     mesh.name = 'FaceSculpt'
     head.add(mesh)
+    if(mesh.morphTargetInfluences){
+      const drive=animate(mesh,cfg?.seed||0)
+      drivers.set(head,drive)
+      return drive
+    }
   }
   return noop
 }

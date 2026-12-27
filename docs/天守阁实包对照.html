@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赤松奉行所 · 天守阁操作实测</title>
+<style>
+*{box-sizing:border-box}body{background:#f4efe4;margin:0 auto;padding:22px 3%;max-width:1200px;font:16px/1.5 "Microsoft YaHei",sans-serif;color:#302721}
+a{color:#873d28}h1,h2{font-family:SimSun,serif;margin:14px 0 8px}nav{display:flex;align-items:center;flex-wrap:wrap;gap:16px;border-bottom:1px solid #d1c1a6;padding-bottom:12px}nav b{margin-right:auto;color:#8c3923}
+section{display:flex;gap:14px;margin:18px 0 24px}figure{margin:0;flex:1;min-width:0}img{width:100%;display:block}figcaption{font-weight:bold;margin:6px 0;font-size:15px}button{font:inherit;background:none;border:0;color:inherit;cursor:pointer;padding:6px 12px}button[aria-pressed=true]{background:#8c3923;color:white}button:hover{outline:1px solid #8c3923}.row{display:flex;gap:8px;flex-wrap:wrap}p{margin:6px 0 12px}small{color:#745537}#other{display:grid;grid-template-columns:repeat(4,1fr)}
+@media(max-width:700px){#other{grid-template-columns:repeat(2,1fr)}section{gap:6px}body{padding:10px;font-size:14px}figcaption{font-size:13px}button{padding:6px 8px}}
+</style>
+<nav><b>赤松奉行所</b><a href="人物形象核对.html#office">人物与表演</a><a href="天守阁与值班安排实测.md">验收记录</a><a href="../dist/index.html">离线游戏</a></nav>
+<h1>天守阁 4 升 5</h1>
+<p>第 117 步，原存档，390 × 844。切换下方按钮看同一状态。点任一帧查看原图。</p>
+<div class="row" id="modes"><button aria-pressed="true">当前实包</button><button aria-pressed="false">修改前</button><button aria-pressed="false">浮世朱印定稿</button></div>
+<section id="views"></section>
+<h2>实档操作与分支</h2>
+<small>施工时只剩加速，实际等待倒计时结束。另列自由施工和缺料等独立测试场景。</small>
+<section id="other"></section>
+<script>
+const root='../art/edo-ui/experience/edo-tower/'
+const figure=(src,label)=>'<figure><figcaption>'+label+'</figcaption><a target="_blank" rel="noopener" href="'+src+'"><img src="'+src+'" alt="'+label+'"></a></figure>'
+const buttons=[...document.querySelectorAll('button')]
+function show(which){
+ buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(which===i)))
+ document.querySelector('#views').innerHTML=[['02-wheel','b_guide117','选中天守阁'],['03-upgrade','b_govern_upgrade_0','升级条件'],['04-duty','b_world_duty','派工与扩建']].map(([id,art,label])=>figure([root+'release/'+id+'.png','../art/edo-ui/experience/type/'+id+'-after.png','../art/ui-review/浮世朱印/原图/'+art+'.png'][which],label)).join('')
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i))
+show(0)
+document.querySelector('#other').innerHTML=[
+['controls/217-single','引导 · 仅升级'],['controls/1073-trio','常态 · 三项操作'],['final/1077-underway','施工 · 仅加速'],['final/castle-finished','升至五级'],
+['controls/1073-trio-office','进入奉行所'],['controls/1078-speed-panel','打开加速页'],['controls/1107-stopped','松手后显示楼名'],['controls/1107-rest','楼名淡出'],
+['early/214-pair','测试 · 进入未解锁'],['controls/006-free-five','测试 · 自由施工'],['govern/034-short','测试 · 材料不足'],['govern/035-ongoing','测试 · 施工计时'],['govern/castle-six','测试 · 六级条件']
+].map(([id,label])=>figure(root+id+'.jpg',label)).join('')
+</script></html>

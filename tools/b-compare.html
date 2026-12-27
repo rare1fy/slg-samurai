@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浮世朱印 · 界面对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5eddf;color:#30251f;font:14px/1.55 "Microsoft Yahei",sans-serif}
+header{background:#27231f;color:#fff2dc;display:flex;align-items:center;padding:10px 4%;gap:18px}
+header b,h1{font:700 24px KaiTi,serif}header small{color:#edd1a1}header a:first-of-type{margin-left:auto}header a{white-space:nowrap;color:#fff2dc}
+main{max-width:1410px;margin:auto;display:grid;grid-template-columns:253px minmax(0,1fr);gap:30px;padding:18px}
+nav{height:calc(100vh - 103px);display:flex;flex-direction:column}input,select,button{font:inherit;color:inherit;background:#fff9ed;border:1px solid #beaa8e;border-radius:4px;padding:6px 10px}
+button,select{cursor:pointer}#list{overflow:auto;flex:1}#list button{width:100%;text-align:left;border:none;border-radius:0;background:none;border-bottom:1px solid #e3d5bc;padding:9px}
+#list .on{background:#8c2e1c;color:white}#list small{opacity:.77;margin-right:9px}#list i{float:right;font-style:normal;font-size:11px}
+nav select,nav input{margin-bottom:7px}h1{margin:0}#row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#row small{color:#806851}#row .push{margin-left:auto}
+#pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:9px;text-align:center}
+figure{margin:0}figcaption{padding:4px 0 8px;color:#796243}img{max-height:calc(100vh - 260px);max-width:100%;width:auto;display:block;margin:0 auto;box-shadow:0 3px 12px #2013082f}
+#modes{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:5px 0 11px}#ref{max-width:100%}#desc{font-size:13px;color:#634d38}
+summary{cursor:pointer;color:#963f2b}details{margin:10px auto;overflow-wrap:anywhere}#counter{font-size:12px;margin:3px;color:#5b4a36}
+@media(max-width:800px){main{display:block;padding:10px}nav{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:5px}#list{grid-column:1/3;display:flex;overflow:auto;margin-bottom:10px}#list button{width:auto;white-space:nowrap}input,select{min-width:0}#list i,#counter,header small{display:none}header{gap:6px}header b{font-size:18px}h1{font-size:20px}#row{gap:4px}#row small{width:100%;order:4}figcaption{font-size:12px}}
+</style>
+<header><b>浮世朱印 · 界面对照</b><small>赤松奉行所　/　B 版</small><a href="浮世朱印状态复测.html">状态复测</a><a href="@@BASE@@引导对白与汇聚实录.mp4">动效实录</a><a href="../dist/浮世朱印全界面试玩.html">打开试玩</a></header>
+<main><nav><input id="q" placeholder="搜索界面或编号"><select id="group"><option value="">全部模块</option></select><div id="counter"></div><div id="list"></div></nav>
+<section><div id="row"><h1></h1><small id="sid"></small><button class="push" id="prev">←</button><button id="next">→</button></div>
+<div id="pics"><figure><figcaption>设计稿</figcaption><a id="art" target="_blank"><img alt="无独立效果图"></a></figure>
+<figure><figcaption id="mode"></figcaption><a id="game" target="_blank"><img alt="游戏截图"></a></figure></div>
+<div id="modes"><select id="ref"></select><span id="desc"></span></div><details><summary>查看该界面的布局资源</summary><div id="parts"></div></details>
+</section></main>
+<script>
+const data=@@DATA@@,pick=s=>document.querySelector(s)
+let ix=data.findIndex(x=>x.id===location.hash.slice(1)),filtered=[]
+if(ix<0)ix=data.findIndex(x=>x.id==='hero_list')
+const root='@@BASE@@'
+for(const g of new Set(data.map(x=>x.group)))pick('#group').add(new Option(g,g))
+function choose(){
+ const d=data[ix],n=d.notes[pick('#ref').selectedIndex],el=pick('#art')
+ const same=n?.capture,isolated=/^b_(govern|world|fair|inn|profile|warrant)_/.test(n?.id||''),selected=pick('#ref').selectedIndex
+ pick('#game').href=pick('#game img').src=root+(same||d.path)
+ pick('#mode').textContent=same?(isolated?'独立面板实测 · ':'游戏操作实测 · ')+n.name:d.live?'游戏操作截图':'游戏布局预览'
+ pick('#desc').textContent=same?(n.series?'左图为星级设计稿，右图按实际扣片逐步点亮。':isolated?'右图为游戏面板独立测试，未载入完整场景。':'左图为设计稿，右图取自测试存档。'):(selected>0?'该状态暂无单独实测，右侧保留本页默认画面。':d.live?'游戏操作截图，数值随存档变化。':'布局示例数据，场景与角色随存档变化。')
+ el.hidden=!n
+ if(n){el.href='../art/ui-review/浮世朱印/原图/'+n.id+'.png';el.firstElementChild.src='../art/ui-review/thumbs/'+n.id+'.jpg'}
+}
+function show(n){
+ if(n<0)return
+ ix=n
+ const d=data[ix]
+ location.hash=d.id
+ pick('h1').textContent=d.name
+ pick('#sid').textContent=d.group+' / '+d.id
+ pick('#ref').replaceChildren(...d.notes.map(r=>new Option(r.no+'　'+r.name,r.id)))
+ pick('#ref').hidden=!d.notes.length
+ pick('#parts').textContent=d.assets.join('　')||'由运行时内容填充'
+ choose()
+ document.querySelectorAll('#list button').forEach(b=>b.classList.toggle('on',Number(b.value)===ix))
+}
+function filter(){
+ const sel=pick('#group').value,q=pick('#q').value.trim().toLowerCase()
+ filtered=data.map((x,i)=>i).filter(i=>{const d=data[i];return (!sel||sel===d.group)&&[d.id,d.name,d.group,...d.notes.map(n=>n.no+n.name)].join(' ').toLowerCase().includes(q)})
+ pick('#counter').textContent=filtered.length+' / '+data.length+' 个界面'
+ pick('#list').replaceChildren(...filtered.map(i=>{const d=data[i],b=document.createElement('button');b.value=i;b.innerHTML='<small>'+(d.notes[0]?.no||'—')+'</small>'+d.name+(d.live?'<i>实测</i>':'');b.onclick=()=>show(i);return b}))
+ show(filtered.includes(ix)?ix:filtered[0]??ix)
+}
+function step(k){if(!filtered.length)return;show(filtered[(filtered.indexOf(ix)+k+filtered.length)%filtered.length]);pick('#list .on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+pick('#group').onchange=pick('#q').oninput=filter
+pick('#ref').onchange=choose
+pick('#prev').onclick=()=>step(-1)
+pick('#next').onclick=()=>step(1)
+window.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}
+filter()
+pick('#list .on')?.scrollIntoView({block:'nearest',inline:'nearest'})
+</script></html>

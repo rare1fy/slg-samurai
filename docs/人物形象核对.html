@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赤松奉行所 · 人物形象核对</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:auto;max-width:1180px;background:#f4efe4;color:#25252a;font:16px/1.55 "Microsoft YaHei",sans-serif;padding:26px 4% 60px}nav,header,.line{display:flex;gap:14px;align-items:center;flex-wrap:wrap}nav{border-bottom:1px solid #baa78c;padding-bottom:14px;margin-bottom:24px;font-size:14px}nav b{margin-right:auto;letter-spacing:3px;color:#8f3829}h1,h2,h3{font-family:"Songti SC",SimSun,serif;letter-spacing:1px;margin:.14em 0;font-weight:bold}h1{font-size:clamp(25px,4vw,42px)}h2{margin-top:36px;border-top:1px solid #baa78c;padding-top:18px}a{color:#84452c;text-underline-offset:4px}p{margin:7px 0 16px}button{border:0;font:inherit;color:inherit;cursor:pointer;background:transparent;padding:6px 13px}button[aria-pressed=true]{background:#983b2a;color:#fff6e7}button:hover,summary:hover{outline:1px solid #a44c34}.line{margin:10px 0;gap:0}.line small{margin-left:auto;color:#76654e}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.grid>button{padding:0;background:#ede4d4;overflow:hidden;text-align:left;position:relative}.p{background:radial-gradient(at 50% 60%,#697781,#303742);height:clamp(130px,18vw,220px);display:flex;justify-content:center;align-items:end;padding:6px 2px 0}.p img{width:100%;height:100%;object-fit:contain;object-position:center bottom}.caption{display:block;padding:8px 11px 10px}.caption b{display:block;font-size:18px}.caption small{display:block;line-height:1.5;color:#6c5543}.grid>button.selected{outline:3px solid #ab452f}.grid>button.selected .caption{background:#873327;color:#fff7de}.grid>button.selected small{color:#ffe9ce}#detail{scroll-margin-top:24px;margin:22px 0;padding:18px 18px 16px;background:#252f39;color:#fff6df}#detail p{font-size:14px;margin-bottom:10px;color:#e3cfb1}#detail h3{font-size:24px}.strip{display:flex;gap:8px;overflow:auto;padding-bottom:6px}figure{margin:0;text-align:center}figcaption{font-size:14px;padding-top:5px}.strip figure{flex:1;min-width:148px}.strip img{display:block;width:100%;aspect-ratio:5/6;object-fit:contain;object-position:bottom;background:#48545e}.shots{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin-top:15px}.shots img{width:100%;display:block}a:hover img{outline:2px solid #c98356}.shots a{color:inherit;text-decoration:none}summary{cursor:pointer;padding:12px 0;font-weight:bold}details{border-bottom:1px solid #cec0aa}details img{width:100%;display:block}footer{margin-top:28px;font-size:14px;color:#6d6152}#back{margin-left:auto;color:#f3dcbb}#back:hover{outline-color:currentColor}
+@media(max-width:760px){body{padding:16px}.grid,.shots{grid-template-columns:repeat(2,1fr);gap:10px}.line small{width:100%;margin:10px 0 0}.p{height:41vw}.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.strip figure{min-width:0}.caption b{font-size:16px}.caption small{font-size:12px}.grid button{display:flex;flex-direction:column}.grid button>*{width:100%}.caption{flex:1}.strip img{aspect-ratio:1/1.2}#detail{padding:12px}nav b{width:100%}nav{gap:10px}figcaption{font-size:12px}}
+</style>
+<nav><b>赤松奉行所</b><a href="#cast">人物</a><a href="#office">奉行所与招贤</a><a href="#watch">追缉与点卯</a><a href="#acting">人物表演</a><a href="#stage">游戏实帧</a><a href="#models">场内模型</a><a href="../dist/index.html">打开游戏</a></nav>
+<header><h1>人物形象核对</h1></header>
+<p>点选人物看新旧画稿、换装和表情。下方保留了游戏中的实际尺寸和对话站位。</p>
+<div id="cast" class="line"><button id="now" aria-pressed="true">本轮形象</button><button id="then" aria-pressed="false">修改前</button><small>14 名角色　·　3 套换装　·　2 张全身立绘</small></div>
+<div class="grid" id="grid"></div>
+<section id="detail"><header><h3 id="name"></h3><button id="back">返回人物表 ↑</button></header><p id="note"></p><div class="strip" id="strip"></div></section>
+<h2 id="office">奉行所与招贤</h2>
+<p>左边是开场新档，右边是同一段改后接档的画面。点图可看原帧。<a href="奉行所人物与新档实测.md">查看第十八轮记录</a></p>
+<div class="shots" id="office-pairs"></div>
+<h3>源藏听到漏水声，从柜台走到现场</h3>
+<div class="shots" id="office-walk"></div>
+<h3>从审案到招贤</h3>
+<div class="shots" id="office-range"></div>
+<details><summary>源藏的反应与庄司忠信的头像</summary><div class="shots" id="office-later"></div></details>
+<details><summary>场内人物近景与换装检查</summary><div id="office-models"></div></details>
+<h2 id="watch">街劫、押送与点卯</h2>
+<p>每两张为一组，左边是修改前，右边是修改后。两次运行各自拍摄，取相同动作附近的画面。<a href="追缉与道场群演实测.md">查看计时、存档和未核实项</a></p>
+<div class="shots" id="watch-pairs"></div>
+<details><summary>新档开门、街上遇袭和说话气泡</summary><div class="shots" id="watch-start"></div></details>
+<h3>第 1016–1046 步　从冲出牢门到押回</h3>
+<div class="shots" id="watch-road"></div>
+<h3>第 1055–1059 步　先跑齐，再听令</h3>
+<div class="shots" id="watch-hall"></div>
+<details><summary>医馆、双列值守与猎户招募</summary><div class="shots" id="watch-clinic"></div></details>
+<details><summary>捕吏和逃犯的三维模型近景</summary><div id="watch-models"></div></details>
+<h2 id="acting">场内人物与表演</h2>
+<p>近景取自游戏使用的三维模型，方便比较脸型、发髻、眉眼和衣着。下方是手机尺寸实包画面。</p>
+<a href="../art/edo-ui/experience/edo-acting/场内人物.png"><img width="1100" height="664" style="width:100%;height:auto" src="../art/edo-ui/experience/edo-acting/场内人物.png" alt="弥七、玄次、重信、源藏、千代、绫、宗八、甚六的模型近景"></a>
+<div class="line" id="compare"><button id="live" aria-pressed="true">调整后</button><button id="prior" aria-pressed="false">调整前</button><small>点击单帧看大图　·　<a href="人物表演与转场复测.md">复测记录</a></small></div>
+<div class="shots" id="takes"></div>
+<details><summary>按顺序看牢头第一次值勤、放免与派驻</summary><div class="shots" id="shift"></div></details>
+<h2 id="stage">其他实包画面</h2>
+<p>下列画面出自离线游戏包，点击可打开单张原图。新档、原档接玩和分段试玩分别记录，图内数值来自当次游戏状态。</p>
+<div class="shots" id="shots"></div>
+<h2 id="models">场内模型</h2>
+<p>这是游戏模型在固定光照下的离屏检查，便于比较发型、背影、衣襟和随身物件。</p>
+<div id="models-list"></div>
+<footer>收录范围限于这批角色。稻的呼喊图为备用稿，现有剧情没有为此新增台词。<a href="人物与路障复测.md">查看本轮记录</a></footer>
+<script>
+const $=s=>document.getElementById(s)
+const base='../art/edo-ui/experience/edo-cast/',art='../art/edo-cast/'
+const face=id=>[152,168].includes(id)?'../ui/assets/ceremony-'+id+'.webp':art+'busts/'+id+'.webp'
+const old=id=>base+'before/'+id+'.webp'
+const names=[
+ [147,'藤村宗次','圆颌、浓眉、晒色和金绳',['报案','soji-report']],
+ [142,'坂井玄次','剃鬓、方颌、红巾和大念珠',['喝斥','genji-angry'],['收押',143],['受审','genji-defiant'],['家臣立绘','full']],
+ [149,'松井弥七','棕卷发、雀斑、黄巾和木槌',['收押',145],['家臣立绘','full']],
+ [170,'关口绫','齐短发、金花簪和蓝甲',['试射后','aya-smile'],['急报','aya-alarm']],
+ [153,'山冈甚六','浓鬓、额伤和皮领箭袋',['负伤','hunter-wounded']],
+ [137,'荒木甚内','白额发、颊疤和深色毛领'],
+ [135,'穗积稻','圆脸、黄头巾和稻穗',['呼喊 · 备用','ine-rally']],
+ [158,'高垣志乃','银鬓、红簪和叠甲'],
+ [173,'朝仓义胤','月代头、紫羽织和金家纹',['败阵',133]],
+ [130,'町田辰吉','圆颊、赭黄头绳和补丁衣'],
+ [165,'大岩权六','宽下颌、白布带和面疤'],
+ [172,'赤坂传次','赤发、橙纹和粗绳'],
+ [152,'城户守纲','金前立、银须和深蓝兜甲'],
+ [168,'真壁半藏','紫头巾、面罩和锐眼']
+]
+let previous=false,selected=147
+function render(){
+ $('now').setAttribute('aria-pressed',String(!previous))
+ $('then').setAttribute('aria-pressed',String(previous))
+ $('grid').innerHTML=names.map(([id,n,s])=>'<button data-id="'+id+'" class="'+(id===selected?'selected':'')+'"><span class="p"><img alt="'+n+'" src="'+(previous?old(id):face(id))+'"></span><span class="caption"><b>'+n+'</b><small>'+(previous?'修改前':s)+'</small></span></button>').join('')
+ for(const b of $('grid').children)b.onclick=()=>show(+b.dataset.id,true)
+}
+function figure(src,label){return '<figure><a target="_blank" rel="noopener" href="'+src+'"><img alt="'+label+'" src="'+src+'"></a><figcaption>'+label+'</figcaption></figure>'}
+function show(id,scroll=false){
+ const [num,n,note,...states]=names.find(row=>row[0]===id)||names[0]
+ selected=num;render()
+ $('name').textContent=n;$('note').textContent=note
+ $('strip').innerHTML=figure(old(num),'修改前')+figure(face(num),'本轮常服')+states.map(([label,k])=>figure(typeof k==='number'?face(k):k==='full'?art+'full/'+num+'.webp':art+'expressions/'+k+'.webp',label)).join('')
+ if(scroll){history.replaceState(null,'','#role-'+num);$('detail').scrollIntoView()}
+}
+$('back').onclick=()=>$('cast').scrollIntoView()
+$('now').onclick=()=>{previous=false;render()}
+$('then').onclick=()=>{previous=true;render()}
+const id=+location.hash.split('role-')[1]
+show(id,!!id)
+const watch='../art/edo-ui/experience/edo-watch/'
+const watchFrames=(id,items)=>$('watch-'+id).innerHTML=items.map(([k,n])=>figure(watch+k+'.jpg',n)).join('')
+watchFrames('pairs',[['street','町众示警'],['cart','赤鬼众掷弹'],['1017-order','出门追缉'],['1056-briefing','门前点卯']].flatMap(([k,n])=>[['before/'+k,'原画面 · '+n],[k,'调整后 · '+n]]))
+watchFrames('start',[['fresh-mount','上马'],['fresh-arrest','擒拿'],['fresh-warrant','核对文书'],['fresh-alert','开门示警'],['market-riders','两骑入镜'],['market-fire','救火示警'],['market-hired','宗次 · 空泡'],['market-lord','奉行 · 三点'],['market-elder','源藏 · 两点']])
+watchFrames('road',[['1016-guard','走廊拦截'],['1017-follow','边跑边喊'],['1019-depart','上马出门'],['1020-wait','等玩家撒网'],['1021-go','第一次撒网'],['1038-finish','倒计时归零'],['drill-0','门岗与押送队'],['drill-1','两名逃犯押回']])
+watchFrames('hall',[['1055-title','点卯'],['1055-arrival','跑出门廊'],['1055-turn','转身入列'],['1055-ranks','站齐'],['1056-briefing','第一句'],['1057-briefing','第二句'],['1058-briefing','第三句'],['narrow','320 × 568 窄屏第三句'],['1059-hold','撤泡留场'],['1059-wipe','斜幕合上'],['coach-0','切回道场'],['bench-1','第一轮'],['bench-2','第二轮']])
+watchFrames('clinic',[['before/clinic','原画面 · 立绘遮门'],['clinic-pass','调整后 · 门口交会'],['clinic-out','离开诊椅'],['clinic-seat','下一人就座'],['watch-enter','巡逻入列'],['watch-west','值守与审讯'],['watch-east','双列轮换'],['watch-home','手动返回主城'],['hunter-held','取药'],['hunter-recover_0','包扎完毕'],['hunter-invite','等待玩家招募'],['hunter-recruited','确认入队']])
+$('watch-models').innerHTML=['同心班次','追缉人物'].map(k=>figure(watch+k+'.png',k+' · 人物编号仅用于检查')).join('')
+const office='../art/edo-ui/experience/edo-office/'
+const fillShots=(id,items)=>$(id).innerHTML=items.map(([k,n])=>figure(office+k+'.jpg',n)).join('')
+fillShots('office-pairs',[['2_1','景久下令'],['3_0','宗次说笑'],['15_2','源藏惊觉漏水'],['32_0','宗次报案']].flatMap(([k,n])=>[['before/'+k,'原档 · '+n],[k,'调整后 · '+n]]))
+fillShots('office-walk',[['walk','离开柜台'],['arrival','抵达漏水处'],['alarm','景久回身'],['hammer','交还操作']])
+fillShots('office-range',[['match','刀疤与肩缝'],['notice','招贤榜'],['range-10','马上试射'],['trial_offer','绫得意回话'],['range-14','场边众人'],['enlist','手动招募'],['badge','回到主城'],['tasks','章节领奖']])
+fillShots('office-later',[['32_2','源藏欣喜'],['32_5','源藏担忧'],['target-83','庄司忠信 · 选敌'],['before-83','庄司忠信 · 布阵']])
+$('office-models').innerHTML=['奉行所人物','案犯与木场'].map(t=>figure(office+t+'.png',t)).join('')
+const stageArt='../art/edo-ui/experience/edo-acting/'
+const takes=[
+ ['confess','弥七低头认罪'],['defy','玄次抬颏顶撞'],['room','千代指向二审间'],['ledger','源藏在释放处请缨'],
+ ['handoff','牢头牵犯过门'],['gate','重信与同心在门前对话'],['farm','稻田迎敌'],['shout','重信战后回话'],
+ ['farmer','宗八等候招工'],['keeper','宗次在阶前发言'],['elder','景久转向源藏'],['tap','任务按钮撤下后自动接话']
+]
+function compare(now){
+ $('live').setAttribute('aria-pressed',String(now))
+ $('prior').setAttribute('aria-pressed',String(!now))
+ $('takes').innerHTML=takes.map(([id,label])=>figure(stageArt+(now?'':'before/')+id+'.jpg',label)).join('')
+}
+$('live').onclick=()=>compare(true)
+$('prior').onclick=()=>compare(false)
+compare(true)
+$('shift').innerHTML=[
+ ['bow','入职行礼'],['jailer','穿过前厅'],['handoff','接人'],['rope','转身牵出'],
+ ['change','换衣处'],['registrar','源藏接话'],['jailer-reply','回到景久'],['bench','候放席'],
+ ['farmer','宗八到场'],['hirecard','手动领取'],['assignment','派驻后留窗'],['step38','第 38 步']
+].map(([k,t])=>figure(stageArt+k+'.jpg',t)).join('')
+const shots=[
+ ['early/genji-anger.jpg','玄次 · 到案发怒'],['../edo-acting/defy.jpg','玄次 · 换囚衣受审'],['../edo-acting/confess.jpg','弥七 · 认罪'],['early/formation.jpg','制材所 · 敌方头像'],
+ ['early/restored.jpg','读档 · 留在制材所'],['early/yahichi.jpg','弥七 · 水车重转'],['early/genji.jpg','玄次 · 接话'],['early/receipt.jpg','玄次 · 首收前'],
+ ['field/trial-range.jpg','绫 · 试射前'],['field/trial-offer.jpg','绫 · 试射后'],['field/hunter-hurt.jpg','甚六 · 负伤获救'],['field/hunter-ready.jpg','甚六 · 包扎后'],
+ ['field/wolf-talk.png','甚内 · 骑马入场'],['field/wolf-reply-170.png','绫 · 战报应答'],['field/blockade-arrival-0.png','绫 · 发现异常'],['field/blockade-formation.png','布阵 · 四人同队'],
+ ['hero/390x844-142-0-attr.png','玄次 · 390 × 844'],['hero/390x844-149-0-attr.png','弥七 · 390 × 844'],['hero/320x568-142-1-rank.png','玄次 · 320 × 568'],['hero/320x568-149-2-skill.png','弥七 · 320 × 568']
+]
+$('shots').innerHTML=shots.map(([src,text])=>figure(base+src,text)).join('')
+$('models-list').innerHTML=[['pass-a','玄次、弥七、甚六、绫'],['pass-b','甚内、稻、志乃、义胤、传次'],['pass-e','辰吉、权六、守纲、半藏'],['shifts','押解、囚衣与工装']].map(([k,title],i)=>'<details '+(!i?'open':'')+'><summary>'+title+'</summary>'+['game','body'].map(v=>figure(base+'rig/'+k+'-'+v+'.png',v==='game'?'游戏视角':'造型检查')).join('')+'</details>').join('')
+</script></html>

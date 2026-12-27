@@ -66,6 +66,13 @@ export function bindSupply(ui:any,act:(id:string)=>void,preview:(p:Prize)=>void)
    text('secondary_label','取消')
    node('go').disabled=unit('jade')<n*3
   }else return
+  // Keep the controls directly under the visible bill, including six-resource shortages.
+  const end=61+43*tips.length
+  const footer=type==='资材'?275:type==='折兑'?268:Math.max(190,end+(node('route').visible?82:35))
+  ui.node('misc_supply').set({h:footer+70})
+  node('panel').set({h:footer+70})
+  node('go').set({y:footer});node('secondary').set({y:footer})
+  node('route').set({y:type==='资材'?194:end+7})
   for(let i=0;i<stock.length;i++)node('line_'+i).visible=i<tips.length
   node('go').set({act:target});node('secondary').set({act:second})
   return ['misc_supply']

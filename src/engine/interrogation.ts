@@ -89,10 +89,16 @@ function examine(a:Person,officer:boolean,t:number,speaking:boolean,voice:number
  const nod=officer&&!speaking?.052*Math.cos(t*5.84):0
  if(speaking)a.face('talk',voice)
  else if(waiting)a.face('soft',t)
+ // The carpenter folds over his pledge. Genji holds eye contact and
+ // raises his chin in defiance. The cuffed hands stay on their IK targets.
+ const confess=!officer&&a.role==='145'
+ const defy=!officer&&a.role==='genji'
+ const attitude=waiting?0:weight*(confess?(speaking?.23:.14):defy?(speaking?-.18:-.1):0)
+ if(!speaking&&!waiting&&(confess||defy))a.face(confess?'soft':'angry',t)
  const look=waiting?.385:officer?-.026+nod:.159*tense-(speaking?.139:.053)
- n.Torso.rotation.set(.111+.014*breath+.126*accent+.055*tense+(waiting?.138:0),
+ n.Torso.rotation.set(.111+.014*breath+.126*accent+.055*tense+.6*attitude+(waiting?.138:0),
    side*(.048*breath-.095*accent),side*.027*breath)
- a.head.rotation.set(look-.043*breath+.072*accent,side*(.139+.086*breath),.04*breath)
+ a.head.rotation.set(look+attitude-.043*breath+.072*accent,side*(.139+.086*breath),.04*breath-.29*attitude)
  // The officer keeps the left palm on the statement, raises the other
  // hand and brings it back to the desk. The prisoner's wrists stay together.
  for(const hand of ['L','R'] as const){

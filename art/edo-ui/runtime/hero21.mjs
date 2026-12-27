@@ -47,12 +47,7 @@ function gallery21(r, o, initial, persist, back, home) {
       '<button type="button" class="x-action x-blue" data-act="编队">' + icon('horse') + '整备队伍</button></div>'
   }
   function starRow(i) {
-    const whole=r.stars[i],step=r.steps[i],slot=whole%5
-    return '<span class="x-stars" aria-label="'+whole+'星'+step+'阶">'+Array.from({length:5},(_,j)=>{
-      const bg=j<whole-5?'red':j<whole?'gold':'empty'
-      const progress=j===slot&&whole<10?step*20:0
-      return '<i class="'+bg+'">'+(progress?'<i class="'+(whole>=5?'red':'gold')+'" style="clip-path:inset(0 '+(100-progress)+'% 0 0)"></i>':'')+'</i>'
-    }).join('')+'</span>'
+    return rankPetals(r,i)
   }
   function numbers(data,force=o.force){
     const props=stats(data,id,force)
@@ -129,7 +124,10 @@ function gallery21(r, o, initial, persist, back, home) {
     }
     return '<div class="x-status"><b>'+skillName(selected)+'　'+(s.locked?'未解锁':'Lv.'+s.lv+' / '+s.max)+'</b><span>'+
       (selected?'被动 · '+Growth.skillType[selected]:'自动 · '+(id===2?'治疗':'伤害'))+'</span></div><div class="x-effect">'+desc+'</div>'+
-      '<div class="x-bonuses">'+gates.map((n,k)=>button('bonus-'+k,'★ '+n+' 星','x-bonus'+(s.bonuses>k&&!s.locked?' lit':''))).join('')+'</div>'+
+      '<div class="x-bonuses">'+gates.map((n,k)=>{
+        const lit=s.bonuses>k&&!s.locked
+        return button('bonus-'+k,rankPetal(lit?5:0)+n+' 星','x-bonus'+(lit?' lit':''))
+      }).join('')+'</div>'+
       '<div class="x-orders">'+order+'</div>'
   }
   function awake(current){

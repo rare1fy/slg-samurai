@@ -1,0 +1,98 @@
+[
+ {
+  "id": "b_inn_reward",
+  "name": "平安归来",
+  "group": "初访赤松酒屋",
+  "covers": [
+   "inn_reward"
+  ]
+ },
+ {
+  "id": "b_inn_owner",
+  "name": "新职人 · 酒井宗平",
+  "group": "初访赤松酒屋",
+  "covers": [
+   "inn_owner"
+  ]
+ },
+ {
+  "id": "b_inn_staff",
+  "name": "掌柜派驻",
+  "group": "初访赤松酒屋",
+  "covers": [
+   "inn_staff"
+  ]
+ },
+ {
+  "id": "b_inn_ready",
+  "name": "掌柜已在岗",
+  "group": "初访赤松酒屋",
+  "covers": [
+   "inn_staff"
+  ]
+ },
+ {
+  "id": "b_inn_table",
+  "name": "首次免费寻访",
+  "group": "初访赤松酒屋",
+  "covers": [
+   "inn_table"
+  ]
+ },
+ {
+  "id": "b_inn_card",
+  "name": "翻开名帖",
+  "group": "初访赤松酒屋",
+  "covers": [
+   "inn_table"
+  ]
+ },
+ {
+  "id": "b_inn_join",
+  "name": "家臣登场 · 坂井玄次",
+  "group": "初访赤松酒屋",
+  "covers": [
+   "inn_join"
+  ]
+ },
+ {
+  "id": "b_inn_signed",
+  "name": "玄次入队 · 战力提升",
+  "group": "初访赤松酒屋",
+  "covers": [
+   "inn_table"
+  ]
+ },
+ {
+  "id": "b_inn_return",
+  "name": "酒屋 · 免费冷却",
+  "group": "初访赤松酒屋",
+  "covers": [
+   "inn_table"
+  ]
+ },
+ {
+  "id": "b_inn_hunter",
+  "name": "家臣登场 · 山冈甚六",
+  "group": "初访赤松酒屋",
+  "covers": [
+   "inn_join"
+  ]
+ },
+ {
+  "id": "b_inn_hunter_guest",
+  "name": "猎户来投 · 免费招募山冈甚六",
+  "group": "猎户与悬赏令",
+  "covers": [
+   "inn_hunter"
+  ]
+ },
+ {
+  "id": "b_inn_warrant",
+  "name": "通缉令 · 黑狼水野源太",
+  "group": "猎户与悬赏令",
+  "covers": [
+   "inn_warrant"
+  ]
+ }
+]

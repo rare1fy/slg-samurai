@@ -3,7 +3,7 @@ import {tapPx,pxScreen,touchPoint} from './touch-px.mjs'
 // Set SAMURAI_HTML to test another Vite single-file build. Only the initial
 // save is injected. Subsequent observations come from visible UI and saves.
 import {chromium} from 'playwright-core'
-import {mkdirSync,writeFileSync,appendFileSync,statSync} from 'node:fs'
+import {mkdirSync,writeFileSync,appendFileSync,statSync,readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {start} from '../src/game.ts'
@@ -20,7 +20,8 @@ const log=(...args)=>{
  appendFileSync(logFile,line+'\n')
 }
 const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--enable-unsafe-swiftshader','--mute-audio']})
-const page=await browser.newPage({viewport:{width:390,height:740},hasTouch:true})
+const recording=process.env.FARM_VIDEO?{dir,size:{width:390,height:740}}:undefined
+const page=await browser.newPage({viewport:{width:390,height:740},hasTouch:true,recordVideo:recording})
 page.setDefaultTimeout(65000)
 const errors=[]
 page.on('pageerror',error=>{errors.push(error.message);log('pageerror',error.stack)})
@@ -55,22 +56,33 @@ async function talk(id){
  await page.locator('main[data-talk=""]').waitFor()
 }
 try{
- const seed=start()
- Object.assign(seed,{scene:'city',step:32,dialogue:'',phase:'talk',seen:['shortage','32','farm'],
-  cells:6,guards:7,released:2,pos:[0,21.58]})
- Object.assign(seed.stock,{coin:9000,food:3000,wood:1200,iron:120,jade:100})
- Object.assign(seed.levels,{mill:1,prison:2})
- seed.assigned.mill=true
- const roster=createRoster()
- roster.wins=[1]
- log('build',file,statSync(file).mtime.toISOString())
- await page.addInitScript(({seed,roster})=>{
-  if(localStorage.getItem('akamatsu-story-v2'))return
-  seed.saved=Date.now()
-  localStorage.setItem('akamatsu-story-v2',JSON.stringify(seed))
-  localStorage.setItem('akamatsu-battle-story-v1',JSON.stringify(roster))
- },{seed,roster})
- await page.goto(pathToFileURL(file).href+'?intro=off&pxinspect=1')
+ const save=process.env.FARM_SAVE
+ if(save){
+  const data=JSON.parse(readFileSync(save,'utf8'))
+  assert.equal(JSON.parse(data['akamatsu-story-v2']).step,32)
+  log('restore',save)
+  await page.addInitScript(data=>{
+   if(location.protocol==='file:'&&!localStorage.getItem('akamatsu-story-v2'))
+    for(const [key,value] of Object.entries(data))localStorage.setItem(key,value)
+  },data)
+ }else{
+  const seed=start()
+  Object.assign(seed,{scene:'city',step:32,dialogue:'',phase:'talk',seen:['shortage','32','farm'],
+   cells:6,guards:7,released:2,pos:[0,21.58]})
+  Object.assign(seed.stock,{coin:9000,food:3000,wood:1200,iron:120,jade:100})
+  Object.assign(seed.levels,{mill:1,prison:2})
+  seed.assigned.mill=true
+  const roster=createRoster()
+  roster.wins=[1]
+  log('build',file,statSync(file).mtime.toISOString())
+  await page.addInitScript(({seed,roster})=>{
+   if(localStorage.getItem('akamatsu-story-v2'))return
+   seed.saved=Date.now()
+   localStorage.setItem('akamatsu-story-v2',JSON.stringify(seed))
+   localStorage.setItem('akamatsu-battle-story-v1',JSON.stringify(roster))
+  },{seed,roster})
+ }
+ await page.goto(pathToFileURL(file).href+'?pxinspect=1'+(save?'':'&intro=off'))
  await scene(32,'city')
  await page.locator(marker('开战')).waitFor()
  await page.waitForTimeout(850)
@@ -89,7 +101,12 @@ try{
  // The camera and all unit animations play at the ordinary game rate.
  for(const name of ['景久','重信','源藏']){
   await page.locator('#battle .farm-exchange strong',{hasText:name}).waitFor({timeout:55000})
+  const bubble=page.locator('#battle .farm-exchange .bt-speaking')
+  assert.equal(await bubble.isVisible(),name!=='源藏')
   await shot('exchange-'+name)
+  await page.waitForTimeout(1090)
+  assert.equal(await page.locator('#battle .farm-exchange strong').textContent(),name)
+  await shot('reply-'+name)
  }
  await page.locator('#battle[data-phase="won"]').waitFor()
  await page.waitForTimeout(1250)
@@ -114,6 +131,8 @@ try{
  await tap(marker('prison'))
  await scene(34,'prison')
  await page.waitForTimeout(750)
+ const spare=(await state()).artisans
+ log('free workers on arrival',spare)
  await shot('worker-desk')
  await Promise.all([walkPosts(page,34), (async()=>{
   await pxScreen(page,'ceremony_hire')
@@ -133,7 +152,7 @@ try{
   await panel('ceremony_hire_claim')
  })()])
  await scene(35,'prison')
- assert.equal((await state()).artisans,1)
+ assert.equal((await state()).artisans,spare+1)
  await talk('35')
  await panel('city')
  await scene(35,'city')
@@ -150,7 +169,7 @@ try{
  assert.deepEqual(await slots(),[true,false,false,false])
  assert.ok(await page.evaluate(()=>PXUI.node('building_service_go').disabled))
  assert.equal((await state()).assigned.farm,true)
- assert.equal((await state()).artisans,0)
+ assert.equal((await state()).artisans,spare)
  await shot('assigned')
  // Dwell longer than the original intro timer to catch production leaks.
  await page.waitForTimeout(3600)

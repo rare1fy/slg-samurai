@@ -1,0 +1,75 @@
+/* Four banks drift together over the old frame. The opaque center uses
+   the complete approved cloud plate, with no additional UI. */
+#play .scene-passage{
+ position:absolute;inset:0;isolation:isolate;overflow:hidden;contain:paint;
+ z-index:160;pointer-events:auto;touch-action:none
+}
+#play .scene-passage[hidden]{display:none}
+.scene-passage>div{
+ position:absolute;pointer-events:none;
+ background-image:var(--clouds);background-position:center;background-size:cover;background-repeat:no-repeat;
+ animation:cloud-gather var(--passage-duration) ease-in-out both
+}
+.passage-mist{
+ inset:0;background-color:#dde4ee
+}
+.passage-cloud{
+ inset:0;
+ --start:translate3d(var(--x),var(--y),0);
+ --end:translate3d(var(--u),var(--v),0)
+}
+.passage-cloud.north{
+ --x:-24%;--y:-37%;--u:-27%;--v:-39%;
+ mask-image:radial-gradient(ellipse 49% 20% at 26% 22%,#000 54%,transparent),
+            radial-gradient(ellipse 64% 36% at 13% 0%,#000 65%,transparent)
+}
+.passage-cloud.east{
+ --x:40%;--y:-16%;--u:37%;--v:-24%;
+ mask-image:radial-gradient(ellipse 48% 29% at 86% 17%,#000 53%,transparent),
+            radial-gradient(ellipse 30% 28% at 98% 42%,#000 51%,transparent)
+}
+.passage-cloud.south{
+ --x:20%;--y:39%;--u:25%;--v:41%;
+ mask-image:radial-gradient(ellipse 55% 27% at 79% 79%,#000 53%,transparent),
+            radial-gradient(ellipse 68% 30% at 66% 100%,#000 72%,transparent)
+}
+.passage-cloud.west{
+ --x:-39%;--y:16%;--u:-43%;--v:21%;
+ mask-image:radial-gradient(ellipse 43% 24% at 13% 52%,#000 39%,transparent),
+            radial-gradient(ellipse 40% 31% at 8% 85%,#000 51%,transparent)
+}
+@keyframes cloud-gather{
+ 0%,29%{opacity:0}
+ 42%,58%{opacity:1}
+ 73%,100%{opacity:var(--clear,0)}
+}
+@keyframes cloud-roll{
+ 0%{opacity:0;transform:var(--start)}
+ 17%{opacity:1}
+ 46%,53%{opacity:1;transform:translate3d(0,0,0)}
+ 83%{opacity:1}
+ 100%{opacity:var(--clear,0);transform:var(--finish,var(--end))}
+}
+@keyframes cloud-lift{
+ 0%,14%{opacity:1}
+ 46%,100%{opacity:0}
+}
+@keyframes cloud-part{
+ 0%{opacity:1;transform:none}
+ 66%{opacity:1}
+ 100%{opacity:0;transform:var(--end)}
+}
+#mine-wipe{--clear:1;--finish:translate3d(0,0,0)}
+#mine-wipe[data-release]>div{animation:cloud-lift calc(var(--passage-duration)*.5) ease-in-out both}
+@media(prefers-reduced-motion:reduce){
+ .scene-passage>div{animation-name:cloud-dim}
+}
+@keyframes cloud-dim{
+ 0%{opacity:0}
+ 39%,58%{opacity:1}
+ 100%{opacity:var(--clear,0)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .scene-passage>.passage-cloud{animation-name:cloud-roll}
+ #mine-wipe[data-release]>.passage-cloud{animation-name:cloud-part}
+}

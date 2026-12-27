@@ -1,0 +1,1893 @@
+{
+ "width": 320,
+ "height": 568,
+ "canvas": [
+  320,
+  568
+ ],
+ "logical": [
+  412,
+  731
+ ],
+ "safe": {
+  "top": 0,
+  "bottom": 0
+ },
+ "nodes": 4402,
+ "controls": 603,
+ "texts": 1465,
+ "glyphs": 5880,
+ "issues": 0,
+ "art": 23,
+ "clipped": 78,
+ "intentional": 3,
+ "screens": [
+  {
+   "screen": "building_wheel",
+   "nodes": 41,
+   "controls": 1,
+   "texts": 6,
+   "glyphs": 16,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "building_upgrade",
+   "nodes": 68,
+   "controls": 3,
+   "texts": 26,
+   "glyphs": 81,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "building_cover_shade",
+     "building_cover"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "hero_list",
+   "nodes": 109,
+   "controls": 14,
+   "texts": 23,
+   "glyphs": 73,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "hero_attr",
+   "nodes": 83,
+   "controls": 12,
+   "texts": 24,
+   "glyphs": 97,
+   "issues": [],
+   "art": [
+    {
+     "id": "hero_attr_full",
+     "box": [
+      -49,
+      82,
+      461,
+      847
+     ],
+     "src": "assets/hero-full-0.webp"
+    }
+   ],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "hero_rank",
+   "nodes": 85,
+   "controls": 14,
+   "texts": 26,
+   "glyphs": 75,
+   "issues": [],
+   "art": [
+    {
+     "id": "hero_rank_full",
+     "box": [
+      -2,
+      82,
+      414,
+      706
+     ],
+     "src": "assets/hero-full-0.webp"
+    }
+   ],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "hero_skill",
+   "nodes": 79,
+   "controls": 12,
+   "texts": 20,
+   "glyphs": 120,
+   "issues": [],
+   "art": [
+    {
+     "id": "hero_skill_full",
+     "box": [
+      -30,
+      82,
+      442,
+      790
+     ],
+     "src": "assets/hero-full-0.webp"
+    }
+   ],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "hero_awake",
+   "nodes": 58,
+   "controls": 8,
+   "texts": 23,
+   "glyphs": 69,
+   "issues": [],
+   "art": [
+    {
+     "id": "hero_awake_full",
+     "box": [
+      -26,
+      82,
+      438,
+      778
+     ],
+     "src": "assets/hero-full-0.webp"
+    }
+   ],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "hero_tip",
+   "nodes": 18,
+   "controls": 3,
+   "texts": 7,
+   "glyphs": 52,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "hero_pub",
+   "nodes": 71,
+   "controls": 13,
+   "texts": 21,
+   "glyphs": 98,
+   "issues": [],
+   "art": [
+    {
+     "id": "hero_pub_lead",
+     "box": [
+      -8,
+      119,
+      420,
+      573
+     ],
+     "src": "assets/hero-bust-2.webp"
+    }
+   ],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "hero_dialog",
+   "nodes": 45,
+   "controls": 4,
+   "texts": 11,
+   "glyphs": 107,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_profile",
+   "nodes": 27,
+   "controls": 6,
+   "texts": 6,
+   "glyphs": 24,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_common",
+   "nodes": 62,
+   "controls": 11,
+   "texts": 17,
+   "glyphs": 50,
+   "issues": [],
+   "art": [
+    {
+     "id": "home_footer_bg",
+     "box": [
+      -20,
+      659,
+      432,
+      737
+     ],
+     "src": "assets/b-footer.webp"
+    }
+   ],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_city",
+   "nodes": 13,
+   "controls": 3,
+   "texts": 3,
+   "glyphs": 8,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_world",
+   "nodes": 25,
+   "controls": 5,
+   "texts": 15,
+   "glyphs": 42,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_field",
+   "nodes": 17,
+   "controls": 5,
+   "texts": 0,
+   "glyphs": 0,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_prison",
+   "nodes": 17,
+   "controls": 4,
+   "texts": 4,
+   "glyphs": 8,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_bag",
+   "nodes": 4,
+   "controls": 1,
+   "texts": 1,
+   "glyphs": 2,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_hall",
+   "nodes": 4,
+   "controls": 0,
+   "texts": 3,
+   "glyphs": 5,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_return",
+   "nodes": 4,
+   "controls": 1,
+   "texts": 1,
+   "glyphs": 2,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_quest",
+   "nodes": 9,
+   "controls": 2,
+   "texts": 2,
+   "glyphs": 8,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "ledger_queues",
+   "nodes": 60,
+   "controls": 4,
+   "texts": 21,
+   "glyphs": 68,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "ledger_daily",
+   "nodes": 98,
+   "controls": 9,
+   "texts": 34,
+   "glyphs": 115,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "ledger_daily_list",
+     "ledger_daily_view"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "ledger_events",
+   "nodes": 68,
+   "controls": 2,
+   "texts": 19,
+   "glyphs": 72,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "ledger_box",
+   "nodes": 20,
+   "controls": 3,
+   "texts": 6,
+   "glyphs": 25,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "ledger_bag",
+   "nodes": 110,
+   "controls": 11,
+   "texts": 37,
+   "glyphs": 105,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "ledger_total",
+   "nodes": 40,
+   "controls": 2,
+   "texts": 15,
+   "glyphs": 58,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "study_guide",
+   "nodes": 13,
+   "controls": 3,
+   "texts": 6,
+   "glyphs": 30,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "study_list",
+   "nodes": 93,
+   "controls": 4,
+   "texts": 28,
+   "glyphs": 82,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "study_class_0_art",
+     "study_class_0"
+    ],
+    [
+     "study_class_1_art",
+     "study_class_1"
+    ],
+    [
+     "study_class_2_art",
+     "study_class_2"
+    ],
+    [
+     "study_class_3_art",
+     "study_class_3"
+    ],
+    [
+     "study_class_4_art",
+     "study_class_4"
+    ],
+    [
+     "study_class_5_art",
+     "study_class_5"
+    ],
+    [
+     "study_class_6_art",
+     "study_class_6"
+    ],
+    [
+     "study_class_7_art",
+     "study_class_7"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "study_tree",
+   "nodes": 80,
+   "controls": 3,
+   "texts": 21,
+   "glyphs": 72,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "study_info",
+   "nodes": 40,
+   "controls": 4,
+   "texts": 16,
+   "glyphs": 100,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "study_queue",
+   "nodes": 24,
+   "controls": 5,
+   "texts": 10,
+   "glyphs": 33,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "building_catalog",
+   "nodes": 112,
+   "controls": 7,
+   "texts": 51,
+   "glyphs": 151,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "building_service",
+   "nodes": 24,
+   "controls": 4,
+   "texts": 8,
+   "glyphs": 31,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "building_roster",
+   "nodes": 58,
+   "controls": 8,
+   "texts": 32,
+   "glyphs": 85,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "shared_prize",
+   "nodes": 7,
+   "controls": 1,
+   "texts": 3,
+   "glyphs": 27,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "ceremony_reward",
+   "nodes": 29,
+   "controls": 4,
+   "texts": 6,
+   "glyphs": 19,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "ceremony_reward_glow",
+     "ceremony_reward_ray_mask"
+    ],
+    [
+     "ceremony_reward_rays",
+     "ceremony_reward_ray_mask"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "ceremony_built",
+   "nodes": 32,
+   "controls": 2,
+   "texts": 15,
+   "glyphs": 41,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "ceremony_built_glow",
+     "ceremony_built_ray_mask"
+    ],
+    [
+     "ceremony_built_rays",
+     "ceremony_built_ray_mask"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "ceremony_hire",
+   "nodes": 25,
+   "controls": 2,
+   "texts": 5,
+   "glyphs": 18,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "ceremony_hire_glow",
+     "ceremony_hire_ray_mask"
+    ],
+    [
+     "ceremony_hire_rays",
+     "ceremony_hire_ray_mask"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "ceremony_win",
+   "nodes": 47,
+   "controls": 9,
+   "texts": 15,
+   "glyphs": 55,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "ceremony_win_glow",
+     "ceremony_win_ray_mask"
+    ],
+    [
+     "ceremony_win_rays",
+     "ceremony_win_ray_mask"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "ceremony_loss",
+   "nodes": 33,
+   "controls": 8,
+   "texts": 12,
+   "glyphs": 46,
+   "issues": [],
+   "art": [
+    {
+     "id": "ceremony_loss_rays",
+     "box": [
+      0,
+      -43,
+      412,
+      192
+     ],
+     "src": "assets/ceremony-rays.png"
+    }
+   ],
+   "clipped": [
+    [
+     "ceremony_loss_glow",
+     "ceremony_loss_ray_mask"
+    ],
+    [
+     "ceremony_loss_rays",
+     "ceremony_loss_ray_mask"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "field_trade",
+   "nodes": 47,
+   "controls": 7,
+   "texts": 17,
+   "glyphs": 61,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "field_history",
+   "nodes": 76,
+   "controls": 7,
+   "texts": 32,
+   "glyphs": 135,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "field_secret",
+   "nodes": 87,
+   "controls": 10,
+   "texts": 31,
+   "glyphs": 122,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "field_secret_leader",
+     "field_secret_headshot"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "field_treasure",
+   "nodes": 78,
+   "controls": 11,
+   "texts": 29,
+   "glyphs": 123,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "field_treasure_leader",
+     "field_treasure_headshot"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "field_brief",
+   "nodes": 52,
+   "controls": 4,
+   "texts": 16,
+   "glyphs": 69,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "field_radar",
+   "nodes": 121,
+   "controls": 9,
+   "texts": 16,
+   "glyphs": 79,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "field_radar_map_background",
+     "field_map"
+    ],
+    [
+     "field_radar_map_relief",
+     "field_map"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "field_locked",
+   "nodes": 16,
+   "controls": 4,
+   "texts": 5,
+   "glyphs": 35,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "misc_dose",
+   "nodes": 29,
+   "controls": 9,
+   "texts": 9,
+   "glyphs": 32,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "misc_chat",
+   "nodes": 46,
+   "controls": 5,
+   "texts": 18,
+   "glyphs": 70,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "misc_chat_log",
+     "misc_chat_clip"
+    ],
+    [
+     "misc_msg_7",
+     "misc_chat_clip"
+    ],
+    [
+     "misc_sender_7",
+     "misc_chat_clip"
+    ]
+   ],
+   "intentional": [
+    {
+     "kind": "clip-text",
+     "id": "misc_sender_7",
+     "box": [
+      25.1,
+      661.6,
+      46.9,
+      670.4
+     ],
+     "other": "misc_chat_clip",
+     "reason": "scroll-edge"
+    }
+   ]
+  },
+  {
+   "screen": "misc_afk",
+   "nodes": 58,
+   "controls": 8,
+   "texts": 23,
+   "glyphs": 115,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "misc_rating",
+   "nodes": 86,
+   "controls": 15,
+   "texts": 28,
+   "glyphs": 111,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "profile_power",
+   "nodes": 57,
+   "controls": 3,
+   "texts": 21,
+   "glyphs": 51,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "profile_role",
+   "nodes": 42,
+   "controls": 6,
+   "texts": 15,
+   "glyphs": 42,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "profile_pact",
+   "nodes": 51,
+   "controls": 5,
+   "texts": 19,
+   "glyphs": 58,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "profile_tech",
+   "nodes": 41,
+   "controls": 4,
+   "texts": 15,
+   "glyphs": 46,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "profile_avatar",
+   "nodes": 76,
+   "controls": 23,
+   "texts": 27,
+   "glyphs": 154,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "profile_confirm",
+   "nodes": 24,
+   "controls": 5,
+   "texts": 10,
+   "glyphs": 68,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "profile_exercises",
+   "nodes": 72,
+   "controls": 15,
+   "texts": 16,
+   "glyphs": 73,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "profile_mail",
+   "nodes": 47,
+   "controls": 3,
+   "texts": 18,
+   "glyphs": 96,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "profile_letters",
+     "profile_mail_clip"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "quest_book",
+   "nodes": 34,
+   "controls": 9,
+   "texts": 15,
+   "glyphs": 49,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "quest_actor",
+     "quest_cover"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "quest_order",
+   "nodes": 15,
+   "controls": 5,
+   "texts": 6,
+   "glyphs": 31,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "quest_wanted",
+   "nodes": 84,
+   "controls": 4,
+   "texts": 34,
+   "glyphs": 167,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "quest_wanted_0_sun",
+     "quest_wanted_0_art"
+    ],
+    [
+     "quest_wanted_0_face",
+     "quest_wanted_0_art"
+    ],
+    [
+     "quest_wanted_1_sun",
+     "quest_wanted_1_art"
+    ],
+    [
+     "quest_wanted_1_face",
+     "quest_wanted_1_art"
+    ],
+    [
+     "quest_wanted_2_sun",
+     "quest_wanted_2_art"
+    ],
+    [
+     "quest_wanted_2_face",
+     "quest_wanted_2_art"
+    ],
+    [
+     "quest_wanted_3_sun",
+     "quest_wanted_3_art"
+    ],
+    [
+     "quest_wanted_3_face",
+     "quest_wanted_3_art"
+    ],
+    [
+     "quest_wanted_4_sun",
+     "quest_wanted_4_art"
+    ],
+    [
+     "quest_wanted_4_face",
+     "quest_wanted_4_art"
+    ],
+    [
+     "quest_wanted_5_sun",
+     "quest_wanted_5_art"
+    ],
+    [
+     "quest_wanted_5_face",
+     "quest_wanted_5_art"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "training_drills",
+   "nodes": 63,
+   "controls": 10,
+   "texts": 26,
+   "glyphs": 88,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": [
+    {
+     "kind": "text-overlap",
+     "id": "training_drills_lane_1_go",
+     "box": [
+      303,
+      455.7,
+      351,
+      468.3
+     ],
+     "other": "training_drills_lane_1_inactive_label",
+     "amount": 3,
+     "reason": "disabled-face"
+    },
+    {
+     "kind": "layer",
+     "id": "training_drills_lane_1_go",
+     "box": [
+      303,
+      455.7,
+      351,
+      468.3
+     ],
+     "other": "training_drills_lane_1_inactive",
+     "amount": 3,
+     "reason": "disabled-face"
+    }
+   ]
+  },
+  {
+   "screen": "training_clinic",
+   "nodes": 24,
+   "controls": 5,
+   "texts": 10,
+   "glyphs": 41,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "training_gate",
+   "nodes": 15,
+   "controls": 4,
+   "texts": 6,
+   "glyphs": 18,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "quest_post",
+   "nodes": 11,
+   "controls": 4,
+   "texts": 5,
+   "glyphs": 34,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "quest_merit",
+   "nodes": 13,
+   "controls": 2,
+   "texts": 6,
+   "glyphs": 26,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "world_search",
+   "nodes": 31,
+   "controls": 9,
+   "texts": 15,
+   "glyphs": 48,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "world_teams",
+   "nodes": 44,
+   "controls": 9,
+   "texts": 20,
+   "glyphs": 83,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "world_teams_summary_art_bg",
+     "world_teams_summary"
+    ],
+    [
+     "world_teams_summary_art_wash",
+     "world_teams_summary"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "world_dispatch",
+   "nodes": 48,
+   "controls": 10,
+   "texts": 22,
+   "glyphs": 94,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "world_dispatch_summary_art_bg",
+     "world_dispatch_summary"
+    ],
+    [
+     "world_dispatch_summary_art_wash",
+     "world_dispatch_summary"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "world_order",
+   "nodes": 28,
+   "controls": 5,
+   "texts": 7,
+   "glyphs": 35,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "world_order_route_art_bg",
+     "world_order_route"
+    ],
+    [
+     "world_order_route_art_wash",
+     "world_order_route"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "world_campaign",
+   "nodes": 20,
+   "controls": 4,
+   "texts": 6,
+   "glyphs": 39,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "world_campaign_summary_art_bg",
+     "world_campaign_summary"
+    ],
+    [
+     "world_campaign_summary_art_wash",
+     "world_campaign_summary"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "misc_supply",
+   "nodes": 32,
+   "controls": 9,
+   "texts": 11,
+   "glyphs": 32,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "world_duty",
+   "nodes": 47,
+   "controls": 5,
+   "texts": 16,
+   "glyphs": 81,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "world_duty_landscape",
+     "world_duty_summary"
+    ],
+    [
+     "world_duty_wash",
+     "world_duty_summary"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "world_archive",
+   "nodes": 49,
+   "controls": 5,
+   "texts": 21,
+   "glyphs": 164,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "world_archive_summary_art_bg",
+     "world_archive_summary"
+    ],
+    [
+     "world_archive_summary_art_wash",
+     "world_archive_summary"
+    ],
+    [
+     "world_archive_record_171_face",
+     "world_archive_record_171_art"
+    ],
+    [
+     "world_archive_record_133_face",
+     "world_archive_record_133_art"
+    ],
+    [
+     "world_archive_record_166_face",
+     "world_archive_record_166_art"
+    ],
+    [
+     "world_archive_record_126_face",
+     "world_archive_record_126_art"
+    ],
+    [
+     "world_archive_record_156_face",
+     "world_archive_record_156_art"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "shared_notice",
+   "nodes": 1,
+   "controls": 0,
+   "texts": 1,
+   "glyphs": 4,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "mine_board",
+   "nodes": 52,
+   "controls": 3,
+   "texts": 15,
+   "glyphs": 41,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "mine_cast_0",
+     "mine_cast"
+    ],
+    [
+     "mine_cast_2",
+     "mine_cast"
+    ],
+    [
+     "mine_cast_1",
+     "mine_cast"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "mine_field",
+   "nodes": 8,
+   "controls": 1,
+   "texts": 1,
+   "glyphs": 4,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "mine_desk",
+   "nodes": 6,
+   "controls": 0,
+   "texts": 1,
+   "glyphs": 13,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "mine_dialog",
+   "nodes": 9,
+   "controls": 1,
+   "texts": 2,
+   "glyphs": 27,
+   "issues": [],
+   "art": [
+    {
+     "id": "mine_right",
+     "box": [
+      128,
+      300,
+      420,
+      610
+     ],
+     "src": "assets/agent-139.webp"
+    }
+   ],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "mine_cut",
+   "nodes": 8,
+   "controls": 1,
+   "texts": 1,
+   "glyphs": 4,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "mine_return",
+   "nodes": 5,
+   "controls": 1,
+   "texts": 1,
+   "glyphs": 2,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "mine_skip",
+   "nodes": 2,
+   "controls": 1,
+   "texts": 1,
+   "glyphs": 3,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "road_house",
+   "nodes": 21,
+   "controls": 4,
+   "texts": 7,
+   "glyphs": 41,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "road_card",
+   "nodes": 19,
+   "controls": 4,
+   "texts": 6,
+   "glyphs": 28,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "road_team",
+   "nodes": 85,
+   "controls": 11,
+   "texts": 16,
+   "glyphs": 50,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "road_profile",
+   "nodes": 41,
+   "controls": 8,
+   "texts": 15,
+   "glyphs": 52,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "road_tip",
+   "nodes": 10,
+   "controls": 2,
+   "texts": 4,
+   "glyphs": 25,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "road_action",
+   "nodes": 52,
+   "controls": 2,
+   "texts": 12,
+   "glyphs": 50,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "fair_main",
+   "nodes": 35,
+   "controls": 12,
+   "texts": 16,
+   "glyphs": 56,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "fair_feed",
+     "fair_viewport"
+    ],
+    [
+     "fair_row2",
+     "fair_viewport"
+    ],
+    [
+     "fair_art2",
+     "fair_viewport"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "fair_preview",
+   "nodes": 14,
+   "controls": 6,
+   "texts": 9,
+   "glyphs": 41,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "fair_info",
+   "nodes": 18,
+   "controls": 4,
+   "texts": 10,
+   "glyphs": 61,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "fair_cash",
+   "nodes": 23,
+   "controls": 5,
+   "texts": 13,
+   "glyphs": 47,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "fair_shop",
+   "nodes": 50,
+   "controls": 11,
+   "texts": 17,
+   "glyphs": 65,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "fair_gift",
+   "nodes": 11,
+   "controls": 2,
+   "texts": 5,
+   "glyphs": 29,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "fair_result",
+   "nodes": 12,
+   "controls": 4,
+   "texts": 6,
+   "glyphs": 20,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "mine_pledge",
+   "nodes": 20,
+   "controls": 2,
+   "texts": 6,
+   "glyphs": 17,
+   "issues": [],
+   "art": [
+    {
+     "id": "mine_enlist_glow",
+     "box": [
+      -53,
+      56,
+      465,
+      566
+     ],
+     "src": "assets/hero-glow.png"
+    }
+   ],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "road_deploy",
+   "nodes": 63,
+   "controls": 12,
+   "texts": 16,
+   "glyphs": 68,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_pursuit",
+   "nodes": 5,
+   "controls": 1,
+   "texts": 1,
+   "glyphs": 8,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "inn_reward",
+   "nodes": 11,
+   "controls": 1,
+   "texts": 3,
+   "glyphs": 14,
+   "issues": [],
+   "art": [
+    {
+     "id": "inn_rays",
+     "box": [
+      -100,
+      33,
+      510,
+      643
+     ],
+     "src": "assets/ceremony-rays.png"
+    },
+    {
+     "id": "b_detail_cast_home_disc",
+     "box": [
+      -2,
+      95,
+      414,
+      511
+     ],
+     "src": "assets/b-hero-disc.webp"
+    }
+   ],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "inn_owner",
+   "nodes": 16,
+   "controls": 2,
+   "texts": 6,
+   "glyphs": 29,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "inn_wash",
+     "inn_picture"
+    ],
+    [
+     "inn_portrait",
+     "inn_picture"
+    ],
+    [
+     "b_cast_owner",
+     "inn_picture"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "inn_staff",
+   "nodes": 24,
+   "controls": 3,
+   "texts": 12,
+   "glyphs": 28,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "inn_table",
+   "nodes": 27,
+   "controls": 4,
+   "texts": 8,
+   "glyphs": 48,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "inn_left_host",
+     "inn_hosts"
+    ],
+    [
+     "inn_right_host",
+     "inn_hosts"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "inn_join",
+   "nodes": 29,
+   "controls": 2,
+   "texts": 8,
+   "glyphs": 42,
+   "issues": [],
+   "art": [
+    {
+     "id": "b_cast_inn_character_bg",
+     "box": [
+      -272,
+      -117,
+      684,
+      511
+     ],
+     "src": "assets/b-study-landscape.webp"
+    },
+    {
+     "id": "inn_burst",
+     "box": [
+      -135,
+      -97,
+      547,
+      585
+     ],
+     "src": "assets/ceremony-rays.png"
+    },
+    {
+     "id": "inn_light",
+     "box": [
+      -74,
+      -25,
+      486,
+      535
+     ],
+     "src": "assets/hero-glow.png"
+    },
+    {
+     "id": "b_detail_cast_halo",
+     "box": [
+      -3,
+      52,
+      415,
+      470
+     ],
+     "src": "assets/b-hero-disc.webp"
+    },
+    {
+     "id": "inn_warrior",
+     "box": [
+      -57,
+      28,
+      469,
+      817
+     ],
+     "src": "assets/hero-full-4.webp"
+    },
+    {
+     "id": "b_cast_inn_character_shade",
+     "box": [
+      -6,
+      259,
+      418,
+      515
+     ],
+     "src": "assets/b-mine-shade.webp"
+    }
+   ],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "road_target",
+   "nodes": 46,
+   "controls": 14,
+   "texts": 16,
+   "glyphs": 55,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "home_defense",
+   "nodes": 7,
+   "controls": 1,
+   "texts": 1,
+   "glyphs": 8,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "inn_hunter",
+   "nodes": 19,
+   "controls": 2,
+   "texts": 2,
+   "glyphs": 6,
+   "issues": [],
+   "art": [
+    {
+     "id": "b_cast_inn_guest_bg",
+     "box": [
+      -272,
+      -117,
+      684,
+      511
+     ],
+     "src": "assets/b-study-landscape.webp"
+    },
+    {
+     "id": "inn_guest_rays",
+     "box": [
+      -191,
+      -96,
+      603,
+      698
+     ],
+     "src": "assets/ceremony-rays.png"
+    },
+    {
+     "id": "inn_guest_glow",
+     "box": [
+      -74,
+      -25,
+      486,
+      535
+     ],
+     "src": "assets/hero-glow.png"
+    },
+    {
+     "id": "inn_guest_pic",
+     "box": [
+      -12,
+      83,
+      448,
+      543
+     ],
+     "src": "assets/agent-153.webp"
+    }
+   ],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "inn_warrant",
+   "nodes": 17,
+   "controls": 1,
+   "texts": 7,
+   "glyphs": 25,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "inn_warrant_face",
+     "inn_warrant_portrait"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "warrant_board",
+   "nodes": 69,
+   "controls": 1,
+   "texts": 20,
+   "glyphs": 69,
+   "issues": [],
+   "art": [
+    {
+     "id": "warrant_left",
+     "box": [
+      -3,
+      85,
+      40,
+      141
+     ],
+     "src": "assets/lantern.webp"
+    },
+    {
+     "id": "warrant_right",
+     "box": [
+      372,
+      85,
+      415,
+      141
+     ],
+     "src": "assets/lantern.webp"
+    }
+   ],
+   "clipped": [
+    [
+     "warrant_card0_face",
+     "warrant_card0_art"
+    ],
+    [
+     "warrant_card1_face",
+     "warrant_card1_art"
+    ],
+    [
+     "warrant_card2_face",
+     "warrant_card2_art"
+    ],
+    [
+     "warrant_card3_face",
+     "warrant_card3_art"
+    ],
+    [
+     "warrant_card4_face",
+     "warrant_card4_art"
+    ],
+    [
+     "warrant_card5_face",
+     "warrant_card5_art"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "warrant_explore",
+   "nodes": 4,
+   "controls": 1,
+   "texts": 1,
+   "glyphs": 7,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  },
+  {
+   "screen": "fair_chase",
+   "nodes": 16,
+   "controls": 1,
+   "texts": 3,
+   "glyphs": 15,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "chase_frames",
+     "chase_rim"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "fair_ride",
+   "nodes": 27,
+   "controls": 2,
+   "texts": 5,
+   "glyphs": 24,
+   "issues": [],
+   "art": [],
+   "clipped": [
+    [
+     "fair_ride_frames",
+     "fair_ride_rim"
+    ]
+   ],
+   "intentional": []
+  },
+  {
+   "screen": "training_briefing",
+   "nodes": 4,
+   "controls": 1,
+   "texts": 1,
+   "glyphs": 14,
+   "issues": [],
+   "art": [],
+   "clipped": [],
+   "intentional": []
+  }
+ ]
+}

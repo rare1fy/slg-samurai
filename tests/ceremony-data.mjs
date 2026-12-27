@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {buildTime,demonstration,order,price,confirmBuild} from '../src/game.ts'
+import {buildTime,normalBuildTime,demonstration,order,price,confirmBuild} from '../src/game.ts'
 import {buildings,districtCost,develop,confirmDistrictBuild} from '../src/campaign.ts'
 import {buildingMenu} from '../src/building-menu.ts'
 import {upgradePanel,upgradeGains} from '../src/upgrade.ts'
@@ -22,7 +22,7 @@ const priceBefore=price(s,'castle')
 const stock={...s.stock}
 order(s,'castle')
 assert.equal(s.order.time,buildTime(s,'castle'))
-assert(s.order.time<3+2*start)
+assert(s.order.time<normalBuildTime(s,'castle'))
 assert(html.includes(s.order.time.toFixed(2)+' 秒'))
 for(const [k,n] of Object.entries(priceBefore))assert.equal(stock[k]-s.stock[k],n)
 assert.equal(confirmBuild(s,'castle'),'')

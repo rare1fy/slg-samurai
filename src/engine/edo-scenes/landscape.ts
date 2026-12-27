@@ -41,7 +41,7 @@ export function wallRun(b:Carpenter,x0:number,z0:number,x1:number,z1:number,h=2.
  wall(b,(x0+x1)/2,(z0+z1)/2,Math.hypot(dx,dz),Math.atan2(-dz,dx),h)
 }
 export const gateJoint=4.34
-export function gate(b:Carpenter,tall=true){
+export function gate(b:Carpenter,tall=true,lintel=b){
  for(const j of sides){
   b.at(j*3.7,0,0,0,()=>stone(b,2.72,3.69,0,3))
   // A continuous jamb behind the red posts fills the slot between the
@@ -56,6 +56,11 @@ export function gate(b:Carpenter,tall=true){
   }
   b.lantern(j*2.84,2.69,1.97,.349)
  }
+ gateRoof(lintel,tall)
+}
+// A separate batch lets a following camera pass through the crossbeam
+// without hiding the gateposts, stonework or lanterns.
+function gateRoof(b:Carpenter,tall:boolean){
  b.box(beam,0,3.62,0,10.1,.52,3.31)
  b.box(red,0,3.81,0,10.64,.25,3.51)
  b.roof(11.64,4.57,4.2,1.47,0,true)
@@ -176,7 +181,7 @@ export function meadow(root:T.Group,x:number,z:number,w:number,d:number,seed=12)
  const a=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}))
  a.rotation.x=-pi/2;a.position.set(x,-.014,z);a.receiveShadow=true;root.add(a)
 }
-export function river(b:Carpenter,w:number,d:number){
+export function river(b:Carpenter,w:number,d:number,bridgeHalfWidth=0){
  b.box(0x354f59,0,-.19,0,w,.22,d)
  for(const j of sides){
   b.box(0x586d6e,0,-.11,j*(d/2-.59),w,.084,1.18)
@@ -184,7 +189,7 @@ export function river(b:Carpenter,w:number,d:number){
   for(let i=0;i<n;i++){
    const u=((i+.5)/n-.5)*w
    b.box(b.pick(blocks),u,-.19,j*(d/2-.16),w/n-.027,.63,.572)
-   if(b.rnd()<.4)b.scrub(u,j*(d/2-.26),.82,.45+.45*b.rnd(),.092,0xc6d8b3)
+   if(b.rnd()<.4&&Math.abs(u)>=bridgeHalfWidth)b.scrub(u,j*(d/2-.26),.82,.45+.45*b.rnd(),.092,0xc6d8b3)
   }
  }
  for(let i=0;i<w*d*.26;i++)b.box(b.pick([0x748f95,0x98b2ac,0x43606b,0x536d78]),(b.rnd()-.5)*w,-.072+b.rnd()*.014,(b.rnd()-.5)*(d-.65),.34+2*b.rnd(),.013,.039+.081*b.rnd())

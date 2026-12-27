@@ -1,0 +1,420 @@
+{
+  "building_wheel": [
+    "building_wheel"
+  ],
+  "building_upgrade": [
+    "building_upgrade",
+    "home_profile",
+    "home_common",
+    "home_city",
+    "home_field",
+    "home_bag",
+    "home_quest"
+  ],
+  "hero_list": [
+    "hero_list"
+  ],
+  "hero_attr": [
+    "hero_attr"
+  ],
+  "hero_rank": [
+    "hero_rank"
+  ],
+  "hero_skill": [
+    "hero_skill"
+  ],
+  "hero_awake": [
+    "hero_awake"
+  ],
+  "hero_tip": [
+    "hero_rank",
+    "hero_tip"
+  ],
+  "hero_pub": [
+    "hero_pub"
+  ],
+  "hero_dialog": [
+    "hero_pub",
+    "hero_dialog"
+  ],
+  "home_profile": [
+    "home_profile",
+    "home_common",
+    "home_city",
+    "home_field",
+    "home_bag",
+    "home_quest"
+  ],
+  "home_common": [
+    "home_profile",
+    "home_common",
+    "home_city",
+    "home_field",
+    "home_bag",
+    "home_quest"
+  ],
+  "home_city": [
+    "home_profile",
+    "home_common",
+    "home_city",
+    "home_field",
+    "home_bag",
+    "home_quest"
+  ],
+  "home_world": [
+    "home_profile",
+    "home_common",
+    "home_world",
+    "home_field",
+    "home_bag",
+    "home_quest"
+  ],
+  "home_field": [
+    "home_profile",
+    "home_common",
+    "home_city",
+    "home_field",
+    "home_bag",
+    "home_quest"
+  ],
+  "home_prison": [
+    "home_profile",
+    "home_prison",
+    "home_hall",
+    "home_return"
+  ],
+  "home_bag": [
+    "home_profile",
+    "home_common",
+    "home_city",
+    "home_field",
+    "home_bag",
+    "home_quest"
+  ],
+  "home_hall": [
+    "home_profile",
+    "home_prison",
+    "home_hall",
+    "home_return"
+  ],
+  "home_return": [
+    "home_profile",
+    "home_prison",
+    "home_hall",
+    "home_return"
+  ],
+  "home_quest": [
+    "home_profile",
+    "home_common",
+    "home_city",
+    "home_field",
+    "home_bag",
+    "home_quest"
+  ],
+  "ledger_queues": [
+    "home_profile",
+    "home_common",
+    "home_city",
+    "home_field",
+    "home_bag",
+    "home_quest",
+    "ledger_queues"
+  ],
+  "ledger_daily": [
+    "ledger_daily"
+  ],
+  "ledger_events": [
+    "ledger_events"
+  ],
+  "ledger_box": [
+    "ledger_box"
+  ],
+  "ledger_bag": [
+    "ledger_bag"
+  ],
+  "ledger_total": [
+    "ledger_total"
+  ],
+  "study_guide": [
+    "study_guide"
+  ],
+  "study_list": [
+    "study_list"
+  ],
+  "study_tree": [
+    "study_tree"
+  ],
+  "study_info": [
+    "study_tree",
+    "study_info"
+  ],
+  "study_queue": [
+    "home_profile",
+    "home_common",
+    "home_city",
+    "home_field",
+    "home_bag",
+    "home_quest",
+    "study_queue"
+  ],
+  "building_catalog": [
+    "building_catalog"
+  ],
+  "building_service": [
+    "building_service"
+  ],
+  "building_roster": [
+    "building_roster"
+  ],
+  "shared_prize": [
+    "ledger_bag",
+    "shared_prize"
+  ],
+  "ceremony_reward": [
+    "ceremony_reward"
+  ],
+  "ceremony_built": [
+    "ceremony_built"
+  ],
+  "ceremony_hire": [
+    "ceremony_hire"
+  ],
+  "ceremony_win": [
+    "ceremony_win"
+  ],
+  "ceremony_loss": [
+    "ceremony_loss"
+  ],
+  "field_trade": [
+    "field_trade"
+  ],
+  "field_history": [
+    "field_history"
+  ],
+  "field_secret": [
+    "field_secret"
+  ],
+  "field_treasure": [
+    "field_treasure"
+  ],
+  "field_brief": [
+    "field_brief"
+  ],
+  "field_radar": [
+    "field_radar"
+  ],
+  "field_locked": [
+    "field_locked"
+  ],
+  "misc_dose": [
+    "ledger_bag",
+    "misc_dose"
+  ],
+  "misc_chat": [
+    "misc_chat"
+  ],
+  "misc_afk": [
+    "misc_afk"
+  ],
+  "misc_rating": [
+    "misc_rating"
+  ],
+  "profile_power": [
+    "profile_power"
+  ],
+  "profile_role": [
+    "profile_role"
+  ],
+  "profile_pact": [
+    "profile_pact"
+  ],
+  "profile_tech": [
+    "profile_tech"
+  ],
+  "profile_avatar": [
+    "profile_avatar"
+  ],
+  "profile_confirm": [
+    "profile_confirm"
+  ],
+  "profile_exercises": [
+    "profile_exercises"
+  ],
+  "profile_mail": [
+    "profile_mail"
+  ],
+  "quest_book": [
+    "quest_book"
+  ],
+  "quest_order": [
+    "quest_order"
+  ],
+  "quest_wanted": [
+    "quest_wanted"
+  ],
+  "training_drills": [
+    "training_drills"
+  ],
+  "training_clinic": [
+    "training_clinic"
+  ],
+  "training_gate": [
+    "training_gate"
+  ],
+  "quest_post": [
+    "quest_post"
+  ],
+  "quest_merit": [
+    "quest_merit"
+  ],
+  "world_search": [
+    "world_search"
+  ],
+  "world_teams": [
+    "world_teams"
+  ],
+  "world_dispatch": [
+    "world_dispatch"
+  ],
+  "world_order": [
+    "world_order"
+  ],
+  "world_campaign": [
+    "world_campaign"
+  ],
+  "misc_supply": [
+    "misc_supply"
+  ],
+  "world_duty": [
+    "world_duty"
+  ],
+  "world_archive": [
+    "world_archive"
+  ],
+  "shared_notice": [
+    "shared_notice"
+  ],
+  "mine_board": [
+    "mine_board"
+  ],
+  "mine_field": [
+    "mine_field"
+  ],
+  "mine_desk": [
+    "mine_desk"
+  ],
+  "mine_dialog": [
+    "mine_dialog"
+  ],
+  "mine_cut": [
+    "mine_cut"
+  ],
+  "mine_return": [
+    "mine_return"
+  ],
+  "mine_skip": [
+    "mine_dialog",
+    "mine_skip"
+  ],
+  "road_house": [
+    "road_house"
+  ],
+  "road_card": [
+    "road_card"
+  ],
+  "road_team": [
+    "road_team"
+  ],
+  "road_profile": [
+    "road_profile"
+  ],
+  "road_tip": [
+    "road_profile",
+    "road_tip"
+  ],
+  "road_action": [
+    "road_action"
+  ],
+  "fair_main": [
+    "fair_main"
+  ],
+  "fair_preview": [
+    "fair_preview"
+  ],
+  "fair_info": [
+    "fair_info"
+  ],
+  "fair_cash": [
+    "fair_cash"
+  ],
+  "fair_shop": [
+    "fair_shop"
+  ],
+  "fair_gift": [
+    "fair_gift"
+  ],
+  "fair_result": [
+    "fair_result"
+  ],
+  "mine_pledge": [
+    "mine_pledge"
+  ],
+  "road_deploy": [
+    "road_deploy"
+  ],
+  "home_pursuit": [
+    "home_profile",
+    "home_common",
+    "home_field",
+    "home_bag",
+    "home_quest",
+    "home_pursuit"
+  ],
+  "inn_reward": [
+    "inn_reward"
+  ],
+  "inn_owner": [
+    "inn_owner"
+  ],
+  "inn_staff": [
+    "inn_staff"
+  ],
+  "inn_table": [
+    "inn_table"
+  ],
+  "inn_join": [
+    "inn_join"
+  ],
+  "road_target": [
+    "road_target"
+  ],
+  "home_defense": [
+    "home_profile",
+    "home_common",
+    "home_field",
+    "home_bag",
+    "home_quest",
+    "home_defense"
+  ],
+  "inn_hunter": [
+    "inn_hunter"
+  ],
+  "inn_warrant": [
+    "inn_warrant"
+  ],
+  "warrant_board": [
+    "warrant_board"
+  ],
+  "warrant_explore": [
+    "warrant_explore"
+  ],
+  "fair_chase": [
+    "fair_chase"
+  ],
+  "fair_ride": [
+    "fair_ride"
+  ],
+  "training_briefing": [
+    "training_briefing"
+  ]
+}

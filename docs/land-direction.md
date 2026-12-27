@@ -37,4 +37,4 @@
 
 ## 武士版场景接口
 
-`openLandScene(host, id, finish)` 只负责镜头、现场操作和结果通知。调用方接手任务、城市切换、战斗、资源与存档。九段演出分别为 `heir`、`escort`、`receipt`、`rescue`、`wolf`、`return`、`receiptWolf`、`ranch`、`cart`。两次收押均需手动领取凭证，押送空车返衙，再到案桌使用。执行 `node tests/land-scenes.mjs --preview` 可生成独立的 [演出回看](../.local/land-scenes.html)，不读写主线档。第二次审案通过 `confess` 或 `track` 区分两种判决，其余结束回传 `done`。演出可快进，强制操作仍需完成。套马的判定窗口、重试和武士版现场构图为本项目设计，未将其记作参考数据。
+`openLandScene(host, id, finish)` 只负责镜头、现场操作和结果通知。调用方接手任务、城市切换、战斗、资源与存档。九段演出分别为 `heir`、`escort`、`receipt`、`rescue`、`wolf`、`return`、`receiptWolf`、`ranch`、`cart`。两次收押均需手动领取凭证，押送空车返衙，再到案桌使用。执行 `node tests/land-scenes.mjs --preview` 可生成独立的 [演出回看](../.local/land-scenes.html)，不读写主线档。第二次审案通过 `confess` 或 `track` 区分两种判决，其余结束回传 `done`。演出可快进，强制操作仍需完成。追缉撒网的判定窗口、追逃结束后的收势和武士版现场构图为本项目设计，未将其记作参考数据。

@@ -1,8 +1,10 @@
 import {fx as fightSound} from '../foley'
+import {drawWarm,releaseWarm} from './warm-render'
+import {mobile,sizeScene,adjustScene} from './frame-budget'
 import {soundMarks,type SoundMark} from './comic'
 import {battlePanels,portraitSpeech,type Speech} from './panels-film'
 import {townDefense,siegeSeconds} from './town-defense'
-import {outbound,homebound,bridgeHeight,escortRoute} from './escort-route'
+import {outbound,homebound,bridgeHeight,escortRoute,escortTrail} from './escort-route'
 import {streetCues} from '../street-cues'
 import {headBubbles,siegeBubbles} from './siege-bubbles'
 import {riverEnding} from './river-ending'
@@ -13,6 +15,7 @@ import {group} from './kit'
 import {BrushFX} from './brush-fx'
 import {fire as flame} from './fire'
 import {Person,type Role} from './people'
+import {handModel} from '../inspection/prints'
 import {roadside} from './roadside'
 import {Carpenter,blue,ink,paper,gold,beam,wood,red,pine,sides,ease,pi} from './edo-scenes/joinery'
 import {avenue,meadow,horizon,gate,gateJoint,wallRun,forestEdge} from './edo-scenes/landscape'
@@ -20,7 +23,8 @@ import {inn,market,freight,watch,ruin,storehouse,forgeMouth} from './edo-scenes/
 import {cart,mount,type Key} from './edo-scenes/procession'
 import {boarding,escortActing} from './edo-scenes/escort-acting'
 import {disembark,stepDown} from './edo-scenes/disembark'
-import {cattle} from './cattle'
+import {ranchReturn} from './ranch-return'
+import {archer,constable} from './mounted-actions'
 import type {Pursuit} from '../pursuit'
 import {worldStep} from './custody'
 
@@ -173,32 +177,18 @@ function fire(root:T.Group,x:number,z:number,y:number){
  }}
 }
 
-function lariat(root:T.Group){
- const material=new T.MeshBasicMaterial({color:0xeab35f})
- const loop=new T.Mesh(new T.TorusGeometry(.62,.037,5,42),material)
- const parts=Array.from({length:15},()=>new T.Mesh(new T.BoxGeometry(.033,.033,1),material))
- root.add(loop,...parts)
- const a=vec(),p=vec(),prev=vec()
- return (start:T.Vector3,end:T.Vector3,v:number,time:number)=>{
-  a.set(start.x+.46*Math.cos(time*11),start.y+.43,start.z-.42+.45*Math.sin(time*11))
-  a.lerp(end,v);a.y+=3.1*v*(1-v)
-  loop.position.copy(a);loop.rotation.set(pi*.5+.41*(1-v),0,time*9)
-  loop.scale.setScalar(.71-v*.19)
-  prev.copy(start)
-  for(const [i,m] of parts.entries()){
-   const f=(i+1)/parts.length
-   p.copy(start).lerp(a,f)
-   p.y-=.78*v*f*(1-f)
-   m.position.copy(prev).lerp(p,.5);m.lookAt(p);m.scale.z=prev.distanceTo(p)+.009;prev.copy(p)
-  }
- }
-}
-
 type Shot=[x:number,y:number,z:number,distance:number,pitch:number,yaw:number]
 type Frame=(step:string,u:number,t:number,phase:number,choice:string)=>void
 
+// The escape order in the yard differs from the runner order on the road.
+export function capturedRioters(run:Pursuit,mob:readonly Pick<Person,'role'>[]){
+ if(run.archery)return []
+ return run.runners.flatMap(({fall},i)=>Number.isFinite(fall)?[{fall,role:mob[i].role}]:[])
+  .sort((a,b)=>a.fall-b.fall).map(({role})=>Number(role.slice('escape-'.length)))
+}
+
 export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
+ const renderer=new T.WebGLRenderer({canvas,antialias:!mobile})
  renderer.setPixelRatio(Math.min(devicePixelRatio,id==='heir'?1.5:1.75))
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  const root=new T.Group(),scene=new T.Scene(),camera=new T.PerspectiveCamera(37.85,1,.08,169)
@@ -207,7 +197,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
  scene.fog=new T.Fog(scene.background,14,52)
  const {sun:key,sky}=daylight(scene,1024)
  if(dusk){key.color.setHex(0xffd0a0);sky.intensity=1.24}
- key.position.set(dusk?8:-7,12,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024)
+ key.position.set(dusk?8:-7,12,6)
  Object.assign(key.shadow.camera,{left:-11,right:11,bottom:-11,top:11,near:.2,far:55})
  key.shadow.bias=-.00019;key.shadow.normalBias=.019;key.shadow.camera.updateProjectionMatrix()
  scene.add(root)
@@ -223,11 +213,13 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
  const hero=player('141')
  const route=id==='escort'||id==='return'||id.startsWith('receipt')
  if(route)scene.fog=new T.Fog(0xd0b794,30,98)
+ const trail=route?escortTrail(root,id.startsWith('receipt')?1:-1):undefined
+ if((route||id==='ranch')&&!key.target.parent)scene.add(key.target)
  const voices:Speech[]=[],travel:Speech[]=[],marks:SoundMark[]=[]
  const sfxMarks=soundMarks(canvas)
  const panels=id==='heir'?battlePanels(canvas):undefined
  const tell=id==='escort'?portraitSpeech(canvas):undefined
- let frame:Frame
+ let frame:Frame,captured:(()=>number[])|undefined
  const at=vec(),eye=vec(),focus=vec()
  let shot:Shot=[0,.7,0,11,28,9]
  const fx:ReturnType<typeof fire>[]=[]
@@ -242,7 +234,10 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    pony.body.position.copy(van.body.position)
    pony.body.translateZ(3.1)
    if(route){
-    van.body.position.y+=bridgeHeight(van.body.position.z)
+    const z=van.body.position.z
+    key.position.z=6+z
+    key.target.position.z=z
+    van.body.position.y+=bridgeHeight(z)
     pony.body.position.y+=bridgeHeight(pony.body.position.z)
    }
   }
@@ -292,6 +287,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    const boarded=first?0:s==='board'?u:1
    const f=moving?u:end?1:0
    drive(road,f*10)
+   trail!(ease(.04,.25,f)-ease(.76,.96,f))
    const z=van.body.position.z
    const local=5.42+3.83*boarded
    const step=end?disembark(van,u):board(local)
@@ -305,24 +301,32 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    const close=ease(5.42,6.16,local),lift=ease(7.09,7.61,local),clear=ease(7.71,8.29,local)
    const away=moving?ease(0,.36,u):end?1:0
    const rear=(sx:number,sz:number)=>worldStep(x,z,van.body.rotation.y,sx,sz)
+   const ready=s==='warrant'&&elder?ease(.02,.69,u):1
    const [hx,hz]=rear(1.41-1.32*close+1.07*clear+.39*away-.39*meet,
     -3.47-1.05*close+1.28*ease(5.98,6.48,local)+.8*lift+.23*clear+.06*away-2.02*meet)
    const facing=Math.atan2(step.x-hx,step.z-hz)
-   hero.pose(hx,hz,first?-1.82:end?3.14-1.62*meet:away?pi:facing,
+   hero.pose(T.MathUtils.lerp(-.94,hx,ready),T.MathUtils.lerp(4.02,hz,ready),first?-1.82:end?3.14-1.62*meet:away?pi:facing,
     t,moving?1:local>5.42&&local<6.58||clear>0&&clear<1||meet>0&&meet<1?.7:0,0,.066+bridgeHeight(hz),'idle',moving?-z:undefined)
    if(first){
-    hero.head.rotation.x=.253
-    hero.nodes.Torso.rotation.x=.32
-    hero.reach('L',vec(-1.89,.997,3.369),root)
+    hero.head.rotation.x=.253*ready
+    hero.nodes.Torso.rotation.x=.32*ready
+    if(ready>.76)hero.reach('L',vec(-1.89,.997,3.369),root)
+    if(ready<1){
+     suspect.pose(.31*(1-ready)+step.x*ready,4.62*(1-ready)+step.z*ready,-1.68-(pi-1.68)*ready,t,.54,0,step.y,'hurt',.84*ready)
+     suspect.bound()
+    }
    }
    shove(local)
    // Drop back alongside the hinge before the cart stops. Leave the
    // middle of the road clear for the bound man's landing.
    const flank=moving?away-ease(.68,.96,u):0
-   const [gx,gz]=rear(-1.31-.31*flank-.36*meet,-2.02*(1-flank)-1.29*meet)
-   guard.pose(gx,gz,van.body.rotation.y+1.705*(1-flank),t,moving?1:0,0,.066+bridgeHeight(gz),'idle',moving?-z:undefined)
-   aya.pose(-1.93,z-.51,moving?pi:1.89,t,moving?1:0,0,.061+bridgeHeight(z-.51),'idle',moving?-z:undefined)
-   hold(end?6:moving&&u>.91?5.13+.32*ease(.91,1,u):local)
+   const [gx,gz]=rear(-1.31-1.14*flank-.36*meet,-2.02*(1-flank)-1.29*meet)
+   const walkIn=s==='warrant'&&elder?ease(0,.97,u):1
+   const guardTravel=1.29*meet,ayaTravel=2.68*meet
+   const ay=z-.51+ayaTravel
+   guard.pose(gx+.2*(1-ready),gz+.97*(1-ready),moving?pi:end?-1.55-.32*meet:-1.65,t,moving?1:ready<1||end&&meet<1?.68:0,0,.066+bridgeHeight(gz),'idle',moving?-z:end?guardTravel:ready)
+   aya.pose(-1.93+.14*(1-walkIn),ay+2.76*(1-walkIn),moving?pi:walkIn<1?-pi+.063:end?1.89*meet:1.89,t,moving||walkIn<1?1:end&&meet<1?.7:0,0,.061+bridgeHeight(ay),'idle',moving?-z:end?ayaTravel:walkIn*2.76)
+   hold(end?6+3.19*ease(.35,.79,u):moving&&u>.91?5.13+.32*ease(.91,1,u):s==='warrant'?5.13+.29*ready:local)
    file.visible=!moving&&!end&&!briefing
    if(elder)elder.root.visible=briefing
    if(briefing&&elder){
@@ -333,7 +337,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
      if(active?.[2]===p.head)p.reply(a-active[0])
     }
     station(hero,-.94,4.02,-1.85);station(suspect,.31,4.62,-1.68);suspect.bound()
-    station(guard,1.53,4.54,-1.65);station(aya,.88,3.04,-1.21)
+    station(guard,1.51,3.1,-1.65);station(aya,-1.79,2.36,-.58)
     station(elder,-2.57,3.62,1.31,false)
     shot=[-.3,1.11,4.83,20.2-1.9*k,51,19+4*k]
     return
@@ -342,12 +346,12 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     const at=u*16.05
     if(at>=3.25&&at<10.66)(at<7.1?aya:hero).reply(at-(at<7.1?3.25:7.1))
    }
-   if(first)shot=[-1,1,2.78,12.7,44,-9]
+   if(first)shot=[-.64,1,2.78,14.75,44,-6]
    else if(s==='board')shot=[-.42,1.12,2.91-.91*side,11.2,39,-12+24*side]
-   else if(end)shot=[.18,1.46,z+1.97+1.03*meet,13.3-1.76*meet,36,-16]
+   else if(end)shot=[-.08,1.27,z+1.76+.96*meet,15.3-1.35*meet,39,-5]
    else if(moving){
     const high=ease(.03,.26,u)-ease(.72,.96,u)
-    shot=id==='return'?[0,.8,z-.45,26+high*8,57+high*5,2+u*11]:[0,.86,z+.77+high*2.07,16.42+high*16.4,46+high*12,-7+16*u]
+    shot=id==='return'?[0,.8,z-.45,26+high*8,57+high*5,2+u*11]:[0,.86,z+.32+high*.45,16.42+high*17.4,46+high*18,-12+high*(-20+11*u)]
    }
    else shot=[.12,.85,z-.27,16.42,54,-7]
    if(first)focus.set(-2.63,.86,3.34)
@@ -362,9 +366,10 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    const moving=s==='ride',leaving=s==='dispatch',greeting=s==='greet'||s==='office'
    const f=leaving?0:moving?u:1
    drive(road,7.5*f,0)
+   trail!(ease(.04,.25,f)-ease(.76,.96,f))
    const z=van.body.position.z
    const approach=greeting?ease(.09,.89,u):s==='handoff'?1:0
-   const x=van.body.position.x-1.67-approach*.34
+   const x=van.body.position.x-1.67-approach*.34-.55*(ease(.05,.24,f)-ease(.8,.96,f))
    hero.pose(x,z-.218+.94*approach,-.274*approach,t,moving||greeting&&approach<1?1:0,0,.064+bridgeHeight(z),'idle',moving?49+z:undefined)
    envoy.pose(-3.33,.876,.44,t)
    if(greeting)envoy.bow(Math.sin(approach*pi))
@@ -379,7 +384,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     envoy.reach('L',vec(-3.084,.876,1.512),root)
    }
    if(leaving)shot=[.05,1.4,z+.45,12.6,32,34]
-   else if(moving)shot=[-.15,1.4,z+1.09,19.6+12*Math.sin(pi*u),51,164+31*f]
+   else if(moving)shot=[-.15,1.4,z+1.09,19.6+12*Math.sin(pi*u),52+10*Math.sin(pi*u),211-8*f]
    else shot=[-2.56,1.08,1.39,10.4,31,-12]
    if(leaving)focus.copy(pony.body.position).y=1.12
    else focus.copy(desk.position).y=.94
@@ -443,7 +448,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
  }else if(id==='wolf'){
   const wolf=player('166-held'),guard=player('139')
   table(root,0,.12,false)
-  const sign=group(root,-.385,.805,.208),seal=group(root,-.385,.805,.208)
+  const sign=group(root,-.165,.805,.208),seal=group(root,-.165,.805,.208)
   const mark=new Carpenter(641),handle=new Carpenter(642)
   mark.box(red,0,0,0,.17,.011,.16)
   for(const x of [-1,1])mark.box(paper,x*.037,.007,0,.011,.004,.114)
@@ -454,26 +459,39 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
   handle.rod(wood,0,.203,0,.065,.188)
   handle.rod(gold,0,.311,0,.081,.055)
   handle.flush(seal,'奉行印')
+  // The seal and writing hand share a transform through contact. The
+  // opposite palm rests by the near edge of the warrant.
+  const grip=group(seal,.04,.335,.031,pi+.32)
+  handModel(grip);grip.scale.setScalar(.51)
+  const rest=group(root,.32,.879,-.022,pi-.41)
+  handModel(rest);rest.scale.set(-.54,.54,.54)
+  const shoulder=new T.Vector3(-.205,.159,-.017)
   hero.root.visible=false
   frame=(s,u,t)=>{
    const first=s==='hearing',last=s==='sentence'
    seal.visible=last&&u<.34
    sign.visible=last&&u>=.134
    seal.position.y=.807+1.38*(1-ease(0,.139,u)+ease(.19,.34,u))
-   seal.position.x=-.385-.54*ease(.205,.34,u)
+   seal.position.x=-.165-.61*ease(.205,.34,u)
    const rise=last?ease(.21,.5,u):0,leave=last?ease(.41,1,u):0
    const d=leave*3.64
-   guard.pose(-.56-d,2.85+.16*leave,pi+.63+.93*rise,t,leave>0&&leave<1?1:0,0,.06,'idle',d)
+   const cross=ease(.12,.46,u)*Number(last)
+   guard.pose(-.35-d+1.204*cross,2.69-.03*leave,pi-.69+2.26*rise,t,leave>0&&leave<1||cross>0&&cross<1?1:0,0,.06,'idle',d+cross*1.204)
    wolf.pose(.23-d,2.09+.19*leave,pi+1.57*rise,t,leave>0&&leave<1?1:0,0,.06,'idle',d)
    wolf.kneel(.22,1-rise);wolf.bound()
    wolf.bow((first?.57:.17)*(1-rise))
    if(first||s==='testimony'&&u>.44)guard.reply(t)
    if(s==='testimony'&&u<.43)wolf.reply(t)
-   shot=first?[0,1.1,1.19,5.05-.94*u,13,181]:last?[-d*.73,1.08,1.51,4.6+2.5*u,18,177]:[-.03,1.14,1.54,4.81,11,181]
+   guard.reach('R',shoulder,wolf.nodes.Torso)
+   rest.position.y=.879+.011*Math.sin(t*4)
+   rest.position.z=-.022-.48*leave
+   // Stay in front of the hanging crest at z=-3.46 throughout the push
+   // and the pullback. A longer lens path crossed the shoji at both ends.
+   shot=first?[0,1.1,1.39,4.53-.61*u,13,181]:last?[-d*.958,1.08,1.8+.15*leave,4.16-.17*leave,18,177]:[-.03,1.14,1.54,4.63,11,181]
    focus.set(0,.82,.08)
   }
  }else if(id==='ranch'){
-  const run=pursuit!,road=group(root),jail=group(root),ropeRoot=group(root),rope=lariat(ropeRoot),pony=mount(root,parent=>group(parent),undefined,run.livestock)
+  const run=pursuit!,road=group(root),pony=mount(root,parent=>group(parent),undefined,run.archery)
   const b=new Carpenter(803)
   meadow(road,0,-121,80,290,441)
   avenue(b,[0,12],[0,-258],5.7,.028)
@@ -486,7 +504,24 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     if(i%4===2)for(let n=0;n<3;n++)b.tub(d*(4.17+n%2),.04,z-n,.41)
    }
   }
-  for(const z of [-31,-151,-205])b.at(0,0,z,0,()=>gate(b,true))
+  const spans=[31,151,231].map(distance=>{
+   const lintel=new Carpenter(893+distance)
+   b.at(0,0,-distance,0,()=>gate(b,true,lintel))
+   const top=lintel.flush(road,'驿路门楼')
+   top.position.z=-distance
+   const surfaces:T.Material[]=[]
+   top.traverse(o=>{
+    if(!(o instanceof T.InstancedMesh))return
+    const surface=o.material=o.material.clone()
+    surface.transparent=true
+    surfaces.push(surface)
+   })
+   return (ride:number)=>{
+    const opacity=ease(1.6,4.8,distance-ride)
+    top.visible=opacity>0
+    for(const surface of surfaces)surface.opacity=opacity
+   }
+  })
   for(const z of [-70,-177]){
    b.box(0x488591,0,.032,z,64,.05,13.32)
    for(let i=-16;i<=16;i++)b.box(i%2?beam:wood,0,.079,z+i*.422,6.16,.073,.395)
@@ -496,82 +531,52 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    }
   }
   b.flush(road,'东山驿路')
-  for(const d of sides)for(let i=0;i<7;i++)forestEdge(road,d*20,-i*38,38,pi/2,230+i)
-  b.box(wood,0,-.075,0,18,.15,32)
-  b.box(beam,0,2.5,-11.6,18,5,.3)
-  for(let i=-6;i<=6;i++)b.box(wood,i*1.12,1.9,-11.44,1.1,3.7,.07)
-  for(const d of sides){
-   for(let i=-9;i<=10;i++)b.box(ink,d*2.8,1.15,i*.57,.09,2.3,.08)
-   for(const h of [.1,2.36])b.box(beam,d*2.8,h,0,.27,.23,12)
-   for(let i=-2;i<=2;i++){
-    b.box(beam,d*2.8,1.24,i*3,.21,2.6,.18)
-    b.lantern(d*2.48,2.15,i*3,.26)
-   }
-  }
-  b.at(0,0,-6,0,()=>gate(b,true))
-  b.flush(jail,'牢门冲突')
-  const guards=[player('147'),player('147'),player('147'),player('147')]
-  const mob=Array.from({length:7},()=>player('160'))
-  const calves=run.livestock?mob.map((_,i)=>cattle(root,i,.84)):[]
+  for(const d of sides)for(let i=0;i<7;i++)forestEdge(road,d*15,-(i+(d>0?1:0))*38,38,-d*pi/2,230+i)
+  const home=run.archery?undefined:ranchReturn(root,hero,pony,player)
+  // Keep the same body, clothes and face from the gate to the road.
+  // The last two runners were already ahead of the group inside the hall.
+  const mob=home?run.runners.map((_,i)=>home.fugitives[i]??player(`escape-${i}`)):[]
+  if(home)captured=()=>capturedRioters(run,mob)
+  const shoot=run.archery?archer(root,road,hero,run):undefined
+  const arrest=run.archery?undefined:constable(root,hero,run,mob)
   const dust=new BrushFX(root,192)
-  hero.root.removeFromParent();pony.trunk.add(hero.root)
+  if(!home)pony.trunk.add(hero.root)
   frame=(s,u,t)=>{
-   const pre=s==='signal',start=s==='prepare',finish=s==='caught'
-   const now=run.time,ride=6.6*now+(finish?u*(2-u)*4.6:0)
-   jail.visible=pre;road.visible=pony.body.visible=!pre
-   ropeRoot.visible=!pre&&!start&&!finish
+   const finish=s==='caught'
+   if(home&&s!=='swing'&&!finish){
+    road.visible=false
+    for(let i=home.fugitives.length;i<mob.length;i++)mob[i].root.visible=false
+    shot=home.pose(s,u,t)
+    return
+   }
+   home?.onRoad()
+   const now=run.time,brake=finish?ease(0,.79,u):0,coast=finish?u*(2-u)*4.6:0
+   const ride=6.6*now+coast
+   road.visible=true
    road.position.z=ride
-   for(const [i,g] of guards.entries()){
-    g.root.visible=pre||start
-    if(pre)g.pose(i%2?2.1:-2.1,i<2?-2:1.55,i%2?-1.38:1.38,t,0,.7,.05)
-    if(start)g.pose(i%2?2:-2,i<2?-1.36:1.2,pi,t,0,0,.05)
-   }
-   if(pre){
-    for(const [i,r] of mob.entries()){
-     const dist=12.8*u
-     r.pose((i%3-1)*.91,-1.8-i*1.34+dist,0,t,1,0,.03,'idle',dist)
-    }
-    shot=[0,1.22,-2+u*4.8,11.4-2*u,22+10*u,9-u*14];return
-   }
-   pony.move([[0,0,0],[33,0,-217.8]],start||finish?33:now,pi)
+   for(const span of spans)span(ride)
+   pony.move([[0,0,0],[33,0,-217.8]],ride/6.6,pi,finish?1-ease(.09,.93,u):1)
    pony.body.position.set(finish?-u*.82:0,.065,0)
-   pony.body.rotation.y=pi+(finish?u*.82:0)
+   pony.body.rotation.y=pi+brake*.96
    hero.pose(0,-.125,0,t,0,0,.79);hero.sit()
    hero.nodes.Torso.rotation.x+=.186
-   const since=now-run.released
-   const reach=ease(0,.32,since)-ease(.49,.93,since)
-   hero.nodes.Arm_R.rotation.set(-2.67+1.08*reach,0,-.48+.22*Math.cos(t*11)*(1-reach))
-   hero.nodes.Forearm_R.rotation.x=-.33
-   hero.nodes.Arm_L.rotation.x=-1.02
+   shoot?.(brake)
    dust.begin()
    for(const r of mob)r.root.visible=false
-   for(const calf of calves)calf.body.visible=false
-   let j=0
-   for(const [i,a] of run.runners.entries()){
-    const dist=run.range(i)
+   if(!run.archery)for(const [i,a] of run.runners.entries()){
+    const dist=run.range(i)-coast+(finish&&a.fall===Infinity?u*1.96*3.66:0)
     if(dist< -6||dist>34)continue
-    const r=mob[j++],fall=ease(0,.44,now-a.fall)
-    if(run.livestock){
-     const calf=calves[j-1]
-     calf.body.visible=true
-     calf.body.position.set(run.x(i)+(a.lane>0?1:-1)*1.4*fall,.09,-dist)
-     calf.body.rotation.y=pi+(a.lane>0?-1:1)*fall
-     calf.pose(t,3.66*Math.min(a.fall,now),1-fall)
-     continue
-    }
+    const r=mob[i],fall=ease(0,.44,now+(finish?u*1.96:0)-a.fall)
     r.root.visible=true
-    r.pose(run.x(i)+(a.lane>0?1:-1)*.63*fall,-dist,pi,t,1-fall,.02,.089+.15*fall,'idle',3.66*Math.min(a.fall,now))
+    r.root.userData.hitAt=a.fall
+    r.pose(run.x(i)+(a.lane>0?1:-1)*.63*fall,-dist,pi,t,1-fall,.02,.089+.15*fall,'idle',3.66*Math.min(a.fall,now+(finish?u*1.96:0)))
     r.rig.rotation.x=1.49*fall;r.rig.rotation.z=.36*fall
     if(fall>0&&now-a.fall<.65)dust.dust(run.x(i),.15,-dist,fall,1.1)
    }
-   for(let i=0;i<3;i++)dust.dust(i%2?.19:-.19,.17,.7+i*.35,(t*3+i*.33)%1,.54)
+   arrest?.(finish?u*1.96:0)
+   if(!run.waiting&&brake<1)for(let i=0;i<3;i++)dust.dust(i%2?.19:-.19,.17,.7+i*.35,(t*3+i*.33)%1,.54*(1-brake))
    dust.end()
-   if(ropeRoot.visible){
-    const hand=hero.grip.R.getWorldPosition(vec()),k=run.target
-    rope(hand,k>=0?vec(run.x(k),1.03,-run.range(k)):vec(.08,.11,-6.8),reach,t)
-   }
-   shot=start?[0,1.32,-.27,11.5,18+9*u,115-115*u]:
-    finish?[-.28,1.2,-.7,10.8,26,48*u]:[0,1,-2.33,10.62,30,0]
+   shot=finish?[-.28,1,-2.33,10.8,30,0]:[0,1,-2.33,run.archery?12.78:10.62,30,0]
   }
  }else{
   const {drive,van}=caravan(false),foe=player('126'),witness=player('170')
@@ -604,29 +609,40 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
   }
  }
  const roof=route?root.getObjectByName('route-gate'):undefined
- const bubbles=id==='heir'?siegeBubbles(canvas,speakers):headBubbles(canvas,streetCues(id),i=>speakers[i],16)
+ const bubbles=id==='heir'?siegeBubbles(canvas,speakers):headBubbles(canvas,streetCues(id),i=>{
+  const p=speakers[i]
+  // Ranch dialogue uses the actor's timed reply, never a hurt/idle override.
+  return id==='ranch'&&p?{root:p.root,head:p.head}:p
+ },16)
  const crowd=canvas.parentElement&&(id==='escort'||id==='return')?roadside(root,canvas,id):undefined
  let w=0,h=0
  const aim=vec(),position=vec(),pt=vec()
  return {
+  captured,
   draw(step:string,u:number,time:number,phase:number,choice:string,dt:number,target:HTMLElement,age:number){
    if(canvas.clientWidth!==w||canvas.clientHeight!==h){
     w=canvas.clientWidth;h=canvas.clientHeight
     if(!w||!h)return
-    renderer.setSize(w,h,false)
+    sizeScene(renderer,w,h)
     const aspect=w/h,ref=824/1464
     camera.fov=aspect<ref?2*Math.atan(Math.tan(37.85*pi/360)*ref/aspect)*180/pi:37.85
     camera.aspect=aspect;camera.updateProjectionMatrix()
    }
+   if(mobile)adjustScene(renderer,performance.now())
    frame(step,u,time,phase,choice)
    crowd?.pose(u*10,step==='inbound'&&u<.2)
    fx.forEach(f=>f.update(time))
    const [x,y,z,r,pitch,yaw]=shot
    if(roof)roof.visible=z>-2.4||z< -17.3
+   if(id==='ranch'){
+    if(scene.fog instanceof T.Fog)scene.fog.near=step==='swing'||step==='caught'?14:24
+    key.target.position.z=z
+    key.position.z=6+z
+   }
    const a=pitch*pi/180,d=yaw*pi/180
    at.set(x,y,z)
    eye.set(Math.sin(d)*Math.cos(a),Math.sin(a),Math.cos(d)*Math.cos(a)).multiplyScalar(r).add(at)
-   const f=time===0||!position.lengthSq()?1:1-Math.exp(-dt*9)
+   const f=time===0||!position.lengthSq()||id==='ranch'&&step==='swing'&&age===0?1:1-Math.exp(-dt*9)
    aim.lerp(at,f);position.lerp(eye,f)
    camera.position.copy(position);camera.lookAt(aim)
    liveWeather(root,inside?'interior':'frontier',time)
@@ -638,7 +654,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     tell?.(camera,age,step==='brief'?voices:step==='inbound'&&age<10.66?travel:[])
     bubbles.draw(camera,id==='heir'&&at>=20.04&&at<28.35?'':step==='sentence'?choice:step,age,w,h)
    }
-   renderer.render(scene,camera)
+   drawWarm(renderer,scene,camera,id==='heir'?'night':dusk?'dusk':inside?'indoor':'outdoor',position.distanceTo(aim))
    crowd?.project(camera)
    if(!target.hidden){
     pt.copy(focus).project(camera)
@@ -655,7 +671,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     }
    })
    root.clear();scene.clear();key.shadow.dispose()
-   renderer.dispose();renderer.forceContextLoss()
+   releaseWarm(renderer);renderer.dispose();renderer.forceContextLoss()
   }
  }
 }

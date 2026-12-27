@@ -1,0 +1,360 @@
+{
+  "build": "6b860f301ace7e0b57cfc2811d71ff5e1c788abea5f9e6fffe4250e4f0bd3f7d",
+  "current": "66fae2e6db4e67f4fb6cc0eeb4ea4f9b59de392c5be6b7b63de89c2a85c8fd35",
+  "before": "8d05922809e2b7d4ac490a4684b7f866bf2343945c55f19239397ff668661594",
+  "layout": "37deadcfc886d15c37fcc11167c9d76f8ee5020c4dd43dd083571ef62fdfb332",
+  "touched": [
+    "hero_list",
+    "hero_attr",
+    "hero_rank",
+    "hero_skill",
+    "hero_awake",
+    "home_profile",
+    "home_common",
+    "home_city",
+    "home_field",
+    "home_prison",
+    "home_bag",
+    "home_return",
+    "home_quest",
+    "ledger_queues",
+    "ledger_daily",
+    "ledger_events",
+    "ledger_box",
+    "ledger_bag",
+    "study_list",
+    "quest_book",
+    "quest_order",
+    "quest_wanted",
+    "quest_post",
+    "quest_merit",
+    "mine_board",
+    "mine_field",
+    "mine_desk",
+    "mine_dialog",
+    "mine_cut",
+    "mine_return",
+    "mine_skip",
+    "mine_pledge",
+    "home_pursuit",
+    "home_defense"
+  ],
+  "art": [
+    "assets/b-bolt.webp",
+    "assets/b-cast-155.webp",
+    "assets/b-cast-162.webp",
+    "assets/b-cast-173.webp",
+    "assets/b-clock.webp",
+    "assets/b-corner-hero.webp",
+    "assets/b-corner-world.webp",
+    "assets/b-daily.webp",
+    "assets/b-dark.webp",
+    "assets/b-dot.webp",
+    "assets/b-energy.webp",
+    "assets/b-footer.webp",
+    "assets/b-gold.webp",
+    "assets/b-heading.webp",
+    "assets/b-icon-alliance.webp",
+    "assets/b-icon-bag.webp",
+    "assets/b-icon-build.webp",
+    "assets/b-icon-city.webp",
+    "assets/b-icon-fan.webp",
+    "assets/b-icon-food.webp",
+    "assets/b-icon-gem.webp",
+    "assets/b-icon-gift.webp",
+    "assets/b-icon-hero.webp",
+    "assets/b-icon-iron.webp",
+    "assets/b-icon-lantern.webp",
+    "assets/b-icon-mail.webp",
+    "assets/b-icon-quest.webp",
+    "assets/b-icon-sword.webp",
+    "assets/b-icon-wood.webp",
+    "assets/b-icon-world.webp",
+    "assets/b-ink.webp",
+    "assets/b-item-blue.webp",
+    "assets/b-item-gold.webp",
+    "assets/b-item-green.webp",
+    "assets/b-item-purple.webp",
+    "assets/b-item-silver.webp",
+    "assets/b-ivory.webp",
+    "assets/b-jade.webp",
+    "assets/b-lord.webp",
+    "assets/b-mine-arrow.webp",
+    "assets/b-mine-clock.webp",
+    "assets/b-mine-clouds.webp",
+    "assets/b-mine-dialog.webp",
+    "assets/b-mine-gold.webp",
+    "assets/b-mine-grove.webp",
+    "assets/b-mine-marker.webp",
+    "assets/b-mine-name.webp",
+    "assets/b-mine-objective.webp",
+    "assets/b-mine-pine.webp",
+    "assets/b-mine-pledge.webp",
+    "assets/b-mine-red.webp",
+    "assets/b-mine-seal.webp",
+    "assets/b-mine-shade.webp",
+    "assets/b-mine-sky.webp",
+    "assets/b-mine-tag.webp",
+    "assets/b-mine-tile-green.webp",
+    "assets/b-mine-tile-purple.webp",
+    "assets/b-mine-title-shade.webp",
+    "assets/b-mine-town.webp",
+    "assets/b-next.webp",
+    "assets/b-paper.webp",
+    "assets/b-pine.webp",
+    "assets/b-portrait.webp",
+    "assets/b-power.webp",
+    "assets/b-quest-battle.webp",
+    "assets/b-quest-card.webp",
+    "assets/b-quest-portrait-130.webp",
+    "assets/b-quest-portrait-132.webp",
+    "assets/b-quest-portrait-135.webp",
+    "assets/b-quest-portrait-138.webp",
+    "assets/b-quest-portrait-139.webp",
+    "assets/b-quest-portrait-141.webp",
+    "assets/b-quest-portrait-142.webp",
+    "assets/b-quest-portrait-144.webp",
+    "assets/b-quest-portrait-147.webp",
+    "assets/b-quest-portrait-151.webp",
+    "assets/b-quest-portrait-153.webp",
+    "assets/b-quest-portrait-158.webp",
+    "assets/b-quest-portrait-170.webp",
+    "assets/b-quest-portrait-175.webp",
+    "assets/b-quest-scroll.webp",
+    "assets/b-red.webp",
+    "assets/b-report.webp",
+    "assets/b-row.webp",
+    "assets/b-scroll.webp",
+    "assets/b-seal.webp",
+    "assets/b-shortcut.webp",
+    "assets/b-stock.webp",
+    "assets/b-tag.webp",
+    "assets/b-timed.webp",
+    "assets/b-harvest.webp",
+    "assets/b-study-caption.webp",
+    "assets/b-study-flag.webp",
+    "assets/b-study-landscape.webp"
+  ],
+  "comparisons": [
+    {
+      "no": "012",
+      "label": "限时任务",
+      "section": 0,
+      "detail": "四项任务按存档打勾。奖励数量和截止时间来自当前章节。点“知道了”返回主城。",
+      "board": "../art/ui-review/浮世朱印/原图/b_notice_chapter.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/012-before.png",
+        "../art/edo-ui/experience/b-ui/012-final.png"
+      ]
+    },
+    {
+      "no": "013",
+      "label": "限时入口",
+      "section": 0,
+      "detail": "左上入口单独占位，计时与面板共享截止时间。刷新后没有重新计时。",
+      "board": "../art/ui-review/浮世朱印/原图/b_notice_focus.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/013-before.png",
+        "../art/edo-ui/experience/b-ui/013-final.png"
+      ]
+    },
+    {
+      "no": "069",
+      "label": "招募关口绫",
+      "section": 1,
+      "detail": "骑射之后，点按钮外不会入队。点招募才入队，随后回城。",
+      "board": "../art/ui-review/浮世朱印/原图/b_story_pledge.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/069-before.jpg",
+        "../art/edo-ui/experience/b-ui/069-final.jpg"
+      ]
+    },
+    {
+      "no": "009",
+      "label": "回城领奖入口",
+      "section": 1,
+      "detail": "回城后点左上章赏入口。该阶段不显示建造和科研队列。",
+      "board": "../art/ui-review/浮世朱印/原图/b_notice_first.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/009-before.jpg",
+        "../art/edo-ui/experience/b-ui/009-final.jpg"
+      ]
+    },
+    {
+      "no": "010",
+      "label": "得力干将",
+      "section": 1,
+      "detail": "四项完成标记来自剧情进度。截图停在领取奖励前。",
+      "board": "../art/ui-review/浮世朱印/原图/b_story_mine_board.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/010-before.jpg",
+        "../art/edo-ui/experience/b-ui/010-final.jpg"
+      ]
+    },
+    {
+      "no": "215",
+      "label": "三项轮盘",
+      "section": 2,
+      "detail": "四级天守阁。文字与图标共用触区，只显示当前阶段允许的三项操作。",
+      "board": "../art/ui-review/浮世朱印/原图/b_guide117.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/215-before.png",
+        "../art/edo-ui/experience/b-ui/215-final.png"
+      ]
+    },
+    {
+      "no": "033",
+      "label": "升级天守阁",
+      "section": 2,
+      "detail": "点“升级”打开详情，在确认前关闭。校验等级、材料和未开工状态。",
+      "board": "../art/ui-review/浮世朱印/原图/b_govern_upgrade_0.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/033-before.png",
+        "../art/edo-ui/experience/b-ui/033-final.png"
+      ]
+    },
+    {
+      "no": "122",
+      "label": "值班安排",
+      "section": 2,
+      "detail": "从轮盘点“派工”进入，牢房、家臣数和收益跟随存档。",
+      "board": "../art/ui-review/浮世朱印/原图/b_world_duty.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/122-before.png",
+        "../art/edo-ui/experience/b-ui/122-final.png"
+      ]
+    },
+    {
+      "no": "001",
+      "label": "常态主城",
+      "section": 3,
+      "detail": "使用已解锁功能的测试存档。资源、任务、队列、消息和红点分别绘制。",
+      "board": "../art/ui-review/浮世朱印/原图/b_city.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/001-before.png",
+        "../art/edo-ui/experience/b-ui/001-final.png"
+      ]
+    },
+    {
+      "no": "007",
+      "label": "队列抽屉",
+      "section": 3,
+      "detail": "标题组可以折叠。按存档显示训练、建造、研究和产出。",
+      "board": "../art/ui-review/浮世朱印/原图/b_drawer.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/007-before.png",
+        "../art/edo-ui/experience/b-ui/007-final.png"
+      ]
+    },
+    {
+      "no": "024",
+      "label": "主线任务",
+      "section": 3,
+      "detail": "测试存档已完成主线，画面中的任务章节与设计用例不同。",
+      "board": "../art/ui-review/浮世朱印/原图/b_records_book.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/024-before.png",
+        "../art/edo-ui/experience/b-ui/024-final.png"
+      ]
+    },
+    {
+      "no": "186",
+      "label": "每日必做",
+      "section": 3,
+      "detail": "开放条件决定实际行数和可跳转的目标。",
+      "board": "../art/ui-review/浮世朱印/原图/b_ledger_events.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/186-before.png",
+        "../art/edo-ui/experience/b-ui/186-final.png"
+      ]
+    },
+    {
+      "no": "187",
+      "label": "日常任务",
+      "section": 3,
+      "detail": "在日常页点击活跃度宝箱，返回后领取一项奖励，检查奖励浮层。",
+      "board": "../art/ui-review/浮世朱印/原图/b_ledger_daily.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/187-before.png",
+        "../art/edo-ui/experience/b-ui/187-final.png"
+      ]
+    },
+    {
+      "no": "189",
+      "label": "活跃度宝箱",
+      "section": 3,
+      "detail": "当前进度和选中的宝箱档位由测试存档决定。",
+      "board": "../art/ui-review/浮世朱印/原图/b_ledger_box.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/189-before.png",
+        "../art/edo-ui/experience/b-ui/189-final.png"
+      ]
+    },
+    {
+      "no": "191",
+      "label": "背包",
+      "section": 3,
+      "detail": "测试用药和补给前的物品列表，实际数量和碎片跟随存档。",
+      "board": "../art/ui-review/浮世朱印/原图/b_ledger_bag.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/191-before.png",
+        "../art/edo-ui/experience/b-ui/191-final.png"
+      ]
+    },
+    {
+      "no": "095",
+      "label": "家臣",
+      "section": 3,
+      "detail": "点卡片进入属性。稀有度、可招募状态、等级与上阵序号都从名册读取。",
+      "board": "../art/ui-review/浮世朱印/原图/b_hero_list.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/095-before.png",
+        "../art/edo-ui/experience/b-ui/095-final.png"
+      ]
+    },
+    {
+      "no": "096",
+      "label": "家臣属性",
+      "section": 3,
+      "detail": "点家臣卡进入，切换星级和技能页。",
+      "board": "../art/ui-review/浮世朱印/原图/b_hero_attr.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/096-before.png",
+        "../art/edo-ui/experience/b-ui/096-final.png"
+      ]
+    },
+    {
+      "no": "098",
+      "label": "家臣升星",
+      "section": 3,
+      "detail": "碎片、星级和按钮可用状态由持有量决定。",
+      "board": "../art/ui-review/浮世朱印/原图/b_hero_rank.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/098-before.png",
+        "../art/edo-ui/experience/b-ui/098-final.png"
+      ]
+    },
+    {
+      "no": "100",
+      "label": "家臣技能",
+      "section": 3,
+      "detail": "技能槽显示实际解锁状态。",
+      "board": "../art/ui-review/浮世朱印/原图/b_hero_skill.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/100-before.png",
+        "../art/edo-ui/experience/b-ui/100-final.png"
+      ]
+    },
+    {
+      "no": "155",
+      "label": "学问所",
+      "section": 3,
+      "detail": "两条研究队列保留真实空闲状态。点击分类进入研究树。",
+      "board": "../art/ui-review/浮世朱印/原图/b_world_study_list.png",
+      "paths": [
+        "../art/edo-ui/experience/b-ui/155-before.png",
+        "../art/edo-ui/experience/b-ui/155-final.png"
+      ]
+    }
+  ]
+}

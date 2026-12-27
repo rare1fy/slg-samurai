@@ -16,3 +16,17 @@ export async function tapPx(page,key){
  await page.touchscreen.tap(x,y)
 }
 export const pxScreen=(page,name,on=true)=>page.waitForFunction(([k,on])=>!!window.PXUI&&PXUI.isShown(k)===on,[name,on])
+
+// Old standalone QA builds predate road_target. Observe whichever surface
+// actually receives the press, without calling any game handler directly.
+export function enemyCard(page){
+ const old=page.locator('.encounter button').first()
+ async function waitFor(){
+  await page.waitForFunction(()=>window.PXUI?.isShown('road_target')||document.querySelector('.encounter button'))
+ }
+ return {waitFor,async tap(){
+  await waitFor()
+  if(await old.count())await old.tap()
+  else await tapPx(page,'road_target_go')
+ }}
+}

@@ -5,6 +5,7 @@ import {current,mainQuestCount,type Beat} from '../land.ts'
 import {pending} from '../civic.ts'
 import {points} from '../campaign.ts'
 import {materials} from '../deposit.ts'
+import {timedNotice,wantedClock} from '../field-status.ts'
 import {bountyPay} from '../quest-payout.ts'
 import {resources,type Prize} from '../items.ts'
 
@@ -81,7 +82,7 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
  function bindLive(h:any,d:Directive,s:State){
   const child=(k:string)=>h.node('quest_'+k)
   const go=child('go'),claim=!!d.claim
-  go.set({vars:{v:claim?'领取':d.action},frame:claim||s.bridgeEntry==='progress'?'green':'red'})
+  go.set({vars:{v:claim?'领取':d.action},frame:claim||s.bridgeEntry==='progress'?'b_pine':'b_red'})
   draggable(go,d.claim||'令')
   child('detail').set({vars:{v:d.detail}})
   if(d.route){
@@ -107,7 +108,7 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
   const child=(k:string)=>h.node('quest_'+k)
   const {index,live}=r,finished=index!==undefined&&index<s.step
   const title=r.title+(live&&d.progress&&!d.reward?'　'+d.progress:'')
-  child('number').set({visible:index!==undefined,vars:{v:index===undefined?'':number(index+1)}})
+  child('number').set({visible:index!==undefined,color:live?'#a33720':'#795a3d',vars:{v:index===undefined?'':number(index+1)}})
   child('event').set({visible:index===undefined,src:asset(d.reward?'gift':'quest')})
   child('name').set({visible:!live,vars:{v:title}})
   child('active_name').set({visible:live,vars:{v:title}})
@@ -119,7 +120,6 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
    const id='pay_'+i,prize=prizes[i],tile=child(id)
    tile.set({visible:!!prize})
    if(!prize)continue
-   tile.set({frame:'item_'+prize.tone})
    child(id+'_icon').set({src:asset(prize.stock!)})
    child(id+'_amount').set({vars:{v:prize.amount}})
    draggable(tile,()=>previewPrize(prize))
@@ -147,6 +147,7 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
   show('meta',!guiding)
   show('directory',!directory)
   show('contents',directory)
+  node('overall').set({x:directory?149:18,align:directory?'right':'left',color:directory?'#a33720':'#795a3d'})
   value('overall',(directory?'完成 ':demo?'演示存档　':'主线进度　')+s.step+' / '+mainQuestCount)
   show('navigation',!guiding)
   for(const k of ['home','prev','next','rows_view'])show(k,!directory)
@@ -157,9 +158,11 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
     const size=entry.end-entry.start,n=Math.max(0,Math.min(size,s.step-entry.start)),live=i===currentIndex
     h.node('quest_entry_live').set({visible:live})
     h.node('quest_entry_bar').set({visible:live})
-    h.node('quest_entry_no').set({vars:{v:number(i+1)}})
-    h.node('quest_entry_name').set({vars:{v:entry.name}})
-    h.node('quest_entry_progress').set({vars:{v:n===size?'已完成':live?'当前 · '+n+'/'+size:size+' 项'}})
+    h.node('quest_entry_actor').set({src:asset('b-quest-portrait-'+entry.actor)})
+    const muted=live?'#edc581':'#795a3d'
+    h.node('quest_entry_no').set({color:muted,vars:{v:number(i+1)}})
+    h.node('quest_entry_name').set({color:live?'#fff2d6':'#31251c',vars:{v:entry.name}})
+    h.node('quest_entry_progress').set({color:muted,vars:{v:n===size?'已完成':live?'当前 · '+n+'/'+size:size+' 项'}})
     draggable(h,'任务簿-'+i)
    })
    const height=node('chapters').data.template.h
@@ -196,9 +199,12 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
 
  function order(s:State,b:Beat){
   const urgent=b.title==='奉行所急报',l=s.land!
-  const icon=b.kind==='flag'?'city':b.kind==='explore'?'mono-search':urgent?'sword':'quest'
+  const icon=b.actor===144?'lantern':b.kind==='flag'?'city':b.kind==='explore'?'mono-search':urgent?'sword':'quest'
   picture('order_icon',icon)
-  value('order_title',(urgent?'急报传令 · ':'')+b.title)
+  picture('order_bg',urgent?'b-quest-battle':'cover-town')
+  show('order_icon',!urgent)
+  show('order_close_back',!urgent)
+  value('order_title',(urgent?'急报传令·':'')+b.title)
   show('order_close',!urgent)
   show('order_urgent',urgent)
   picture('order_actor','agent-'+(b.actor||132))
@@ -223,13 +229,19 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
    value(k+'_stamp',actor===176?'击溃':'伏法')
    value(k+'_place','盘踞：'+place)
    value(k+'_status',claim?'待领赏 · 勾玉 +'+bountyPay.jade:captured?actor===176?'已逐出赤松':'已伏法 ✓':active?'追缉中':'迷雾未散')
-   node(k+'_status').set({frame:claim?'gold':captured?'green':active?'red':'nav'})
+   node(k+'_status').set({color:captured&&!claim?'#23604a':active||claim?'#a33720':'#795a3d'})
+   node(k+'_art').set({opacity:captured?.65:1})
   })
   value('warrant','幕府甲级通缉榜（刀疤佐助：'+(s.trial?.done?'已收押':'待审')+'）')
   value('caught','已伏法 '+caught+' / 6')
   value('reward_count',caught+' / 6')
   node('wanted_track').set({value:caught,max:6})
   value('notice',b?.detail||'')
+  show('notice',!!b?.detail)
+  // Keep both footer actions clear of the cards on short devices and in timed mode.
+  const safe=ui.platform.safeArea(),top=b?.detail?139:111
+  const space=ui.metrics.H-(safe?.top||0)-(safe?.bottom||0)-top-74
+  node('wanted_wall').set({scale:Math.min(1,space/521),y:Math.round((top-74)/2)})
   const tip=caught>=6?'六恶尽数伏法，赤松与银川彻底太平！':caught>=3?'幕府悬赏连破大案，全城百姓都在看着奉行所！':'先擒下「黑狼」「蛮牛」「水獭」等赤鬼众恶首，彻底收复城外故土！'
   value('tip','大场源藏：「'+tip+'」')
   node('wanted_book').set({label:b?'任务目录':'前往当前追捕'})
@@ -262,7 +274,12 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
    return ['quest_book']
   }
   const b=current(s)
-  if(id==='悬赏'||id==='奉行令'&&(b?.kind==='bounty'||b?.kind==='reward')){
+  if(id==='悬赏'||id==='通缉榜'||id==='奉行令'&&(b?.kind==='bounty'||b?.kind==='reward')){
+   const timed=id==='通缉榜'&&timedNotice(s)==='pursuit'
+   show('deadline',timed)
+   node('wanted_title').set({x:timed?52:50,w:timed?240:312})
+   for(const i of [0,1])show('wanted_finial'+i,!timed)
+   if(timed)value('deadline',wantedClock(s))
    wanted(s,b?.kind==='bounty'||b?.kind==='reward'?b:undefined)
    return ['quest_wanted']
   }

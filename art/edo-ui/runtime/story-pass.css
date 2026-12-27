@@ -1,0 +1,178 @@
+/* Cast, casework and cutscenes. Keep every hit area and projected marker
+   with its own scene. In particular, the two fingerprint clues and the
+   seam on the wanted sheet must line up with the artist's model space. */
+#play #inspection{
+ background:#241910;color:#fff2d0
+}
+#play :is(#land-scene,#inspection) header{
+ position:absolute;inset:calc(5.32cqw + var(--sat,0px)) auto auto 0;
+ display:flex;align-items:center;justify-content:flex-start;gap:1.25cqw;
+ min-height:9.23cqw;width:max-content;max-width:65cqw;box-sizing:border-box;
+ padding:1.03cqw 4.15cqw 1.05cqw 3.92cqw;
+ font:800 4.37cqw/1.18 var(--script);letter-spacing:.14cqw;color:#fff1cc;
+ text-shadow:0 .42cqw .58cqw #170a05;
+ background:var(--edo-b-tag) center/100% 100% no-repeat
+}
+#play #inspection header>i,#play #land-scene header>b{
+ flex:none;display:block;width:5.37cqw;height:5.37cqw;font-size:0;
+ background:var(--edo-cast-mon) center/contain no-repeat;
+ transform:none;border:0;outline:none;box-shadow:none
+}
+#play #inspection header>span,#play #land-scene [data-land-action=next]{
+ position:absolute;inset:0 3.4cqw auto auto;box-sizing:border-box;min-height:8.5cqw;
+ padding:1.72cqw 2.92cqw;border:none;box-shadow:none;min-width:18.7cqw;width:max-content;
+ color:#fff2d0;background:var(--edo-b-tag) center/100% 100% no-repeat;text-align:center;
+ font:700 3.65cqw/1.32 var(--reading);letter-spacing:.1cqw
+}
+#play #land-scene [data-land-action=next]{top:calc(5.32cqw + var(--sat,0px))}
+#play #inspection header>span{
+ left:76cqw;right:auto;color:#ffdc91;font-variant-numeric:tabular-nums
+}
+#play #inspection header>div{
+ left:78cqw;top:7.9cqw;width:14.7cqw;height:.66cqw;
+ background:#40271a;transform:none;box-shadow:none
+}
+#play #inspection header>div>b{background:var(--edo-b-gold) center/100% 100%}
+#play #inspection:has(>button:not([hidden])) header>span{left:65cqw}
+#play #inspection:has(>button:not([hidden])) header>div{left:67cqw}
+#play #inspection>button{
+ top:calc(5.22cqw + var(--sat,0px));right:3.25cqw;
+ width:9.32cqw;height:9.32cqw;color:#fff4d7;
+ border:0;background:var(--edo-b-seal) center/100% 100% no-repeat
+}
+#play #inspection:is([data-kind=writ],[data-kind=cuffs]):not([data-done]) header :is(span,div){
+ display:none
+}
+#play #inspection footer{
+ padding:11cqw 0 calc(7.3cqw + var(--sab,0px));
+ background:linear-gradient(transparent,#2c180d40 52%,#2315098a)
+}
+#play #inspection footer>p{
+ display:flex;align-items:center;justify-content:center;gap:1.9cqw;
+ box-sizing:border-box;width:100%;max-width:none;min-height:10.7cqw;
+ padding:2.2cqw 4.1cqw;background:linear-gradient(90deg,#25170b00,#23150de6 18% 82%,#25170b00);
+ font:700 3.85cqw/1.36 var(--reading);color:#fff1d0;border:none;box-shadow:none;
+ text-shadow:0 .44cqw .67cqw #160b05
+}
+#play #inspection footer>p:empty{display:none}
+#play #inspection footer>p::before,#play #inspection footer>p::after{
+ content:"";display:block;flex:0 0 1.3cqw;height:1.3cqw;transform:rotate(45deg);background:#efc675
+}
+#play #inspection[data-done] footer>p{background:var(--edo-b-pine) center/100% 100% no-repeat}
+#play #inspection .sasuke-lock{
+ background:var(--edo-b-red) center/100% 100% no-repeat;
+ border:0;box-shadow:none;color:#fff2d0;font:800 5.7cqw/1.26 var(--script)
+}
+#play #inspection .sasuke-pair{background:#301b0fa6}
+#play #inspection .sasuke-sheet strong{font-family:var(--script);color:#4c2918}
+#play #inspection .sasuke-pair [data-ok]{background:var(--edo-b-pine) center/100% 100% no-repeat;color:#fff5de}
+#play #inspection .sasuke-sketch img{filter:grayscale(1) brightness(1.45) sepia(.87) contrast(1.32)}
+
+/* The two report strips are dragged together. Their marks have the same
+   centre and relative size at rest and at the end of the gesture. */
+#play #inspection .case-desk{color:#402517}
+#play #inspection :is(.file-envelope,.file-print){
+ background:var(--edo-b-paper) center/100% 100% no-repeat;
+ outline:.38cqw double #8c6541;outline-offset:-2.2cqw;
+ box-shadow:0 1.5cqw 4cqw #1f0b06a6;border-radius:1.4cqw
+}
+#play #inspection .file-envelope{width:73%;height:43%;top:31.5%;rotate:-4deg;transform-origin:0 0}
+#play #inspection .file-envelope span{font:700 4.1cqw/1.2 var(--script);border:none;padding:0;margin:8.8cqw 0 2.3cqw}
+#play #inspection .file-envelope span::before{
+ content:"";display:block;margin:auto auto 1.5cqw;width:5.8cqw;height:5.8cqw;
+ background:var(--edo-cast-mon) center/contain no-repeat;filter:brightness(.31)
+}
+#play #inspection .file-envelope strong{font:800 6.5cqw/1.21 var(--script)}
+#play #inspection .file-envelope em{font-size:5cqw}
+#play #inspection .file-print{width:70%;height:34%;padding-top:5.2cqw}
+#play #inspection .file-print span{bottom:10.5%}
+#play #inspection :is(.file-envelope,.file-print) div{
+ width:30cqw;height:22cqw;display:flex;align-items:center;justify-content:center;gap:3.6cqw;
+ padding:0;background:none;top:52%
+}
+#play #inspection .file-envelope div{top:62%}
+#play #inspection .case-desk i{
+ margin:0;width:2.8cqw;height:100%;background:#553925;transform:none;
+ clip-path:polygon(0 0,35% 0,100% 26%,49% 49%,96% 72%,36% 100%,0 100%,57% 73%,10% 49%,59% 27%)
+}
+#play #inspection .case-desk[data-match] i{background:#22634f}
+#play #inspection .case-desk[data-match] .file-print{box-shadow:0 0 5cqw #fec963}
+#play #inspection .file-arrow{
+ width:10cqw;height:20cqw;font-size:0;top:43%;background:linear-gradient(#dd9732 40%,#fff3cb00);
+ clip-path:polygon(50% 0,100% 35%,66% 35%,66% 100%,34% 100%,34% 35%,0 35%)
+}
+
+/* Animated 3-D scenes use pointer-transparent paper, so the text and
+   instructions move with the game while input stays on the original node. */
+#play #land-scene .ld-page{
+ background:var(--edo-b-mine-dialog) center/100% 100% no-repeat;color:#362317;
+ border:0;box-shadow:0 .85cqw 1.45cqw #2012075e;padding:4.2cqw 4.8cqw
+}
+#play #land-scene .ld-page em{
+ top:4.3cqw;left:4.8cqw;background:var(--edo-b-seal) center/100% 100% no-repeat;outline:none
+}
+#play #land-scene :is(.ld-verdict button,.ld-swing button,[data-land-action=retry]),
+#play .judgment .jc-choices button,#play #wolf-office button.wo-keep{
+ background:var(--edo-b-red) center/100% 100% no-repeat;border:0;border-image:none;box-shadow:none;
+ color:#fff5db;font:800 4.8cqw/1.22 var(--script);text-shadow:0 .34cqw .4cqw #40140a88
+}
+#play #land-scene .ld-verdict [data-land-action=track],#play .judgment .jc-choices button.jc-alt{
+ background-image:var(--edo-b-pine)
+}
+#play #land-scene[data-ready=true] .ld-swing button{
+ background-image:var(--edo-b-mine-gold);color:#452311;text-shadow:none
+}
+#play #land-scene .ld-swing>div{background:#5e3825}
+#play #land-scene .ld-swing i{background:#eabb62}
+#play #land-scene .street-talk{
+ color:#352116;background:#fff6de;border-color:#49321e;text-shadow:none;
+ border-radius:4.7cqw;box-shadow:inset 0 -.68cqw #eed6a9,0 .52cqw .68cqw #21130888
+}
+#play #land-scene .street-talk::after{
+ background:#fff6de;border-color:#49321e;box-shadow:none
+}
+#play #land-scene .ld-hit strong,#play #prologue .pg-target span{
+ padding:1.85cqw 4.28cqw;border:none;border-image:none;
+ background:var(--edo-b-tag) center/100% 100% no-repeat;
+ box-shadow:none;font:800 4.56cqw/1.22 var(--script);color:#ffefcc
+}
+#play #prologue .pg-target svg{display:none}
+#play #prologue .pg-narration{
+ background:var(--edo-b-mine-shade) center/100% 100% no-repeat;
+ color:#ffebc4;letter-spacing:.14cqw;font:700 5.1cqw/1.58 var(--script)
+}
+#play #prologue .pg-target::after{
+ content:"";position:absolute;display:block;pointer-events:none;
+ top:calc(50% - 1.9cqw);left:calc(50% - 1.9cqw);width:20.4cqw;height:20.4cqw;
+ background:var(--edo-hand) center/contain no-repeat;transform-origin:12% 12%;
+ filter:drop-shadow(.3cqw .82cqw .32cqw #38160780)
+}
+@media(prefers-reduced-motion:no-preference){
+ #play #prologue .pg-target::after{animation:cast-touch 1.2s ease-in-out infinite}
+}
+@keyframes cast-touch{
+ 0%,100%{transform:translate(1.6cqw,2.4cqw) rotate(3deg)}
+ 44%,62%{transform:translate(0,0) scale(.91)}
+}
+#play #wolf-office .wo-intro{
+ background:#191510 var(--edo-b-mine-clouds) center/82% auto no-repeat;color:#f6ce87;font-family:var(--script)
+}
+#play #wolf-office .wo-profile{background:var(--edo-b-paper) center/100% 100% no-repeat;border:0;outline:none;box-shadow:none}
+#play .judgment .jc-scene:has(.jc-solo){
+ background:var(--edo-b-mine-shade) bottom/100% 45% no-repeat,var(--edo-b-study-landscape) center/cover no-repeat
+}
+#play .judgment .jc-scene:has(.jc-solo)>svg{display:none}
+#play #markers .cast-caption text,#play #markers [data-act=发令] text{
+ font-family:var(--script);font-weight:800;fill:#fff3d3
+}
+#play #markers .cast-caption text{filter:drop-shadow(0 1.5px 2.8px #110a08)}
+#play #loading .ld-mon{background:var(--edo-cast-mon) center/contain no-repeat}
+#play #loading .ld-mon>*{display:none}
+#play #loading .ld-sub{
+ background:var(--edo-b-tag) center/100% 100% no-repeat;padding:1.3cqw 4.26cqw;border:none;box-shadow:none
+}
+#play #loading .ld-sub b{background:var(--edo-b-seal) center/100% 100% no-repeat;border:0;padding:.6cqw 1.27cqw}
+#play #loading .ld-bar{background:#382317;box-shadow:0 .6cqw 2cqw #1b0e07b8;border-color:#d4a56a}
+#play #loading .ld-track{background:#21150e}
+#play #loading #ld-fill{background:var(--edo-b-gold) center/100% 100% no-repeat}
+#play #loading #ld-stage{color:#f9dfaf;font-size:3.74cqw}

@@ -19,10 +19,12 @@ type Slot={el:HTMLElement,width:number,height:number,rim:SVGPathElement,plate:SV
 const svgNS='http://www.w3.org/2000/svg'
 
 export function siegeBubbles(canvas:HTMLCanvasElement,people:Person[]){
- return headBubbles(canvas,[...siegeLines,{step:'timber',at:2.29,span:1.28,actor:3,bubble:'荒木到了！',dx:-7,lift:8}],id=>people[id])
+ // Siege speech is driven by the sequence, including off-screen calls and cut-ins.
+ const labels=siegeLines.map(({id,...label})=>label)
+ return headBubbles(canvas,[...labels,{step:'timber',at:2.29,span:1.28,actor:3,bubble:'荒木到了！',dx:-7,lift:8}],id=>people[id])
 }
 export type Callout={actor:number,step:string,at:number,span:number,bubble:string,dx:number,lift:number,speaker?:string,id?:string}
-export function headBubbles(canvas:HTMLCanvasElement,lines:Callout[],resolve:(id:number)=>Pick<Person,'head'> & {root:{visible:boolean}} & Partial<Pick<Person,'mouth'>>|undefined,minY=24){
+export function headBubbles(canvas:HTMLElement,lines:Callout[],resolve:(id:number)=>Pick<Person,'head'> & {root:{visible:boolean}} & Partial<Pick<Person,'mouth'>>|undefined,minY=24){
  const layer=document.createElement('div')
  layer.className='siege-words'
  layer.setAttribute('aria-live','polite')

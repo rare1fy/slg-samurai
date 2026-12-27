@@ -1,0 +1,98 @@
+[
+ {
+  "id": "b_profile_role",
+  "name": "身份 · 赤松景久",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_role"
+  ]
+ },
+ {
+  "id": "b_profile_power",
+  "name": "战力 · 组成明细",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_power"
+  ]
+ },
+ {
+  "id": "b_profile_pact",
+  "name": "同盟 · 盟约堂",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_pact"
+  ]
+ },
+ {
+  "id": "b_profile_tech",
+  "name": "同盟科技 · 军备捐献",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_tech"
+  ]
+ },
+ {
+  "id": "b_profile_tech_gate",
+  "name": "同盟科技 · 街区未收复",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_tech"
+  ]
+ },
+ {
+  "id": "b_profile_avatar",
+  "name": "赤松奉行所 · 档案与存档",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_avatar"
+  ]
+ },
+ {
+  "id": "b_profile_confirm",
+  "name": "存档确认 · 读取存档",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_confirm"
+  ]
+ },
+ {
+  "id": "b_profile_save",
+  "name": "存档确认 · 覆盖存档",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_confirm"
+  ]
+ },
+ {
+  "id": "b_profile_reset",
+  "name": "存档确认 · 从头开始",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_confirm"
+  ]
+ },
+ {
+  "id": "b_profile_exercises",
+  "name": "亲手查验 · 回看目录",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_exercises"
+  ]
+ },
+ {
+  "id": "b_profile_mail",
+  "name": "奉行所来信 · 收件箱",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_mail"
+  ]
+ },
+ {
+  "id": "b_profile_empty",
+  "name": "奉行所来信 · 暂无邮件",
+  "group": "奉行档案与同盟",
+  "covers": [
+   "profile_mail"
+  ]
+ }
+]

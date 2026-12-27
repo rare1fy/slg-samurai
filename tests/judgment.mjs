@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
+import {produce,develop} from '../src/campaign.ts'
 
 // Node doesn't load Vite's sprite atlas or stylesheet.
 const hooks=registerHooks({
@@ -11,10 +12,10 @@ const hooks=registerHooks({
     return next(specifier,ctx)
   }
 })
-const {newCase,caseAction,openCase}=await import('../src/judgment.ts')
+const {newCase,caseAction,openCase,syncMineProgress}=await import('../src/judgment.ts')
 hooks.deregister()
 const stock=()=>({iron:0,jade:0,wood:0,food:0})
-const start=()=>({step:38,trial:newCase(),stock:stock(),campaign:{fixed:[],workers:[],levels:{},stored:{}}})
+const start=()=>({step:38,artisans:0,trial:newCase(),stock:stock(),campaign:{fixed:[],workers:[],levels:{},stored:{}}})
 for(const escort of [true,false]){
   let s=start()
   if(!escort)s.campaign={fixed:[0],workers:[0],levels:{0:2},stored:{0:17}}
@@ -40,7 +41,22 @@ for(const escort of [true,false]){
   attempt('victory')
   attempt('victory',false)
   attempt('assign',false)
-  for(const act of ['repair','recruit','assign'])attempt(act)
+  assert.deepEqual(s.campaign.fixed,escort?[]:[0])
+  attempt('repair')
+  assert.deepEqual(s.campaign.fixed,[0])
+  assert.equal(s.campaign.levels[0],escort?1:2)
+  assert.deepEqual(s.campaign.workers,escort?[]:[0])
+  attempt('repair',false)
+  attempt('recruit')
+  assert.deepEqual(s.campaign.workers,escort?[]:[0])
+  attempt('collect',false)
+  attempt('assign')
+  assert.deepEqual(s.campaign.workers,[0])
+  attempt('assign',false)
+  const held=structuredClone(s)
+  produce(s,3600)
+  for(const action of ['修建','召回','入库'])assert.equal(develop(s,0,action),'')
+  assert.deepEqual(s,held,'the first load belongs to the collection prompt')
   assert.deepEqual(s.stock,stock())
   attempt('collect')
   assert.equal(s.trial.done,true)
@@ -51,11 +67,37 @@ for(const escort of [true,false]){
   assert.equal(s.campaign.stored[0],escort?0:17)
   attempt('collect',false)
   assert.equal(s.step,38)
+  produce(s,1)
+  assert.ok(s.campaign.stored[0]>(escort?0:17))
+  assert.ok(develop(s,0,'召回'))
+  syncMineProgress(s)
+  assert.deepEqual(s.campaign.workers,[],'loading a settled case must not undo recall')
+}
+// Older saves wrote construction and workers together on collection.
+for(const [phase,mineStop,built,staffed] of [
+  ['repair','wreck',false,false],['recruit','desk',true,false],['assign','slots',true,false],
+  ['collect','assigned',true,true],['collect','produce',true,true],['collect','loot',true,true]
+]){
+  const s=start()
+  Object.assign(s.trial,{phase,mineStop,chapterPaid:true})
+  const trial=structuredClone(s.trial)
+  syncMineProgress(s);syncMineProgress(s)
+  assert.deepEqual(s.trial,trial)
+  assert.deepEqual(s.stock,stock())
+  assert.deepEqual(s.campaign.fixed,built?[0]:[])
+  assert.deepEqual(s.campaign.workers,staffed?[0]:[])
+  assert.equal(s.campaign.levels[0],built?1:undefined)
+  if(staffed){
+    assert.ok(caseAction(s,'collect'))
+    syncMineProgress(s)
+    assert.equal(caseAction(s,'collect'),false)
+    assert.equal(s.stock.iron,1000)
+  }
 }
 // Public entry and callbacks, including a loss and re-entering the case.
 let layer,onBattle,checking,closed=0,saves=0
 const s=start()
-globalThis.document={createElement:()=>({setAttribute(){},remove(){layer=null}})}
+globalThis.document={createElement:()=>({setAttribute(){},querySelector(s){return s==='.jc-tale'&&this.innerHTML?.includes('class="jc-tale"')?{}:null},remove(){layer=null}})}
 const open=()=>openCase({appendChild(el){layer=el}},s,cb=>onBattle=cb,()=>saves++,()=>closed++,(kind,complete)=>{checking={kind,complete}})
 function click(key){
   assert.ok(layer.innerHTML.includes('data-case="'+key+'"'),key)

@@ -9,7 +9,8 @@ import {current} from '../land.ts'
 import {shiftPay} from '../quest-payout.ts'
 import {itemNumber,resources,stockItem,type Prize} from '../items.ts'
 
-const asset=(key:string)=>'assets/'+(key==='jade'?'gem':key)+'.webp'
+const artKeys:Record<string,string>={jade:'b-icon-gem',wood:'b-icon-wood',food:'b-icon-food',iron:'b-icon-iron',city:'study-4',alliance:'b-icon-alliance'}
+const asset=(key:string)=>'assets/'+(artKeys[key]??key)+'.webp'
 
 export function bindField(ui:any,act:(id:string)=>void,previewPrize:(p:Prize)=>void){
  const node=(id:string)=>ui.node('field_'+id)
@@ -136,6 +137,7 @@ export function bindField(ui:any,act:(id:string)=>void,previewPrize:(p:Prize)=>v
     show(k+'_done',won)
     value(k+'_done','已取')
     show(k+'_open',!won)
+    node(k+'_open').set({frame:canGo?'b_gold':'b_pine',color:canGo?'#37291f':'#fff1d4'})
     if(canGo)action(k+'_open','point-'+index,'前往')
     else if(!guide)action(k+'_open','home','返回主城')
     else action(k+'_open','guide',p&&isChestOpen(s.campaign,index)?'查看进度':'查看任务')
@@ -152,6 +154,7 @@ export function bindField(ui:any,act:(id:string)=>void,previewPrize:(p:Prize)=>v
    if(!report)goods(k+'_pay',shiftPay)
    show(k+'_done',!!report)
    show(k+'_open',!report)
+   node(k+'_open').set({frame:returned?'b_gold':'b_pine',color:returned?'#37291f':'#fff1d4'})
    action(k+'_open',(returned?'report-':'brief-')+key,returned?'领取':q?'查看':'派遣')
   })
   show('secret_go',ready>1)
@@ -206,7 +209,7 @@ export function bindField(ui:any,act:(id:string)=>void,previewPrize:(p:Prize)=>v
   for(const k of targets){
    const id='pin_'+k,outbound=active.some(a=>a.site===k),taken=s.owned.includes(k)
    art(id+'_pic',outbound?'horse':taken?'alliance':siteIcons[k])
-   node(id+'_medal').set({frame:key===k?'item_gold':taken?'item_green':'circle'})
+   node(id+'_medal').set({frame:key===k?'item_gold':taken?'item_green':'b_row'})
    tap(id,'radar-'+k)
   }
   value('target_name',p.name+' · Lv.'+p.level)

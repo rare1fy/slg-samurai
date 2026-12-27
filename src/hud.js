@@ -1,6 +1,8 @@
-import {cabinet,cashDesk,doorCoins,needsCash,stationRoute,wardAdmission} from './station.ts'
+import {cabinet,cashDesk,needsCash,wardAdmission} from './station.ts'
+import {stationFrame,fromStation} from './station-floor.ts'
 import {buildings} from './campaign.ts'
-import {dojoRack,dojoPads} from './dojo.ts'
+import {guestTravel,guestX,interviewSeconds,rows} from './report-office.ts'
+import {dojoRack,dojoPads,dojoSetTime,dojoPractice,dojoRackFill,dojoChangeAge,dojoChangeTime} from './dojo.ts'
 import {prisonTarget,onPlot,availableCells} from './land'
 import {pubQueues} from './retainer-pub.ts'
 import {hasIncome,starReady} from './indoor-rewards.ts'
@@ -14,11 +16,14 @@ import './quest-book.css'
 import {taskBanner} from './task-banner.ts'
 
 import {current,halls,beats} from './land.ts'
-import {cargoSymbols,pad,cityHints,indoorHints,wingHints,effectsLayer,hand} from './feedback.js'
+import {pad,townName,cityHints,indoorHints,wingHints,effectsLayer,hand} from './feedback.js'
 import {wingTask} from './wings.ts'
 import {tariff} from './deposit.ts'
 import {free, task, visible, power, targetPost, pickupAt, homeHandoff, collecting, harvestReady} from './game.ts'
-import {hammerBubble,guideBubble} from './building-icons.ts'
+import {festivalEntry,directedOffice} from './landRoute.ts'
+import {badgeImage,hammerBubble,repairBubble,guideBubble,invitationBubble} from './building-icons.ts'
+import {buildingSymbols} from './building-art.ts'
+import './building-badges.css'
 import {posts, lots, sites, keys, home} from './design.ts'
 import {avatars} from './cast-art.ts'
 const leader=avatars[141]
@@ -26,10 +31,11 @@ const leader=avatars[141]
 import {symbols,mark} from './shogun-icons.js'
 import {researchStatus} from './research.ts'
 import {fieldStatus} from './field-actions.ts'
+import {guideDefs} from './guide-art.ts'
 import {stage,topOffset,bottomOffset,midOffset} from './viewport.ts'
 
 export function setup(){
- document.getElementById('defs').innerHTML='<defs>'+defs+scales+cargoSymbols+emblems(leader)+symbols+
+ document.getElementById('defs').innerHTML='<defs>'+guideDefs+buildingSymbols+defs+scales+emblems(leader)+symbols+
   '<clipPath id="lord-mask"><rect x="-50" y="-52" width="100" height="103" rx="12"/></clipPath>'+
   '<image id="lord-face" x="-61" y="-53" width="122" height="124" href="'+leader+'"/></defs>'
 }
@@ -106,7 +112,7 @@ function profile(s){
   path('M-54 56H-36L-46 71H-35L-60 96 -54 79H-63Z','#ffd349','#78541d',1.6)+type(6,74,Math.floor(s.energy)+'/120',20),117,136)
  for(const [name,key,x,y,val] of [
   ['稻米','food',202,31,amount(v.food)],['木材','wood',370,31,amount(v.wood)],['铁砂','iron',538,31,amount(v.iron)],
-  ['战力','sword',202,81,displayedPower(s)],interior?['铜钱','coin',370,81,amount(v.coin)]:['勾玉','gem',728,53,amount(v.jade)]
+  ...(interior?[['铜钱','coin',202,81,Math.floor(v.coin).toLocaleString('en-US')]]:[['战力','sword',202,81,displayedPower(s)],['勾玉','gem',728,53,amount(v.jade)]])
  ]){
   const jewel=key==='gem',w=jewel?174:155
   const bar=jewel?rect(-87,-42,174,85,'#f2a332','#ffe4a3',3,11)+mark('gem',-50,-6,58)+type(23,14,val,fitSize(val,111,28)):
@@ -153,8 +159,7 @@ export function hud(s,demo,resourcesOnly=false){
  if(s.scene==='wing')return shift(dyTop,top)+shift(dyBot,quest(s)+corner(false,'city','主城','city'))
  if(s.scene==='room'&&(current(s)||s.land?.hall==='clinic')){
   top+=at(412,192,wash(-166,-29,332,58)+mon(-121,0,35)+txt(0,0,halls[s.land.hall],32,white,'middle','print')+mon(121,0,35))
-  const visit=s.land.hall==='clinic'&&s.land.done.includes(66)&&current(s)?.hall!=='clinic'
-  return shift(dyTop,top)+shift(dyBot,wardAdmission(s)?'':quest(s)+(visit?corner(false,'city','奉行所','prison'):corner(false,'city','主城','city')))
+  return shift(dyTop,top)+shift(dyBot,wardAdmission(s)?'':quest(s)+corner(false,'city','主城','city'))
  }
  if(demo)top+=at(506,81,rect(-46,-16,92,32,'#192937bd','none',0,6)+type(0,0,'演示',21))
  if(gates.bottom){
@@ -190,7 +195,7 @@ export function hud(s,demo,resourcesOnly=false){
  }else if(gates.town){
   if(!city){
    bot+=corner(false,'city','主城','city')
-   if(!s.dialogue&&task(s).scene==='city')bot+=at(745,1345,g('transform="scale(.82)"',hand()))
+   if(!s.dialogue&&task(s).scene==='city')bot+=at(745,1345,hand(true,745))
   }
   if(city&&gates.bag)bot+=right('bag','背包',1265)
  }
@@ -201,9 +206,9 @@ export function hud(s,demo,resourcesOnly=false){
 function pin(x,y,key,body,w=166,h=89,name=key){
  return at(Math.round(x),Math.round(y),body+hit(key,w,h,name))
 }
-import {constructionClock,levelPlate,siteName,storageBubble,targetRibbon,workMarker,prisonerBadge} from './scene-tags.ts'
+import {constructionClock,levelPlate,storageBubble,targetRibbon,workMarker,prisonerBadge,taskArt,taskDial} from './scene-tags.ts'
 import {roomNumbers,prisonerBadges} from './feedback.js'
-const chevron=(x,y)=>at(x,y,g('class="bounce"',shadow(path('M-18 -9L0 3L18 -9L18 4L0 18L-18 4Z','#dda956','#6c4927',3)+path('M-15 -6L0 4L15 -6','none','#fbeac1',3))))
+const chevron=(x,y)=>at(x,y,g('class="bounce post-arrow"',badgeImage('down',0,0,54)))
 const limit=(a,b,c)=>Math.max(b,Math.min(c,a))
 // A single hearing clock drives the Sheriff Wars radial progress badge above
 // the defendant plus crisp compact speaker indicators without duplicate bars.
@@ -213,9 +218,8 @@ function testimony(view,t){
  const bubbles=heads.map(({x,y,z},j)=>{
   const [u,v]=view.project([x,z],y+(j?.58:.685))
   const live=speaker===j+1
-  const tone=j?'#8e382a':'#18534f',paper=live?'#ffefcb':'#f9ebcf'
-  const tail='M-66 -82H66Q82 -82 82 -66V-36Q82 -21 66 -21H14L0 -6L-14 -21H-66Q-82 -21 -82 -36V-66Q-82 -82 -66 -82Z'
-  let speech=path(tail,paper,tone,4.5)
+  const tone=j?'#8e382a':'#18534f'
+  let speech=badgeImage('speech',0,-44,164,76)
   speech+=txt(-20,-52,j?'供述':'问话',29,tone,'middle','print')
   for(let n=0;n<3;n++){
    const wave=live?Math.max(0,Math.sin(t*13-n*1.4)):0
@@ -229,39 +233,33 @@ function testimony(view,t){
 function dotted(points,p){
  return '<path d="'+points.map((q,i)=>(i?'L':'M')+p(q,.15).join(' ')).join(' ')+'" stroke="#fff9e9" stroke-linecap="round" stroke-width="7" stroke-dasharray="1 18" opacity=".9" fill="none"/>'
 }
-function weightStack(fill,stroke){
- return [-1,0,1].map(i=>'<ellipse cy="'+(-8*i)+'" rx="26" ry="11" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>').join('')+
-  '<ellipse cy="-8" rx="6" ry="3" fill="none" stroke="'+stroke+'" stroke-width="2"/>'
-}
+// The rack and the receiving blade remain separate progress targets.
 function dojoHints(s,p,b,charge){
  const carrying=!!s.land.weights,active=b?.id===113
+ if(dojoChangeAge(s)<dojoChangeTime)return ''
  const [x,y]=p(dojoRack,.13),[u,v]=p([dojoPads[0][0]-1.48,dojoPads[0][1]-.99],1.79)
- const progress=limit(charge,0,1)
+ const progress=limit(carrying?(s.workTime-dojoSetTime)/dojoPractice:s.workTime/dojoRackFill,0,1)
  let out=''
- if(active&&!progress&&!s.dialogue&&!s.land.briefing){
-  const route=[s.wingPos]
-  if(s.wingPos[1]>2.15)route.push([0,1.87])
-  if(s.wingPos[0]<-4&&s.wingPos[1]<.92)route.push([-4.68,1.14],[-1.73,1.14])
-  out+=dotted([...route,carrying?dojoPads[0]:dojoRack],p)
- }
- if(!carrying){
-  const frame=path('M-47 -14V-23Q-47 -35 -35 -35H-22M22 -35H35Q47 -35 47 -23V-14M47 14V23Q47 35 35 35H22M-22 35H-35Q-47 35 -47 23V14','none','#fff9eb',5)
+ if(!carrying&&(!active||s.workTime<dojoRackFill)){
+  const frame=badgeImage('floor',0,0,100,74)
   const fill=active&&progress?rect(-45,34-68*progress,90,68*progress,'#44bc35','none',0,6):''
-  out+=at(x,y,g('data-dojo="rack" role="progressbar" aria-label="拿取铁片" aria-valuenow="'+Math.round(progress*100)+'"',rect(-45,-34,90,68,'#7454394a','none',0,6)+fill+frame+weightStack('#fffdf4','#826d56')))
+  out+=at(x,y,g('data-dojo="rack" role="progressbar" aria-label="取三卷草靶" aria-valuenow="'+Math.round(progress*100)+'"',fill+frame+taskArt('straw',56)))
   if(active)out+=pin(x,y,'令','',104,90,b.title)
  }
  const fill=carrying?progress:0
- const ring='<circle r="31" fill="none" stroke="#64e756" stroke-width="7" stroke-dasharray="'+(194.78*fill)+' 196" transform="rotate(-90)"/>'
- out+=at(u,v,g('data-dojo="bench" role="progressbar" aria-label="捕吏操练" aria-valuenow="'+Math.round(fill*100)+'"',
-  path('M-14 27L0 46 14 27','#fff9e9')+circle(0,0,32,fill?'#328a2c':'#312a26','#fff9e9',4)+ring+weightStack('#fffdf4',fill?'#247018':'#463526')))
+ out+=at(u,v,g('data-dojo="target" role="progressbar" aria-label="捕吏试斩" aria-valuenow="'+Math.round(fill*100)+'"',
+  taskDial('blade',fill,fill===1,1.1)))
  return out+(active&&carrying?pin(...p(dojoPads[0],.13),'令','',105,90,b.title):'')
 }
 function dressingGauge(x,y,progress,ground){
  const fill=limit(progress,0,1)
- const roll=rect(-8,-14,22,28,'#ecd6ab','#fff6df',3,5)+circle(-9,0,14,'#fff2d3','#645343',3)+circle(-9,0,6,'#645343')+path('M8 10L22 17 15 23 1 13','#fff4d9')
- const frame=ground?path('M-57 -10V-23Q-57 -39 -40 -39H-17M17 -39H40Q57 -39 57 -23V-10M57 10V23Q57 39 40 39H17M-17 39H-40Q-57 39 -57 23V10','none','#fff8e3',6):path('M-12 29L0 49 12 29','#fff9e9')
- const ring='<circle r="33" fill="none" stroke="#82ee72" stroke-width="8" stroke-dasharray="'+(207.35*fill)+' 208" transform="rotate(-90)"/>'
- return at(x,y,g('data-care="'+(ground?'supply':'patient')+'" role="progressbar" aria-valuenow="'+Math.round(fill*100)+'"',frame+circle(0,0,35,'#172b2cdd','#fff9e9',4)+ring+roll))
+ const attrs='role="progressbar" aria-valuenow="'+Math.round(fill*100)+'"'
+ if(ground){
+  return at(x,y,g('data-care="supply" aria-label="取绷带" '+attrs,
+   (fill?rect(-46,33-66*fill,92,66*fill,'#4dc425','none',0,6):'')+
+   badgeImage('floor',0,0,100,74)+taskArt('bandage',54)))
+ }
+ return at(x,y,g('data-care="patient" aria-label="包扎" '+attrs,taskDial('bandage',fill,fill===1,1.15)))
 }
 function clinicHints(s,p,charge){
  const l=s.land,b=current(s),age=s.clock-(l.clinicAt??-2)
@@ -273,15 +271,15 @@ function clinicHints(s,p,charge){
  const self=b?.id===65
  const u=attending&&age>=5.4?age-6:age
  let out=''
- if(self&&!l.bandage||b?.id===66)out+=dressingGauge(...p(cabinet,.18),self?charge:0,true)
- const waiting=attending?l.wounded&&age<11.4&&(age<5.4||age>=6.78):age>=1.38
+ if(self&&!l.bandage||b?.id===66||attending&&age<2.4)out+=dressingGauge(...p(cabinet,.18),self?charge:attending?(age-1.69)/.71:0,true)
+ const waiting=attending?l.wounded&&age<11.4&&(age<5.4||age>=6.78):age>=(b?.id===66?3.54:1.38)
  if(waiting&&!l.done.includes(105)){
   const prog=attending?(u-3.6)/1.8:self&&l.bandage?charge:0
   out+=dressingGauge(...p([-4.62,2.15],2.54),prog,false)
  }
  return out
 }
-export function markers(s,view,charge,namesVisible=false){
+export function markers(s,view,charge,namesVisible=0){
  const q=task(s),p=(a,h=0)=>view.project(a,h)
  const topY=topOffset(),botY=stage.h-stage.safeBottom,midY=midOffset()
  let out=''
@@ -291,15 +289,7 @@ export function markers(s,view,charge,namesVisible=false){
    const u=s.clock%1.5/1.5
    out+=g('pointer-events="none" opacity="'+Math.sin(Math.PI*u)+'"',at(399+26*u,986+midY-102*u,g('transform="scale(.7)"',hand(false))))
   }
-  if(s.land?.done.includes(66)&&!current(s)?.hall&&!s.dialogue){
-   out+=part('疗伤所',688,topY+453,rect(-83,-32,166,64,'#183c39ed','#dcc588',3,16)+type(0,0,'疗伤所',30),175,80)
-  }
   const k=targetPost(s)
-  if(current(s)?.hall&&current(s)?.cost&&!k){
-   const fees=[s.land.deskCoin||0,...(s.land.cellCoins||[])]
-   const i=fees[0]?0:fees.indexOf(Math.max(...fees))
-   if(fees[i])out+=dotted(stationRoute(s.pos,i?doorCoins[i-1]:cashDesk),p)
-  }
   out+=roomNumbers(s,view,k)
   out+=prisonerBadges(s,view)
   if(k){
@@ -308,7 +298,9 @@ export function markers(s,view,charge,namesVisible=false){
    const margin=cost?85:47
    const outside=y>botY-274-margin||y<topY+137+margin||x<side+margin||x>824-side-margin
    out+=indoorHints(s,view,k,charge,pin,outside)
-   if(s.step!==15&&outside){
+   if(k==='claim'&&current(s)?.id===110){
+    out+=pin(x,y,'令','',186,75,posts[k].name)
+   }else if(s.step!==15&&outside){
     const name=posts[k].name,w=60+name.length*26,edge=side+w/2
     const u=limit(x,edge,824-edge),v=limit(y,topY+240,botY-390)
     out+=pin(u,v,'令',targetRibbon(name,x-u,y-v),w+12,98,name)
@@ -316,37 +308,51 @@ export function markers(s,view,charge,namesVisible=false){
    else if(s.step!==15&&!charge)out+=pin(x,y-48,'令',chevron(0,-15),117,134,posts[k].name)
   }
  }else if(s.scene==='room'){
-  if(s.land.survey!==undefined){
-   const u=s.clock-s.land.survey
-   if(u<1.47||u>=4.77&&u<5.36)return ''
-   const jail=u<4.77
-   const [hx,hy]=p(jail?[6,20.4]:s.pos,2.32)
-   const text=jail?'挤不下了！':'拆开隔墙，扩建！'
-   return at(hx,hy,rect(-141,-74,282,65,'#172b37','#dfbc7b',2,6)+
-    path('M-13 -10L0 8L13 -10','#172b37','#dfbc7b',2)+txt(0,-41,text,29,white,'middle','print'))
-  }
   const base=current(s)
-  if(['office','clinic'].includes(s.land.hall)&&base?.cost&&s.land.hall===base.hall&&s.stock.coin<base.cost.coin-s.deposit.paid.coin){
-   const cash=(s.land.deskCoin||0)+(s.land.cellCoins||[]).reduce((a,n)=>a+n,0)
-   if(cash>0)out+=part('回廊收钱',672,topY+286,rect(-108,-36,216,72,'#183c39ed','#dcc588',3,16)+type(0,0,'收钱  '+cash,28),220,80)
+  if(s.land.hall!=='blackwall'&&!onPlot(s)){
+   const common={project:(a,h)=>view.stationProject(a,h),inmateHeads:view.inmateHeads,inmateProgress:view.inmateProgress}
+   out+=roomNumbers(s,common,null)+prisonerBadges(s,common)
   }
   const b=base&&{...base,...prisonTarget(s,base)}
-  if(s.land.hall==='dojo'&&[113,117].includes(base?.id))return dojoHints(s,p,b,charge)+effectsLayer(s,view)
-  if(s.land.hall==='clinic'&&b?.hall!=='clinic')return clinicHints(s,p,charge)+effectsLayer(s,view)+(wardAdmission(s)?'':
-   part('prison',675,topY+316,rect(-106,-32,212,64,'#183c39ed','#dcc588',3,16)+type(0,0,'回走廊',30),210,80))
+  if(s.land.hall==='dojo'&&[113,117].includes(base?.id))return out+dojoHints(s,p,b,charge)+effectsLayer(s,view)
+  if(s.land.hall==='clinic'&&(b?.before==='recover'||b?.id===106))return out+effectsLayer(s,view)
+  if(s.land.hall==='clinic'&&b?.hall!=='clinic')return out+clinicHints(s,p,charge)+effectsLayer(s,view)
   if(b?.hall===s.land?.hall&&b?.at){
-   if(onPlot(s)){
-    const short=needsCash(s,b),to=short?cashDesk:b.at
-    out+=roomNumbers(s,view,null)+prisonerBadges(s,view)
-    out+=dotted(stationRoute(s.wingPos,to),p)
-    if(short){
-     const [dx,dy]=p(to,.55),cx=limit(dx,167,657),cy=limit(dy,topY+306,botY-375)
-     const tag=s.land.deskCoin?'放行桌收钱':'等看守交钱'
-     if(dx!==cx||dy!==cy)out+=at(cx,cy,targetRibbon(tag,dx-cx,dy-cy))
-     return out+pad(s,view,b.at,b.cost)+effectsLayer(s,view)
-    }
+   if(b.hall==='blackwall'&&b.actor===166){
+    // Come through the security gate before turning right along the cells.
+    if(s.workTime||b.transfer==='warden')return out
+    const stop=s.land.prisonStop||b.transfer
+    const bend=stop==='cell'&&s.wingPos[1]>-11.18
+    out+=dotted(bend?[s.wingPos,[0,-12.8],b.at]:[s.wingPos,b.at],p)
+    const [x,y]=p(b.at,.13)
+    if(x<38||x>786||y<topY+212||y>botY-279)return out
+    return out+pin(x,y,'令',taskDial(stop,null,false,1.2),108,108,b.title)
    }
-   if(['blackwall','clinic','office','dojo'].includes(b.hall)&&!wardAdmission(s))out+=dotted([s.wingPos,b.at],p)
+   if(onPlot(s))out+=roomNumbers(s,view,null)+prisonerBadges(s,view)
+   if(b.hall!=='blackwall'&&needsCash(s,b)){
+    const to=fromStation(cashDesk,stationFrame(s))
+    const [dx,dy]=p(to,.55),cx=limit(dx,167,657),cy=limit(dy,topY+306,botY-375)
+    const tag=s.land.deskCoin?'放行桌收钱':'等看守交钱'
+    if(dx!==cx||dy!==cy)out+=at(cx,cy,targetRibbon(tag,dx-cx,dy-cy))
+    return out+pad(s,view,b.at,b.cost)+effectsLayer(s,view)
+   }
+   if(b.hall==='office'&&b.id>=59&&b.id<=62){
+    // Progress moves with the guest, leaving the writing surface clear.
+    const gauge=(i,progress)=>{
+     const [cx,cy]=p([guestX,rows[i]],2.83)
+     return at(cx,cy,g('data-reception="'+i+'" transform="scale(1.18)" pointer-events="none"',prisonerBadge('reception',progress,progress>=1)))
+    }
+    if(b.id===60&&charge>0){
+     const [cx,cy]=p(b.at,2.97)
+     return out+at(cx,cy,g('data-reception="lord" transform="scale(1.18)" pointer-events="none"',prisonerBadge('reception',charge,false)))+effectsLayer(s,view)
+    }
+    if(b.id===62){
+     const began=s.land.clerkAt?.[0]
+     const elapsed=began==null?Infinity:s.clock-began-guestTravel[0]
+     if(elapsed>=0)out+=gauge(0,Math.min(1,elapsed/interviewSeconds))
+    }
+    if(b.id===60)return out+pin(...p(b.at,.13),'令','',110,110,b.title)+effectsLayer(s,view)
+   }else if(b.hall==='blackwall')out+=dotted([s.wingPos,b.at],p)
    if(b.hall==='clinic'&&[65,103,356].includes(b.id))return out+clinicHints(s,p,charge)+effectsLayer(s,view)
    if(b.hall==='clinic'&&b.id===66)out+=clinicHints(s,p,charge)
    if(b.id===94){
@@ -361,7 +367,8 @@ export function markers(s,view,charge,namesVisible=false){
    }
    const [x,y]=p(b.at,.13),[u,v]=p(s.wingPos,3)
    const tx=limit(x,134,690)
-   if(x<85||x>739||y<topY+292||y>botY-348){
+   const nearRow=b.hall==='west'&&y>=topY+255&&y<=botY-295
+   if(x<85||x>739||!nearRow&&(y<topY+292||y>botY-348)){
     const edge=Math.min(181,46+b.title.length*13)
     const left=limit(x,edge,824-edge),top=limit(y,topY+322,botY-380)
     out+=pin(left,top,'令',targetRibbon(b.title,x-left,y-top),2*edge,98,b.title)
@@ -385,45 +392,50 @@ export function markers(s,view,charge,namesVisible=false){
    const [x,y]=p(lots[k].at),lv=s.levels[k],target=b?b.lot===k:q.where===k,building=s.order?.lot===k
    if(x<0||x>824||y<topY+90||y>botY-264)continue
    if(q.action==='defend'){
-    out+=pin(limit(x,86,738),Math.max(topY+210,y-151),'开战',guideBubble('sword')+at(33,4,g('transform="scale(.72)"',hand())),152,154,'迎击')
+    out+=pin(limit(x,86,738),Math.max(topY+210,y-151),'开战',guideBubble('sword')+hand(true,x,'attack'),152,154,'迎击')
     continue
    }
    if(target&&b?.kind==='second'&&!building){
     const u=limit(x,86,738),v=Math.max(topY+210,y-144)
-    out+=pin(u,v,'staff-'+k,guideBubble('ronin')+at(31,4,g('transform="scale(.72)"',hand())),151,154,b.title)
+    out+=pin(u,v,'staff-'+k,guideBubble('ronin')+hand(true,u),151,154,b.title)
     taken.push([u,v,151,154])
     continue
    }
    if(k==='farm'&&!building&&(s.step===33||s.step===35)){
     const build=s.step===33
-    const icon=build?hammerBubble:guideBubble('ronin')
+    const icon=build?repairBubble:guideBubble('ronin')
     out+=pin(limit(x,86,738),Math.max(topY+210,y-144),build?'建造-farm':'staff-farm',
-      icon+at(31,4,g('transform="scale(.72)"',hand())),151,154,build?'修复稻田':'派遣农夫')
+      icon+hand(true,x),151,154,build?'修复稻田':'派遣农夫')
     continue
    }
    if(collecting(s)){
     if(s.stockpile[k]>=1&&(harvestReady(s)||k==='farm'&&s.step===36&&s.produceAt===undefined&&s.stockpile.farm>=1000))
      out+=pin(limit(x,90,734),Math.max(topY+210,y-147),'collect-'+k,
-      storageBubble(k==='farm'?'food':'wood',Math.floor(s.stockpile[k]))+(harvestReady(s)?at(31,4,g('transform="scale(.72)"',hand())):''),158,148,'收取'+(k==='farm'?'稻米':'木材'))
+      storageBubble(k==='farm'?'food':'wood',Math.floor(s.stockpile[k]))+(harvestReady(s)?hand(true,x,'harvest'):''),158,148,'收取'+(k==='farm'?'稻米':'木材'))
     continue
    }
    const tagY=y+Math.min(107,96/view.zoom),name=lots[k].name
    const tagWidth=namesVisible?name.length*25+68:58
    // Preserve a model hit target independently of temporary text and bubbles.
+   const tower=k==='castle',towerWidth=Math.min(274,250/view.zoom)
    if(building){
-    const tx=limit(x,85,739),ty=limit(y+24,topY+196,botY-336)
-    out+=pin(tx,ty,'l-'+k,constructionClock(s.order),170,104,name+'施工中')
+    const timed=tower&&b?.id===117
+    const tx=limit(x,85,739),ty=limit(y+(timed?-62:24),topY+196,botY-336)
+    const clock=constructionClock(s.order,timed,timed)
+    out+=tower?pin(x,y-114,'l-'+k,at(tx-x,ty-y+114,clock),towerWidth,360,name+'施工中'):
+     pin(tx,ty,'l-'+k,clock,170,104,name+'施工中')
     taken.push([tx,ty,170,104])
     continue
    }
-   out+=pin(x,y-35,'l-'+k,'',184,151,name)
+   out+=tower?pin(x,y-114,'l-'+k,'',towerWidth,360,name):pin(x,y-35,'l-'+k,'',184,151,name)
    taken.push([x,y-35,184,151])
    if(tagY<botY-290&&tagY>topY+169&&x>tagWidth/2+8&&x<816-tagWidth/2){
-    if(namesVisible)out+=pin(x,tagY,'l-'+k,siteName(name,lv),tagWidth,62,name)
+    if(namesVisible)out+=pin(x,tagY,'l-'+k,townName(name,lv,namesVisible),tagWidth,62,name)
     else if(lv&&free(s))out+=at(Math.round(x),Math.round(tagY),levelPlate(lv))
     if(namesVisible||lv) taken.push([x,tagY,tagWidth,62])
    }
-   if(target)out+=at(x,y-102,chevron(0,0)+at(22,9,g('transform="scale(.72)"',hand())))
+   if(target&&tower&&b?.id===57)out+=at(x,y,hand(true,x,'site'))
+   else if(target&&(!tower||b?.id!==117))out+=at(x,y-102,chevron(0,0)+hand(true,x))
    if((k==='farm'||k==='mill')&&s.stockpile[k]>=1){
     const top=y-(target?222:152)
     if(top>topY+179&&x>53&&x<771){
@@ -432,17 +444,35 @@ export function markers(s,view,charge,namesVisible=false){
     }
    }
   }
+  const officePrompt=directedOffice(b)
+  if(free(s)&&!homeHandoff(s)&&!officePrompt&&!s.campaign.moving&&s.levels.castle&&ready!=='castle'){
+   // The star belongs to the tower, even when construction is running.
+   // Only one live entry: a directed story bubble replaces the regular one.
+   const [cx,cy]=p(lots.castle.at)
+   const x=cx+Math.min(203,185/view.zoom),y=cy-Math.min(117,106/view.zoom)
+   if(x>47&&x<777&&y>topY+159&&y<botY-282){
+    out+=pin(x,y,'prison',guideBubble('office'),102,112,'进入奉行所')
+    taken.push([x,y,102,112])
+   }
+  }
   out+=cityHints(s,view,pin,namesVisible,taken)
   if(s.land?.done.includes(111)&&!s.campaign.moving){
    const [x,y]=p(buildings[10].at,2.2)
    if(x>30&&x<794&&y>topY+212&&y<botY-244)
     out+=pin(limit(x,95,729),y,'马场比试',rect(-81,-31,162,62,'#204639','#f4be62',4,29)+txt(0,0,'马场比试',27,'#ffefbf'),170,100,'马场比试')
   }
-  if(b?.id===52||b?.id===93||b?.id===110||b?.scene==='rescue'){
+  if(officePrompt){
    const [x,y]=p(lots.prison.at,3)
-   out+=pin(limit(x,90,734),limit(y-72,topY+210,botY-280),'令',guideBubble('build')+at(30,8,hand()),160,158,b.title)
+   out+=pin(limit(x,90,734),limit(y-72,topY+210,botY-280),'令',guideBubble(b.id===93?'build':'office')+hand(true,x),160,158,b.title)
   }
-  if(b?.at&&b.title!=='重燃烽火'&&b.index!==2&&b.scene!=='rescue'&&!b.post&&!b.hall&&!s.campaign.moving&&!s.order&&!['upgrade','build','assign','camp','second','battle','flag'].includes(b.kind)){
+  if(b?.kind==='summon'){
+   const [x,y]=p(b.at,0)
+   if(x>15&&x<809&&y>topY+220&&y<botY-204)
+    out+=pin(limit(x,90,734),y-93,'令',invitationBubble+at(0,51,hand(true,x)),164,208,b.title)
+  }else if(festivalEntry(b)){
+   const [x,y]=p(b.at,2)
+   if(x>15&&x<809&&y>topY+220&&y<botY-204)out+=pin(limit(x,90,734),y-86,'令',guideBubble('ticket')+hand(true,x),154,146,b.title)
+  }else if(b?.at&&b.title!=='重燃烽火'&&b.index!==2&&b.scene!=='rescue'&&!b.post&&!b.hall&&!s.campaign.moving&&!s.order&&!['upgrade','build','assign','camp','second','battle','flag'].includes(b.kind)){
    const [x,y]=p(b.at,2)
    if(x>15&&x<809&&y>topY+220&&y<botY-204)out+=pin(limit(x,218,606),y-86,'令',wash(-122,-24,244,48,red)+txt(0,0,b.title,Math.min(24,226/b.title.length))+chevron(0,41),244,72)
   }

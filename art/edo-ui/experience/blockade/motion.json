@@ -1,0 +1,340 @@
+{
+  "released": [
+    {
+      "at": 4.9,
+      "target": 4
+    },
+    {
+      "at": 5.12,
+      "target": 4
+    }
+  ],
+  "impacts": [
+    {
+      "at": 5.225,
+      "target": 4
+    },
+    {
+      "at": 5.45,
+      "target": 4
+    }
+  ],
+  "hands": [
+    {
+      "at": 4.9,
+      "age": 0,
+      "draw": 0.551,
+      "loaded": false,
+      "distance": 0
+    },
+    {
+      "at": 4.95,
+      "age": 0.05,
+      "draw": 0.22,
+      "loaded": false,
+      "distance": 0.4284
+    },
+    {
+      "at": 5.01,
+      "age": 0.11,
+      "draw": 0.22,
+      "loaded": false,
+      "distance": 0.0091
+    },
+    {
+      "at": 5.02,
+      "age": 0.12,
+      "draw": 0.2214,
+      "loaded": true,
+      "distance": 0
+    },
+    {
+      "at": 5.06,
+      "age": 0.16,
+      "draw": 0.3821,
+      "loaded": true,
+      "distance": 0
+    },
+    {
+      "at": 5.095,
+      "age": 0.195,
+      "draw": 0.54,
+      "loaded": true,
+      "distance": 0
+    },
+    {
+      "at": 5.115,
+      "age": 0.215,
+      "draw": 0.551,
+      "loaded": true,
+      "distance": 0
+    },
+    {
+      "at": 5.12,
+      "age": 0.22,
+      "draw": 0.551,
+      "loaded": false,
+      "distance": 0
+    },
+    {
+      "at": 5.17,
+      "age": 0.27,
+      "draw": 0.22,
+      "loaded": false,
+      "distance": 0.4571
+    }
+  ],
+  "melee": [
+    {
+      "at": 0.7,
+      "id": 0,
+      "to": 4,
+      "gap": 0.2946
+    },
+    {
+      "at": 0.7,
+      "id": 1,
+      "to": 5,
+      "gap": 0.2807
+    },
+    {
+      "at": 0.7,
+      "id": 4,
+      "to": 0,
+      "gap": 0.3297
+    },
+    {
+      "at": 0.7,
+      "id": 5,
+      "to": 1,
+      "gap": 0.2644
+    },
+    {
+      "at": 1.975,
+      "id": 0,
+      "to": 4,
+      "gap": 0.3096
+    },
+    {
+      "at": 2.05,
+      "id": 1,
+      "to": 5,
+      "gap": 0.284
+    },
+    {
+      "at": 2.175,
+      "id": 4,
+      "to": 0,
+      "gap": 0.3286
+    },
+    {
+      "at": 2.175,
+      "id": 5,
+      "to": 1,
+      "gap": 0.2567
+    },
+    {
+      "at": 3.25,
+      "id": 0,
+      "to": 4,
+      "gap": 0.3246
+    },
+    {
+      "at": 3.4,
+      "id": 1,
+      "to": 5,
+      "gap": 0.2865
+    },
+    {
+      "at": 3.65,
+      "id": 4,
+      "to": 0,
+      "gap": 0.3188
+    },
+    {
+      "at": 3.65,
+      "id": 5,
+      "to": 1,
+      "gap": 0.2708
+    },
+    {
+      "at": 4.525,
+      "id": 0,
+      "to": 4,
+      "gap": 0.3347
+    },
+    {
+      "at": 4.75,
+      "id": 1,
+      "to": 5,
+      "gap": 0.27
+    },
+    {
+      "at": 5.125,
+      "id": 4,
+      "to": 0,
+      "gap": 0.3061
+    },
+    {
+      "at": 5.125,
+      "id": 5,
+      "to": 1,
+      "gap": 0.2761
+    },
+    {
+      "at": 5.9,
+      "id": 0,
+      "to": 5,
+      "gap": 0.3144
+    },
+    {
+      "at": 7.6,
+      "id": 5,
+      "to": 2,
+      "gap": 0.2392
+    }
+  ],
+  "deaths": [
+    {
+      "at": 4.775,
+      "id": 3
+    },
+    {
+      "at": 5.125,
+      "id": 1
+    },
+    {
+      "at": 5.45,
+      "id": 4
+    },
+    {
+      "at": 5.95,
+      "id": 0
+    },
+    {
+      "at": 7.75,
+      "id": 2
+    }
+  ],
+  "pursuit": [
+    {
+      "at": 5.45,
+      "walking": [
+        5
+      ],
+      "winding": [
+        8
+      ],
+      "arrows": 1
+    },
+    {
+      "at": 5.65,
+      "walking": [
+        0,
+        5
+      ],
+      "winding": [],
+      "arrows": 2
+    },
+    {
+      "at": 5.85,
+      "walking": [],
+      "winding": [
+        0
+      ],
+      "arrows": 1
+    },
+    {
+      "at": 6.05,
+      "walking": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "winding": [],
+      "arrows": 0
+    },
+    {
+      "at": 6.25,
+      "walking": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "winding": [
+        2
+      ],
+      "arrows": 0
+    },
+    {
+      "at": 6.45,
+      "walking": [
+        5,
+        7,
+        8
+      ],
+      "winding": [],
+      "arrows": 1
+    },
+    {
+      "at": 6.65,
+      "walking": [
+        5,
+        8
+      ],
+      "winding": [],
+      "arrows": 0
+    },
+    {
+      "at": 6.85,
+      "walking": [
+        5,
+        8
+      ],
+      "winding": [
+        6
+      ],
+      "arrows": 0
+    },
+    {
+      "at": 7.05,
+      "walking": [
+        5
+      ],
+      "winding": [
+        8
+      ],
+      "arrows": 1
+    },
+    {
+      "at": 7.25,
+      "walking": [
+        5
+      ],
+      "winding": [
+        8
+      ],
+      "arrows": 1
+    },
+    {
+      "at": 7.45,
+      "walking": [],
+      "winding": [
+        5
+      ],
+      "arrows": 1
+    },
+    {
+      "at": 7.65,
+      "walking": [],
+      "winding": [
+        2
+      ],
+      "arrows": 1
+    }
+  ],
+  "end": 7.75,
+  "lockedWindup": false
+}

@@ -1,0 +1,5 @@
+﻿path	req_ms	gap_after_street4_ms	duration_when_requested	waiting_ms	playing_ms	media_at_playing	ended_at	duration_at_end	capture_overlap
+.local/qa-16/anger/events.jsonl	188939	118		21	132	0.004	8.291	8.291	
+.local/qa-16/early/events.jsonl	185467	145		11	58	0.01	8.291	8.291	
+.local/qa-17/start/2026-12-27T11-47-58-885Z/events.jsonl	187182	139		19	113	0	8.291	8.291	
+.local/qa-18/fresh/2026-12-27T12-36-20-110Z/events.jsonl	193272	319		22	548	0.101	8.291	8.291	00193.748-step-2.jpg

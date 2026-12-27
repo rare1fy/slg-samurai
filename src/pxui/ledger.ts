@@ -1,3 +1,4 @@
+import {gradeTag} from './grade'
 import {available,chestReady,chests,dayOf,donationCap,drills,duties,ledger,pending,score} from '../civic'
 import {clock,collapsed,harvestRows} from '../daily-ui'
 import {free,marches,visible,type Cost,type State,type Stock} from '../game'
@@ -15,7 +16,11 @@ import {readRetainers} from '../retainers'
 import {rarity} from '../../art/edo-ui/runtime/progression.mjs'
 import {stock,items} from '../../art/edo-ui/runtime/supplies'
 
-const asset=(key:string)=>'assets/'+(key==='jade'?'gem':key)+'.webp'
+const artKeys=new Set('food wood iron gem sword fan build gift lantern alliance mail bag quest hero world city'.split(' '))
+const asset=(key:string)=>{
+ const icon=key==='jade'?'gem':key
+ return 'assets/'+(artKeys.has(icon)?'b-icon-':'')+icon+'.webp'
+}
 type QueueEntry={act:string,icon:string,title:string,status:string,progress?:number,folded?:boolean}
 function queueRows(s:State,demo:boolean){
  const rows:QueueEntry[]=[]
@@ -43,7 +48,7 @@ function queueRows(s:State,demo:boolean){
   ...research,line('职人名册','mono-ronin','职人名册','空闲工匠 '+s.artisans+' 人')])
  const stores=harvestRows(s).map(({k,title,resource,amount,cap})=>line('l-'+k,resource,title,amount+' / '+cap,amount/Math.max(1,cap)))
  for(const i of c.workers){
-  const count=Math.floor(c.stored[i]||0),max=districtCapacity(c.levels[i]||1,i)
+  const count=Math.floor(c.stored[i]||0),max=districtCapacity(c.levels[i]||1,i,s)
   stores.push(line('b-'+i,production(i),buildings[i].name,count+' / '+max,count/max))
  }
  if(s.guards>=2)stores.push(line('轮值','coin','值班收入',clock(8-s.idle),s.idle/8))
@@ -63,7 +68,7 @@ function activities(s:State){
   s.march?'行军至'+sites[s.march.site].name+'　'+clock(s.march.left):'占领 '+s.owned.length+'/'+count,{jade:10,coin:180,wood:30,food:40}))
  if(!s.land?.active)list.push(entry('prison','fan','奉行所巡查','本轮 '+s.duty+'/'+patrol.length,{jade:3}))
  const w=wingTask(s.wings)
- if(w)list.push(entry('wing','hero',wingNames[w.wing],w.title))
+ if(w&&!s.land)list.push(entry('wing','hero',wingNames[w.wing],w.title))
  return list
 }
 
@@ -177,20 +182,20 @@ export function bindLedger(ui:any,act:(id:string)=>void,preview:(item:Prize)=>vo
   const rows=queueRows(s,demo)
   const heights=rows.map(r=>node(r.folded===undefined?'q_0_link':'q_0_heading').data.h)
   scrollList('queue',heights,first=>{
-   for(let i=0;i<14;i++){
+   for(let i=0;i<22;i++){
     const row=rows[first+i],k='q_'+i,heading=row?.folded!==undefined
     show(k+'_heading',heading)
     show(k+'_link',!!row&&!heading)
     if(!row)continue
     if(heading){
      value(k+'_label',row.title)
-     value(k+'_chevron',row.folded?'▶':'▼')
+     value(k+'_chevron',row.folded?'＋':'−')
      art(k+'_symbol',row.icon)
      tap(k+'_heading',row.act)
     }else{
-     art(k+'_pic',row.icon)
      value(k+'_title',row.title)
      value(k+'_state',row.status)
+     node(k+'_state').set({color:/可领取|待领取|免费|可捐献|待确认/.test(row.status)?'#a2d6ae':'#ffe3ad'})
      show(k+'_bar',row.progress!==undefined)
      if(row.progress!==undefined)node(k+'_bar').set({value:Math.round(row.progress*100)})
      tap(k+'_link',row.act)
@@ -229,6 +234,7 @@ export function bindLedger(ui:any,act:(id:string)=>void,preview:(item:Prize)=>vo
     show(id+'_go',!done&&!ready)
     show(id+'_done',done)
     value(id+'_go',collect?'收取':'前往')
+    node(id+'_go').set({frame:collect?'b_gold':'b_pine',color:collect?'#542816':'#fff7e3'})
     tap(id+'_take','daily-take-'+l.day+'-'+d.id)
     tap(id+'_go',collect?'collect-'+d.id:d.go)
    }
@@ -265,7 +271,7 @@ export function bindLedger(ui:any,act:(id:string)=>void,preview:(item:Prize)=>vo
    show(id,!!e)
    if(!e)continue
    prize(id,e.item,e.icon)
-   value(id+'_rank',e.item.rank||'')
+   node(id+'_rank').set(gradeTag(e.item.rank))
    value(id+'_mark',e.item.mark||'')
    show(id+'_new',fresh.includes(e.key))
    show(id+'_focus',i===selected)
@@ -318,6 +324,8 @@ export function bindLedger(ui:any,act:(id:string)=>void,preview:(item:Prize)=>vo
    const n=Number(id.split('-')[3]),l=ledger(s)
    if(!chests[n-1])return
    value('box_target',n*20+' 活跃度宝箱')
+   const progress=Math.min(1,score(l)/(n*20))
+   node('box_progress').set({visible:progress>0,w:Math.round(288*progress)})
    value('box_state',l.boxes.includes(n)?'已领取':score(l)+' / '+n*20)
    rewards('box',resources(chests[n-1]))
    return ['ledger_box']

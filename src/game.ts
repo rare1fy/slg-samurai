@@ -7,7 +7,7 @@ import type {Scene, Task, Lot, Site, Post, Point} from './design.ts'
 
 import type {Incident} from './incident.ts'
 import type {CaseState} from './judgment.ts'
-import {newCampaign,produce,type Campaign} from './campaign.ts'
+import {newCampaign,produce,warehouseProtection,type Campaign} from './campaign.ts'
 import {newWings,wingPower,tickWings,type Wings} from './wings.ts'
 import {newDeposit,type Deposit} from './deposit.ts'
 import {researchPercent,tickResearch,type Research} from './research.ts'
@@ -56,7 +56,15 @@ function soldierBonus(s:State){
  const pct=researchPercent(s,'soldier-attack')+researchPercent(s,'soldier-health')+researchPercent(s,'soldier-defense')
  return Math.round(trained*pct/100)
 }
-export const power=(s:State)=>levyPower(s)+soldierBonus(s)+s.hero*35+s.levels.castle*25+s.levels.house*46+s.owned.length*12+10+wingPower(s.wings)+s.campaign.cleared*8+s.campaign.workers.filter(n=>[1,15,18].includes(n)).length*8+(s.land?.camp.length??0)*12+(s.land?s.land.members.length*8+s.land.trained.reduce((n,v)=>n+v*5,0):0)
+// The profile lists these same contributions in order. Keep bonuses in
+// their owning category even for saves that predate a particular district.
+export function powerParts(s:State){
+ const territory=s.owned.length*12+s.campaign.cleared*8+(s.land?.camp.length??0)*12
+ const posts=s.campaign.workers.filter(n=>[1,15,18].includes(n)).length
+ const allies=(posts+(s.land?.members.length??0))*8+(s.land?.trained.reduce((n,v)=>n+v*5,0)??0)
+ return [10,s.hero*35,s.levels.castle*25,s.levels.house*46,territory,allies,wingPower(s.wings),levyPower(s)+soldierBonus(s)]
+}
+export const power=(s:State)=>powerParts(s).reduce((sum,value)=>sum+value,0)
 export const tactics=['鱼鳞阵','鹤翼阵','雁行阵']
 export const bonuses=[0,45,20]
 export const costs=[10,24,16]
@@ -69,14 +77,9 @@ export function rates(s:State){
  }
  return {mill:rate('mill','bamboo','wood'),farm:rate('farm','rice','food')}
 }
-export const keeperBonus=1.3
-// The timber reserve opens with the second shift. Keep earlier stock limits
-// and both shifts' regular production rates independent of this protection.
-export function woodProtection(s:State){
- if(!s.land?.done.includes(74)||!s.campaign.workers.includes(4))return 0
- return keeperBonus*(s.land.seconds.includes('4')?2:1)
-}
-export const capacity=(s:State,k:'mill'|'farm')=>Math.floor(s.levels[k]*160*(1+(k==='mill'?woodProtection(s):0)/100))
+export {keeperBonus} from './campaign.ts'
+export const woodProtection=(s:State)=>warehouseProtection(s,4)
+export const capacity=(s:State,k:'mill'|'farm')=>Math.floor(s.levels[k]*160*(1+warehouseProtection(s,k==='mill'?4:3)/100))
 export function visible(s:State){
  const open=free(s)
  return {town:open||!story[s.step].hide,bottom:open,world:open,bag:open||s.step>=18&&!story[s.step].hide,
@@ -201,6 +204,12 @@ export const maxLotLevel=(k:Lot)=>k==='castle'?8:5
 // Quest 127 records the arrest when the magistrate signs the transfer.
 // Defeating the checkpoint patrol alone does not put Kumazō in custody.
 export function castlePrerequisites(s:State){
+ if(current(s)?.id===57&&s.levels.castle===2)return [
+  {ok:(s.campaign.levels[6]||0)>=2,icon:'city',title:'西门城防 2级',link:'b-6',hint:'请先将西门城防升至 2 级'}
+ ]
+ if(current(s)?.id===117&&s.levels.castle===4)return [
+  {ok:(s.campaign.levels[6]||0)>=3,icon:'city',title:'西门城防 3级',link:'b-6',hint:'请先将西门城防升至 3 级'}
+ ]
  if(!s.land?.active||s.levels.castle!==5)return []
  return [
   {ok:(s.campaign.levels[6]||0)>=5,icon:'city',title:'西门城防 5级',link:'b-6',hint:'请先将西门城防升至 5 级'},
@@ -208,7 +217,16 @@ export function castlePrerequisites(s:State){
  ]
 }
 export const baseBuildTime=(level:number)=>3+2*level
-export const buildTime=(s:State,k:Lot)=>(s.step===33&&k==='farm'?5:k==='castle'&&s.levels.castle===3?8:k==='castle'&&s.levels.castle===4?60:baseBuildTime(s.levels[k]))*100/(100+researchPercent(s,'build'))
+export function normalBuildTime(s:State,k:Lot){
+ if(s.step===33&&k==='farm')return 5
+ if(k==='castle'){
+  if(current(s)?.id===57&&s.levels.castle===2)return 5
+  if(s.levels.castle===3)return 8
+  if(s.levels.castle===4)return 60
+ }
+ return baseBuildTime(s.levels[k])
+}
+export const buildTime=(s:State,k:Lot)=>normalBuildTime(s,k)*100/(100+researchPercent(s,'build'))
 export function order(s:State,k:Lot){
  if(s.order)return s.order.left===0?'请先点'+lots[s.order.lot].name+'上方的锤子':'工匠正在干活，先等一等'
  const q=task(s)
@@ -340,7 +358,7 @@ export function tick(s:State,dt:number,offline=false){
    }
    continue
   }
-  s.stockpile[k]=Math.min(capacity(s,k),s.stockpile[k]+dt*r[k])
+  s.stockpile[k]=Math.max(s.stockpile[k],Math.min(capacity(s,k),s.stockpile[k]+dt*r[k]))
  }
  if(s.guards>=2){
    const cycle=s.step>=32?8:16

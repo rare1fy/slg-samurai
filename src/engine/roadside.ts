@@ -18,14 +18,19 @@ const street:Stop[]=[
  ['142', 1,18.2,13.10,,,'113'],
  ['164',-1,11.8,13.55,'快关门，又要出事了！','戸を閉めて、また揉めるぞ！','104']
 ]
+// The camera, speech bubbles and playback guard share the same cue points.
+export const streetVoices=street.flatMap(([actor,,,at])=>{
+ const line=taunts.find(entry=>entry.actor===Number(actor))
+ return line?[{line,at}]:[]
+})
 const heir:Stop[]=[
- ['130',-1,-1.04,.12,'真是赤鬼众的少主！','赤鬼衆の若様だ！'],
- ['108', 1,-3.35,1.24,'押他去黑壁狱！','黒壁獄に送れ！'],
+ ['130',-1,1.08,.12,'真是赤鬼众的少主！','赤鬼衆の若様だ！'],
+ ['108', 1,-1.38,1.24,'押他去黑壁狱！','黒壁獄に送れ！'],
  ['136',-1,-5.35,2.39,'大人，一路当心！','道中お気をつけて！']
 ]
 const wolf:Stop[]=[
- ['136',-1,-1.04,.12,'黑狼落网了！','黒狼を捕えたぞ！'],
- ['106', 1,-3.35,1.24,'黑壁狱等着他呢！','黒壁獄がお待ちだ！'],
+ ['136',-1,1.08,.12,'黑狼落网了！','黒狼を捕えたぞ！'],
+ ['106', 1,-1.38,1.24,'黑壁狱等着他呢！','黒壁獄がお待ちだ！'],
  ['130',-1,-5.35,2.39,'等你们平安回来！','無事に戻ってくれ！']
 ]
 
@@ -34,8 +39,10 @@ export function roadside(root:T.Group,canvas:HTMLCanvasElement,scene:'arrival'|'
  const van=root.getObjectByName('竹笼押车')!.parent!
  const point=new T.Vector3()
  const crowd=lines.map(([id,side,z,from,zh,ja,friend],i)=>{
-  const x=town?.87+side*(i===6?3.92:2.93):.35+side*2.56
-  const line=town?taunts.find(entry=>entry.actor===Number(id)):undefined
+  // Aya walks the entire road at x = -1.93. Leave a full stride between
+  // her and the bystanders, including while the cart clears the gate.
+  const x=town?.87+side*(i===6?3.92:2.93):side<0?-3.06:2.63
+  const line=town?streetVoices.find(entry=>entry.at===from)?.line:undefined
   const caption=line?dialogue(line.id,line.zh):subtitleLanguage==='ja'?ja:zh
   const bubble=caption?document.createElement('span'):null
   if(bubble&&caption){
@@ -75,12 +82,12 @@ export function roadside(root:T.Group,canvas:HTMLCanvasElement,scene:'arrival'|'
   return {bubble,line,side,from,to:from+(town&&line?(id==='142'?1.45:1.9):1.75),speaker,listener}
  })
  return {
-  pose(t:number,active=true){
+  pose(t:number,active=true,ambient=t){
    let cue:OpeningLine|undefined
    for(const c of crowd){
     const weight=active?ease(c.from,c.from+.14,t)-ease(c.to-.19,c.to,t):0
-    c.speaker.act(t,weight)
-    c.listener?.act(t,weight)
+    c.speaker.act(ambient,weight)
+    c.listener?.act(ambient,weight)
     if(!c.bubble)continue
     if(weight>0&&c.line)cue=c.line
     const opacity=weight*ease(c.from+.11,c.from+.30,t)
@@ -97,8 +104,15 @@ export function roadside(root:T.Group,canvas:HTMLCanvasElement,scene:'arrival'|'
     speaker.person.head.localToWorld(point.set(0,.56,0)).project(camera)
     const x=50*(1+point.x),y=50*(1-point.y)
     if(point.z>1||x<-15||x>115||y<4||y>96){bubble.hidden=true;continue}
-    const center=town?(side<0?Math.max(20,Math.min(27,x)):Math.min(80,Math.max(73,x))):
-     side<0?Math.max(22,Math.min(23,x)):Math.min(78,Math.max(77,x))
+    // Once the speaker is below the moving party, follow the head back
+    // toward the middle so the tip doesn't remain behind on the roof.
+    const leftLimit=16+32*ease(72,88,y)
+    const desired=town?(side<0?Math.max(20,Math.min(27,x)):Math.min(80,Math.max(73,x))):
+     side<0?Math.max(15,Math.min(leftLimit,x)):Math.min(78,Math.max(77,x))
+    // Individual lines (including names) have different widths. Keep the
+    // tip pointing at the speaker even when the panel hits the screen edge.
+    const inset=town?1.5+54*bubble.offsetWidth/Math.max(1,canvas.clientWidth):0
+    const center=Math.max(inset,Math.min(100-inset,desired))
     bubble.style.left=center+'%'
     bubble.style.top=(town?Math.max(24,Math.min(84,y)):y)+'%'
     bubble.style.setProperty('--tip',(x-center)+'cqw')

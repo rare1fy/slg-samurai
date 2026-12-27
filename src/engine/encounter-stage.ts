@@ -31,6 +31,11 @@ export class EncounterStage{
  selected:number|null=null
  pressAge=0
  crossing=false
+ // The exploration tap updates the ledger one frame before update() starts
+ // moving the horse. A cold load already has the party at the far gate.
+ enteringTower(s:State){
+  return current(s)?.before==='tower'&&s.campaign.opened===2&&(this.opened===1||this.crossing)
+ }
  rider:Point=[0,0]
  route?:Point
  travel=0
@@ -118,10 +123,20 @@ export class EncounterStage{
  shot(s:State,goal:Point,zoom:number):{at:Point,scale:number}|null{
   const c=s.campaign
   if(!c.opened||s.incident)return null
-  if(this.selected!==null||c.moving?.index===10){
+  if(s.dialogue==='p2-1'&&c.moving){
+   const [x,z]=mix(c.party,c.moving.to,.5),offset=cityWidth*.34
+   return {at:[x-offset,z+offset],scale:1}
+  }
+  if(c.moving?.index===10){
+   // The preview card has closed. Keep both the rider and the outlaw above
+   // the alternating portraits, with room for the active speaker's bubble.
+   const [x,z]=mix(c.moving.from,points[10].at,.5),offset=cityWidth*.39
+   return {at:[x-offset,z+offset],scale:1}
+  }
+  if(this.selected!==null){
    // Raise the camera aim along its projected up axis. Leave the highlighted
    // feet on the lower third and a clear slot for the anchored attack card.
-   const index=this.selected??10
+   const index=this.selected
    if(index===11)return {at:[-11.94,40.82],scale:.935}
    const [x,z]=points[index].at,offset=cityWidth*(index===10?.302:.263)
    return {at:[x+offset,z-offset],scale:1}
@@ -143,8 +158,8 @@ export class EncounterStage{
     const k=s.line<2?0:s.line===2?ease((s.lineTime-.22)/.88):1
     return {at:mix(campGate,[-2.4,43.43],k),scale:1.07+.09*k}
    }
-   if(beat?.kind==='camp'||beat?.id===110||beat?.before==='pasture'){
-    if(beat.id===110||horseCampAt.some(a=>distance(a,goal)<.01)||beat.at&&distance(goal,beat.at)<.01)
+   if(beat?.kind==='camp'||beat?.before==='pasture'){
+    if(horseCampAt.some(a=>distance(a,goal)<.01)||beat.at&&distance(goal,beat.at)<.01)
      return {at:depot,scale:1.1}
    }
   }
@@ -154,11 +169,26 @@ export class EncounterStage{
   if(c.opened===2&&(s.dialogue==='tower'||beat?.kind==='bounty'&&beat.before==='tower'))
    return {at:[-5.07,42.92],scale:1.32}
   if(!beat||beat.kind!=='battle'||s.dialogue||beat.index===undefined)return null
-  // Reframe only automatic battle goals. A player pan or pinch remains free.
+  // Reframe automatic battle goals only. Keep manual panning free.
   if(zoom<.85||zoom>.92||!points.some(p=>distance(p.at,goal)<.01))return null
   if(c.opened===1&&!c.won.length)return {at:[-4.22,29.96],scale:1.04}
   if(c.opened===2&&!c.won.some(i=>points[i].area===2))return {at:[-5.07,42.92],scale:1.32}
   if(beat.index===10)return {at:[-5.7,43.8],scale:1.21}
+  if(c.opened===1||c.opened===2){
+   // At either end of the open patrol groups, centring the rider clips the other
+   // touch target. Pan just enough along screen X to keep the group in frame.
+   // The rider and the location of every selectable target stay unchanged.
+   const [x,z]=this.rider,span=cityWidth*1.04*.38
+   let left=0,right=0
+   for(let i=0;i<points.length;i++){
+    if(points[i].area!==c.opened||!encounterState(s,i,this))continue
+    const [u,v]=points[i].at
+    const delta=(u-x+v-z)*Math.SQRT1_2
+    left=Math.min(left,delta);right=Math.max(right,delta)
+   }
+   const pan=(Math.min(0,left+span)+Math.max(0,right-span))*Math.SQRT1_2
+   return {at:[x+pan,z+pan],scale:1.04}
+  }
   if(c.won.some(i=>points[i].area===c.opened))
    return {at:this.rider,scale:1.04}
   return null
@@ -171,7 +201,7 @@ export function encounterState(s:State,i:number,stage?:EncounterStage){
  const p=points[i],c=s.campaign
  if(stage?.returning&&i===4)return 'rescue'
  if(p.area>c.opened||c.won.includes(i))return null
- if(p.kind==='chest')return !stage?.herd&&!s.land?.herdPending&&s.dialogue!=='pasture'&&s.dialogue!=='roadblock'&&current(s)?.kind!=='camp'&&isChestOpen(c,i)?'cache':null
+ if(p.kind==='chest')return !stage?.herd&&!s.land?.herdPending&&s.dialogue!=='pasture'&&s.dialogue!=='roadblock'&&s.dialogue!=='p3-0'&&current(s)?.kind!=='camp'&&isChestOpen(c,i)?'cache':null
  if(p.label==='2-4')return mayMarch(s,i)&&nextPoint(c)===i?'rescue':'surrounded'
  if(p.area===1){
   if(p.label==='1-4')return inWave(c,p)&&nextPoint(c)===i&&mayMarch(s,i)?'rescue':'surrounded'

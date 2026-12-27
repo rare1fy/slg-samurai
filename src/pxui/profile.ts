@@ -1,13 +1,14 @@
-import {bill,free,power,task,type State} from '../game.ts'
+import {bill,free,power,powerParts,task,type State} from '../game.ts'
 import {buildings,zones} from '../campaign.ts'
-import {levyPower,ledger,giftCost,donationCap} from '../civic.ts'
+import {ledger,giftCost,donationCap} from '../civic.ts'
 import {canGive} from '../services.ts'
 import {worker,type Worker} from '../workers.ts'
-import {wingPower,wingTask} from '../wings.ts'
+import {wingTask} from '../wings.ts'
 import {readManual} from '../saves.ts'
 import {mainQuestCount} from '../land.ts'
-import {exercises} from '../inspection'
+import {exerciseTitles} from '../inspection/profile.ts'
 import type {Prize} from '../items.ts'
+import {estatePortraitSrc} from './estate-portrait.ts'
 
 const hallIndex=buildings.findIndex(b=>b.style==='alliance'),hall=buildings[hallIndex]
 const safeText=(v:string)=>v.replace(/\[/g,'［')
@@ -26,6 +27,9 @@ export function bindProfile(ui:any,act:(id:string)=>void,_previewPrize:(p:Prize)
  const node=(id:string)=>ui.node('profile_'+id)
  const show=(id:string,visible:boolean)=>node(id).set({visible})
  const value=(id:string,v:string|number)=>node(id).set({vars:{v}})
+ const covers=node('confirm_panel').data.children.some((c:{id:string})=>c.id==='profile_confirm_scenery')
+ const optionsWithIcons=node('options').data.children[0].id==='profile_option_0_row'
+ const detailed=node('avatar_panel').data.children.some((d:{id:string})=>d.id==='profile_avatar_stats')
  const routes=new Map<string,string>()
  function tap(key:string,dest:string,enabled=true){
   if(!routes.has(key))node(key).on('tap',()=>{const id=routes.get(key);if(id)act(id)})
@@ -54,28 +58,32 @@ export function bindProfile(ui:any,act:(id:string)=>void,_previewPrize:(p:Prize)
  tap('cancel','头像')
  tap('switch','切档')
  tap('save_2','重置')
- Object.entries(exercises).forEach(([id,exercise],i)=>link('ex_'+i,'查验-'+id,exercise.title))
+ Object.entries(exerciseTitles).forEach(([id,title],i)=>link('ex_'+i,'查验-'+id,title))
  const options=['任务簿','关','审案','亲手查验','追捕','街劫','音效','wing']
- options.forEach((id,i)=>tap('option_'+i,id))
+ options.forEach((id,i)=>{
+  tap('option_'+i,id)
+  if(optionsWithIcons)tap('option_'+i+'_icon',id)
+ })
 
  function overview(s:State,demo:boolean){
   const q=task(s),l=s.land,slot=manualSlot(demo),can=free(s)
   value('mode',demo?'演示存档　自由经营':'主线进度　'+s.step+' / '+mainQuestCount)
-  value('quest','当前任务　'+q.title)
+  value('quest',q.title)
   value('detail',q.detail)
   for(const id of ['opened','jail','drills'])show(id,!!l)
+  if(detailed)show('avatar_stats',!!l)
   if(l){
    stat('opened',l.seals.length+' / '+zones.length)
    stat('jail',s.cells+' · '+(2+Number(l.done.includes(46))+Number(l.done.includes(95))))
-   stat('drills',l.trained.reduce((n,v)=>n+v,0)+' / 4')
+   stat('drills',l.trained.reduce((n,v)=>n+v,0),'已训练步兵')
   }
   stat('manual',slot.summary)
   tap('save_0','存档',slot.available)
   tap('save_1','读档',!!slot.state)
   show('instructions',!l)
-  show('option_2',can&&!s.trial?.done)
-  show('option_7',can)
-  value('option_7',wingTask(s.wings)?.title||'查看分馆')
+  show(optionsWithIcons?'option_2_row':'option_2',can&&!s.trial?.done)
+  show(optionsWithIcons?'option_7_row':'option_7',can)
+  value('option_7',l?'奉行所':wingTask(s.wings)?.title||'查看分馆')
   value('switch',demo?'返回主线存档':'切换到演示存档')
  }
 
@@ -83,6 +91,7 @@ export function bindProfile(ui:any,act:(id:string)=>void,_previewPrize:(p:Prize)
   const reset=id==='重置',load=id==='读档',mode=demo?'演示':'主线'
   const {state,summary,available}=manualSlot(demo)
   value('confirm_title',reset?'从头开始':load?'读取存档':'覆盖存档')
+  if(covers)node('confirm_scenery').set({src:'assets/'+(reset?'view-farm':'cover-night')+'.webp'})
   show('saved',!reset)
   stat('saved',summary)
   show('saved_quest',!reset&&!!state)
@@ -105,30 +114,48 @@ export function bindProfile(ui:any,act:(id:string)=>void,_previewPrize:(p:Prize)
   const dest=open?'b-'+hallIndex:'推图'
   if(!tech){
    const members=s.land?.members||[]
+   if(detailed){
+    value('pact_estate_tag',level?'Lv.'+level:open?'待修复':'未收复')
+    show('pact_empty',!members.length)
+   }
    value('pact_hero',hall.name)
    stat('hall',level?'Lv.'+level:open?'待修复':'未收复',zones[hall.area-1].name)
    for(let i=0;i<5;i++){
     const member=members[i]
     show('ally_'+i,member!==undefined)
-    if(member!==undefined)stat('ally_'+i,'战力 +8',worker(String(member) as Worker['role']).fullName)
+    if(member!==undefined){
+     stat('ally_'+i,'战力 +8',worker(String(member) as Worker['role']).fullName)
+     if(covers)node('ally_'+i+'_portrait').set({src:estatePortraitSrc(member,'b-icon-alliance')})
+    }
    }
    link('pact_visit',dest,level?'前往盟约堂':open?'前往修复':'前往街区')
    return
   }
   const enabled=canGive(s)
-  for(const k of ['tech_summary','tech_power','tech_progress','tech_quota','tech_cost'])show(k,enabled)
+  if(detailed){
+   show('tech_stats',enabled)
+   value('tech_estate_tag',enabled?'Lv.'+Math.floor((s.civic?.alliance||0)/3):open?'待修复':'未收复')
+  }
+  show('tech_summary',enabled||covers)
+  for(const k of ['tech_power','tech_progress','tech_quota','tech_cost'])show(k,enabled)
   show('tech_gate',!enabled)
   if(!enabled){
+   if(covers)value('tech_hero',hall.name)
    stat('tech_gate',open?'待修复':'第 '+hall.area+' 街区',hall.name)
    link('donate',dest,open?'前往修复':'前往街区')
    return
   }
   const count=s.civic?.alliance||0,today=ledger(s)
-  value('tech_hero','同盟军备　Lv.'+Math.floor(count/3))
+  if(covers)node('donation').set({value:count%3})
+  value('tech_hero',detailed?'同盟军备':'同盟军备　Lv.'+Math.floor(count/3))
   stat('tech_power','+'+Math.floor(count/3)*5)
-  stat('tech_progress',count%3+' / 3')
+  stat('tech_progress',count%3+' / 3','下一级')
   stat('tech_quota',donationCap-today.donations+' / '+donationCap)
   stat('tech_cost',bill(giftCost))
+  if(detailed){
+   value('tech_cost_wood_qty',giftCost.wood)
+   value('tech_cost_coin_qty',giftCost.coin)
+  }
   link('donate','contribute-'+today.day,'捐献',today.donations<donationCap)
  }
 
@@ -150,6 +177,7 @@ export function bindProfile(ui:any,act:(id:string)=>void,_previewPrize:(p:Prize)
    height+=node(id).data.h+gap
   }
   show('mail_empty',!s.log.length)
+  if(detailed)show('mail_illustration',!s.log.length)
   limit=Math.max(0,height-gap-mail.data.h)
   offset=Math.min(limit,offset)
   letters.set({y:letters.data.y-offset})
@@ -168,10 +196,8 @@ export function bindProfile(ui:any,act:(id:string)=>void,_previewPrize:(p:Prize)
    return ['profile_role']
   }
   if(id==='战力'){
-   const allies=(s.land?.members.length||0)*8+(s.land?.trained.reduce((a,v)=>a+v*5,0)||0)
    value('power_hero',power(s).toLocaleString('zh-CN'))
-   const values=[10,s.hero*35,s.levels.castle*25,s.levels.house*46,s.owned.length*12+s.campaign.cleared*8,allies,wingPower(s.wings),levyPower(s)]
-   values.forEach((v,i)=>stat('power_'+i,v))
+   powerParts(s).forEach((v,i)=>stat('power_'+i,v))
    return ['profile_power']
   }
  }

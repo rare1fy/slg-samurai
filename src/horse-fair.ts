@@ -1,9 +1,11 @@
 import * as T from 'three'
+import {drawWarm,releaseWarm} from './engine/warm-render'
+import {mobile,sizeScene,frameGate,adjustScene} from './engine/frame-budget'
 import type {State} from './game'
 import {dayOf} from './civic'
 import {replaceProgress} from './saves'
 import {readRetainers} from './retainers'
-import {busts} from './cast-art'
+import type {FairDisplay} from './pxui/fair'
 import {fx} from './foley'
 import {group,bake,box,cyl,shade,pi,torus,puff} from './engine/kit'
 import {daylight} from './engine/edo-scenes/daylight'
@@ -13,12 +15,12 @@ import {Person} from './engine/people'
 import './horse-fair.css'
 
 type Finish=(points:number,result:string)=>void
-type Hunt=(finish:(caught:number)=>void)=>void
-const titles=['套野牛','驯烈马','绕桶竞速']
+type MountedArchery=(finish:(hits:number)=>void)=>void
+const titles=['流镝马','御马术','回旗竞速']
 const rules=[
- ['三十秒内骑马追上牛群。','瞄准前方的野牛，点按绳套。重新收紧绳圈后才可再抛。','每套中一头得二十分。套中十头得满分二百分。'],
- ['点一下缰绳开始。看准指针，点按收缰，松手让它回落。','让指针留在绿色区域。偏离太久或拉到极限就会落马。','每坚持一秒得十分，不满一分舍去。坚持二十秒得满分二百分。'],
- ['按住场地，让马朝手指方向跑。也可用方向键。','按地面箭头从指定一侧依次绕过五只木桶，再返回起点。碰倒一只木桶加罚五秒。','二十秒内完成得二百分。之后每秒扣五分，满六十秒仍未到达得零分。']
+ ['三十秒内骑马射靶。','靠近木靶时点按弓箭。拉满弓后才可再射。','每中一靶得二十分。射中十靶得满分二百分。'],
+ ['点按「收缰」开始。每点一次收紧少许，停手后缰绳会渐渐放松。','让指针留在绿格内。偏离太久、缰绳过紧或完全松开都会落马。','稳缰每秒得十分，满二十秒得二百分。'],
+ ['按住场地，引马朝手指方向跑。也可用方向键。','沿箭头依次绕过五面阵旗，穿过金圈后回到起点。每撞倒一面旗加罚五秒。','二十秒内完成得二百分。此后每秒扣五分，用时满六十秒得零分。']
 ]
 const goods=[
  ['家臣招募券',100,'slips','招募券','酒屋招募券 +1'],
@@ -29,12 +31,9 @@ const goods=[
  ['军粮补给箱',5,'food','军粮','军粮 +500'],
  ['铁料补给箱',5,'iron','铁料','铁料 +500']
 ] as const
-const button=(act:string,label:string,cls='',off=false)=>`<button type="button" class="${cls}" data-fair="${act}"${off?' disabled':''}>${label}</button>`
-const ticket='<i class="hf-ticket">祭</i>'
-const crest=(i:number)=>`<span class="hf-item hf-${goods[i][2]}"></span>`
 const cap=(x:number,max:number)=>Math.min(Math.max(0,x),max)
 
-export function playHorseFair(play:HTMLElement,s:State,demo:boolean,done:()=>void,runHunt:Hunt,save?:()=>void){
+export function playHorseFair(play:HTMLElement,s:State,demo:boolean,done:()=>void,runArchery:MountedArchery,display:FairDisplay,save?:()=>void){
  const land=s.land
  if(!land){done();return ()=>{}}
  const fair:NonNullable<typeof land.fair>=land.fair??={day:dayOf(),used:[0,0,0],points:0,tickets:0}
@@ -47,73 +46,46 @@ export function playHorseFair(play:HTMLElement,s:State,demo:boolean,done:()=>voi
  let fromShop=false
  function dispose(){
   if(closed)return
-  closed=true;release?.();controls.abort();layer.remove()
+  closed=true;display(null);release?.();controls.abort();layer.remove()
  }
  const leave=()=>{dispose();done()}
  function remaining(i:number){
   if(fair.day<dayOf()){fair.day=dayOf();fair.used=[0,0,0];fair.record=undefined}
   return Math.max(0,3-fair.used[i])
  }
- function screen(id:string,body:string){
-  layer.dataset.mode=id;layer.innerHTML=body
- }
- function card(title:string,body:string,back:string,footer=''){
-  return `<div class="hf-panel"><header>${title}${button(back,'×','hf-close')}</header><div class="hf-paper">${body}</div>${footer}</div>`
+ let mode='',back='quit',receipt=''
+ function show(model:NonNullable<Parameters<FairDisplay>[0]>,exit:string){
+  mode=model.page;back=exit
+  layer.dataset.mode=mode
+  display(model,act)
  }
  function main(){
-  release?.();release=undefined
-  const cards=titles.map((name,i)=>{
-   const left=remaining(i)
-   const face=`<img src="${busts[[137,141,170][i]]}" alt="">`
-   return `<div class="hf-choice">${button('pick'+i,`<strong>${name}</strong><span>今日剩余　${left} / 3</span>${face}`,'hf-card',!left)}
-   ${button('rule'+i,'？','hf-rule')}</div>`
-  }).join('')
-  const count=`<div class="hf-points">积分 <b>${fair.points}</b>${button('exchange','换祭券','hf-gold'+(fair.points>=10?' alert':''))}</div>`
-  screen('main',card('赤松骑马祭',count+'<div class="hf-feed">'+cards+'</div>','quit',button('shop',ticket+'　祭典商店　'+fair.tickets,'hf-foot')))
+  release?.();release=undefined;layer.replaceChildren()
+  show({page:'main',points:fair.points,tickets:fair.tickets,left:titles.map((_,i)=>remaining(i))},'quit')
  }
  function preview(i:number){
-  const left=remaining(i)
-  const goal=['三十秒内套中十头牛','在烈马上坚持二十秒','二十秒内绕过五桶回到起点'][i]
-  const banner=`<div class="hf-banner"><img src="${busts[[137,141,170][i]]}" alt=""><div>${goal}<br>最高可得 <b>200</b> 积分</div></div>`
-  const info=`<div class="hf-attempts">今日剩余　${left} / 3 ${button('log'+i,'今日记录','hf-alt')}</div>`
-  screen('preview',card(titles[i]+' '+button('rule'+i,'？','hf-info'),banner+info,'main',button('play'+i,'开始挑战','hf-gold',!left)))
+  const goal=['三十秒内射中十靶','稳缰二十秒','二十秒内绕过五面阵旗回到起点'][i]
+  show({page:'preview',title:titles[i],index:i,goal,left:remaining(i)},'main')
  }
  function record(i:number){
-  const rows=Array.from({length:3},(_,j)=>`<p>第 ${j+1} 场　　　${j<fair.used[i]?(fair.record?.[i]?.[j]??0)+' 分':'尚未参赛'}</p>`).join('')
-  screen('record',card(titles[i]+' · 今日记录','<div class="hf-rules">'+rows+'</div>','pick'+i))
+  const lines=Array.from({length:3},(_,j)=>'第 '+(j+1)+' 场　　　'+(j<fair.used[i]?(fair.record?.[i]?.[j]??0)+' 分':'尚未参赛'))
+  show({page:'info',title:titles[i]+' · 今日记录',lines,back:'pick'+i,action:'pick'+i,label:'返回比试'},'pick'+i)
  }
  function help(i:number){
-  const text=rules[i].map((t,n)=>'<p><b>其'+['一','二','三'][n]+'</b>　'+t+'</p>').join('')
-  screen('rules',card(titles[i]+' · 赛规','<div class="hf-rules">'+text+'<hr>每项每日三次，协调世界时零点重置。</div>','main',button('log'+i,'今日记录','hf-gold')))
+  const exit=mode==='preview'?'pick'+i:'main'
+  show({page:'info',title:titles[i]+' · 赛规',lines:rules[i],back:exit,action:'log'+i,label:'今日记录'},exit)
  }
  function exchange(){
-  const n=Math.floor(fair.points/10)
-  const machine=`<div class="hf-stall"><div>每 10 积分换 1 张祭券，余分保留</div>
-   <div class="hf-box"><div class="hf-digits">${String(fair.points).padStart(5,'0')}</div>
-   ${button('claim',n?'领 '+n+' 张':'领券','hf-claim',!n)}
-   <div class="hf-slot"></div>${redeemed?`<div class="hf-paper-strip">${ticket} × ${redeemed}</div>`:''}</div>
-   <strong>持有祭券　${fair.tickets}</strong></div>`
-  screen('exchange',card('积分换券',machine,fromShop?'shop':'main',button('shop',ticket+'　祭典商店','hf-foot')))
+  const exit=fromShop?'shop':'main'
+  show({page:'cash',points:fair.points,paid:redeemed,tickets:fair.tickets,back:exit},exit)
  }
- function shop(scroll=0){
-  let list=''
-  for(let i=0;i<goods.length;i+=3){
-   list+=goods.slice(i,i+3).map(([name,price],n)=>button('item'+(n+i),crest(n+i)+name+'<span>'+ticket+' '+price+'</span>','hf-product'+(pick===n+i?' chosen':''))).join('')
-   if(pick>=i&&pick<i+3){
-    const max=quantity()
-    list+=`<div class="hf-details"><strong>${goods[pick][0]}</strong>
-    <div>${description(pick)}</div>
-    <div class="hf-number">${button('less','−')}<input type="range" min="1" max="${Math.max(1,max)}" value="${amount}" aria-label="购买数量">${button('more','＋')}<output>${amount}</output></div>
-    ${button('buy',ticket+' '+amount*goods[pick][1]+'　兑换','hf-gold',!max)}
-    <div class="hf-error" role="status"></div></div>`
-   }
-  }
-  const bill=button('exchange',ticket+' '+fair.tickets+' ＋','hf-balance')
-  screen('shop',card('祭典商店'+bill,'<div class="hf-shop">'+list+'</div>',prior))
-  const grid=layer.querySelector<HTMLElement>('.hf-shop')!
-  grid.scrollTop=scroll
-  const target=layer.querySelector<HTMLElement>('.hf-details')
-  if(target)grid.scrollTop+=Math.max(0,target.getBoundingClientRect().bottom-grid.getBoundingClientRect().bottom+3)
+ function shop(error=''){
+  show({page:'shop',back:prior,tickets:fair.tickets,prices:goods.map(g=>g[1]),pick,
+   name:pick<0?'':goods[pick][0],description:pick<0?'':description(pick),
+   amount,max:pick<0?0:quantity(),error},prior)
+ }
+ function gift(details=false){
+  show({page:'gift',pick,name:goods[pick][0]+' × '+amount,effect:receipt,details},details?'dismiss':'backShop')
  }
  function quantity(){
   const n=Math.floor(fair.tickets/goods[pick][1])
@@ -123,13 +95,11 @@ export function playHorseFair(play:HTMLElement,s:State,demo:boolean,done:()=>voi
  const description=(i:number)=>i===3?'按本阵等级发放修行经验 +'+experience():goods[i][4]
  function change(n:number){
   amount=Math.max(1,Math.min(n,quantity()))
-  layer.querySelector('input')!.value=String(amount)
-  layer.querySelector('output')!.textContent=String(amount)
-  layer.querySelector('[data-fair="buy"]')!.innerHTML=ticket+' '+amount*goods[pick][1]+'　兑换'
+  shop()
  }
  function buy(){
   if(pick<0||amount<1||amount>quantity())return
-  const error=(t:string)=>{layer.querySelector('.hf-error')!.textContent=t;fx('uiDeny')}
+  const error=(t:string)=>{shop(t);fx('uiDeny')}
   const copy=structuredClone(s),roster=readRetainers(demo)
   if(!roster)return error('家臣名册暂时无法读取，已保留祭券。')
   if(pick===0)roster.pub.tickets+=amount
@@ -147,13 +117,13 @@ export function playHorseFair(play:HTMLElement,s:State,demo:boolean,done:()=>voi
   Object.assign(s.stock,copy.stock)
   if(pick===2){s.order=copy.order;s.research=copy.research}
   save?.();fx('chest')
-  const result=pick===3?'修行经验 +'+amount*experience():description(pick)+(amount>1?' × '+amount:'')
-  screen('prize',`<div class="hf-gift" data-fair="backShop"><h2>祭典赏品</h2>${button('inspect',crest(pick)+' × '+amount,'hf-reward')}
-    <strong>${goods[pick][0]}</strong><div>${result}</div><small>轻触空白处返回</small></div>`)
+  receipt=pick===3?'修行经验 +'+amount*experience():description(pick)+(amount>1?' × '+amount:'')
+  gift()
  }
  function start(i:number){
   if(!remaining(i))return main()
   release?.();release=undefined
+  display(null)
   const round=fair.used[i]++
   last=i;save?.();fx('battleStart')
   let complete=false
@@ -164,15 +134,15 @@ export function playHorseFair(play:HTMLElement,s:State,demo:boolean,done:()=>voi
    const n=Math.floor(cap(score,200))
    ;(fair.record??=[[],[],[]])[i][round]=n
    fair.points+=n;save?.();fx('collect')
-   layer.dataset.mode='result'
-   layer.insertAdjacentHTML('beforeend',`<div class="hf-gift"><h2>本场结束</h2><strong>${text}</strong>本场积分<b>${n}</b><div>${button('again','再来一次','hf-alt',!remaining(i))}${button('main','确定','hf-gold')}</div></div>`)
+   show({page:'result',score:n,text,again:remaining(i)>0},'main')
   }
+  layer.replaceChildren()
   if(!i){
-   screen('hunt','');layer.hidden=true
-   runHunt(caught=>finish(caught*20,'套中 '+caught+' 头'))
+   mode=layer.dataset.mode='archery';layer.hidden=true
+   runArchery(hits=>finish(hits*20,'命中 '+hits+' 靶'))
   }else{
-   screen('ride','')
-   release=ride(layer,i===2,finish)
+   mode=layer.dataset.mode='ride'
+   release=ride(layer,i===2,finish,display)
   }
  }
  function act(id:string){
@@ -185,65 +155,85 @@ export function playHorseFair(play:HTMLElement,s:State,demo:boolean,done:()=>voi
   if(id.startsWith('play'))return start(Number(id.slice(4)))
   if(id.startsWith('rule'))return help(Number(id.slice(4)))
   if(id==='exchange'){
-   fromShop=layer.dataset.mode==='shop';redeemed=0
+   fromShop=mode==='shop';redeemed=0
    return exchange()
   }
+  if(id==='backCash'){fromShop=false;return exchange()}
   if(id==='claim'){
    redeemed=Math.floor(fair.points/10)
    if(redeemed){fair.tickets+=redeemed;fair.points-=redeemed*10;save?.();fx('coins');exchange()}
    return
   }
   if(id==='shop'||id==='backShop'){
-   if(id==='shop'){prior=layer.dataset.mode==='exchange'&&!fromShop?'exchange':'main';pick=-1}
+   if(id==='shop'){
+    if(mode!=='cash'||!fromShop)prior=mode==='cash'?'backCash':'main'
+    pick=-1
+   }
    amount=1;return shop()
   }
   if(id.startsWith('item')){
    const i=Number(id.slice(4))
    pick=pick===i?-1:i;amount=1
-   return shop(layer.querySelector('.hf-shop')!.scrollTop)
+   return shop()
   }
   if(id==='more'||id==='less')return change(amount+(id==='more'?1:-1))
   if(id==='buy')return buy()
-  if(id==='inspect'){
-   const amountText=pick===3?amount*experience()+' 经验':description(pick)
-   layer.insertAdjacentHTML('beforeend',`<div class="hf-note" data-fair="dismiss">${goods[pick][0]} × ${amount}<hr>${amountText}<br>已发放到账</div>`)
-  }
-  if(id==='dismiss')layer.querySelector('.hf-note')?.remove()
+  if(id.startsWith('qty')&&pick>=0)return change(Number(id.slice(3)))
+  if(id==='inspect')return gift(true)
+  if(id==='dismiss')return gift(false)
  }
- layer.addEventListener('click',e=>{
-  e.stopPropagation()
-  const id=(e.target as Element).closest<HTMLElement>('[data-fair]')?.dataset.fair
-  if(id)act(id)
- })
- layer.addEventListener('input',e=>{if(e.target instanceof HTMLInputElement)change(+e.target.value)})
  for(const type of ['pointerdown','pointerup','pointercancel','pointermove'])layer.addEventListener(type,e=>e.stopPropagation())
  window.addEventListener('keydown',e=>{
   if(layer.hidden||layer.dataset.mode==='ride')return
   if(e.key==='Escape'){
    e.preventDefault();e.stopPropagation()
-   if(layer.dataset.mode==='main')leave()
-   else if(layer.dataset.mode==='prize')act('backShop')
-   else main()
+   act(back)
   }
  },{capture:true,signal:controls.signal})
  main()
  return dispose
 }
 
-// Shared riding ground. The same saddle takes the magistrate through both
-// events. Only the barrel course uses an overhead camera.
-function ride(layer:HTMLElement,race:boolean,finish:Finish){
- const barrels=[[-2.94,3.45],[-1.37,-.26],[-3.04,-5.27],[2.66,-4.53],[3.15,1.58]]
+// The flag flies away from its designated passing side, leaving the gold
+// ground marker clear even with the steep overhead camera.
+function standard(root:T.Group,x:number,z:number,side:number,index:number){
+ const base=group(root,x,0,z),pole=group(base,0,.16,0)
+ const color=index%2?craft.indigo:craft.red
+ box(pole,craft.ink,0,0,0,.91,.27,.91)
+ box(pole,craft.brass,0,.146,0,.825,.055,.825)
+ box(pole,color,0,.225,0,.664,.136,.664)
+ cyl(pole,craft.iron,0,.377,0,.139,.172,.238,8)
+ cyl(pole,craft.cedar,0,1.482,0,.059,2.33)
+ cyl(pole,craft.brass,0,2.68,0,.101,.248,.108,8)
+ cyl(pole,craft.gold,0,2.92,0,0,.236,.113,8)
+ box(pole,craft.ink,.555*side,2.555,0,1.46,.082,.094)
+ box(pole,craft.gold,1.263*side,2.555,0,.117,.143,.147)
+ const stand=bake(pole).geometry
+ const cloth=group(pole,0,2.548,0)
+ for(const i of [.19,.66,1.12])box(cloth,craft.ivory,i*side,-.069,0,.079,.213,.068,0)
+ const cx=.66*side
+ box(cloth,color,cx,-.999,0,1.12,1.756,.048,0)
+ for(const y of [-.21,-1.674,-1.789])box(cloth,craft.gold,cx,y,0,1.12,.054,.068,0)
+ for(const face of [-1,1])craft.crest(group(cloth,cx,-.856,face*.039,face<0?pi:0),0,0,0,.419,craft.ivory,color)
+ const fabric=bake(cloth).geometry
+ return {x,z,hit:-1,draw(time:number){
+  const fall=this.hit<0?0:T.MathUtils.smoothstep(time-this.hit,0,.29)
+  // Pivot around the foot of the stand. The marker cannot be hit twice.
+  base.position.y=.30*fall
+  pole.rotation.x=pi*.5*fall
+  cloth.rotation.x=(-.336+.058*Math.sin(3.65*time+index))*(1-fall)
+  cloth.rotation.y=.067*Math.sin(4*time+index*1.7)*(1-fall)
+ },dispose(){stand.dispose();fabric.dispose()}}
+}
+
+// Shared riding ground. Only the flag course uses an overhead camera.
+function ride(layer:HTMLElement,race:boolean,finish:Finish,display:FairDisplay){
+ const markers=[[-2.94,3.45],[-1.37,-.26],[-3.04,-5.27],[2.66,-4.53],[3.15,1.58]]
  const course=[[-4.52,3.45],[.19,-.26],[-2.18,-6.95],[4.31,-5.69],[1.58,1.58],[0,6.54]]
- layer.innerHTML=`<canvas aria-label="赤松马场"></canvas><div class="hf-riding">
-  ${button('pause','Ⅱ','hf-pause')}<output>00:${race?'60':'20'}</output><strong></strong>
-  <div class="hf-prompt">${race?'按住场地引马，依次通过金圈':'跟着指针收缰，让它停在绿格内'}</div>
-  ${race?'':'<div class="hf-meter"><i></i></div>'+button('reins','收缰','hf-reins hint')}
-  </div><div class="hf-break" hidden><h2>歇马</h2>${button('continue','继续','hf-gold')}${button('retire','结束本场','hf-alt')}</div>`
- const canvas=layer.querySelector('canvas')!,timer=layer.querySelector('output')!
- const count=layer.querySelector('strong')!,prompt=layer.querySelector<HTMLElement>('.hf-prompt')!
- const needle=layer.querySelector<HTMLElement>('.hf-meter i')!,pauseMenu=layer.querySelector<HTMLElement>('.hf-break')!
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
+ const canvas=document.createElement('canvas')
+ canvas.setAttribute('aria-label','赤松马场')
+ layer.replaceChildren(canvas)
+ const renderer=new T.WebGLRenderer({canvas,antialias:!mobile})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  renderer.setClearColor(0xe8cd95)
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-6,6,10,-10,.1,90)
@@ -284,7 +274,8 @@ function ride(layer:HTMLElement,race:boolean,finish:Finish){
  box(arena,craft.red,0,2.99,race?-8.53:-3.88,4.68,.36,.44)
  box(arena,craft.ink,0,3.28,race?-8.53:-3.88,5.14,.27,.91)
  if(race){
-  for(let j=0;j<12;j++)box(arena,j%2?craft.ivory:craft.ink,(j-5.5)*.245,.009,6.54,.24,.018,.286,0)
+  box(arena,craft.ivory,0,.009,6.54,3.04,.018,.275,0)
+  for(const side of [-1,1])box(arena,craft.red,0,.016,6.54+side*.16,3.04,.018,.06,0)
  }else torus(arena,0xd8af71,0,-.016,0,2.66,.049).rotation.x=pi/2
  const staticGeo=bake(arena).geometry
  const root=group(scene),horse=mount(root,g=>group(g),undefined,true)
@@ -293,45 +284,65 @@ function ride(layer:HTMLElement,race:boolean,finish:Finish){
  for(const m of rider.root.children)if(m.type==='Mesh')m.visible=false
  shade(body,0,0,1.97,3.17,.018,.61)
  const dust=trail(root,14,0xd9b379),point=new T.Vector3()
+ const vertical=new T.Vector3(0,1,0)
+ const hands=(['L','R'] as const).map(side=>{
+  const sign=side==='L'?1:-1
+  const strap=box(trunk,craft.red,0,0,0,.022,1,.024,0)
+  const end=new T.Vector3(sign*.24,1.49,.167)
+  return (draw:number,off:number)=>{
+   rider.reach(side,point.set(sign*(.248+.33*off),1.58+.082*draw-.88*off,.232-.148*draw-.56*off),trunk)
+   strap.visible=off<.12
+   if(!strap.visible)return
+   trunk.worldToLocal(rider.grip[side].getWorldPosition(point)).sub(end)
+   strap.position.copy(end).addScaledVector(point,.5)
+   strap.scale.y=point.length()
+   strap.quaternion.setFromUnitVectors(vertical,point.normalize())
+  }
+ })
  const gate=group(root)
  torus(gate,0xffdf53,0,.052,0,.81,.061).rotation.x=pi/2
  const chevron=group(gate)
  for(const side of [-1,1])box(chevron,0xfffae1,side*.155,.082,0,.146,.088,.577).rotation.y=-side*.7
  gate.visible=race
  const path=Array.from({length:18},()=>cyl(root,0xfff5c9,0,.036,0,.064,.047,.068,7))
- const tubs=(race?barrels:[]).map(([x,z])=>{
-  const g=group(root,x,0,z)
-  cyl(g,craft.oak,0,.51,0,.47,1.01,.485,12)
-  for(const y of [.155,.914])cyl(g,craft.iron,0,y,0,.491,.097,.491,12)
-  cyl(g,craft.red,0,.52,0,.485,.285,.485,12)
-  cyl(g,craft.ivory,0,1.021,0,.364,.047,.364,12)
-  return {g,geo:bake(g).geometry,hit:-1}
- })
+ const flags=(race?markers:[]).map(([x,z],i)=>standard(root,x,z,Math.sign(x-course[i][0]),i))
  const controls=new AbortController(),signal=controls.signal,held=new Set<string>()
  let last=0,raf=0,paused=false,ended=false,started=false,time=0,penalty=0,progress=0,until=0
- let x=0,z=race?6.54:0,angle=race?pi:.93,balance=.47,danger=0,fall=-1,travel=0
+ let x=0,z=race?6.54:0,angle=race?pi:.93,balance=.47,danger=0,fall=-1,travel=0,lastRein=-1
  let width=0,height=0,goal:number[]|undefined
+ const left=()=>Math.max(0,(race?60:20)-penalty-time)
+ function hud(){
+  const prompt=!started?(race?'按住场地引马，绕旗穿过金圈':'点按收缰，让指针停在绿格内')
+   :race&&time<until?'撞倒阵旗　罚时 5 秒':''
+  const count=race?(progress===5?'返回起点':'绕旗 '+Math.min(progress,5)+'/5')
+   :Math.min(200,Math.floor(time*10))+' 分'
+  display({page:'ride',race,paused,seconds:Math.ceil(left()),count,prompt,balance,
+   danger:danger>0,first:!started,falling:fall>=0},act)
+ }
+ function act(id:string){
+  if(id==='reins')rein()
+  if(id===(paused?'continue':'pause'))pause()
+  if(id==='retire'&&paused)settle()
+ }
  function pause(){
   if(ended||fall>=0)return
-  paused=!paused;pauseMenu.hidden=!paused
+  paused=!paused
   last=0;goal=undefined;held.clear()
+  hud()
  }
  function settle(){
   if(ended)return
   ended=true;cancelAnimationFrame(raf);controls.abort()
-  layer.querySelector<HTMLElement>('.hf-riding')!.hidden=true
-  pauseMenu.hidden=true
   const total=Math.min(60,time+penalty)
   const complete=progress===course.length
   const points=race?(complete?Math.floor(cap((60-total)*5,200)):0):Math.floor(Math.min(20,time)*10)
-  finish(points,race?(complete?'用时 '+total.toFixed(1)+' 秒':'通过 '+progress+' / 5 桶'):'稳坐 '+Math.min(20,time).toFixed(1)+' 秒')
+  finish(points,race?(complete?'用时 '+total.toFixed(1)+' 秒':'已绕过 '+progress+' / 5 面旗'):'稳缰 '+(points/10).toFixed(1)+' 秒')
  }
  function rein(){
   if(paused||ended||race||fall>=0)return
-  started=true;prompt.hidden=true
-  layer.querySelector('.hf-reins')?.classList.remove('hint')
-  balance=Math.min(1,balance+.119);fx('rope',.23,92)
-  if(balance>=1)fall=0
+  started=true
+  lastRein=time;balance=Math.min(1,balance+.119);fx('cloth',.23,92)
+  if(balance>=1){fall=0;fx('fall')}
  }
  function steer(e:PointerEvent){
   const b=canvas.getBoundingClientRect()
@@ -340,23 +351,17 @@ function ride(layer:HTMLElement,race:boolean,finish:Finish){
  }
  canvas.addEventListener('pointerdown',e=>{
   if(!race||paused||!e.isPrimary)return
-  started=true;prompt.hidden=true;canvas.setPointerCapture(e.pointerId);steer(e)
+  started=true;canvas.setPointerCapture(e.pointerId);steer(e)
  },{signal})
  canvas.addEventListener('pointermove',e=>{if(goal)steer(e)},{signal})
  for(const name of ['pointerup','pointercancel'])canvas.addEventListener(name,()=>{goal=undefined},{signal})
- layer.addEventListener('click',e=>{
-  const act=(e.target as Element).closest<HTMLElement>('[data-fair]')?.dataset.fair
-  if(act==='reins')rein()
-  if(act==='pause'||act==='continue')pause()
-  if(act==='retire')settle()
- },{signal})
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)pause()},{signal})
  window.addEventListener('keydown',e=>{
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape',' ','Enter'].includes(e.key))return
   e.preventDefault();e.stopPropagation()
   if(e.repeat)return
   if(e.key==='Escape')pause()
-  else if(race&&!paused&&e.key.startsWith('Arrow')){started=true;prompt.hidden=true;held.add(e.key)}
+  else if(race&&!paused&&e.key.startsWith('Arrow')){started=true;held.add(e.key)}
   else if(!race)rein()
  },{capture:true,signal})
  window.addEventListener('keyup',e=>held.delete(e.key),{signal})
@@ -371,15 +376,13 @@ function ride(layer:HTMLElement,race:boolean,finish:Finish){
    z=T.MathUtils.clamp(z+step*dz/len,-7.76,7.76)
    travel+=step
   }
-  for(const tub of tubs){
-   const p=tub.g.position
-   if(tub.hit<0&&Math.hypot(x-p.x,z-p.z)<.756){
-    tub.hit=time;penalty+=5;fx('impact')
-    prompt.hidden=false;prompt.textContent='撞倒木桶　罚时 5 秒';until=time+1.06
+  for(const flag of flags){
+   if(flag.hit<0&&Math.hypot(x-flag.x,z-flag.z)<.756){
+    flag.hit=time;penalty+=5;fx('impact')
+    until=time+1.06
    }
-   if(tub.hit>=0)tub.g.rotation.x=1.57*T.MathUtils.smoothstep(time-tub.hit,0,.29)
+   flag.draw(time)
   }
-  if(started&&time>until)prompt.hidden=true
   if(progress<course.length&&Math.hypot(x-course[progress][0],z-course[progress][1])<.85){progress++;fx('collect')}
   const [a,b]=course[Math.min(progress,5)]
   gate.position.set(a,0,b);gate.rotation.y=Math.atan2(a-x,b-z)
@@ -389,12 +392,14 @@ function ride(layer:HTMLElement,race:boolean,finish:Finish){
    m.visible=distance*f>.49&&distance*(1-f)>.76
    m.position.set(x+(a-x)*f,.026,z+(b-z)*f)
   })
-  count.textContent=progress===5?'返回起点':Math.min(progress,5)+' / 5 桶'
   return step>0?1:0
  }
+ const due=frameGate()
  function frame(now:number){
   if(ended)return
   raf=requestAnimationFrame(frame)
+  if(!due(now))return
+  adjustScene(renderer,now)
   const dt=paused||!last?0:Math.min(.26,(now-last)/1000)
   last=now
   if(paused)return
@@ -402,7 +407,7 @@ function ride(layer:HTMLElement,race:boolean,finish:Finish){
    width=canvas.clientWidth;height=canvas.clientHeight
    if(!width||!height)return
    const w=Math.min(824,Math.round(width*devicePixelRatio))
-   renderer.setSize(w,Math.round(w*height/width),false)
+   sizeScene(renderer,w,Math.round(w*height/width))
    cam.right=race?6.71:2.55;cam.left=-cam.right
    cam.top=cam.right*height/width;cam.bottom=-cam.top
    if(race){cam.position.set(0,18*Math.sin(1.159),18*Math.cos(1.159));cam.lookAt(0,0,0)}
@@ -411,8 +416,6 @@ function ride(layer:HTMLElement,race:boolean,finish:Finish){
   }
   if(started&&fall<0)time+=dt
   const stride=race?gallop(dt):0
-  const left=Math.max(0,(race?60:20)-penalty-time)
-  timer.textContent='00:'+String(Math.ceil(left)).padStart(2,'0')
   const beat=time*5.66+.34*Math.sin(time*2.51)
   if(!race){
    if(started&&fall<0){
@@ -420,43 +423,63 @@ function ride(layer:HTMLElement,race:boolean,finish:Finish){
     danger=balance<.244||balance>.756?danger+dt:Math.max(0,danger-3*dt)
     if(!balance||danger>.81){fall=0;fx('fall')}
    }
-   needle.style.left=(balance*100)+'%'
-   needle.parentElement!.classList.toggle('danger',danger>0)
-   count.textContent=Math.min(200,Math.floor(time*10))+' 分'
    for(const node of path)node.visible=false
   }
   if(fall>=0)fall+=dt
   const off=T.MathUtils.smoothstep(fall,0,.61)
-  const buck=!race&&started?(Math.sin(beat)-.48*Math.sin(beat*2))*(1-off):0
-  const spring=Math.max(0,buck),bounce=.031*stride*Math.sin(travel*5.3)
-  body.position.set(x,.015,z);body.rotation.y=angle+.073*buck
-  trunk.rotation.x=-.32*buck+.046*stride*Math.cos(travel*5.3)
-  trunk.position.y=.165*spring+bounce
+  // A collected march for rein practice. Both hands follow the bridle.
+  // Each tap brings the hands in, with a smaller response in the saddle.
+  const march=started&&!race?1-off:0
+  const tension=(balance-.5)*march
+  const pull=march*(1-T.MathUtils.smoothstep(time-lastRein,.028,.228))
+  const sway=march*Math.sin(beat)
+  body.position.set(x,.015,z);body.rotation.y=angle+.054*tension
+  trunk.rotation.x=.032*sway-.048*pull+.046*stride*Math.cos(travel*5.3)
+  trunk.position.y=.012*sway+.031*stride*Math.sin(travel*5.3)
+  const strideAngle=race?travel*2.72:beat
   for(const {s:side,d,hip,shin} of legs){
-   const phase=travel*2.72+(side*d<0?pi:0)+d*.24
-   const tuck=Math.max(0,d*buck)
-   hip.position.y=.924+trunk.position.y-.49*d*trunk.rotation.x
-   hip.rotation.x=stride*.66*Math.sin(phase)-d*.68*tuck
-   shin.rotation.x=d*(stride*.72*Math.max(0,Math.cos(phase))+1.15*tuck)
+   if(race){
+    const phase=strideAngle+(side*d<0?pi:0)+d*.24
+    hip.position.y=.924+trunk.position.y-.49*d*trunk.rotation.x
+    hip.rotation.x=stride*.66*Math.sin(phase)
+    shin.rotation.x=d*stride*.72*Math.max(0,Math.cos(phase))
+   }else{
+    // Move one hoof at a time. The lower link has opposite flexion on
+    // the hind legs, and the standing hooves stay on the sand.
+    const phase=strideAngle+(side<0?pi:0)+d*side*pi*.25
+    const lift=march*Math.max(0,Math.sin(phase)-.28)**2
+    const reach=.227*lift
+    hip.position.y=.81+trunk.position.y-.49*d*trunk.rotation.x
+    const drop=hip.position.y-.011-.276*lift
+    const length=Math.min(.853,Math.hypot(drop,reach))
+    const pitch=-Math.atan2(reach,drop)
+    const knee=pitch+d*Math.acos((.456**2+length**2-.397**2)/(.912*length))
+    const ankle=pitch-d*Math.acos((.397**2+length**2-.456**2)/(.794*length))
+    hip.rotation.x=knee;shin.rotation.x=ankle-knee
+   }
   }
-  rider.pose(-.57*off,-.11-.67*off,.17*off,now/1000,0,0,.597+.09*spring-.61*off,off?'hurt':'battle')
+  horse.breathe(now/1000,race?stride:.29*march,strideAngle/(2*pi))
+  rider.pose(-.792*off,-.11-.67*off,.17*off,now/1000,0,0,.597-.61*off,off?'hurt':'battle')
   rider.rig.rotation.x=-1.32*off
-  rider.nodes.Torso.rotation.x=.21+.28*buck
+  rider.nodes.Torso.rotation.x=.182+.059*stride-.094*pull-.064*tension
+  rider.nodes.Torso.rotation.z=.053*sway+.21*tension
+  rider.nodes.Head.rotation.x-=.041*sway-.063*pull
   for(const side of ['L','R']){
    rider.nodes['Leg_'+side].rotation.set(-.98,0,(side==='L'?1:-1)*.58)
    rider.nodes['Shin_'+side].rotation.x=1.16
   }
-  rider.reach('L',point.set(.227,1.54,.278),trunk)
-  rider.reach('R',point.set(-.226-.55*spring,1.51+.66*spring,.276-.29*spring),trunk)
-  dust(x,z,now/1000,.55*stride+.29*Math.abs(buck))
-  renderer.render(scene,cam)
-  if(fall>=.62||fall<0&&(!left||progress===course.length))settle()
+  for(const hold of hands)hold(pull+.47*tension,off)
+  dust(x,z,now/1000,.55*stride+.063*Math.abs(sway))
+  drawWarm(renderer,scene,cam,'outdoor',race?18:Math.hypot(4.86-1.32,9.7))
+  if(fall>=.62||fall<0&&(!left()||progress===course.length))settle()
+  else hud()
  }
  raf=requestAnimationFrame(frame)
+ hud()
  return ()=>{
   ended=true;controls.abort();cancelAnimationFrame(raf)
-  staticGeo.dispose();for(const tub of tubs)tub.geo.dispose()
+  staticGeo.dispose();for(const flag of flags)flag.dispose()
   scene.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
-  sun.shadow.dispose();renderer.dispose();renderer.forceContextLoss()
+  sun.shadow.dispose();releaseWarm(renderer);renderer.dispose();renderer.forceContextLoss()
  }
 }

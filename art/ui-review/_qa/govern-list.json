@@ -1,0 +1,162 @@
+[
+ {
+  "id": "b_govern_upgrade_0",
+  "name": "升级天守阁",
+  "group": "营造与职人",
+  "covers": [
+   "building_upgrade"
+  ]
+ },
+ {
+  "id": "b_govern_upgrade_1",
+  "name": "升级材料不足",
+  "group": "营造与职人",
+  "covers": [
+   "building_upgrade"
+  ]
+ },
+ {
+  "id": "b_govern_upgrade_2",
+  "name": "营造进行中",
+  "group": "营造与职人",
+  "covers": [
+   "building_upgrade"
+  ]
+ },
+ {
+  "id": "b_govern_upgrade_3",
+  "name": "完工待确认",
+  "group": "营造与职人",
+  "covers": [
+   "building_upgrade"
+  ]
+ },
+ {
+  "id": "b_govern_restore",
+  "name": "修复街区建筑",
+  "group": "营造与职人",
+  "covers": [
+   "building_upgrade"
+  ]
+ },
+ {
+  "id": "b_govern_catalog",
+  "name": "城内建筑",
+  "group": "营造与职人",
+  "covers": [
+   "building_catalog"
+  ]
+ },
+ {
+  "id": "b_govern_production",
+  "name": "生产建筑",
+  "group": "营造与职人",
+  "covers": [
+   "building_catalog"
+  ]
+ },
+ {
+  "id": "b_govern_staff_0",
+  "name": "城内与四馆",
+  "group": "营造与职人",
+  "covers": [
+   "building_roster"
+  ]
+ },
+ {
+  "id": "b_govern_staff_1",
+  "name": "街区职人",
+  "group": "营造与职人",
+  "covers": [
+   "building_roster"
+  ]
+ },
+ {
+  "id": "b_govern_queue",
+  "name": "建造队列",
+  "group": "营造与职人",
+  "covers": [
+   "building_service"
+  ]
+ },
+ {
+  "id": "b_govern_quick",
+  "name": "建造加速",
+  "group": "营造与职人",
+  "covers": [
+   "building_service"
+  ]
+ },
+ {
+  "id": "b_govern_recall",
+  "name": "派工",
+  "group": "营造与职人",
+  "covers": [
+   "building_service"
+  ]
+ },
+ {
+  "id": "b_govern_protect",
+  "name": "防护罩",
+  "group": "营造与职人",
+  "covers": [
+   "building_service"
+  ]
+ },
+ {
+  "id": "b_govern_unshield",
+  "name": "解除防护",
+  "group": "营造与职人",
+  "covers": [
+   "building_service"
+  ]
+ },
+ {
+  "id": "b_govern_cloth",
+  "name": "天守阁装扮",
+  "group": "营造与职人",
+  "covers": [
+   "building_service"
+  ]
+ },
+ {
+  "id": "b_govern_farm",
+  "name": "稻田 · 派遣",
+  "group": "营造与职人",
+  "covers": [
+   "building_service"
+  ]
+ },
+ {
+  "id": "b_govern_farm_done",
+  "name": "稻田 · 已派遣",
+  "group": "营造与职人",
+  "covers": [
+   "building_service"
+  ]
+ },
+ {
+  "id": "b_govern_shift",
+  "name": "制材所 · 已派遣",
+  "group": "营造与职人",
+  "covers": [
+   "building_service"
+  ]
+ },
+ {
+  "id": "b_govern_store",
+  "name": "米仓 · 已派遣",
+  "group": "营造与职人",
+  "covers": [
+   "building_service"
+  ]
+ },
+ {
+  "id": "b_govern_horse",
+  "name": "骑马营 · 已派遣",
+  "group": "营造与职人",
+  "covers": [
+   "building_service"
+  ]
+ }
+]

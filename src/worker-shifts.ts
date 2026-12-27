@@ -36,8 +36,8 @@ export function shiftPost(s:State,key:string){
  const b=current(s),l=s.land,post=shifts.find(p=>p.key===key)
  if(key==='13'&&l&&(b?.kind==='camp'||l.herdPending)){
   const m=idleMinutes(s),done=m>480
-  const rows:[string,string][]=[['离线收益上限',Math.floor(m/60)+' 小时 '+(m%60?m%60+' 分':'')],['驻营加成','+'+(m-480)+' 分']]
-  return {name:'骑马营　1级',rows,people:done?riders.map(x=>x.person):[],action:'办妥-'+l.cursor,done}
+  const rows:[string,string][]=[['离线收益上限',Math.floor(m/60)+' 小时 '+(m%60?m%60+' 分':'')],['驻营加成','+'+(m>=540?'1 小时 ':'')+(m-480)%60+' 分']]
+  return {name:'骑马营　1级',rows,people:done?[riders[1].person,riders[0].person]:[],action:'办妥-'+l.cursor,done}
  }
  const job=trades.find(p=>p.key===key)
  if(job&&b&&b.id>=90&&b.id<=93){
@@ -45,7 +45,7 @@ export function shiftPost(s:State,key:string){
   const done=s.campaign.workers.includes(i)
   if(!level||!done&&(b.kind!=='assign'||b.index!==i))return
   const speed=done?districtRate(s,i,level,researchPercent):0
-  const minutes=speed?Math.floor(districtCapacity(level,i)/speed/60+1e-8):0
+  const minutes=speed?Math.floor(districtCapacity(level,i,s)/speed/60+1e-8):0
   const hours=Math.floor(minutes/60)
   const time=minutes?[(hours?hours+' 小时':''),(minutes%60?minutes%60+' 分':'')].filter(Boolean).join(' '):'—'
   const rows:[string,string][]=[
@@ -67,10 +67,10 @@ export function shiftPost(s:State,key:string){
   rows.push(['木材保护','+'+woodProtection(s)+'%'],['在岗库管',people.length+' / 4'])
  }else{
   const speed=assigned?(lot?rates(s)[lot]:districtRate(s,+key,level,researchPercent)):0
-  const cap=lot?capacity(s,lot):districtCapacity(level)
+  const cap=lot?capacity(s,lot):districtCapacity(level,+key,s)
   const seconds=speed?Math.ceil(cap/speed):0
   const time=seconds?(seconds>=60?Math.floor(seconds/60)+' 分 ':'')+seconds%60+' 秒':'—'
-  rows.push(['每秒产出','+'+speed.toLocaleString('zh-CN',{maximumFractionDigits:2})],['产满用时',time])
+  rows.push(['每小时产出','+'+(speed*3600).toLocaleString('zh-CN',{maximumFractionDigits:2})],['产满用时',time])
  }
  const action='办妥-'+(done?l.cursor-1:l.cursor)
  return {name:post.name+'　'+level+'级',rows,people,action,done}

@@ -3,6 +3,11 @@ import {Person,type Role} from './people'
 import {mount} from './edo-scenes/procession'
 import {ridingField} from '../inspection/range'
 import {busts} from '../cast-art'
+import {aperture} from '../articulation'
+import {expression} from '../expressions'
+import {speakFace} from '../../art/edo-cast/face.js'
+import type {Callout} from './siege-bubbles'
+import type {trialSpeech} from '../trial-speech'
 import {GroundedStride} from './grounded-stride'
 import {box,group,cyl,puff,torus} from './kit'
 import {Carpenter,blue,beam,wood,red,gold,paper,ease,pi} from './edo-scenes/joinery'
@@ -63,7 +68,7 @@ function bulletin(root:T.Group){
   g.fillStyle=tint;g.fillRect(0,0,768,960)
   g.strokeStyle='#945532';g.lineWidth=7;g.strokeRect(28,25,712,910);g.lineWidth=2;g.strokeRect(40,37,688,886)
   function text(s:string,y:number,size:number,color='#382122'){
-   g.textAlign='center';g.fillStyle=color;g.font='bold '+size+'px KaiTi,STKaiti,"West Gate Kai",serif'
+   g.textAlign='center';g.fillStyle=color;g.font='bold '+size+'px "West Gate Kai",KaiTi,STKaiti,SimSun,serif'
    g.fillText(s,384,y,640)
   }
   text('招贤榜',185,150,'#651909');g.fillRect(87,213,594,6)
@@ -71,9 +76,9 @@ function bulletin(root:T.Group){
    g.save();g.globalCompositeOperation='multiply';g.filter='sepia(.66)'
    g.drawImage(portrait,179,231,410,442);g.restore()
   }
-  text('赤松奉行所',761,84);text('招募骑射好手',856,64)
+  text('赤松奉行所',745,78);text('招募骑射好手',819,61);text('只招男丁',890,61)
   g.strokeStyle='#a31d16';g.lineWidth=8;g.strokeRect(603,789,89,89)
-  g.fillStyle='#a31d16';g.font='bold 68px KaiTi,"West Gate Kai",serif';g.fillText('奉',647,854)
+  g.fillStyle='#a31d16';g.font='bold 68px "West Gate Kai",KaiTi,STKaiti,SimSun,serif';g.fillText('奉',647,854)
   map.needsUpdate=true
  }
  const pos=sheet.geometry.getAttribute('position')
@@ -107,7 +112,12 @@ function chamber(root:T.Group){
  }
  b.flush(root,'奉行所 · 结赏')
 }
-export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,actors:Map<number,Person>){
+// The generic bubble also drives a legacy open-mouth pose. These actors
+// already have a face track, so expose only the two nodes it can follow.
+export function recruitAnchor({head,root}:Person){return {head,root}}
+
+type Speech=Pick<ReturnType<typeof trialSpeech>,'actor'|'id'|'elapsed'|'speaking'>
+export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,actors:Map<number,Person>,calls:Callout[]=[]){
  if(take==='post')street(root)
  else if(take==='join')ridingField(root,true)
  else chamber(root)
@@ -128,15 +138,22 @@ export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,ac
  const horse=mount(root,p=>group(p))
  horse.trunk.add(aya.root)
  const hand=(p:Person,side:'L'|'R')=>p.grip[side].getWorldPosition(v(0,0,0))
- function frame(t:number,_dt:number){
+ let idle=0
+ function frame(t:number,dt:number,speech?:Speech,clock?:Parameters<typeof aperture>[1]){
+  idle+=dt
+  const speaker=speech?.speaking?speech.actor:undefined,elapsed=speech?.elapsed??0
+  const call=!speech&&calls.find(c=>c.step===take&&t>=c.at&&t<c.at+c.span-.17)
+  const calling=call?actors.get(call.actor):undefined
   const e=(a:number,b:number)=>ease(a,b,t),pulse=(a:number,b:number,c:number,d:number)=>e(a,b)-e(c,d)
   const pose=(p:Person,x:number,z:number,yaw:number,walk=0,bow=0,glance=0)=>{
-   p.pose(x,z,yaw,t,walk)
+   p.pose(x,z,yaw,walk?t:idle,walk,0,0,p===calling?'talk':'idle')
    p.nodes.Torso.rotation.x+=bow;p.head.rotation.y+=glance
+   if(speaker===141&&p===lord||speaker===139&&p===old)p.reply(elapsed)
    walkers.get(p)!.update(t)
   }
   const shot=(x:number,y:number,z:number,ax:number,ay:number,az:number)=>{
    camera.position.set(x,y,z);camera.lookAt(ax,ay,az)
+   camera.userData.focusDistance=Math.hypot(x-ax,y-ay,z-az)
   }
   const paying=take==='pay',posting=take==='post'
   purse.visible=ronin.root.visible=paying
@@ -176,7 +193,7 @@ export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,ac
   const gait=posting?pulse(1.43,1.87,3.32,3.63)+pulse(8.08,8.48,9.76,10.03):0
   const phase=dist/2.11
   const bounce=.034*Math.sin(4*pi*phase)*gait
-  horse.trunk.position.y=bounce+.011*Math.sin(3.8*t)
+  horse.trunk.position.y=bounce+.011*Math.sin(3.8*idle)
   for(const {s,d,hip,shin} of horse.legs){
    const u=(phase+(s*d<0?.5:0)+d*.04+1)%1,f=Math.max(0,(u-.32)/.68)
    const dz=(u<.32?(.16-u)*2.11:-.338*Math.cos(pi*f))*gait
@@ -186,7 +203,8 @@ export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,ac
    hip.rotation.x=-Math.atan2(dz,dy)-Math.atan2(.397*Math.sin(knee),.456+.397*Math.cos(knee))
    shin.rotation.x=knee
   }
-  aya.pose(0,-.144,0,t,0,0,.554)
+  horse.breathe(idle,gait,phase)
+  aya.pose(0,-.144,0,idle,0,0,.554,aya===calling?'talk':'idle')
   aya.nodes.Hips.position.set(0,.765,0)
   for(const id of ['L','R'] as const){
    const s=id==='L'?1:-1
@@ -195,18 +213,31 @@ export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,ac
   }
   aya.head.rotation.y=posting?-.17*(1-turn):-.39
   aya.head.rotation.x=.11+.2*pulse(2.58,2.97,3.07,3.49)
+  if(speaker===170){
+   aya.head.rotation.x+=.093*Math.sin(elapsed*5.8)
+   aya.head.rotation.y-=.081*Math.sin(elapsed*3.1)
+  }
   soji.root.visible=false
   if(posting){
    bill.draw(1,0)
    const pull=e(.28,1.94)
    pose(old,-1.11,.67,.76,0,.21*pulse(4.68,5.23,5.68,6.03))
    pose(lord,-1.91,.79,.83)
-   shot(-4.64*pull,1.24+7.22*pull,2.84+8.04*pull,-.58*pull,1.24-.55*pull,-.09+2.52*pull)
+   shot(-4.64*pull,1.24+7.22*pull,2.84+8.04*pull,-.58*pull,1.24-.55*pull-1.85*e(1.66,3.57),-.09+2.52*pull)
   }else{
    pose(old,-5.14,7.03,1.21,0,.19*pulse(4.45,5.04,5.53,6))
    pose(lord,-5.12,8.79,1.88,0,.18*pulse(.5,.94,1.34,1.67))
-   lord.reach('R',v(-.28,.82+.57*e(4.48,5.11),.16+.29*e(4.48,5.11)),lord.root)
-   shot(-11.12,8.03,12.72,-4.12,.49,8.03)
+   const salute=pulse(.98,1.45,2.42,2.88)+e(4.48,5.11)
+   lord.reach('R',v(-.28,.82+.57*salute,.16+.29*salute),lord.root)
+   shot(-12.62,8.77,13.59,-4.22,.14,8.02)
+  }
+  // Poses run on the scene clock, which can stop while the voice continues.
+  // Keep the expression until the player dismisses the line, even in silence.
+  if(speech){
+   const actor=actors.get(speech.actor)
+   const mood=actor===aya?expression('aya',speech.id):undefined
+   const jaw=speech.speaking?aperture(speech.id,clock):0
+   if(actor)speakFace(actor.head,mood??'talk',idle+actor.phase,jaw)
   }
  }
  return {frame,dispose:bill.dispose}

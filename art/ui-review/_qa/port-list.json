@@ -1,0 +1,180 @@
+[
+ {
+  "id": "b_city",
+  "group": "城下町",
+  "name": "主城 · 自由经营",
+  "covers": [
+   "home_profile",
+   "home_common",
+   "home_city",
+   "home_bag",
+   "home_quest",
+   "home_field"
+  ]
+ },
+ {
+  "id": "b_drag",
+  "group": "城下町",
+  "name": "拖动 · 楼名与等级",
+  "covers": [
+   "home_profile",
+   "home_common",
+   "home_city",
+   "home_bag",
+   "home_quest",
+   "home_field"
+  ]
+ },
+ {
+  "id": "b_income",
+  "group": "城下町",
+  "name": "制材所 · 木材入账",
+  "covers": [
+   "home_profile",
+   "home_common",
+   "home_city",
+   "home_bag",
+   "home_quest",
+   "home_field"
+  ]
+ },
+ {
+  "id": "b_one",
+  "group": "城下町",
+  "name": "引导 · 仅升级",
+  "covers": [
+   "building_wheel"
+  ]
+ },
+ {
+  "id": "b_wheel",
+  "group": "城下町",
+  "name": "天守阁 · 常态轮盘",
+  "covers": [
+   "building_wheel"
+  ]
+ },
+ {
+  "id": "b_speed",
+  "group": "城下町",
+  "name": "自由施工 · 五键",
+  "covers": [
+   "building_wheel"
+  ]
+ },
+ {
+  "id": "b_drawer",
+  "group": "城下町",
+  "name": "队列抽屉 · 展开",
+  "covers": [
+   "ledger_queues"
+  ]
+ },
+ {
+  "id": "b_fold",
+  "group": "城下町",
+  "name": "队列抽屉 · 折叠训练组",
+  "covers": [
+   "ledger_queues"
+  ]
+ },
+ {
+  "id": "b_notice_first",
+  "group": "限时任务",
+  "name": "得力干将 · 待领",
+  "covers": [
+   "mine_field"
+  ]
+ },
+ {
+  "id": "b_notice_chapter",
+  "group": "限时任务",
+  "name": "围剿赤鬼众 · 开启",
+  "covers": [
+   "mine_board"
+  ]
+ },
+ {
+  "id": "b_notice_focus",
+  "group": "限时任务",
+  "name": "围剿赤鬼众 · 限时入口",
+  "covers": [
+   "home_profile",
+   "home_defense"
+  ]
+ },
+ {
+  "id": "b_notice_claim",
+  "group": "限时任务",
+  "name": "围剿赤鬼众 · 领奖",
+  "covers": [
+   "mine_board"
+  ]
+ },
+ {
+  "id": "b_notice_wanted",
+  "group": "限时任务",
+  "name": "赤鬼六恶 · 通缉令入口",
+  "covers": [
+   "home_pursuit"
+  ]
+ },
+ {
+  "id": "b_notice_late",
+  "group": "主城入口切换",
+  "name": "引导结束 · 通缉令与常驻悬赏",
+  "covers": [
+   "home_profile",
+   "home_common",
+   "home_bag",
+   "home_quest",
+   "home_field",
+   "home_pursuit"
+  ]
+ },
+ {
+  "id": "b_early",
+  "group": "天守阁操作分支",
+  "name": "尚未解锁进入",
+  "covers": [
+   "building_wheel"
+  ]
+ },
+ {
+  "id": "b_guide117",
+  "group": "天守阁操作分支",
+  "name": "升至五级 · 选中",
+  "covers": [
+   "building_wheel"
+  ]
+ },
+ {
+  "id": "b_quick117",
+  "group": "天守阁操作分支",
+  "name": "升至五级 · 仅加速",
+  "covers": [
+   "building_wheel"
+  ]
+ },
+ {
+  "id": "b_built",
+  "group": "天守阁操作分支",
+  "name": "完工 · 点击锤子确认",
+  "covers": [
+   "home_profile",
+   "home_common",
+   "home_city",
+   "home_bag",
+   "home_quest",
+   "home_field"
+  ]
+ },
+ {
+  "id": "b_cap",
+  "group": "天守阁操作分支",
+  "name": "满级 · 派工与进入",
+  "covers": [
+   "building_wheel"
+  ]
+ }
+]

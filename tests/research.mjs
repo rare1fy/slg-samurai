@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import {start,tick,rates,order} from '../src/game.ts'
+import {start,tick,rates,order,capacity} from '../src/game.ts'
 import {story} from '../src/design.ts'
-import {buildings} from '../src/campaign.ts'
+import {buildings,warehouses} from '../src/campaign.ts'
 import {handleResearch,researchPanel,researchStatus,researchPercent,jobs,currentJob,battleResearch,heroResearch} from '../src/research.ts'
 import {subjects} from '../src/study-topics.ts'
 import {saveManual,readManual} from '../src/saves.ts'
@@ -128,7 +128,10 @@ for(const [id,key,style,share,iron,base] of [
  assert.equal(buildings[hourly].style,style)
  const i=buildings.findIndex((b,index)=>b.style===style&&index!==hourly)
  assert.ok(i>=0)
- const other=buildings.findIndex(b=>b.style==='warehouse')
+ const keeper=warehouses.find(w=>w.resource==='稻米')
+ assert.ok(keeper)
+ const other=keeper.site
+ assert.equal(buildings[other].style,'warehouse')
  act(a,'start-'+id+'-1')
  assert.equal(a.stock.iron,30000-iron)
  assert.equal(a.stock.food,30000-share)
@@ -141,7 +144,13 @@ for(const [id,key,style,share,iron,base] of [
  a.levels.farm=a.levels.mill=1
  a.assigned.farm=a.assigned.mill=true
  assert.deepEqual(rates(a),{mill:key==='wood'?2.04:2,farm:key==='food'?2.04:2})
+ // The rice keeper extends storage. Research changes production, not the cap.
+ const bare=capacity(a,'farm')
+ assert.equal(bare,160)
+ const protectedRice=Math.floor(bare*(1+keeper.bonus/100))
  a.campaign.workers=[i,other,hourly]
+ assert.equal(capacity(a,'farm'),protectedRice)
+ assert.equal(capacity(a,'mill'),bare)
  a.campaign.levels[hourly]=1
  a.campaign.stored[hourly]=56
  a.campaign.levels[i]=a.campaign.levels[other]=1
@@ -158,7 +167,8 @@ for(const [id,key,style,share,iron,base] of [
  assert.equal(a.campaign.stored[i],180)
  tick(a,10800)
  assert.equal(a.campaign.stored[hourly],504)
- assert.equal(a.stockpile.farm,160)
+ assert.equal(a.stockpile.farm,protectedRice)
+ assert.equal(a.stockpile.mill,bare)
  act(a,'start-'+id+'-2')
  assert.equal(a.research.job,undefined)
  a.campaign.levels[academy]=8

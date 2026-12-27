@@ -1,0 +1,386 @@
+[
+  {
+    "file": "b-timed.webp",
+    "source": "b_notice_focus · chapter-states.mjs",
+    "selector": ".ch-tile",
+    "width": 303,
+    "height": 165,
+    "bytes": 7778
+  },
+  {
+    "file": "b-clock.webp",
+    "source": "b_notice_focus · chapter-states.mjs",
+    "selector": ".ch-tile",
+    "width": 303,
+    "height": 165,
+    "bytes": 5034
+  },
+  {
+    "file": "b-cast-133.webp",
+    "source": "b_notice_focus · chapter-states.mjs",
+    "selector": ".ch-tile",
+    "width": 303,
+    "height": 165,
+    "bytes": 18718
+  },
+  {
+    "file": "b-cast-176.webp",
+    "source": "b_notice_focus · chapter-states.mjs",
+    "selector": ".ch-tile",
+    "width": 303,
+    "height": 165,
+    "bytes": 22222
+  },
+  {
+    "file": "b-cast-156.webp",
+    "source": "b_notice_focus · chapter-states.mjs",
+    "selector": ".ch-tile",
+    "width": 303,
+    "height": 165,
+    "bytes": 17296
+  },
+  {
+    "file": "b-paper.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 504,
+    "height": 360,
+    "bytes": 6068
+  },
+  {
+    "file": "b-ink.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 474,
+    "height": 192,
+    "bytes": 896
+  },
+  {
+    "file": "b-seal.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 99,
+    "height": 99,
+    "bytes": 2436
+  },
+  {
+    "file": "b-row.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 492,
+    "height": 144,
+    "bytes": 2430
+  },
+  {
+    "file": "b-red.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 528,
+    "height": 138,
+    "bytes": 8500
+  },
+  {
+    "file": "b-pine.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 528,
+    "height": 138,
+    "bytes": 8622
+  },
+  {
+    "file": "b-ivory.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 528,
+    "height": 138,
+    "bytes": 10122
+  },
+  {
+    "file": "b-dark.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 528,
+    "height": 138,
+    "bytes": 8986
+  },
+  {
+    "file": "b-gold.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 528,
+    "height": 138,
+    "bytes": 9972
+  },
+  {
+    "file": "b-item-silver.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 192,
+    "height": 192,
+    "bytes": 1300
+  },
+  {
+    "file": "b-item-gold.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 192,
+    "height": 192,
+    "bytes": 1440
+  },
+  {
+    "file": "b-item-green.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 192,
+    "height": 192,
+    "bytes": 1368
+  },
+  {
+    "file": "b-item-blue.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 192,
+    "height": 192,
+    "bytes": 1422
+  },
+  {
+    "file": "b-item-purple.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 192,
+    "height": 192,
+    "bytes": 1346
+  },
+  {
+    "file": "b-heading.webp",
+    "source": "b-common.css",
+    "selector": "#cut",
+    "width": 408,
+    "height": 150,
+    "bytes": 1922
+  },
+  {
+    "file": "b-scroll.webp",
+    "source": "b_city",
+    "selector": ".m-quest",
+    "width": 642,
+    "height": 162,
+    "bytes": 13050
+  },
+  {
+    "file": "b-next.webp",
+    "source": "b_city",
+    "selector": ".m-quest>svg",
+    "width": 75,
+    "height": 96,
+    "bytes": 1878
+  },
+  {
+    "file": "b-portrait.webp",
+    "source": "b_city",
+    "selector": ".m-avatar",
+    "width": 198,
+    "height": 198,
+    "bytes": 14356
+  },
+  {
+    "file": "b-lord.webp",
+    "source": "b_city",
+    "selector": ".m-avatar",
+    "width": 198,
+    "height": 198,
+    "bytes": 18768
+  },
+  {
+    "file": "b-energy.webp",
+    "source": "b_city",
+    "selector": ".m-energy",
+    "width": 180,
+    "height": 45,
+    "bytes": 830
+  },
+  {
+    "file": "b-bolt.webp",
+    "source": "b_city",
+    "selector": ".m-energy svg",
+    "width": 45,
+    "height": 63,
+    "bytes": 3554
+  },
+  {
+    "file": "b-power.webp",
+    "source": "b_city",
+    "selector": ".m-power",
+    "width": 279,
+    "height": 90,
+    "bytes": 5344
+  },
+  {
+    "file": "b-stock.webp",
+    "source": "b_city",
+    "selector": ".m-mat.food",
+    "width": 246,
+    "height": 87,
+    "bytes": 6982
+  },
+  {
+    "file": "b-jade.webp",
+    "source": "b_city",
+    "selector": ".m-mat.gem",
+    "width": 261,
+    "height": 93,
+    "bytes": 5596
+  },
+  {
+    "file": "b-tag.webp",
+    "source": "b_city",
+    "selector": ".m-e-gift span",
+    "width": 135,
+    "height": 60,
+    "bytes": 2464
+  },
+  {
+    "file": "b-report.webp",
+    "source": "b_city",
+    "selector": ".m-news p b",
+    "width": 99,
+    "height": 54,
+    "bytes": 1856
+  },
+  {
+    "file": "b-dot.webp",
+    "source": "b_city",
+    "selector": ".m-e-gift .m-dot",
+    "width": 42,
+    "height": 42,
+    "bytes": 2400
+  },
+  {
+    "file": "b-daily.webp",
+    "source": "b_city",
+    "selector": ".m-rail .m-short:nth-child(1)",
+    "width": 126,
+    "height": 126,
+    "bytes": 4502
+  },
+  {
+    "file": "b-shortcut.webp",
+    "source": "b_city",
+    "selector": ".m-rail .m-short:nth-child(2)",
+    "width": 126,
+    "height": 126,
+    "bytes": 6508
+  },
+  {
+    "file": "b-footer.webp",
+    "source": "b_city",
+    "selector": ".m-bottom",
+    "width": 414,
+    "height": 237,
+    "bytes": 4382
+  },
+  {
+    "file": "b-corner-hero.webp",
+    "source": "b_city",
+    "selector": ".m-hero i",
+    "width": 234,
+    "height": 210,
+    "bytes": 2314
+  },
+  {
+    "file": "b-corner-world.webp",
+    "source": "b_city",
+    "selector": ".m-world i",
+    "width": 234,
+    "height": 210,
+    "bytes": 1678
+  },
+  {
+    "file": "b-harvest.webp",
+    "source": "b_ledger_daily · ledger.css",
+    "selector": ".lg-strip",
+    "width": 1236,
+    "height": 480,
+    "bytes": 138486
+  },
+  {
+    "file": "b-icon-food.webp",
+    "source": "../edo-ui/slices/webp/icon-food.webp",
+    "bytes": 9030
+  },
+  {
+    "file": "b-icon-wood.webp",
+    "source": "../edo-ui/slices/webp/icon-wood.webp",
+    "bytes": 6306
+  },
+  {
+    "file": "b-icon-iron.webp",
+    "source": "../edo-ui/slices/webp/icon-iron.webp",
+    "bytes": 6108
+  },
+  {
+    "file": "b-icon-sword.webp",
+    "source": "../edo-ui/slices/webp/icon-sword.webp",
+    "bytes": 6026
+  },
+  {
+    "file": "b-icon-gem.webp",
+    "source": "../edo-ui/slices/webp/icon-gem.webp",
+    "bytes": 5152
+  },
+  {
+    "file": "b-icon-fan.webp",
+    "source": "../edo-ui/slices/webp/icon-fan.webp",
+    "bytes": 6392
+  },
+  {
+    "file": "b-icon-build.webp",
+    "source": "../edo-ui/slices/webp/icon-build.webp",
+    "bytes": 5646
+  },
+  {
+    "file": "b-icon-gift.webp",
+    "source": "../edo-ui/slices/webp/icon-gift.webp",
+    "bytes": 7122
+  },
+  {
+    "file": "b-icon-lantern.webp",
+    "source": "../edo-ui/slices/webp/icon-lantern.webp",
+    "bytes": 5418
+  },
+  {
+    "file": "b-icon-alliance.webp",
+    "source": "../edo-ui/slices/webp/icon-alliance.webp",
+    "bytes": 7432
+  },
+  {
+    "file": "b-icon-mail.webp",
+    "source": "../edo-ui/slices/webp/icon-mail.webp",
+    "bytes": 6350
+  },
+  {
+    "file": "b-icon-bag.webp",
+    "source": "../edo-ui/slices/webp/icon-bag.webp",
+    "bytes": 6942
+  },
+  {
+    "file": "b-icon-quest.webp",
+    "source": "../edo-ui/slices/webp/icon-quest.webp",
+    "bytes": 6380
+  },
+  {
+    "file": "b-icon-hero.webp",
+    "source": "../edo-ui/slices/webp/icon-hero.webp",
+    "bytes": 13672
+  },
+  {
+    "file": "b-icon-world.webp",
+    "source": "../edo-ui/slices/webp/icon-world.webp",
+    "bytes": 13172
+  },
+  {
+    "file": "b-icon-city.webp",
+    "source": "../edo-ui/slices/webp/icon-city.webp",
+    "bytes": 12786
+  }
+]

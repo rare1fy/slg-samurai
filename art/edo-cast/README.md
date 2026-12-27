@@ -1,6 +1,6 @@
 # 赤松奉行所 · 角色
 
-[打开人物帐](index.html)　[浏览全身像和百工名册](roll.html)　[姓名与读音](names-ja.md)　[数量依据](reference/README.md)
+[新旧形象和场内实帧](../../docs/人物形象核对.html)　[表演复测](../../docs/人物表演与转场复测.md)
 
 ## 身份与命名
 
@@ -12,25 +12,27 @@
 
 | 文件 | 范围 |
 | --- | --- |
-| [busts](busts/) 与 [avatars](avatars/) | 76 张透明胸像和对应方形头像。包括 25 张百工、38 张剧情基准名额和 13 张补充造型 |
-| [full](full/) | 141 赤松景久、132 清水千代、139 大场源藏、149 松井弥七、135 穗积稻和 142 坂井玄次。用于家臣修行 |
-| [models/index.json](models/index.json) | 99 套 GLB，分别含待机、走、跑、抛绳和一张静态脸贴。姓名、读音、外形尺寸与贴图路径见索引 |
-| [stickers](stickers/) | 99 张透明贴图，每张横排 8 格，每格 40 × 40。依次为常态、放松、战斗、受伤、闭眼、三组口型。运行时用 face.js 切换 |
+| [busts](busts/) 与 [avatars](avatars/) | 对话胸像和方形头像。实际装包使用 [cast-art.ts](../../src/cast-art.ts) 的映射，部分小像位于 ui/assets |
+| [full](full/) | 景久、千代、源藏、弥七和玄次的家臣立绘 |
+| [expressions](expressions/) | 到案、受审、受伤、微笑和惊讶的独立表情。由 [expressions.ts](../../src/expressions.ts) 按当前段落选取 |
+| [character.js](character.js) 与 [likeness.js](likeness.js) | 运行时创建的三维人物，共用骨架。脸型、头发、随身物和换装按身份分别设置 |
+| [face.js](face.js) | 在原有头部网格上处理眨眼、眉毛、开口和嘴角。每个演员独立控制，眼罩和面罩保留遮挡 |
+| [voice-levels.js](voice-levels.js) | 本作日语录音的 30 Hz 音量包络。由 [articulation.ts](../../src/articulation.ts) 按当前音频位置插值，用于有对应音轨的场景对白 |
 
-76 个基础造型中，庄司忠信、朝仓义胤、坂井玄次和松井弥七各有两张，所以是 72 人。另有 23 套在押和劳作换装，沿用本人的胸像。12 名收押对象的常服、囚服、工装加一套木场出役共 37 个造型，已计入总数。
+[奉行所和招贤的新档实测](../../docs/奉行所人物与新档实测.md)包括宗次的常服和报案、景久的发问和号令、源藏的惊讶和欣喜。原画在 `portraits/cast-f.png`。头像 128 由 `portraits/raider-128.png` 单独输出。更新原画后用 `node tools/cast-portraits.mjs f 128` 导出。
 
 ## 复验
 
-从项目根目录运行以下命令。透明原画与尺寸不随模型导出改变。
+在项目根目录执行。若更新日语录音，先运行 `python tools/voice-mouth.py` 重新生成开口曲线，依赖 numpy 和 imageio-ffmpeg。该步骤只读录音。
 
 ```sh
-node art/edo-cast/busts.mjs
-node art/edo-cast/export.mjs
-node art/edo-cast/build.mjs
-node art/edo-cast/check.mjs
-node art/edo-cast/roll.mjs
-npm run build
-node tests/roster.mjs --capture
+npm run build:review
+npm run test:cast
+npm run test:acting
+npm run test:gate
+node tools/cast-plate.mjs
+node tools/cast-plate.mjs --office
+node tools/cast-plate.mjs --case
 ```
 
-胸像拆分时 `paintings/bust10.png` 最后覆盖 107、113、124、176。前期研究稿不进入游戏。
+测试在独立浏览器里读入随工程保存的自动存档。最后三条命令用相同的三维角色渲染[人物近景](../edo-ui/experience/edo-acting/场内人物.png)。站位、遮挡和实际表演仍以实包复测为准。

@@ -2,11 +2,11 @@
  --ink:#182f40;--paper:#faf3df;--gold:#ceb17a;--seal:#94372a;
  position:absolute;inset:0;z-index:6;cursor:pointer;color:var(--paper);
  background:linear-gradient(#0b18299e,transparent 14%,transparent 65%,#0b172238 76%,#0915218a);
- font-family:"Microsoft YaHei",sans-serif
+ font-family:var(--reading)
 }
 #episode{
  position:absolute;top:calc(4.3cqw + var(--sat,0px));left:4.2cqw;display:flex;align-items:center;gap:2.3cqw;
- max-width:69cqw;font:700 4.95cqw/1.2 KaiTi,STKaiti,serif;letter-spacing:.24cqw;
+ max-width:69cqw;font:700 4.95cqw/1.2 var(--script);letter-spacing:.24cqw;
  text-shadow:0 .25cqw 1.1cqw #0d1c28
 }
 #episode:before{
@@ -17,7 +17,7 @@
 #pass{
  position:absolute;right:3.8cqw;top:calc(3.25cqw + var(--sat,0px));margin:0;width:auto;padding:1.8cqw 2.6cqw;
  border:1px solid #d8be90a1;border-radius:.4cqw;box-shadow:none;
- background:#14283bdb;color:#fff1d3;font:500 3.3cqw/1.35 "Microsoft YaHei",sans-serif
+ background:#14283bdb;color:#fff1d3;font:500 3.3cqw/1.35 var(--reading)
 }
 #pass:before{content:"";position:absolute;inset:-2cqw}
 #pass:after{content:"»";font:500 4.4cqw/1 Arial;color:#e8c894}
@@ -37,15 +37,22 @@
 }
 .left .story-card{left:0;right:auto}
 /* Keep the seated speaker and the prisoner visible above the dialogue. */
-#play:is([data-talk="11"],[data-talk="14"]) #story :is(#edo-bust,.story-card){
+#play:is([data-talk="11"],[data-talk="14"]) #story #edo-bust{
  width:40cqw;height:48cqw;bottom:35.8cqw;clip-path:inset(0 0 4.5cqw 0)
+}
+#play:is([data-talk="11"],[data-talk="14"]) #story .story-card{
+ width:40cqw;height:48cqw;bottom:calc(100% - 4.4cqw);clip-path:inset(0 0 4.5cqw 0)
 }
 .story-card img{
  display:block;width:100%;height:auto;
  transform:scaleX(var(--facing)) scale(var(--expression));transform-origin:50% 100%;
  transition:transform .33s ease-out;animation:portrait-enter .18s ease-out
 }
-.story-card:is([data-speaker="guard"],[data-speaker="elder"],[data-speaker="carpenter"].detained){--facing:-1}
+/* These drawings look right at rest. Their dialogue rail sits on the right,
+   including both the working and detained versions of Genji and Yahichi. */
+.story-card:is([data-speaker="guard"],[data-speaker="elder"],[data-speaker="carpenter"],[data-speaker="soji"],
+ [data-speaker="gang"],[data-speaker="heir"],[data-speaker="farmer"],[data-speaker="shino"],
+ [data-speaker="hunter"],[data-speaker="thug"],[data-speaker="veteran"]){--facing:-1}
 #story[data-tone="urgent"] .story-card{--expression:1.025}
 #story[data-tone="question"] .story-card{--expression:1.012}
 .story-card.talking img{animation:portrait-enter .18s ease-out,portrait-breath 1.85s ease-in-out infinite}
@@ -61,10 +68,10 @@
  box-shadow:0 -.29cqw #e0c693,0 -.78cqw #142535
 }
 .left #speaker{flex-direction:row-reverse}
-#who{font:700 5.24cqw/1 KaiTi,STKaiti,serif}
+#who{font:700 5.24cqw/1 var(--script)}
 #office{
  border-right:1px solid #e1ca976e;padding-right:2.55cqw;color:#e3cb9e;
- font:500 3.36cqw/1.1 "Microsoft YaHei",sans-serif;letter-spacing:.17cqw
+ font:500 3.36cqw/1.1 var(--reading);letter-spacing:.17cqw
 }
 .left #office{border-right:0;padding-right:0;border-left:1px solid #e1ca976e;padding-left:2.55cqw}
 #story.resident{--seal:#2d635e;--ink:#203e39}
@@ -72,12 +79,12 @@
 #story.resident .story-card{right:1cqw;bottom:calc(100% - 4.4cqw)}
 #say{
  flex:1;padding:3.5cqw 0 .95cqw;
- font:600 4.18cqw/1.48 KaiTi,STKaiti,"Microsoft YaHei",sans-serif;
+ font:700 4.18cqw/1.48 var(--script);
  line-break:strict;overflow-wrap:anywhere
 }
 #story-footer{
  display:flex;align-items:center;gap:2.1cqw;margin-bottom:1.06cqw;
- font:500 3cqw/1.4 "Microsoft YaHei",sans-serif;color:#695942;
+ font:500 3cqw/1.4 var(--reading);color:#695942;
  font-variant-numeric:tabular-nums
 }
 #story-footer:before{content:"";flex:1;height:1px;background:#b99c653f}

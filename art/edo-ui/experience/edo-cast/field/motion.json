@@ -1,0 +1,3136 @@
+{
+  "opening": {
+    "slots": [
+      3,
+      4,
+      153,
+      170,
+      -1
+    ],
+    "flanks": [
+      {
+        "slot": 2,
+        "target": 0,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.042
+      },
+      {
+        "slot": 4,
+        "target": 1,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.074
+      }
+    ],
+    "bows": [
+      {
+        "id": 6,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.042
+      },
+      {
+        "id": 8,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.074
+      },
+      {
+        "id": 2,
+        "at": 0.625,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1944
+      },
+      {
+        "id": 3,
+        "at": 0.725,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1005
+      },
+      {
+        "id": 7,
+        "at": 0.725,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 2.0494
+      },
+      {
+        "id": 6,
+        "at": 1.575,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0385
+      },
+      {
+        "id": 8,
+        "at": 1.575,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0628
+      },
+      {
+        "id": 2,
+        "at": 2.05,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1678
+      },
+      {
+        "id": 3,
+        "at": 2.125,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1042
+      },
+      {
+        "id": 7,
+        "at": 2.975,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 2.1263
+      },
+      {
+        "id": 6,
+        "at": 3.05,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0479
+      },
+      {
+        "id": 8,
+        "at": 3.05,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0452
+      },
+      {
+        "id": 2,
+        "at": 3.475,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1545
+      },
+      {
+        "id": 3,
+        "at": 3.525,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0807
+      },
+      {
+        "id": 6,
+        "at": 4.525,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0664
+      },
+      {
+        "id": 8,
+        "at": 4.525,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0428
+      },
+      {
+        "id": 7,
+        "at": 4.55,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 2.103
+      },
+      {
+        "id": 2,
+        "at": 4.9,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1221
+      }
+    ],
+    "cart": [
+      {
+        "at": 0.725,
+        "target": 0,
+        "shots": [
+          0.725,
+          0.83,
+          0.935
+        ],
+        "hands": [
+          {
+            "at": 0.725,
+            "age": 0,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0494,
+            "recoil": 0
+          },
+          {
+            "at": 0.775,
+            "age": 0.05,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.106,
+            "recoil": -0.0501
+          },
+          {
+            "at": 0.82,
+            "age": 0.095,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.0563,
+            "recoil": -0.0055
+          },
+          {
+            "at": 0.83,
+            "age": 0.105,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0608,
+            "recoil": 0.0028
+          },
+          {
+            "at": 0.88,
+            "age": 0.155,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.1357,
+            "recoil": -0.0374
+          },
+          {
+            "at": 0.925,
+            "age": 0.2,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.0827,
+            "recoil": -0.0049
+          },
+          {
+            "at": 0.935,
+            "age": 0.21,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0841,
+            "recoil": 0.0014
+          },
+          {
+            "at": 0.985,
+            "age": 0.26,
+            "loaded": false,
+            "distance": 0.4571,
+            "draw": 0.22,
+            "height": 2.1305,
+            "recoil": -0.0406
+          }
+        ]
+      },
+      {
+        "at": 2.975,
+        "target": 3,
+        "shots": [
+          2.975,
+          3.08,
+          3.185
+        ],
+        "hands": [
+          {
+            "at": 2.975,
+            "age": 0,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.1263,
+            "recoil": 0
+          },
+          {
+            "at": 3.025,
+            "age": 0.05,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.192,
+            "recoil": -0.0501
+          },
+          {
+            "at": 3.07,
+            "age": 0.095,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.1508,
+            "recoil": -0.0055
+          },
+          {
+            "at": 3.08,
+            "age": 0.105,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.1563,
+            "recoil": 0.0028
+          },
+          {
+            "at": 3.13,
+            "age": 0.155,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.2322,
+            "recoil": -0.0374
+          },
+          {
+            "at": 3.175,
+            "age": 0.2,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.1784,
+            "recoil": -0.0049
+          },
+          {
+            "at": 3.185,
+            "age": 0.21,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.1789,
+            "recoil": 0.0014
+          },
+          {
+            "at": 3.235,
+            "age": 0.26,
+            "loaded": false,
+            "distance": 0.4571,
+            "draw": 0.22,
+            "height": 2.2178,
+            "recoil": -0.0406
+          }
+        ]
+      },
+      {
+        "at": 4.55,
+        "target": 2,
+        "shots": [
+          4.55,
+          4.655,
+          4.76
+        ],
+        "hands": [
+          {
+            "at": 4.55,
+            "age": 0,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.103,
+            "recoil": 0
+          },
+          {
+            "at": 4.6,
+            "age": 0.05,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.162,
+            "recoil": -0.0501
+          },
+          {
+            "at": 4.645,
+            "age": 0.095,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.1125,
+            "recoil": -0.0055
+          },
+          {
+            "at": 4.655,
+            "age": 0.105,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.1166,
+            "recoil": 0.0028
+          },
+          {
+            "at": 4.705,
+            "age": 0.155,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.188,
+            "recoil": -0.0374
+          },
+          {
+            "at": 4.75,
+            "age": 0.2,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.1295,
+            "recoil": -0.0049
+          },
+          {
+            "at": 4.76,
+            "age": 0.21,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.1293,
+            "recoil": 0.0014
+          },
+          {
+            "at": 4.81,
+            "age": 0.26,
+            "loaded": false,
+            "distance": 0.4571,
+            "draw": 0.22,
+            "height": 2.1668,
+            "recoil": -0.0406
+          }
+        ]
+      }
+    ],
+    "cartSounds": [
+      0.725,
+      0.85,
+      0.95,
+      2.975,
+      3.1,
+      3.2,
+      4.675,
+      4.775
+    ],
+    "cartHits": [
+      {
+        "at": 1,
+        "target": 0
+      },
+      {
+        "at": 1.1,
+        "target": 0
+      },
+      {
+        "at": 1.225,
+        "target": 0
+      },
+      {
+        "at": 3.375,
+        "target": 3
+      },
+      {
+        "at": 3.475,
+        "target": 3
+      },
+      {
+        "at": 3.575,
+        "target": 3
+      }
+    ],
+    "skills": [],
+    "released": [],
+    "impacts": [],
+    "hands": [],
+    "melee": [
+      {
+        "at": 0.7,
+        "id": 0,
+        "to": 4,
+        "gap": 0.2975
+      },
+      {
+        "at": 0.7,
+        "id": 1,
+        "to": 5,
+        "gap": 0.2832
+      },
+      {
+        "at": 0.7,
+        "id": 4,
+        "to": 0,
+        "gap": 0.3167,
+        "edge": 0.1362
+      },
+      {
+        "at": 0.7,
+        "id": 5,
+        "to": 1,
+        "gap": 0.2644
+      },
+      {
+        "at": 2.05,
+        "id": 1,
+        "to": 5,
+        "gap": 0.2799
+      },
+      {
+        "at": 2.175,
+        "id": 5,
+        "to": 1,
+        "gap": 0.2568
+      },
+      {
+        "at": 4.225,
+        "id": 4,
+        "to": 2,
+        "gap": 0.205,
+        "edge": 0.0466
+      }
+    ],
+    "deaths": [
+      {
+        "at": 1.85,
+        "id": 0
+      },
+      {
+        "at": 2.175,
+        "id": 1
+      },
+      {
+        "at": 3.575,
+        "id": 3
+      },
+      {
+        "at": 4.925,
+        "id": 2
+      }
+    ],
+    "pursuit": [
+      {
+        "at": 3.575,
+        "walking": [
+          5
+        ],
+        "winding": [
+          4
+        ],
+        "arrows": 2
+      },
+      {
+        "at": 3.775,
+        "walking": [
+          4,
+          5,
+          8
+        ],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 3.975,
+        "walking": [
+          4,
+          5,
+          8
+        ],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 4.175,
+        "walking": [
+          5
+        ],
+        "winding": [
+          4
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 4.375,
+        "walking": [
+          5
+        ],
+        "winding": [
+          6,
+          7,
+          8
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 4.575,
+        "walking": [
+          5
+        ],
+        "winding": [],
+        "arrows": 5
+      },
+      {
+        "at": 4.775,
+        "walking": [
+          5
+        ],
+        "winding": [
+          2
+        ],
+        "arrows": 5
+      }
+    ],
+    "axe": {
+      "worn": 432,
+      "held": 204
+    },
+    "end": 4.925,
+    "won": false,
+    "lockedWindup": false
+  },
+  "hunter": {
+    "slots": [
+      3,
+      4,
+      170,
+      153,
+      -1
+    ],
+    "flanks": [
+      {
+        "slot": 2,
+        "target": 0,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.042
+      },
+      {
+        "slot": 4,
+        "target": 1,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.074
+      }
+    ],
+    "bows": [
+      {
+        "id": 6,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.042
+      },
+      {
+        "id": 8,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.074
+      },
+      {
+        "id": 2,
+        "at": 0.625,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1944
+      },
+      {
+        "id": 3,
+        "at": 0.725,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1005
+      },
+      {
+        "id": 7,
+        "at": 0.725,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 2.0494
+      },
+      {
+        "id": 6,
+        "at": 1.575,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0385
+      },
+      {
+        "id": 8,
+        "at": 1.575,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0628
+      },
+      {
+        "id": 2,
+        "at": 2.025,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1705
+      },
+      {
+        "id": 3,
+        "at": 2.15,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1083
+      },
+      {
+        "id": 7,
+        "at": 2.3,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 2.0217
+      },
+      {
+        "id": 8,
+        "at": 3.05,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0458
+      },
+      {
+        "id": 6,
+        "at": 3.225,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0728
+      },
+      {
+        "id": 2,
+        "at": 3.425,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1689
+      },
+      {
+        "id": 3,
+        "at": 3.575,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1022
+      },
+      {
+        "id": 7,
+        "at": 4.45,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 2.1086
+      },
+      {
+        "id": 8,
+        "at": 4.525,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0422
+      },
+      {
+        "id": 6,
+        "at": 4.7,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1037
+      },
+      {
+        "id": 2,
+        "at": 4.825,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1432
+      },
+      {
+        "id": 3,
+        "at": 5,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1383
+      },
+      {
+        "id": 2,
+        "at": 6.225,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1056
+      },
+      {
+        "id": 3,
+        "at": 6.425,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1068
+      },
+      {
+        "id": 2,
+        "at": 7.625,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0971
+      },
+      {
+        "id": 8,
+        "at": 7.775,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1152
+      },
+      {
+        "id": 3,
+        "at": 7.85,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0989
+      },
+      {
+        "id": 6,
+        "at": 7.95,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1079
+      },
+      {
+        "id": 2,
+        "at": 9.025,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0787
+      },
+      {
+        "id": 8,
+        "at": 9.25,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1321
+      },
+      {
+        "id": 3,
+        "at": 9.275,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1117
+      },
+      {
+        "id": 6,
+        "at": 9.425,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0791
+      },
+      {
+        "id": 2,
+        "at": 10.425,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0827
+      },
+      {
+        "id": 3,
+        "at": 10.7,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1271
+      },
+      {
+        "id": 8,
+        "at": 10.725,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1306
+      },
+      {
+        "id": 2,
+        "at": 11.825,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0811
+      },
+      {
+        "id": 3,
+        "at": 12.125,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1355
+      },
+      {
+        "id": 8,
+        "at": 12.2,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.12
+      },
+      {
+        "id": 2,
+        "at": 13.225,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.051
+      },
+      {
+        "id": 3,
+        "at": 13.55,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.139
+      },
+      {
+        "id": 8,
+        "at": 13.675,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.083
+      },
+      {
+        "id": 2,
+        "at": 14.625,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0531
+      },
+      {
+        "id": 3,
+        "at": 14.975,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1227
+      }
+    ],
+    "cart": [
+      {
+        "at": 0.725,
+        "target": 0,
+        "shots": [
+          0.725,
+          0.83,
+          0.935
+        ],
+        "hands": [
+          {
+            "at": 0.725,
+            "age": 0,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0494,
+            "recoil": 0
+          },
+          {
+            "at": 0.775,
+            "age": 0.05,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.106,
+            "recoil": -0.0501
+          },
+          {
+            "at": 0.82,
+            "age": 0.095,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.0563,
+            "recoil": -0.0055
+          },
+          {
+            "at": 0.83,
+            "age": 0.105,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0608,
+            "recoil": 0.0028
+          },
+          {
+            "at": 0.88,
+            "age": 0.155,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.1357,
+            "recoil": -0.0374
+          },
+          {
+            "at": 0.925,
+            "age": 0.2,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.0827,
+            "recoil": -0.0049
+          },
+          {
+            "at": 0.935,
+            "age": 0.21,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0841,
+            "recoil": 0.0014
+          },
+          {
+            "at": 0.985,
+            "age": 0.26,
+            "loaded": false,
+            "distance": 0.4571,
+            "draw": 0.22,
+            "height": 2.1305,
+            "recoil": -0.0406
+          }
+        ]
+      },
+      {
+        "at": 2.3,
+        "target": 0,
+        "shots": [
+          2.3,
+          2.405,
+          2.51
+        ],
+        "hands": [
+          {
+            "at": 2.3,
+            "age": 0,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0217,
+            "recoil": 0
+          },
+          {
+            "at": 2.35,
+            "age": 0.05,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.0865,
+            "recoil": -0.0501
+          },
+          {
+            "at": 2.395,
+            "age": 0.095,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.0442,
+            "recoil": -0.0055
+          },
+          {
+            "at": 2.405,
+            "age": 0.105,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0505,
+            "recoil": 0.0028
+          },
+          {
+            "at": 2.455,
+            "age": 0.155,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.1359,
+            "recoil": -0.0374
+          },
+          {
+            "at": 2.5,
+            "age": 0.2,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.0916,
+            "recoil": -0.0049
+          },
+          {
+            "at": 2.51,
+            "age": 0.21,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.095,
+            "recoil": 0.0014
+          },
+          {
+            "at": 2.56,
+            "age": 0.26,
+            "loaded": false,
+            "distance": 0.4571,
+            "draw": 0.22,
+            "height": 2.1515,
+            "recoil": -0.0406
+          }
+        ]
+      },
+      {
+        "at": 4.45,
+        "target": 3,
+        "shots": [
+          4.45,
+          4.555,
+          4.66
+        ],
+        "hands": [
+          {
+            "at": 4.45,
+            "age": 0,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.1086,
+            "recoil": 0
+          },
+          {
+            "at": 4.5,
+            "age": 0.05,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.1724,
+            "recoil": -0.0501
+          },
+          {
+            "at": 4.545,
+            "age": 0.095,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.1258,
+            "recoil": -0.0055
+          },
+          {
+            "at": 4.555,
+            "age": 0.105,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.1306,
+            "recoil": 0.0028
+          },
+          {
+            "at": 4.605,
+            "age": 0.155,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.2054,
+            "recoil": -0.0374
+          },
+          {
+            "at": 4.65,
+            "age": 0.2,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.1482,
+            "recoil": -0.0049
+          },
+          {
+            "at": 4.66,
+            "age": 0.21,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.1484,
+            "recoil": 0.0014
+          },
+          {
+            "at": 4.71,
+            "age": 0.26,
+            "loaded": false,
+            "distance": 0.4571,
+            "draw": 0.22,
+            "height": 2.1867,
+            "recoil": -0.0406
+          }
+        ]
+      }
+    ],
+    "cartSounds": [
+      0.725,
+      0.85,
+      0.95,
+      2.3,
+      2.425,
+      2.525,
+      4.45,
+      4.575,
+      4.675
+    ],
+    "cartHits": [
+      {
+        "at": 1,
+        "target": 0
+      },
+      {
+        "at": 1.1,
+        "target": 0
+      },
+      {
+        "at": 1.225,
+        "target": 0
+      },
+      {
+        "at": 2.575,
+        "target": 0
+      },
+      {
+        "at": 4.85,
+        "target": 3
+      },
+      {
+        "at": 4.95,
+        "target": 3
+      },
+      {
+        "at": 5.05,
+        "target": 3
+      }
+    ],
+    "skills": [
+      {
+        "at": 9.025,
+        "id": 2
+      },
+      {
+        "at": 9.275,
+        "id": 3
+      }
+    ],
+    "released": [
+      {
+        "at": 9.275,
+        "target": 7
+      },
+      {
+        "at": 9.495,
+        "target": 7
+      }
+    ],
+    "impacts": [
+      {
+        "at": 9.75,
+        "target": 7
+      },
+      {
+        "at": 9.975,
+        "target": 7
+      }
+    ],
+    "hands": [
+      {
+        "at": 9.275,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1117
+      },
+      {
+        "at": 9.325,
+        "age": 0.05,
+        "loaded": false,
+        "distance": 0.4284,
+        "draw": 0.22,
+        "height": 1.1551
+      },
+      {
+        "at": 9.385,
+        "age": 0.11,
+        "loaded": false,
+        "distance": 0.0091,
+        "draw": 0.22,
+        "height": 1.2089
+      },
+      {
+        "at": 9.395,
+        "age": 0.12,
+        "loaded": true,
+        "distance": 0,
+        "draw": 0.2214,
+        "height": 1.2139
+      },
+      {
+        "at": 9.435,
+        "age": 0.16,
+        "loaded": true,
+        "distance": 0,
+        "draw": 0.3821,
+        "height": 1.2019
+      },
+      {
+        "at": 9.47,
+        "age": 0.195,
+        "loaded": true,
+        "distance": 0,
+        "draw": 0.54,
+        "height": 1.1903
+      },
+      {
+        "at": 9.49,
+        "age": 0.215,
+        "loaded": true,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1937
+      },
+      {
+        "at": 9.495,
+        "age": 0.22,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1939
+      },
+      {
+        "at": 9.545,
+        "age": 0.27,
+        "loaded": false,
+        "distance": 0.4571,
+        "draw": 0.22,
+        "height": 1.2285
+      }
+    ],
+    "melee": [
+      {
+        "at": 0.7,
+        "id": 0,
+        "to": 4,
+        "gap": 0.2964
+      },
+      {
+        "at": 0.7,
+        "id": 1,
+        "to": 5,
+        "gap": 0.2822
+      },
+      {
+        "at": 0.7,
+        "id": 4,
+        "to": 0,
+        "gap": 0.3168,
+        "edge": 0.1363
+      },
+      {
+        "at": 0.7,
+        "id": 5,
+        "to": 1,
+        "gap": 0.2644
+      },
+      {
+        "at": 1.975,
+        "id": 0,
+        "to": 4,
+        "gap": 0.2935
+      },
+      {
+        "at": 2.05,
+        "id": 1,
+        "to": 5,
+        "gap": 0.2784
+      },
+      {
+        "at": 2.175,
+        "id": 4,
+        "to": 0,
+        "gap": 0.3158,
+        "edge": 0.134
+      },
+      {
+        "at": 2.175,
+        "id": 5,
+        "to": 1,
+        "gap": 0.2569
+      },
+      {
+        "at": 3.4,
+        "id": 1,
+        "to": 5,
+        "gap": 0.2689
+      },
+      {
+        "at": 3.65,
+        "id": 4,
+        "to": 1,
+        "gap": 0.2864,
+        "edge": 0.103
+      },
+      {
+        "at": 5.825,
+        "id": 5,
+        "to": 3,
+        "gap": 0.2845
+      },
+      {
+        "at": 7.3,
+        "id": 5,
+        "to": 3,
+        "gap": 0.2726
+      }
+    ],
+    "deaths": [
+      {
+        "at": 2.575,
+        "id": 0
+      },
+      {
+        "at": 3.65,
+        "id": 1
+      },
+      {
+        "at": 6.4,
+        "id": 4
+      },
+      {
+        "at": 7.95,
+        "id": 5
+      },
+      {
+        "at": 10.9,
+        "id": 6
+      },
+      {
+        "at": 12.6,
+        "id": 7
+      },
+      {
+        "at": 15.1,
+        "id": 8
+      }
+    ],
+    "pursuit": [
+      {
+        "at": 6.4,
+        "walking": [],
+        "winding": [
+          3
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 6.6,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 6.8,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 7,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 7.2,
+        "walking": [],
+        "winding": [
+          5
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 7.4,
+        "walking": [],
+        "winding": [
+          2
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 7.6,
+        "walking": [],
+        "winding": [
+          2,
+          8
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 7.8,
+        "walking": [],
+        "winding": [
+          3,
+          6
+        ],
+        "arrows": 2
+      },
+      {
+        "at": 8,
+        "walking": [],
+        "winding": [],
+        "arrows": 2
+      },
+      {
+        "at": 8.2,
+        "walking": [],
+        "winding": [],
+        "arrows": 1
+      },
+      {
+        "at": 8.4,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 8.6,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 8.8,
+        "walking": [],
+        "winding": [
+          2
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 9,
+        "walking": [],
+        "winding": [
+          2
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 9.2,
+        "walking": [],
+        "winding": [
+          3,
+          6,
+          8
+        ],
+        "arrows": 1
+      },
+      {
+        "at": 9.4,
+        "walking": [],
+        "winding": [
+          6
+        ],
+        "arrows": 4
+      },
+      {
+        "at": 9.6,
+        "walking": [],
+        "winding": [],
+        "arrows": 4
+      },
+      {
+        "at": 9.8,
+        "walking": [],
+        "winding": [],
+        "arrows": 2
+      },
+      {
+        "at": 10,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 10.2,
+        "walking": [],
+        "winding": [
+          2
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 10.4,
+        "walking": [],
+        "winding": [
+          2
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 10.6,
+        "walking": [],
+        "winding": [
+          3,
+          8
+        ],
+        "arrows": 1
+      },
+      {
+        "at": 10.8,
+        "walking": [],
+        "winding": [
+          6
+        ],
+        "arrows": 3
+      },
+      {
+        "at": 11,
+        "walking": [
+          2
+        ],
+        "winding": [],
+        "arrows": 3
+      },
+      {
+        "at": 11.2,
+        "walking": [],
+        "winding": [],
+        "arrows": 1
+      },
+      {
+        "at": 11.4,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 11.6,
+        "walking": [],
+        "winding": [
+          2
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 11.8,
+        "walking": [],
+        "winding": [
+          2
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 12,
+        "walking": [],
+        "winding": [
+          3,
+          8
+        ],
+        "arrows": 1
+      },
+      {
+        "at": 12.2,
+        "walking": [],
+        "winding": [],
+        "arrows": 3
+      },
+      {
+        "at": 12.4,
+        "walking": [],
+        "winding": [],
+        "arrows": 2
+      },
+      {
+        "at": 12.6,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 12.8,
+        "walking": [
+          2
+        ],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 13,
+        "walking": [],
+        "winding": [
+          2
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 13.2,
+        "walking": [],
+        "winding": [
+          2
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 13.4,
+        "walking": [],
+        "winding": [
+          3
+        ],
+        "arrows": 1
+      },
+      {
+        "at": 13.6,
+        "walking": [],
+        "winding": [
+          8
+        ],
+        "arrows": 2
+      },
+      {
+        "at": 13.8,
+        "walking": [],
+        "winding": [],
+        "arrows": 2
+      },
+      {
+        "at": 14,
+        "walking": [],
+        "winding": [],
+        "arrows": 2
+      },
+      {
+        "at": 14.2,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 14.4,
+        "walking": [],
+        "winding": [
+          2
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 14.6,
+        "walking": [],
+        "winding": [
+          2
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 14.8,
+        "walking": [],
+        "winding": [
+          3
+        ],
+        "arrows": 1
+      },
+      {
+        "at": 15,
+        "walking": [],
+        "winding": [
+          8
+        ],
+        "arrows": 2
+      }
+    ],
+    "axe": {
+      "worn": 432,
+      "held": 204
+    },
+    "end": 15.1,
+    "won": true
+  },
+  "reload": {
+    "slots": [
+      3,
+      4,
+      170,
+      -1,
+      153
+    ],
+    "flanks": [
+      {
+        "slot": 2,
+        "target": 0,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.042
+      },
+      {
+        "slot": 4,
+        "target": 1,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.074
+      }
+    ],
+    "bows": [
+      {
+        "id": 6,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.042
+      },
+      {
+        "id": 8,
+        "at": 0.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.074
+      },
+      {
+        "id": 2,
+        "at": 0.625,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1944
+      },
+      {
+        "id": 7,
+        "at": 0.725,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 2.0494
+      },
+      {
+        "id": 3,
+        "at": 0.825,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1151
+      },
+      {
+        "id": 6,
+        "at": 1.575,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0385
+      },
+      {
+        "id": 8,
+        "at": 1.575,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0628
+      },
+      {
+        "id": 2,
+        "at": 2.025,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1705
+      },
+      {
+        "id": 3,
+        "at": 2.25,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1288
+      },
+      {
+        "id": 7,
+        "at": 2.3,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 2.0217
+      },
+      {
+        "id": 8,
+        "at": 3.05,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0458
+      },
+      {
+        "id": 6,
+        "at": 3.225,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0728
+      },
+      {
+        "id": 2,
+        "at": 3.425,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1689
+      },
+      {
+        "id": 3,
+        "at": 3.675,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1219
+      },
+      {
+        "id": 7,
+        "at": 4.525,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 2.1052
+      },
+      {
+        "id": 8,
+        "at": 4.525,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0428
+      },
+      {
+        "id": 6,
+        "at": 4.7,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1037
+      },
+      {
+        "id": 2,
+        "at": 4.825,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1424
+      },
+      {
+        "id": 3,
+        "at": 5.1,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1455
+      },
+      {
+        "id": 3,
+        "at": 6.525,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1444
+      },
+      {
+        "id": 8,
+        "at": 7.775,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1152
+      },
+      {
+        "id": 3,
+        "at": 7.95,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1366
+      },
+      {
+        "id": 6,
+        "at": 7.95,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1079
+      },
+      {
+        "id": 8,
+        "at": 9.25,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1321
+      },
+      {
+        "id": 3,
+        "at": 9.375,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1415
+      },
+      {
+        "id": 6,
+        "at": 9.425,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0791
+      },
+      {
+        "id": 8,
+        "at": 10.725,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1306
+      },
+      {
+        "id": 3,
+        "at": 10.8,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1467
+      },
+      {
+        "id": 6,
+        "at": 10.9,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0681
+      },
+      {
+        "id": 8,
+        "at": 12.2,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.12
+      },
+      {
+        "id": 3,
+        "at": 12.225,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1529
+      },
+      {
+        "id": 6,
+        "at": 12.375,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.06
+      },
+      {
+        "id": 3,
+        "at": 13.65,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1514
+      },
+      {
+        "id": 8,
+        "at": 13.675,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.083
+      },
+      {
+        "id": 6,
+        "at": 13.85,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0332
+      },
+      {
+        "id": 3,
+        "at": 15.075,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.1246
+      },
+      {
+        "id": 8,
+        "at": 15.15,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0709
+      },
+      {
+        "id": 7,
+        "at": 15.25,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 2.0716
+      },
+      {
+        "id": 6,
+        "at": 15.325,
+        "age": 0,
+        "loaded": false,
+        "distance": 0,
+        "draw": 0.551,
+        "height": 1.0382
+      }
+    ],
+    "cart": [
+      {
+        "at": 0.725,
+        "target": 0,
+        "shots": [
+          0.725,
+          0.83,
+          0.935
+        ],
+        "hands": [
+          {
+            "at": 0.725,
+            "age": 0,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0494,
+            "recoil": 0
+          },
+          {
+            "at": 0.775,
+            "age": 0.05,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.106,
+            "recoil": -0.0501
+          },
+          {
+            "at": 0.82,
+            "age": 0.095,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.0563,
+            "recoil": -0.0055
+          },
+          {
+            "at": 0.83,
+            "age": 0.105,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0608,
+            "recoil": 0.0028
+          },
+          {
+            "at": 0.88,
+            "age": 0.155,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.1357,
+            "recoil": -0.0374
+          },
+          {
+            "at": 0.925,
+            "age": 0.2,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.0827,
+            "recoil": -0.0049
+          },
+          {
+            "at": 0.935,
+            "age": 0.21,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0841,
+            "recoil": 0.0014
+          },
+          {
+            "at": 0.985,
+            "age": 0.26,
+            "loaded": false,
+            "distance": 0.4571,
+            "draw": 0.22,
+            "height": 2.1305,
+            "recoil": -0.0406
+          }
+        ]
+      },
+      {
+        "at": 2.3,
+        "target": 0,
+        "shots": [
+          2.3,
+          2.405,
+          2.51
+        ],
+        "hands": [
+          {
+            "at": 2.3,
+            "age": 0,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0217,
+            "recoil": 0
+          },
+          {
+            "at": 2.35,
+            "age": 0.05,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.0865,
+            "recoil": -0.0501
+          },
+          {
+            "at": 2.395,
+            "age": 0.095,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.0442,
+            "recoil": -0.0055
+          },
+          {
+            "at": 2.405,
+            "age": 0.105,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0505,
+            "recoil": 0.0028
+          },
+          {
+            "at": 2.455,
+            "age": 0.155,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.1359,
+            "recoil": -0.0374
+          },
+          {
+            "at": 2.5,
+            "age": 0.2,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.0916,
+            "recoil": -0.0049
+          },
+          {
+            "at": 2.51,
+            "age": 0.21,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.095,
+            "recoil": 0.0014
+          },
+          {
+            "at": 2.56,
+            "age": 0.26,
+            "loaded": false,
+            "distance": 0.4571,
+            "draw": 0.22,
+            "height": 2.1515,
+            "recoil": -0.0406
+          }
+        ]
+      },
+      {
+        "at": 4.525,
+        "target": 2,
+        "shots": [
+          4.525,
+          4.63,
+          4.735
+        ],
+        "hands": [
+          {
+            "at": 4.525,
+            "age": 0,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.1052,
+            "recoil": 0
+          },
+          {
+            "at": 4.575,
+            "age": 0.05,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.1654,
+            "recoil": -0.0501
+          },
+          {
+            "at": 4.62,
+            "age": 0.095,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.1164,
+            "recoil": -0.0055
+          },
+          {
+            "at": 4.63,
+            "age": 0.105,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.1207,
+            "recoil": 0.0028
+          },
+          {
+            "at": 4.68,
+            "age": 0.155,
+            "loaded": false,
+            "distance": 0.1105,
+            "draw": 0.22,
+            "height": 2.1927,
+            "recoil": -0.0374
+          },
+          {
+            "at": 4.725,
+            "age": 0.2,
+            "loaded": true,
+            "distance": 0,
+            "draw": 0.5472,
+            "height": 2.1344,
+            "recoil": -0.0049
+          },
+          {
+            "at": 4.735,
+            "age": 0.21,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.1343,
+            "recoil": 0.0014
+          },
+          {
+            "at": 4.785,
+            "age": 0.26,
+            "loaded": false,
+            "distance": 0.4571,
+            "draw": 0.22,
+            "height": 2.1718,
+            "recoil": -0.0406
+          }
+        ]
+      },
+      {
+        "at": 15.25,
+        "target": 3,
+        "shots": [
+          15.25
+        ],
+        "hands": [
+          {
+            "at": 15.25,
+            "age": 0,
+            "loaded": false,
+            "distance": 0,
+            "draw": 0.551,
+            "height": 2.0716,
+            "recoil": 0
+          },
+          {
+            "at": 15.3,
+            "age": 0.05,
+            "loaded": false,
+            "distance": 0.4571,
+            "draw": 0.22,
+            "height": 2.1042,
+            "recoil": -0.0501
+          },
+          {
+            "at": 15.345,
+            "age": 0.095,
+            "loaded": false,
+            "distance": 0.4405,
+            "draw": 0.22,
+            "height": 2.1229,
+            "recoil": -0.0055
+          },
+          {
+            "at": 15.355,
+            "age": 0.105,
+            "loaded": false,
+            "distance": 0.4242,
+            "draw": 0.22,
+            "height": 2.1259,
+            "recoil": 0.0028
+          },
+          {
+            "at": 15.405,
+            "age": 0.155,
+            "loaded": false,
+            "distance": 0.2876,
+            "draw": 0.22,
+            "height": 2.1183,
+            "recoil": 0.0127
+          },
+          {
+            "at": 15.45,
+            "age": 0.2,
+            "loaded": false,
+            "distance": 0.1371,
+            "draw": 0.22,
+            "height": 2.0792,
+            "recoil": 0.0006
+          },
+          {
+            "at": 15.46,
+            "age": 0.21,
+            "loaded": false,
+            "distance": 0.1066,
+            "draw": 0.22,
+            "height": 2.0705,
+            "recoil": -0.0014
+          },
+          {
+            "at": 15.51,
+            "age": 0.26,
+            "loaded": false,
+            "distance": 0.0055,
+            "draw": 0.22,
+            "height": 2.0377,
+            "recoil": -0.0032
+          }
+        ]
+      }
+    ],
+    "cartSounds": [
+      0.725,
+      0.85,
+      0.95,
+      2.3,
+      2.425,
+      2.525,
+      4.525,
+      4.65,
+      4.75,
+      15.25
+    ],
+    "cartHits": [
+      {
+        "at": 1,
+        "target": 0
+      },
+      {
+        "at": 1.1,
+        "target": 0
+      },
+      {
+        "at": 1.225,
+        "target": 0
+      },
+      {
+        "at": 2.575,
+        "target": 0
+      },
+      {
+        "at": 4.925,
+        "target": 2
+      },
+      {
+        "at": 5.025,
+        "target": 2
+      },
+      {
+        "at": 15.65,
+        "target": 3
+      }
+    ],
+    "skills": [
+      {
+        "at": 9.375,
+        "id": 3
+      }
+    ],
+    "released": [
+      {
+        "at": 9.375,
+        "target": 4
+      },
+      {
+        "at": 9.595,
+        "target": 4
+      }
+    ],
+    "impacts": [
+      {
+        "at": 9.475,
+        "target": 4
+      }
+    ],
+    "hands": [],
+    "melee": [
+      {
+        "at": 0.7,
+        "id": 0,
+        "to": 4,
+        "gap": 0.2965
+      },
+      {
+        "at": 0.7,
+        "id": 1,
+        "to": 5,
+        "gap": 0.2823
+      },
+      {
+        "at": 0.7,
+        "id": 4,
+        "to": 0,
+        "gap": 0.3168,
+        "edge": 0.1363
+      },
+      {
+        "at": 0.7,
+        "id": 5,
+        "to": 1,
+        "gap": 0.2644
+      },
+      {
+        "at": 1.975,
+        "id": 0,
+        "to": 4,
+        "gap": 0.2936
+      },
+      {
+        "at": 2.05,
+        "id": 1,
+        "to": 5,
+        "gap": 0.2785
+      },
+      {
+        "at": 2.175,
+        "id": 4,
+        "to": 0,
+        "gap": 0.3153,
+        "edge": 0.1336
+      },
+      {
+        "at": 2.175,
+        "id": 5,
+        "to": 1,
+        "gap": 0.2571
+      },
+      {
+        "at": 3.4,
+        "id": 1,
+        "to": 5,
+        "gap": 0.2691
+      },
+      {
+        "at": 3.65,
+        "id": 4,
+        "to": 1,
+        "gap": 0.2854,
+        "edge": 0.1019
+      },
+      {
+        "at": 5.425,
+        "id": 5,
+        "to": 3,
+        "gap": 0.2866
+      },
+      {
+        "at": 6.9,
+        "id": 4,
+        "to": 3,
+        "gap": 0.1994,
+        "edge": 0.0307
+      },
+      {
+        "at": 6.9,
+        "id": 5,
+        "to": 3,
+        "gap": 0.3063
+      },
+      {
+        "at": 8.375,
+        "id": 4,
+        "to": 3,
+        "gap": 0.2123,
+        "edge": 0.0453
+      }
+    ],
+    "deaths": [
+      {
+        "at": 2.575,
+        "id": 0
+      },
+      {
+        "at": 3.65,
+        "id": 1
+      },
+      {
+        "at": 5.1,
+        "id": 2
+      },
+      {
+        "at": 8.05,
+        "id": 5
+      },
+      {
+        "at": 9.475,
+        "id": 4
+      }
+    ],
+    "pursuit": [
+      {
+        "at": 5.1,
+        "walking": [
+          5
+        ],
+        "winding": [],
+        "arrows": 2
+      },
+      {
+        "at": 5.3,
+        "walking": [
+          6
+        ],
+        "winding": [
+          5
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 5.5,
+        "walking": [
+          6
+        ],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 5.7,
+        "walking": [
+          6
+        ],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 5.9,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 6.1,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 6.3,
+        "walking": [],
+        "winding": [
+          3
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 6.5,
+        "walking": [],
+        "winding": [
+          3
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 6.7,
+        "walking": [],
+        "winding": [
+          4,
+          5
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 6.9,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 7.1,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 7.3,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 7.5,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 7.7,
+        "walking": [],
+        "winding": [
+          8
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 7.9,
+        "walking": [],
+        "winding": [
+          3,
+          6
+        ],
+        "arrows": 1
+      },
+      {
+        "at": 8.1,
+        "walking": [],
+        "winding": [],
+        "arrows": 2
+      },
+      {
+        "at": 8.3,
+        "walking": [],
+        "winding": [
+          4
+        ],
+        "arrows": 1
+      },
+      {
+        "at": 8.5,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 8.7,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 8.9,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 9.1,
+        "walking": [],
+        "winding": [
+          8
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 9.3,
+        "walking": [],
+        "winding": [
+          3,
+          6
+        ],
+        "arrows": 1
+      },
+      {
+        "at": 9.5,
+        "walking": [],
+        "winding": [],
+        "arrows": 3
+      },
+      {
+        "at": 9.7,
+        "walking": [],
+        "winding": [],
+        "arrows": 1
+      },
+      {
+        "at": 9.9,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 10.1,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 10.3,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 10.5,
+        "walking": [],
+        "winding": [
+          8
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 10.7,
+        "walking": [],
+        "winding": [
+          3,
+          6,
+          8
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 10.9,
+        "walking": [],
+        "winding": [],
+        "arrows": 3
+      },
+      {
+        "at": 11.1,
+        "walking": [],
+        "winding": [],
+        "arrows": 3
+      },
+      {
+        "at": 11.3,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 11.5,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 11.7,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 11.9,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 12.1,
+        "walking": [],
+        "winding": [
+          3,
+          8
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 12.3,
+        "walking": [],
+        "winding": [
+          6
+        ],
+        "arrows": 2
+      },
+      {
+        "at": 12.5,
+        "walking": [],
+        "winding": [],
+        "arrows": 3
+      },
+      {
+        "at": 12.7,
+        "walking": [],
+        "winding": [],
+        "arrows": 1
+      },
+      {
+        "at": 12.9,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 13.1,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 13.3,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 13.5,
+        "walking": [],
+        "winding": [
+          3,
+          8
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 13.7,
+        "walking": [],
+        "winding": [
+          6
+        ],
+        "arrows": 2
+      },
+      {
+        "at": 13.9,
+        "walking": [],
+        "winding": [],
+        "arrows": 3
+      },
+      {
+        "at": 14.1,
+        "walking": [],
+        "winding": [],
+        "arrows": 2
+      },
+      {
+        "at": 14.3,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 14.5,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 14.7,
+        "walking": [],
+        "winding": [],
+        "arrows": 0
+      },
+      {
+        "at": 14.9,
+        "walking": [],
+        "winding": [
+          3
+        ],
+        "arrows": 0
+      },
+      {
+        "at": 15.1,
+        "walking": [],
+        "winding": [
+          6,
+          7,
+          8
+        ],
+        "arrows": 1
+      },
+      {
+        "at": 15.3,
+        "walking": [],
+        "winding": [
+          6
+        ],
+        "arrows": 3
+      },
+      {
+        "at": 15.5,
+        "walking": [],
+        "winding": [],
+        "arrows": 4
+      },
+      {
+        "at": 15.7,
+        "walking": [],
+        "winding": [],
+        "arrows": 1
+      }
+    ],
+    "axe": {
+      "worn": 432,
+      "held": 204
+    },
+    "end": 15.75,
+    "won": null
+  }
+}

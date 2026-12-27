@@ -12,7 +12,7 @@ const prefer=(prev:Cue|undefined,cue:Cue)=>prev&&priority[prev]>=priority[cue]?p
 export class BattleSounds{
  private motionAt=-Infinity
  private hitAt=-Infinity
- frame(sim:Skirmish,previous:number,now:number,play:(cue:Cue)=>void){
+ frame(sim:Skirmish,previous:number,now:number,play:(cue:Cue,gain?:number,cooldownMs?:number)=>void){
   if(sim.time<=previous)return
   let motion:Cue|undefined,hit:Cue|undefined
   for(const u of sim.units){
@@ -22,8 +22,10 @@ export class BattleSounds{
   }
   // Volley arrows have distinct release times. A projectile already in
   // flight must not replay its launch when a cut-in is dismissed.
+  let cartShot=false
   for(const arrow of sim.arrows){
    if(arrow.start<=previous||arrow.start>sim.time)continue
+   if(sim.options.road&&sim.options.stage===13&&!arrow.from.ally&&arrow.from.slot===3)cartShot=true
    motion=prefer(motion,attackType(arrow.from)==='arrow'?'bow':'slash')
   }
   for(const {kind,unit,impact} of sim.events){
@@ -36,7 +38,12 @@ export class BattleSounds{
   }
   // A rare boss cast, heal or reinforcement can break through a volley.
   // The common shots and strikes still share the same budget at 1x and 2x.
-  if(motion&&now-this.motionAt>=(priority[motion]>=7?0:priority[motion]>=4?70:170)){
+  // Only the wagon's 105 ms sequence needs shorter spacing at both gates.
+  // Keep the one-gesture budget and let louder hits or falls take priority.
+  // A regular archer can release 50 ms before the wagon on its second pass.
+  if(cartShot&&motion==='bow'&&now-this.motionAt>=40){
+   play('bow',.2,40);this.motionAt=now
+  }else if(motion&&now-this.motionAt>=(priority[motion]>=7?0:priority[motion]>=4?70:170)){
    play(motion);this.motionAt=now
   }
   if(hit&&now-this.hitAt>=(priority[hit]>=4?70:125)){

@@ -41,9 +41,13 @@ export function bake(root:T.Group){
  root.updateWorldMatrix(true,true)
  const inv=root.matrixWorld.clone().invert(),vert=new T.Vector3(),mat=new T.Matrix4(),normal=new T.Matrix3()
  const pos:number[]=[],norm:number[]=[],color:number[]=[],idx:number[]=[]
+ // Keep paper light centres in the batch's local space when merging a room.
+ const lanterns:T.Vector3[]=[]
  root.traverse(o=>{
+  if(o.userData.paperLantern)lanterns.push(new T.Vector3().setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv))
   if(!(o instanceof T.Mesh))return
   mat.multiplyMatrices(inv,o.matrixWorld);normal.getNormalMatrix(mat)
+  if(o.userData.lanterns)for(const p of o.userData.lanterns)lanterns.push(new T.Vector3().copy(p).applyMatrix4(mat))
   const g=o.geometry,p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color
   const base=pos.length/3,tint=o.material.color
   for(let i=0;i<p.count;i++){
@@ -63,6 +67,7 @@ export function bake(root:T.Group){
  g.setAttribute('color',new T.Float32BufferAttribute(color,3))
  g.setIndex(idx)
  const mesh=put(root,new T.Mesh(g,batchMaterial))
+ if(lanterns.length)mesh.userData.lanterns=lanterns
  mesh.castShadow=mesh.receiveShadow=true
  return mesh
 }

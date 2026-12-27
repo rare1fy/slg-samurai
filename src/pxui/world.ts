@@ -8,6 +8,9 @@ import {
 import type { Prize } from '../items.ts'
 
 const icon = (key: string) => 'assets/' + key + '.webp'
+// Site emblems identify the destination. The actual harvest is still read
+// from the march, independently of the image used for the location.
+const siteArt = { rice:'study-1', bamboo:'b-icon-wood', port:'herb', fort:'study-4' } as const
 const siteName = (k: Site) => sites[k].name + '　' + sites[k].level + '级'
 const description = ['节省体力', '战力 +45', '战力 +20，行军更快']
 
@@ -49,13 +52,14 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
       const site = 'site_' + i, m = active.find(order => order.site === k)
       const owned = s.owned.includes(k), chosen = k === selected
       const state = m ? m.load ? '采集中' : '行军中' : owned ? '可采集' + names[harvestMaterial[k]] : '守军 ' + sites[k].guard
-      node(site).set({ frame: chosen ? 'nav' : 'row' })
-      image(site + '_art', harvestMaterial[k])
+      node(site).set({ frame: chosen ? 'b_red' : 'b_row' })
+      image(site + '_art', siteArt[k])
       value(site + '_name', siteName(k))
       value(site + '_state', state)
-      node(site + '_name').set({ color: chosen ? '#fff8df' : '#203950' })
-      node(site + '_state').set({ color: chosen ? '#ffedaa' : '#203950' })
+      node(site + '_name').set({ color: chosen ? '#fff8df' : '#37291f' })
+      node(site + '_state').set({ color: chosen ? '#ffedaa' : '#59402c' })
       show(site + '_check', chosen)
+      show(site + '_arrow', !chosen)
       tap(site, '找寻-' + k)
     })
     value('inspect', '查看' + sites[selected].name)
@@ -73,7 +77,10 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
       show(id, !!q)
       if (!q) continue
       const m = busy(s, q)
-      node(id).set({ frame: selected?.slot === q.slot ? 'gold' : 'nav' })
+      const chosen = selected?.slot === q.slot
+      node(id).set({ frame: chosen ? 'b_red' : 'b_row' })
+      node(id + '_name').set({ color: chosen ? '#fff1d4' : '#37291f' })
+      node(id + '_state').set({ color: chosen ? '#ffedaa' : '#765438' })
       value(id + '_name', team(q.slot))
       value(id + '_state', m ? sites[m.site].name : tactics[q.formation])
       tap(id, m ? 's-' + m.site : 'exp-team-' + q.slot)
@@ -87,6 +94,11 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
       tap('change', '换阵')
     }
     if (!target) {
+      show('summary', !!selected)
+      if (selected) {
+        value('label', team(selected.slot))
+        value('description', tactics[selected.formation] + '　' + description[selected.formation])
+      }
       show('search', !!selected)
       tap('search', '搜索')
     }
@@ -98,6 +110,7 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
   function teamList(s: State) {
     const p = panel('teams'), active = marches(s)
     p.value('title', '小队编成　' + squads(s).length + '/' + squadLimit)
+    p.show('orders', !!active.length)
     for (let i = 0; i < squadLimit; i++) {
       p.show('order_' + i, !!active[i])
       if (active[i]) p.order(active[i], i)
@@ -109,8 +122,10 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
   function destination(s: State, k: Site) {
     const m = marches(s).find(order => order.site === k)
     if (m) {
-      const { value, order, row, tap } = panel('order')
+      const { value, order, row, tap, image } = panel('order')
       value('title', siteName(k))
+      image('destination', siteArt[k])
+      image('route_crest', m.load ? 'horse' : 'siege')
       order(m, 0)
       row('power', m.load ? '预期采集' : '出阵战力', m.load ? names[harvestMaterial[k]] + ' +' + m.load : m.force)
       tap('follow', 'world')
@@ -120,7 +135,8 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
     const p = panel('dispatch'), { image, value, row, tap, show } = p
     const owned = s.owned.includes(k), q = assemble(s, p, k)
     value('title', siteName(k))
-    image('icon', owned ? harvestMaterial[k] : 'siege')
+    image('icon', siteArt[k])
+    p.node('summary_art_bg').set({ tint: owned ? '#c5d9ae' : '#f3a18d' })
     value('label', owned ? '已占领' : '守军战力 ' + sites[k].guard)
     value('description', gain[k])
     for (const key of ['duration','energy','send']) show(key, !!q)
@@ -154,7 +170,7 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
       if (!z) return
       const open = s.levels.castle >= z.gate
       value('title', z.name)
-      image('icon', 'mono-search')
+      image('icon', 'b-icon-world')
       value('label', '城下探路')
       value('description', open ? '派人探路，等雾散开，再一个个夺回街口。' : '先升级天守阁，才能派人去探路。')
       row('power', '城下进度', area + ' / ' + zones.length)
@@ -186,8 +202,9 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
     row('income', '每八秒入账', s.levels.prison * 10 + ' 文')
     show('power', !!land)
     if (land) row('power', '家臣和步兵战力', '+' + (8 * land.members.length + 5 * land.trained.reduce((n, v) => n + v, 0)))
-    show('roster', free(s))
-    tap('roster', '职人名册')
+    const canViewRoster = free(s)
+    show('roster', canViewRoster)
+    tap('roster', '职人名册', canViewRoster)
     tap('expand', 'l-prison')
     return ['world_duty']
   }

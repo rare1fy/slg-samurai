@@ -1,6 +1,7 @@
+import {buildHorse} from './horse'
 import {bounds,wardAir} from './edo-scenes/mist'
 import * as T from 'three'
-import {pi,oak,cedar,dark,cream,tile,ink,rust,gold,teal,stone,group,box,cyl,rng,bake,shade} from './kit'
+import {pi,oak,cedar,dark,tile,ink,rust,gold,teal,stone,group,box,cyl,rng,bake,shade} from './kit'
 import {flag} from './architecture'
 import {Carpenter,wood,beam,red,blue,pine,paper,sides} from './edo-scenes/joinery'
 import {mine,paddy,loggingYard} from './edo-scenes/town'
@@ -51,6 +52,14 @@ function model(g:G,i:number){
  else if(style==='merchant'||style==='carnival'){
   at(.39,b=>market(b,style==='merchant'?pine:red,true),-.61)
   at(.334,b=>teaStand(b,style==='merchant'?red:paper),.94,.54)
+  if(style==='carnival'){
+   for(const side of sides){
+    b.rod(beam,side*1.35,1.07,1.18,.049,2.14)
+    b.rod(gold,side*1.35,2.16,1.18,.077,.095)
+    b.bar(ink,[side*1.35,2.08,1.18],[0,1.81,1.18],.014)
+   }
+   for(let j=-3;j<=3;j++)b.lantern(.386*j,1.62+.077*Math.abs(j),1.18,.129,j%2?red:paper)
+  }
  }else if(style==='boarding')at(.366,b=>inn(b,8.69,5.63,blue),-.41)
  else if(style==='archive')at(.474,storehouse,-.45)
  else at(.431,b=>b.house(7,5.32,4.6,1,red,true),-.28)
@@ -86,8 +95,9 @@ function scaffold(parent:G){
  const builder=new Person(frame,'103',.689,1)
  cyl(builder.grip.R,wood,0,.124,0,.039,.548)
  box(builder.grip.R,ink,0,.389,0,.153,.151,.426)
- return (t:number,working:boolean)=>{
+ return (t:number,working:boolean,arrival=1)=>{
   frame.visible=working
+  frame.position.y=4.9*(1-arrival)**3
   if(working)builder.pose(.9,1.983,pi-.14,t,0,1,.394)
  }
 }
@@ -98,6 +108,25 @@ function settlement(root:G,onUpgrade:(x:number,z:number,r?:number)=>void){
   const building=new T.Group()
   model(building,i)
   p.add(building);shade(p,0,0,6.59,5.6,.029,.29)
+  // Carpenter.flush already batches per-instance transforms and colours.
+  // Do not bake those meshes a second time with an identity transform.
+  const wreck=i===0?group(p):undefined
+  if(wreck){
+   // Fallen headframe and blocked adit, on the same footprint as the mine.
+   const b=new Carpenter(300)
+   for(let j=0;j<11;j++){
+    const a=j*pi/10
+    b.ball(b.pick([0x665553,0x877268,0x564f50]),1.29*Math.cos(a),.06,-1.03*Math.sin(a),.53,.51+b.rnd()*.8,.67,true)
+   }
+   b.box(0x3c302d,0,.31,.19,1.5,.61,.62)
+   for(let j=-2;j<=2;j++){
+    b.box(wood,0,.08,.78+j*.31,.77,.11,.12,.055*j)
+    b.bar(j%2?ink:cedar,[j*.33,.08,.92],[.4-j*.12,.61+.15*Math.abs(j),-.5],.12,true)
+   }
+   for(const x of [-.67,.67])b.bar(beam,[x,.08,.29],[x+.12,.62+.28*x,.6],.13)
+   b.bar(cedar,[-1,.76,.51],[1,.16,.85],.15,true)
+   b.flush(wreck,'铁山 · 塌落的坑口')
+  }
   const boards=stable(p,g=>{
    for(const s of [-1,1])box(g,cedar,s*1.59,.66,1.66,.137,1.32,.159)
    for(const y of [.43,.97])box(g,oak,0,y,1.66,3.64,.2,.139)
@@ -112,6 +141,7 @@ function settlement(root:G,onUpgrade:(x:number,z:number,r?:number)=>void){
   // props and staff share the lot's yaw, but never inherit floor stretching.
   function station(role:Role,helper:boolean){
    const actor=new Person(p,role,helper?.64:.67,i+(helper?.59:0))
+   if(i===0&&!helper)group(actor.head).name='铁山招工·井助'
    const job=i===2?'equip':b.style
    const work=(manual||writing)?trade(actor,job):null
    return (t:number,assigned:boolean,busy:boolean)=>{
@@ -131,7 +161,7 @@ function settlement(root:G,onUpgrade:(x:number,z:number,r?:number)=>void){
   let worker:ReturnType<typeof station>|undefined,assistant:typeof worker,smith:Person|undefined
   let repair:ReturnType<typeof scaffold>|undefined
   let prevLv=-1,prevFixed:boolean|null=null,popAge=1
-  return (s:State,t:number,dt:number)=>{
+  return (s:State,t:number,dt:number,mineRepair?:number)=>{
    const c=s.campaign,pending=c.ready?.includes(i),fixed=c.fixed.includes(i)||!!pending
    const lv=c.levels[i]||0
    if(prevLv>=0&&((lv>prevLv)||(!prevFixed&&fixed&&!pending))){
@@ -144,14 +174,21 @@ function settlement(root:G,onUpgrade:(x:number,z:number,r?:number)=>void){
    p.scale.setScalar(scale)
    const pop=popScale(popAge)
    building.scale.set(pop,(gatehouse?1:fixed?1+Math.min(.43,(lv+(pending?1:0)-1)*.065):.64)*pop,pop)
-   const active=!!pending&&(i===11&&s.land?.archiveDue!==undefined||s.warehouseAt!==undefined&&current(s)?.index===i)
+   const rebuilding=i===0&&mineRepair!==undefined&&!lv
+   const active=rebuilding||!!pending&&(i===11&&s.land?.archiveDue!==undefined||s.warehouseAt!==undefined&&current(s)?.index===i)
    if(active){
     repair??=scaffold(p)
-    const rem=i===11?(s.land!.archiveDue!-Date.now())/1000:s.warehouseAt!-s.clock
+    const rem=rebuilding?5*(1-mineRepair!):i===11?(s.land!.archiveDue!-Date.now())/1000:s.warehouseAt!-s.clock
     if(!lv)building.scale.y=.64+.36*clamp(1-rem/5)
    }
-   repair?.(t,active)
-   boards.visible=!fixed&&!gatehouse;crest.visible=fixed
+   repair?.(t,active,rebuilding?clamp(mineRepair!*10):1)
+   if(wreck){
+    const rise=rebuilding?clamp((mineRepair!-.32)/.51):fixed?1:0
+    wreck.visible=rise<.45
+    building.visible=rise>0
+    if(rebuilding)building.scale.y=Math.max(.01,rise)
+   }
+   boards.visible=!fixed&&!gatehouse&&!active&&!wreck;crest.visible=fixed
    if(active)crest.visible=false
    const assigned=c.workers.includes(i)
    const rescued=b.style==='equip'&&c.cleared>=3&&s.land?.active&&!s.land.seals.includes(3)
@@ -169,31 +206,69 @@ function settlement(root:G,onUpgrade:(x:number,z:number,r?:number)=>void){
    assistant?.(t,onShift,busy)
   }
  })
- return (s:State,t:number,dt:number)=>places.forEach(draw=>draw(s,t,dt))
+ return (s:State,t:number,dt:number,mineRepair?:number)=>places.forEach(draw=>draw(s,t,dt,mineRepair))
 }
-// The raised arms stay at the border after the rider passes through.
+// Sliding leaves stay against the approach side of the fence. There is no
+// crossbeam over the lane, or door swing into the rider and the waiting cart.
 function crossingGate(root:G,n:number){
  const g=n===1?group(root,-11,.015,43.2,-pi/2):group(root,-4.4,.015,37)
- stable(g,a=>{
-  for(const side of [-1,1]){
-   const len=n===1?(side<0?4.74:6.34):(side<0?5.14:6.94),count=Math.ceil(len/1.72)
-   for(let j=0;j<=count;j++){
-    const x=side*(1.46+len*j/count),end=j===0
-    box(a,end?rust:cedar,x,end?.59:.47,0,end?.32:.16,end?1.18:.94,end?.32:.16)
-    box(a,end?gold:ink,x,end?1.19:.96,0,end?.36:.2,.079,end?.36:.2)
-   }
-   for(const y of [.29,.69])box(a,oak,side*(1.46+.5*len),y,.042,len,.155,.134)
+ g.name=n===1?'马营西口 · 引户':'宿场口 · 引户'
+ const b=new Carpenter(718+n),half=1.46,rope=0xc29a66,bamboo=0xb08757
+ const cloth=n===1?blue:red
+ for(const d of sides){
+  const len=n===1?(d<0?4.74:6.34):(d<0?5.14:6.94),count=Math.ceil(len/1.72)
+  const x=d*half
+  // Timber posts in stone shoes, with iron caps and a brass band.
+  b.box(0x6c6261,x,.124,0,.414,.248,.414)
+  b.box(wood,x,.906,0,.296,1.532,.277)
+  for(const y of [.318,1.43])b.box(beam,x,y,0,.319,.085,.296)
+  b.box(beam,x,1.602,0,.418,.114,.386)
+  b.box(ink,x,1.69,0,.491,.077,.438)
+  b.box(0x595b60,x,1.746,0,.374,.058,.34)
+  b.box(gold,x,1.533,0,.305,.037,.292)
+  // Lashed bamboo rails follow the same boundary and end posts.
+  for(let j=1;j<=count;j++){
+   const u=d*(half+len*j/count)
+   b.rod(beam,u,.494,0,.097,.988)
+   b.rod(bamboo,u,.982,0,.087,.04)
+   for(const h of [.34,.742])b.rod(rope,u,h,0,.11,.126)
   }
+  for(const h of [.34,.742])b.bar(wood,[x,h,.058],[x+d*len,h,.058],.074)
+  // Hang the standard to the outside of one jamb to keep the sightline
+  // to the leading horse and the active encounter marker open.
+  if(d===-1)b.banner(x-.39,.066,pi-.17,cloth,.564)
+  else{
+   b.bar(beam,[x,1.483,0],[x+.618,1.483,0],.084,true)
+   b.lantern(x+.456,1.12,0,.17)
+  }
+ }
+ b.flush(g,'关口 · 栅柱与马印')
+ const leaves=sides.map(d=>{
+  // The two leaves meet on the centre line. Rope-bound bamboo is held
+  // between a pair of cedar stiles and two continuous horizontal rails.
+  for(const x of [.106,half-.08]){
+   b.box(beam,d*x,.643,0,.129,1.147,.124)
+   b.box(wood,d*x,.655,.035,.112,1.036,.098)
+   for(const y of [.277,1.03])b.rod(rope,d*x,y,0,.097,.112)
+  }
+  for(let j=0;j<5;j++){
+   const x=d*(.286+.222*j),top=1.127+(j%2?.042:0)
+   b.rod(j%2?0x997145:bamboo,x,(.156+top)/2,0,.06,top-.156)
+   b.rod(0x745738,x,.684,0,.068,.064)
+  }
+  for(const y of [.277,1.03])b.bar(wood,[d*.035,y,.078],[d*(half-.027),y,.078],.136,true)
+  b.bar(wood,[d*.121,.948,-.069],[d*(half-.11),.338,-.069],.094,true)
+  for(const end of sides)b.box(ink,d*.122,.657,end*.086,.181,.217,.052)
+  b.bar(gold,[d*.121,.659,-.135],[d*.121,.659,.135],.049)
+  const leaf=b.flush(g,d<0?'木户 · 左':'木户 · 右')
+  leaf.position.z=-.376
+  return leaf
  })
- const arms=[-1,1].map(side=>stable(g,a=>{
-  for(let j=0;j<5;j++)box(a,j%2?cream:rust,-side*(.142+j*.284),0,0,.284,.123,.136)
-  cyl(a,gold,0,0,.134,.126,.06).rotation.x=pi/2
- },side*1.46,1.036,.19))
  return (visible:boolean,age:number)=>{
   g.visible=visible
   if(!visible)return
-  const u=clamp((age-.39)/.76),lift=u*u*(3-2*u)+.041*Math.sin(u*2*pi)
-  arms[0].rotation.z=lift*1.19;arms[1].rotation.z=-lift*1.19
+  const u=clamp((age-.39)/.76),open=u*u*(3-2*u)
+  for(let j=0;j<2;j++)leaves[j].position.x=sides[j]*(half+.097)*open
  }
 }
 function claimFlag(root:G,n:number){
@@ -384,9 +459,15 @@ function encounter(root:G,i:number){
     captive.pose(1.13,-.12,.18,t,0,0,-.2,'hurt')
     captive.bound()
    }
-   if(who==='wolf'&&label==='2-5'){
-    npc.reply(s.lineTime)
-    return npc.head
+   // Hold the same eyeline while the rider answers.
+   const guard=s.dialogue==='p2-1'&&s.campaign.moving?.index===i
+   if(guard||s.dialogue==='p2-5'&&label==='2-5'){
+    const [u,v]=s.campaign.party
+    npc.root.rotation.y=Math.atan2(u-x,v-z)-token.rotation.y
+    if(who===(guard?'thug':'wolf')){
+     npc.reply(s.lineTime)
+     return npc.head
+    }
    }
   }
  }
@@ -396,45 +477,18 @@ function encounter(root:G,i:number){
 function mount(parent:G,rider:boolean|Role,coat?:number,size=.796){
  const horse=group(parent),g=group(horse),dust=rider?new BrushFX(parent,448):undefined
  horse.userData.noCut=true
- stable(g,a=>{
-  box(a,coat??(rider?0x432d32:0x8d4829),0,.98,0,.85,.73,1.642,.218)
-  box(a,coat??(rider?0x36222a:0x7c4227),0,1.357,.72,.626,.97,.61,.149).rotation.x=.412
-  box(a,coat??(rider?0x523232:oak),0,1.74,1.014,.65,.595,.892,.119)
-  box(a,0xf7cd95,0,1.65,1.407,.67,.411,.267)
-  box(a,ink,0,1.79,.617,.372,.656,.369,.126)
-  if(rider)box(a,rust,0,1.16,-.096,.91,.425,.795,.092)
-  box(a,dark,0,1.676,1.279,.697,.062,.116)
-  for(const s of [-1,1]){
-   box(a,ink,s*.326,1.824,1.076,.074,.114,.108)
-   box(a,cedar,s*.226,2.075,.713,.147,.328,.155).rotation.z=-.35*s
-   if(rider)box(a,gold,s*.459,1.195,-.096,.038,.094,.697)
-   box(a,dark,s*.331,1.834,1.216,.034,.409,.072).rotation.x=-.245
-   cyl(a,gold,s*.354,1.666,1.279,.063,.025,.063,8).rotation.z=pi/2
-   if(rider){
-    box(a,dark,s*.434,1.166,-.082,.056,.215,.065)
-    box(a,gold,s*.512,1.061,-.061,.192,.057,.247)
-   }
-  }
- })
- const tail=box(g,dark,0,.814,-.952,.216,.96,.227)
- const legs=Array.from({length:4},(_,i)=>{
-  const upper=group(horse,i%2?.274:-.274,0,i<2?-.529:.529)
-  box(upper,coat??cedar,0,-.16,0,.244,.516,.253)
-  const lower=group(upper,0,-.39,0)
-  box(lower,coat??cedar,0,-.182,0,.192,.415,.221)
-  const foot=group(lower,0,-.362,0)
-  box(foot,dark,0,0,.033,.229,.168,.299)
-  return {upper,lower,foot}
- })
- const lord=rider?new Person(g,rider===true?'lord':rider,.88):null
+ const scale=size*(rider?1.108:1.073)
+ const rig=buildHorse(horse,g,{coat:coat??(rider?0x623530:0x964b2d),mane:rider?0x241922:0x402323,
+  cloth:rider?0x932f28:undefined,seed:rider?3:coat===undefined?2:4})
+ const lord=rider?new Person(g,rider===true?'lord':rider,.795):null
  const grip=new T.Vector3(),down=new T.Vector3(0,-1,0),dir=new T.Vector3()
  const reins=lord?(['L','R'] as const).map(side=>{
   const sign=side==='L'?1:-1
   const strap=box(g,dark,0,0,0,.027,1,.027,0)
   return (bounce:number)=>{
-   grip.set(sign*.309,1.698+.039*bounce,.244-.037*bounce)
+   grip.set(sign*.257,1.534+.039*bounce,.244-.037*bounce)
    lord.reach(side,grip,g)
-   dir.set(sign*.354,1.666,1.279).sub(grip)
+   rig.bit(dir,sign).sub(grip)
    strap.position.copy(grip).addScaledVector(dir,.5)
    strap.scale.y=dir.length()
    strap.quaternion.setFromUnitVectors(down,dir.normalize())
@@ -445,40 +499,26 @@ function mount(parent:G,rider:boolean|Role,coat?:number,size=.796){
    shoe.quaternion.invert()
   }
  }):[]
- horse.scale.setScalar(size)
- shade(horse,0,0,2.15,3.02,.026,.56)
+ horse.scale.setScalar(scale)
+ shade(horse,0,0,1.76,2.79,.026,.56)
  return (x:number,z:number,angle:number,t:number,speed:number,travel=0,y=.035)=>{
-  // A full stride translates by exactly the hoof's rearward travel over
-  // its contact fraction. Pausing to speak also pauses the gait.
-  const moving=speed>0,stance=rider?.24:.51
-  const cycle=rider||travel?travel*stance/(.594*size):t*1.12
-  const bounce=Math.sin(cycle*4*pi-.82)*speed
+  const moving=speed>0,stance=rider?.253:.51,span=.311
+  const cycle=rider||travel?travel*stance/(span*2*scale):t*1.12
+  const bounce=Math.cos(cycle*4*pi-.89)*speed
   horse.position.set(x,y,z);horse.rotation.y=angle
-  g.position.y=.024*bounce+.012*Math.sin(t*2.3)
-  tail.rotation.set(.295+.32*speed+.094*bounce,0,.18*Math.sin(3.72*t))
+  rig.stride(t,cycle,speed,stance,span*speed)
   dust?.begin()
-  // Diagonal pairs take the weight in turn. Fore knees bend forward,
-  // rear hocks backward. Keep the hoof level throughout ground contact.
-  legs.forEach(({upper,lower,foot},i)=>{
-   const phase=(cycle+(i===0||i===3?0:.5))%1
-   const swing=clamp((phase-stance)/(1-stance)),span=.297*speed
-   const forward=span*(phase<stance?1-2*phase/stance:2*swing*swing*(3-2*swing)-1)
-   const drop=.674+.017*bounce-.185*speed*Math.sin(swing*pi)**2
-   const distance=Math.hypot(drop,forward),pitch=-Math.atan2(forward,drop)
-   const sign=i<2?1:-1
-   const knee=pitch+sign*Math.acos(clamp((.39**2+distance**2-.362**2)/(.78*distance)))
-   const ankle=pitch-sign*Math.acos(clamp((.362**2+distance**2-.39**2)/(.724*distance)))
-   upper.position.y=.758+.017*bounce
-   upper.rotation.x=knee;lower.rotation.x=ankle-knee;foot.rotation.x=-ankle
-   if(dust&&moving&&phase<stance+.097){
-    const dx=upper.position.x*size,dz=(upper.position.z+span-2*span*phase/stance)*size
+  if(dust&&moving)for(const [i,{s,d,hip}] of rig.legs.entries()){
+   const phase=(cycle+(s*d<0?.5:0)+d*.037+1)%1
+   if(phase<stance+.097){
+    const dx=hip.position.x*scale,dz=(hip.position.z+span-2*span*phase/stance)*scale
     dust.dust(x+dx*Math.cos(angle)+dz*Math.sin(angle),y+.06,z+dz*Math.cos(angle)-dx*Math.sin(angle),
-      phase*1.5,.13+.204*speed,i)
+     phase*1.5,.13+.204*speed,i)
    }
-  })
+  }
   dust?.end()
   if(lord){
-   lord.pose(0,-.196,0,t,0,0,.966)
+   lord.pose(0,-.133,0,t,0,0,.876)
    lord.nodes.Hips.position.set(0,.588,0)
    lord.nodes.Torso.rotation.set(.066+.186*speed+.037*bounce,.023*Math.cos(t*2.18),.057*speed*Math.sin(cycle*2*pi))
    lord.head.rotation.x-=.127*speed+.036*bounce
@@ -498,13 +538,13 @@ export function districts(root:G){
  const places=settlement(root,(x,z,r=2.8)=>{bursts.push({x,z,r,age:0})})
  const wards=zones.map((_,n)=>ward(root,n)),markers=points.flatMap((_,i)=>i===11?[]:[encounter(root,i)])
  const grounds=group(root),rider=mount(grounds,true),halo=groundPulse(grounds,true)
- const pasture=group(root),horses=[mount(pasture,false),mount(pasture,false)]
+ const pasture=group(root),horses=[mount(pasture,false),mount(pasture,false,0xc6996c)]
  let west:ReturnType<typeof horseCamp>|undefined
  const signals=new BrushFX(root,2200)
  let heading=0
- return (s:State,t:number,dt=.016,stage?:EncounterStage,who?:string)=>{
+ return (s:State,t:number,dt=.016,stage?:EncounterStage,who?:string,mineRepair?:number)=>{
   wagon(s.incident?.rescue?s.incident.time:-1,!!s.incident?.command)
-  places(s,t,dt)
+  places(s,t,dt,mineRepair)
   const c=s.campaign,next=nextPoint(c)
   signals.begin()
   wards.forEach(draw=>draw(s,t,signals,stage))

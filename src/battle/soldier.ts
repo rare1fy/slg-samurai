@@ -3,7 +3,7 @@ import {Person} from '../engine/people'
 import {GroundedStride} from '../engine/grounded-stride'
 import {bake,box,cedar,cream,cyl,dark,gold,group,ink,pi,puff,torus} from '../engine/kit'
 import type {BattleEffects} from './effects'
-import {burstInterval,step,windup,type Unit} from './combat'
+import {bowBurst,cartBurst,skillReady,step,windup,type Unit} from './combat'
 
 const ease=(t:number,a:number,b:number)=>T.MathUtils.smoothstep(t,a,b)
 const ramp=(t:number,a:number,b:number,c:number,d:number)=>ease(t,a,b)*(1-ease(t,c,d))
@@ -47,10 +47,35 @@ export function missile(parent:T.Object3D,kind:Shot){
  return g
 }
 
+// The woodcutter carries his axe on his back in the map rig. It shares
+// Garment with the front sash, so move only the rear tool into his hand.
+// Keep the cached character intact for subsequent map and preview renders.
+function equipAxe(garment:T.Mesh,weapon:T.Group){
+ const source=garment.geometry,pos=source.getAttribute('position')
+ const sash:number[]=[],axe:number[]=[]
+ // The garment guide ends at z=-77 and the axe starts at -91 (2 mm/unit).
+ for(let i=0;i<pos.count;i+=3){
+  const part=pos.getZ(i)<-.168?axe:sash
+  part.push(i,i+1,i+2)
+ }
+ garment.geometry=source.clone().setIndex(sash)
+ const tool=new T.Mesh(source.clone().setIndex(axe),garment.material)
+ // Rotate the original diagonal handle to local +Y and its edge forwards.
+ const grip=new T.Vector3(.19,-.132,-.206).lerp(new T.Vector3(-.244,.5,-.216),.19)
+ tool.geometry.translate(-grip.x,-grip.y,-grip.z).rotateZ(-Math.atan2(.434,.632)).rotateY(pi/2)
+ // The giant rig's wide shoulders extend his reach. Place the cutting edge
+ // on the same contact arc as the sword tip used by the hit effect.
+ tool.scale.set(1.43,1.71,1.43)
+ tool.castShadow=tool.receiveShadow=true
+ weapon.scale.y=.6
+ weapon.add(tool)
+}
+
+type FarmTalk={other?:Unit,elapsed:number,age:number,speaking:boolean}
+
 export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false){
- const role=onCart?'archer':u.ally?(u.role==='genji'?'gang':u.role):u.boss?(u.role==='bandit'?'boss':u.role):
-  u.role==='155'||u.role==='162'?u.role:u.front?'ronin':'archer'
- const actor=new Person(root,role,u.boss?1.28:u.ally?1.12:1.045,u.id*1.8,role==='130'&&u.front)
+ const role=u.ally&&u.role==='genji'?'gang':u.role
+ const actor=new Person(root,u.model??role,u.boss?1.28:u.ally?1.12:1.045,u.id*1.8,role==='130'&&u.front)
  const n=actor.nodes,spear=actor.spear
  // Hand props inherit each character's torso width. Fit the shorter
  // village spear to Tatsukichi's wider grip and the same melee reach.
@@ -64,7 +89,8 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false)
  if(role==='155')weapon.scale.y=.77
  const blade=u.front&&!spear
  const muzzle=bow?.nock??new T.Group()
- if(blade){
+ if(blade&&role==='126')equipAxe(n.Garment as T.Mesh,weapon)
+ else if(blade){
   cyl(weapon,ink,0,.011,0,.032,.284,.032,8)
   cyl(weapon,gold,0,.157,0,.11,.035,.11,8)
   box(weapon,0xf9efd4,0,.604,0,.06,.87,.107,.009)
@@ -86,7 +112,7 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false)
  const stride=new GroundedStride(actor)
  let yaw=u.angle,lastClock=-1,x=u.x,z=u.z,travel=0
  let strideLean=0,lastHit=-1,startBack=0,startSide=0,back=0,side=0
- function draw(clock:number,time:number,preview:boolean,outcome:boolean|null,tail:number){
+ function draw(clock:number,time:number,preview:boolean,outcome:boolean|null,tail:number,talk?:FarmTalk){
   const dt=lastClock<0?0:Math.max(0,clock-lastClock)
   lastClock=clock
   const death=u.hp?-1:time-u.death
@@ -105,8 +131,11 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false)
   // Wind-up uses the simulation's discrete release tick. The hands reach
   // contact on that tick, hold it briefly, then carry the weight through.
   const winding=!!u.hp&&u.windup>0&&outcome===null
-  const age=winding?time-(Math.floor(time/step+1e-6)+Math.ceil(u.windup/step))*step:time-(u.strike?.at??-5)
-  const strong=winding?u.skill<=u.windup&&(u.ally||u.boss):!!u.strike?.special
+  const ticks=Math.ceil(u.windup/step-1e-8)
+  const age=winding?time-(Math.floor(time/step+1e-6)+ticks)*step:time-(u.strike?.at??-5)
+  const strong=winding?skillReady(u,ticks*step):!!u.strike?.special
+  const burst=onCart&&(winding?u.guard>0:u.strike?.volley)?cartBurst:strong?bowBurst(u):undefined
+  const lastRelease=burst?burst[burst.length-1]:0
   const high=winding?(u.strike?!u.strike.high:u.slot%2===0):!!u.strike?.high
   const overhead=blade&&high&&!strong
   // A spear springs from the rear hip. The heavier cross-cut takes a longer
@@ -120,11 +149,18 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false)
   const push=drive+.62*finish
   const advance=ramp(age,-.175,-.025,.219,strong?.485:.42)
   const lift=u.front?.082*Math.sin(pi*advance):0
+  // Once the farm is clear, lower the weapon and step round to the
+  // surviving partner. Turn before planting the feet, never after IK.
+  const restArms=talk?ease(talk.elapsed,.03,.71):0
   const end=ease(tail,.22,1.04)
-  const triumph=outcome===u.ally&&u.hp?end:0
+  const triumph=outcome===u.ally&&u.hp?end*(1-restArms):0
   const slump=outcome!==null&&outcome!==u.ally?end:0
-  const heading=preview?(u.ally?pi-u.x*.085:-u.x*.082):
-   !u.hp?yaw:u.strike&&age>=0&&age<(u.walking?.075:.194)?u.strike.angle:u.angle
+  let heading=preview?(u.ally?pi-u.x*.085:-u.x*.082):
+   !u.hp?yaw:u.strike&&age>=0&&age<lastRelease+(u.walking?.075:.194)?u.strike.angle:u.angle
+  if(talk?.other){
+   const facing=Math.atan2(talk.other.x-u.x,talk.other.z-u.z)
+   heading+=arc(heading,facing)*ease(talk.elapsed,.09,1.12)
+  }
   const turn=arc(yaw,heading)
   const committed=winding||age>=0&&age<hold
   const limit=(committed?14.2:8.8)*dt
@@ -156,7 +192,7 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false)
   travel+=distance;x=u.x;z=u.z
   strideLean+=((run?1:0)-strideLean)*(1-Math.exp(-dt*(run?18:24)))
   actor.pose(x,z,yaw,clock,+run,0,.045,
-    death>=0||struck<.173?'hurt':preview||triumph>.55?'idle':'battle',travel)
+    death>=0||struck<.173?'hurt':preview||talk||triumph>.55?'idle':'battle',travel)
 
   // The leading foot lands just before contact. The rear foot stays
   // planted, and the hips transfer weight between them through recovery.
@@ -176,8 +212,7 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false)
   // Ease out of the running lean independently of lower-body foot locking.
   n.Torso.rotation.x+=.245*(strideLean-Number(run))
   const pitch=.083+.04*low+(overhead?-.114:.04)*load+.157*push-.27*back-1.75*fall+.22*slump-.105*triumph
-  const burst=strong&&u.hero===3
-  const aim=ramp(age,-windup,-.052,burst?.24:.077,burst?.47:.33)
+  const aim=ramp(age,-windup,-.052,burst?lastRelease+.03:.077,burst?lastRelease+.26:.33)
   const twist=(blade?.06-(overhead?.185:strong?.68:.48)*load+.28*drive+(overhead?.275:strong?.76:.51)*finish:
    spear?-.435+.16*load-.19*push+.271*brace:bow?-.32-.52*aim:-.31*load+.29*push)*(1-fall)+.32*look
   const roll=.18*side+.083*lead*(load-push)+.174*fall*lead
@@ -187,6 +222,14 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false)
   n.Head.rotation.x+=-.65*pitch-.19*back+.09*finish+.19*slump-.61*fall
   n.Head.rotation.y=(preview?n.Head.rotation.y:.022*breathing)-.89*twist+look
   n.Head.rotation.z+=-.68*roll+.151*side
+  if(talk){
+   const nod=ramp(talk.age,.09,.31,.37,.72)
+   if(talk.speaking){
+    actor.face('talk',talk.age)
+    n.Head.rotation.x+=.16*nod+.038*Math.sin(talk.age*7.3)
+    n.Torso.rotation.x+=.067*nod
+   }else if(talk.other)n.Head.rotation.x+=.105*ramp(talk.age,.58,.79,.84,1.16)
+  }
   const rest=.029*breathing+.068*recoil
   if(spear){
    // Alternate the preparation above and below the opponent's guard.
@@ -198,23 +241,34 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false)
     (villageSpear?.314:.211)-.064*drive+1.135*brace,0,'YXZ')
    actor.reach('R',target.set(0,-.389,0),spear)
   }else if(blade){
-   actor.reach('R',target.set(-.22-(overhead?.101:.337)*load+.037*drive+.24*finish-.16*triumph,
-    .166+rest+(overhead?.52:.243)*load+.114*drive-.094*finish+.606*triumph,.4-.215*load+.136*drive-.027*finish-.18*triumph))
-   weapon.rotation.set(.743-(overhead?1.21:.056)*load+.736*drive+(overhead?1.46:strong?.764:1.118)*finish+.41*fall-.59*triumph,
-    .17-(overhead?.563:strong?1.88:1.517)*load-.147*drive+(overhead?.346:strong?1.55:.94)*finish,0,'YXZ')
-   actor.reach('L',target.set(.179+.169*load+.186*push,.112+rest+.107*load-.087*push,.341+.132*load-.193*push))
+   actor.reach('R',target.set(-.22-(overhead?.101:.337)*load+.037*drive+.24*finish-.16*triumph-.123*restArms,
+    .166+rest+(overhead?.52:.243)*load+.114*drive-.094*finish+.606*triumph-.22*restArms,.4-.215*load+.136*drive-.027*finish-.18*triumph-.22*restArms))
+   weapon.rotation.set(.743-(overhead?1.21:.056)*load+.736*drive+(overhead?1.46:strong?.764:1.118)*finish+.41*fall-.59*triumph+1.16*restArms,
+    .17-.69*restArms-(overhead?.563:strong?1.88:1.517)*load-.147*drive+(overhead?.346:strong?1.55:.94)*finish,0,'YXZ')
+   actor.reach('L',target.set(.179+.169*load+.186*push,.112+rest+.107*load-.087*push-.14*restArms,.341+.132*load-.193*push-.14*restArms))
   }else if(bow){
-   const release=burst&&age>=0?age-Math.min(2,Math.floor(age/burstInterval))*burstInterval:age
-   const repeat=burst&&age>=0&&age<2*burstInterval
+   // Keep the first snap fast, then use the gap to nock and draw
+   // the next arrow. The hunter has longer to draw than the triple shot.
+   let index=0
+   while(burst&&index+1<burst.length&&age+1e-7>=burst[index+1])index++
+   const release=burst?age-burst[index]:age
+   const repeat=burst&&age>=0&&index+1<burst.length
+   const gap=repeat?burst[index+1]-burst[index]:0,nock=gap*.53
    const pull=(release<0?ease(age,-windup,-.022):1-ease(release,0,.036))+
-    (repeat?ease(release,.045,.1):0)
+    (repeat?ease(release,nock,gap*.93):0)
    // The fingers follow the string until release, then continue back by
    // the cheek while the string springs forward independently.
-   const loose=ramp(release,0,.036,repeat?.038:.072,repeat?.071:.273)
-   actor.reach('L',target.set(.237+.153*aim,.115+rest+.257*aim,.422+.106*aim))
-   bow.bow.rotation.set(.29-.366*aim,.295-.162*aim,-.62+.489*aim,'YXZ')
-   bow.draw(.331*pull,age>=-windup&&age<0||repeat&&release>.053)
-   actor.reach('R',target.set(-.092*loose,.013*loose,-.384*loose),bow.nock)
+   const loose=ramp(release,0,.036,repeat?.038:.072,repeat?nock:.273)
+   // Bring the bow in as the hand returns. With the elbow fully extended
+   // the unbent string is beyond the drawing hand's reach.
+   const gather=repeat?ramp(release,.032,nock*.96,nock,gap*.89):0
+   actor.reach('L',target.set(.237+.153*aim-.036*gather,.115+rest+.257*aim-.129*restArms,.422+.106*aim-.115*gather-.173*restArms))
+   bow.bow.rotation.set(.29-.366*aim+.46*restArms,.295-.162*aim,-.62+.489*aim,'YXZ')
+   bow.draw(.331*pull,age>=-windup&&age<0||!!repeat&&release>=nock)
+   if(restArms){
+    n.Torso.worldToLocal(bow.nock.getWorldPosition(target))
+    actor.reach('R',target.lerp(restPoint.set(-.24,.008+rest,.18),restArms))
+   }else actor.reach('R',target.set(-.092*loose,.013*loose,-.384*loose),bow.nock)
   }else{
    const bomb=role==='carpenter',heal=role==='elder'&&strong
    actor.reach('R',target.set(-.305-.184*load+.123*push,.114+rest+(bomb?.565:.285)*load+
@@ -239,5 +293,5 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false)
   }
   effects?.actor(u,actor,weapon,muzzle,age,strong,preview)
  }
- return {draw,muzzle,missileKind,actor}
+ return {draw,muzzle,missileKind,actor,weapon}
 }

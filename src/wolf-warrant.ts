@@ -1,4 +1,4 @@
-import {busts} from './cast-art'
+import type {InnDisplay} from './pxui/inn'
 import {fx} from './foley'
 import './wolf-warrant.css'
 
@@ -14,41 +14,23 @@ export function wolfBattleCut(play:HTMLElement){
  fade.onfinish=fade.oncancel=()=>cover.remove()
 }
 
-// The notice is a short insert between confirming the encounter and hearing
-// the outlaw. The live map stays in place beneath it for the portrait scene.
-export function showWolfWarrant(play:HTMLElement,done:()=>void){
- const el=document.createElement('div')
- el.className='wolf-warrant'
- el.setAttribute('role','dialog')
- el.setAttribute('aria-label','奉行所通缉令，黑狼水野源太')
- el.tabIndex=-1
- el.innerHTML=`<article>
-  <div class="ww-border">
-   <header><i>赤松</i><h2>通缉令</h2><i>奉行</i></header>
-   <div class="ww-ink">
-    <img src="${busts[166]}" draggable="false" alt="水野源太">
-    <b>黑狼</b>
-   </div>
-   <h3>水野源太</h3>
-   <p>赤鬼众头领　生擒重赏</p>
-  </div>
- </article>`
- play.append(el)
- el.focus({preventScroll:true})
- fx('page')
+// The player inspects the notice before the outlaw speaks. The live map
+// stays in place under the paper until the player dismisses it.
+export function showWolfWarrant(display:InnDisplay,done:()=>void){
  const start=performance.now()
  let closing=false
- const finish=()=>{
-  if(closing||performance.now()-start<460)return
+ const finish=(action:string)=>{
+  if(action!=='warrant'||closing||performance.now()-start<460)return
   closing=true
-  window.clearTimeout(timer)
-  el.classList.add('ww-away')
-  window.setTimeout(()=>{el.remove();done()},163)
+  window.removeEventListener('keydown',key,true)
+  display({page:'warrant',closing:performance.now()},finish)
+  window.setTimeout(()=>{display(null);done()},180)
  }
- const timer=window.setTimeout(finish,2200)
- el.addEventListener('click',e=>{e.stopPropagation();finish()})
- el.addEventListener('keydown',e=>{
-  e.stopPropagation()
-  if(!e.repeat&&['Enter',' ','Escape'].includes(e.key)){e.preventDefault();finish()}
- })
+ function key(e:KeyboardEvent){
+  if(e.repeat||!['Enter',' ','Escape'].includes(e.key))return
+  e.preventDefault();e.stopImmediatePropagation();finish('warrant')
+ }
+ window.addEventListener('keydown',key,true)
+ display({page:'warrant'},finish)
+ fx('page')
 }

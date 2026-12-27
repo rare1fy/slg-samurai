@@ -2,12 +2,11 @@
    socket and five ticks share the same saved step. */
 #play .h21 .x-stars, #play .h21 .x-portrait .x-stars {display:inline-flex;gap:.1em;align-items:center;font-size:5.7cqw}
 #play .h21 .x-portrait .x-stars {font-size:3.25cqw}
-#play .h21 .x-stars i {position:relative;display:block;width:1em;height:1em}
-#play .h21 .x-stars i i {position:absolute;inset:0}
-#play .h21 .x-stars i::before {content:"";display:block;position:absolute;inset:0;clip-path:polygon(50% 0,64% 34%,100% 38%,72% 61%,80% 99%,50% 79%,19% 99%,27% 61%,0 38%,36% 34%)}
-#play .h21 .x-stars .empty::before {background:#5c6263}
-#play .h21 .x-stars .gold::before {background:linear-gradient(#fff4be,#efba53 65%,#ca812d)}
-#play .h21 .x-stars .red::before {background:linear-gradient(#ffb480,#ff473d 61%,#b5261e)}
+#play :is(#battle,#sheet) .h21 button.x-bonus {display:flex;align-items:center;justify-content:center;gap:1.1cqw}
+/* Keep the formation rail at its original height below the rear positions. */
+#play #battle .bt-card:has(>.bt-petals) strong {height:9cqw;margin-top:-9cqw}
+#play #battle .bt-card>.bt-petals {display:flex;justify-content:center;position:relative;z-index:3;
+  margin-top:-3.12cqw;font-size:2.75cqw;gap:.06em;pointer-events:none}
 #play .h21 .x-ranks {height:7.5cqw}
 #play .h21 .x-ranks b {font-size:3.8cqw}
 #play .h21 .x-steps {display:flex;gap:.5cqw;margin-left:3cqw}

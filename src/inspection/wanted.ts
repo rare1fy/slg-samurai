@@ -8,7 +8,7 @@ import {fx} from '../foley'
 import {question} from './compare'
 import type {Stage,Activity} from './types'
 
-function hearing(root:T.Group){
+function hearing(root:T.Group,movingSeal=false){
  const b=new Carpenter(170)
  b.box(wood,0,-.05,0,8,.1,8)
  b.box(beam,0,2.22,-.91,6,.2,.22)
@@ -27,13 +27,17 @@ function hearing(root:T.Group){
  b.box(0x5c3832,0,.812,.847,3,.12,.915)
  b.box(0x824a37,0,.878,.847,3,.016,.915)
  b.box(gold,0,.887,.444,2,.004,.014)
- b.box(ink,.278,.902,.715,.19,.042,.23)
- b.box(0x231920,.278,.924,.731,.15,.004,.162)
- b.bar(wood,[.226,.935,.865],[.323,.935,.548],.009)
- b.bar(0xd9b690,[.226,.935,.865],[.217,.935,.893],.011)
- b.rod(0x7d211b,.208,.904,.532,.052,.056)
- b.rod(gold,.208,.931,.532,.054,.01)
- b.rod(0xb43922,.208,.96,.532,.032,.052,true)
+ b.at(movingSeal?.375:0,0,0,0,()=>{
+  b.box(ink,.278,.902,.715,.19,.042,.23)
+  b.box(0x231920,.278,.924,.731,.15,.004,.162)
+  b.bar(wood,[.226,.935,.865],[.323,.935,.548],.009)
+  b.bar(0xd9b690,[.226,.935,.865],[.217,.935,.893],.011)
+ })
+ if(!movingSeal){
+  b.rod(0x7d211b,.208,.904,.532,.052,.056)
+  b.rod(gold,.208,.931,.532,.054,.01)
+  b.rod(0xb43922,.208,.96,.532,.032,.052,true)
+ }
  b.flush(root,'案房')
 }
 
@@ -54,14 +58,14 @@ function register(root:T.Group,wolf:boolean){
  texture.colorSpace=T.SRGBColorSpace
  const page=put(hand,new T.Mesh(new T.PlaneGeometry(1,1.25),new T.MeshBasicMaterial({map:texture})))
  const photo=new Image()
- let checked=0
+ let checked=0,stamped=false
  function draw(){
   const bg=c.createLinearGradient(0,0,570,800)
   bg.addColorStop(0,'#fff4d7');bg.addColorStop(1,'#e1bd83')
   c.fillStyle=bg;c.fillRect(0,0,640,800)
   c.strokeStyle='#713e27';c.lineWidth=6;c.strokeRect(22,22,596,756)
   c.lineWidth=2;c.strokeRect(32,32,576,736)
-  c.textAlign='center';c.font='bold 69px KaiTi,SimSun,serif';c.fillStyle='#552c1e'
+  c.textAlign='center';c.font='bold 69px "West Gate Kai",KaiTi,STKaiti,SimSun,serif';c.fillStyle='#552c1e'
   c.fillText(wolf?'官银劫案':'悬赏令',320,110)
   c.fillRect(63,133,514,4)
   if(photo.naturalWidth){
@@ -76,16 +80,23 @@ function register(root:T.Group,wolf:boolean){
    })
   }
   c.fillStyle='#613620';c.fillRect(63,662,514,4)
-  c.font='bold 53px KaiTi,SimSun,serif'
+  c.font='bold 53px "West Gate Kai",KaiTi,STKaiti,SimSun,serif'
   c.fillText(wolf?'水野源太':'黑田佐助',320,741)
   c.fillStyle='#a63721';c.fillRect(513,679,73,76)
-  c.fillStyle='#ffedc6';c.font='bold 54px KaiTi,SimSun,serif';c.fillText('录',550,736)
+  c.fillStyle='#ffedc6';c.font='bold 54px "West Gate Kai",KaiTi,STKaiti,SimSun,serif';c.fillText('录',550,736)
+  if(stamped){
+   c.save();c.translate(319,503);c.rotate(-.28)
+   c.strokeStyle=c.fillStyle='#a62e1e';c.lineWidth=13
+   c.strokeRect(-237,-97,474,194)
+   c.font='bold 150px "West Gate Kai",KaiTi,STKaiti,SimSun,serif';c.fillText('收 押',0,53)
+   c.restore()
+  }
   texture.needsUpdate=true
  }
  photo.onload=draw
  photo.src=wolf?genta:sasuke
  draw()
- return {hand,match(bits:number){checked=bits;draw()},dispose(){
+ return {hand,stamp(){stamped=true;draw()},match(bits:number){checked=bits;draw()},dispose(){
   photo.onload=null
   texture.dispose();page.geometry.dispose();page.material.dispose()
   fingers.geometry.dispose()
@@ -93,7 +104,7 @@ function register(root:T.Group,wolf:boolean){
 }
 
 function desk(stage:Stage,commit:boolean){
- hearing(stage.root)
+ hearing(stage.root,commit)
  return question(stage,register(stage.root,false),commit)
 }
 

@@ -1,3 +1,5 @@
+import {fitSpeech} from '../speech-fit.ts'
+import {acting} from '../expressions'
 import {busts} from '../cast-art'
 import {fx} from '../foley'
 import {arakiId} from './wolf-relief'
@@ -22,7 +24,7 @@ export function wolfTalk(parent:HTMLElement,done:()=>void,head?:()=>{left:number
  box.innerHTML='<div><strong></strong><p></p></div><i class="bt-speaking" hidden aria-hidden="true"><i></i><i></i><i></i></i>'
  const portraits=lines.map(([id])=>{
   const image=new Image()
-  image.alt='';image.src=busts[id];image.hidden=true
+  image.alt='';image.src=id===170?acting.smile:busts[id];image.hidden=true
   box.prepend(image)
   return image
  })
@@ -41,7 +43,10 @@ export function wolfTalk(parent:HTMLElement,done:()=>void,head?:()=>{left:number
   }
   elapsed+=dt
   const text=copy.slice(0,1+Math.floor(elapsed*17))
-  if(text!==words.textContent)words.textContent=text
+  if(text!==words.textContent||words.dataset.unread!==copy.slice(text.length)){
+   words.textContent=text;words.dataset.unread=copy.slice(text.length)
+   fitSpeech(words,copy)
+  }
   const p=head?.()
   bubble.hidden=!p
   if(p){bubble.style.left=p.left+'%';bubble.style.top=p.top+'%'}

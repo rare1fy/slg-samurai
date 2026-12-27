@@ -6,13 +6,13 @@ import {start,demonstration,finishPost,targetPost,workerReward,tick,capacity,woo
 import {millHand,riceHand,worker} from '../src/workers.ts'
 import {openingPay} from '../src/quest-payout.ts'
 import {beats,current,openStory,landAct,syncLand} from '../src/land.ts'
+import {directedOffice} from '../src/landRoute.ts'
 import {buildings,develop,produce,districtCapacity} from '../src/campaign.ts'
-import {bindCeremony} from '../src/pxui/ceremony.ts'
-import {bindBuilding} from '../src/pxui/building.ts'
 import {buildingMenu} from '../src/building-menu.ts'
 
 // Use the actual panel markup, omitting the browser's SVG and inspection host.
 const hooks=registerHooks({resolve(spec,ctx,next){
+ if(spec.startsWith('.')&&ctx.parentURL?.includes('/src/pxui/')&&existsSync(new URL(spec+'.ts',ctx.parentURL)))return next(spec+'.ts',ctx)
  if(/\.(css|webp|png)\b/.test(spec))return {url:'data:text/javascript,export default ""',shortCircuit:true}
  if(spec.endsWith('/hud.js'))return {url:'data:text/javascript,export const pict=()=>""',shortCircuit:true}
  if(ctx.parentURL?.endsWith('/panels.ts')){
@@ -21,6 +21,8 @@ const hooks=registerHooks({resolve(spec,ctx,next){
  }
  return next(spec,ctx)
 }})
+const {bindCeremony}=await import('../src/pxui/ceremony.ts')
+const {bindBuilding}=await import('../src/pxui/building.ts')
 const {panel}=await import('../src/panels.ts')
 hooks.deregister()
 
@@ -83,7 +85,7 @@ receipt(farm,[riceHand])
 const layout=JSON.parse(readFileSync(new URL('../ui/layout.json',import.meta.url)))
 const nodes=new Map()
 function addNode(n){
- nodes.set(n.id,{...n,set(props){return Object.assign(this,props)},on(event,fn){this[event]=fn;return this}})
+ nodes.set(n.id,{...n,data:n,set(props){return Object.assign(this,props)},on(event,fn){this[event]=fn;return this}})
  for(const c of n.children||[])addNode(c)
 }
 for(const screen of Object.values(layout.screens))for(const n of screen.children)addNode(n)
@@ -122,6 +124,11 @@ function review(s,roles){
   assert.deepEqual(hire(s,page,false),['ceremony_hire'])
   assert(panel(s,page,false).includes(worker(String(id)).fullName))
   assert.equal(node('ceremony_hire_claim').vars.value,'确认')
+  if(current(s).id===52){
+   assert.equal(node('ceremony_hire_contract_name').vars.value,worker(String(id)).fullName)
+   assert.equal(node('ceremony_hire_contract').frame,i===2?'item_green':'item_silver')
+   assert.equal(node('ceremony_hire_contract_bonus').vars.value,['木材保护 +1.3%','铁砂保护 +1.3%','稻米保护 +2.5%'][i])
+  }
   if(roles.length===4||current(s).id===89){
    assert.equal(node('ceremony_hire_contract_name').vars.value,worker(String(id)).fullName)
    assert.equal(node('ceremony_hire_contract_portrait').src,'assets/ceremony-'+id+'.webp')
@@ -133,6 +140,16 @@ function review(s,roles){
  assert.deepEqual(s,snapshot)
 }
 const hires=storyAt(74)
+for(const id of [52,58,74,93,110])assert.equal(directedOffice(beats.find(b=>b.id===id)),true,'city gate '+id)
+assert.equal(directedOffice(beats.find(b=>b.scene==='rescue')),true)
+assert.equal(directedOffice(beats.find(b=>b.id===89)),false,'third workshop returns to the desk automatically')
+const gate=structuredClone(hires)
+gate.scene='city';gate.seen.push('shifts')
+tick(gate,600,true);syncLand(gate)
+assert.equal(gate.scene,'city')
+assert.equal(current(gate).id,74)
+assert.equal(workerReward(gate),0)
+assert.equal(gate.artisans,hires.artisans)
 hires.artisans=1
 hires.levels.mill=hires.levels.farm=hires.campaign.levels[0]=hires.campaign.levels[4]=2
 hires.assigned.mill=hires.assigned.farm=true
@@ -142,7 +159,7 @@ review(hires,roles)
 const city=JSON.parse(JSON.stringify(hires))
 tick(city,600,true)
 assert.equal(city.artisans,1)
-assert.equal(capacity(city,'mill'),320)
+assert.equal(capacity(city,'mill'),324) // the first keeper is already on duty
 review(city,roles)
 assert(finishPost(city,'claim'))
 assert.equal(city.artisans,5)
@@ -174,12 +191,22 @@ for(const [i,key] of ['mill','farm','0','4'].entries()){
   assert.equal(woodProtection(city),2.6)
   assert.equal(capacity(city,'mill'),328)
  }else{
-  assert(+after>+before)
+  assert(Number(after.replaceAll(',',''))>Number(before.replaceAll(',','')))
   assert.notEqual(duration,next)
  }
 }
 assert.equal(current(city).id,79)
 assert.deepEqual(city.land.seconds,['mill','farm','0','4'])
+const recall=structuredClone(hires)
+recall.campaign.workers.push(5,3)
+recall.campaign.levels[3]=recall.campaign.levels[5]=1
+const limits=()=>[capacity(recall,'mill'),capacity(recall,'farm'),districtCapacity(2,0,recall)]
+assert.deepEqual(limits(),[324,328,364])
+tick(recall,600,true)
+for(const i of [3,4,5])assert(develop(recall,i,'召回'))
+assert.deepEqual(limits(),[320,320,360])
+tick(recall,600,true)
+assert.deepEqual([recall.stockpile.mill,recall.stockpile.farm,recall.campaign.stored[0]],[324,328,364])
 const keepers=storyAt(52)
 review(keepers,[122,124,125])
 assert(finishPost(keepers,'claim'))

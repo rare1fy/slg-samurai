@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {group,box,cyl,bake,rng} from './kit'
 import {Carpenter,pi,wood as oak,beam as dark,red as rust,gold,ink,cedar,blue} from './edo-scenes/joinery'
-import {river as channel,wall,avenue} from './edo-scenes/landscape'
+import {river as channel,wall,wallRun,avenue} from './edo-scenes/landscape'
 import {inn,storehouse,ruin,market} from './edo-scenes/street'
 import {Person} from './people'
 import {BrushFX} from './brush-fx'
@@ -13,6 +13,42 @@ function ease(t:number,start:number,end:number){
  return u*u*(3-2*u)
 }
 const height=(z:number)=>.088+.824*Math.max(0,1-z*z/56.25)
+
+// The final reverse angle looks downstream, past the last riverside inn.
+// Close the far bank behind the towpath without changing the near trees' seed.
+function easternBank(root:T.Group){
+ const b=new Carpenter(4826)
+ wallRun(b,18.69,-11.86,31.4,-11.86,2.45)
+ wallRun(b,31.4,-11.86,31.4,-19.8,2.45)
+ for(let i=0;i<10;i++){
+  b.tree(23.1+i*1.52,-14.4-b.rnd()*4.2,1.12+b.rnd()*.76,i%3?4:0)
+  b.scrub(19.7+i*1.63,-9.4-b.rnd()*1.2,1.3,.72,.025,0xb5c3a5)
+ }
+ for(let i=0;i<7;i++)b.tree(27.4+i*1.71,-8.6-b.rnd()*1.1,.81+b.rnd()*.57,i===2?1:0)
+ const bank=b.flush(root,'朱桥 · 下游杉林')
+ bank.children.forEach(mesh=>mesh.castShadow=false)
+ // Atmospheric perspective over the eastern pass. Separate distances
+ // keep the ridges in parallax through the camera's last turn.
+ const haze=new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})
+ function band(radius:number,top:number,crest:number,base:number,relief:number){
+  const ridge=new T.CylinderGeometry(radius,radius,1,112,1,true,.48,pi)
+  const pos=ridge.attributes.position,colors=[]
+  for(let i=0;i<pos.count;i++){
+   const a=Math.atan2(pos.getZ(i),pos.getX(i))
+   const high=pos.getY(i)>0
+   const slope=Math.cos(a*12+radius)+.62*Math.sin(a*27)+.48*(b.rnd()-.5)
+   pos.setY(i,high?top+slope*relief:-2)
+   const tint=new T.Color(high?crest:base)
+   colors.push(tint.r,tint.g,tint.b)
+  }
+  ridge.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  root.add(new T.Mesh(ridge,haze))
+ }
+ band(116,28,0x8ab4c7,0xffe8c8,0)
+ band(91,14.6,0x9cadb1,0xe1dbc5,1.44)
+ band(68,9.57,0x7c9699,0xcbd0bf,1.34)
+ band(49,5.7,0x597272,0x95a4a0,.89)
+}
 
 function riverside(root:T.Group){
  const g=group(root),rand=rng(4825)
@@ -69,6 +105,7 @@ function riverside(root:T.Group){
  for(let i=0;i<4;i++)b.tree(19.76+i*1.82,-12.74-i*1.86,1.17+b.rnd()*.49,i?0:2)
  for(let j=0;j<11;j++)b.scrub(17.88,-12.56-j*.64,.86,.62)
  b.flush(root,'朱桥 · 柳岸与沿街町家')
+ easternBank(root)
  // A shallow arched deck. Feet, arrows, chips and floor boards share its height.
  for(let i=-14;i<=14;i++){
   const z=i*.514,y=height(z)
@@ -173,6 +210,7 @@ export function bridge(root:T.Group){
   const pitch=.44+.1*sweep-.09*close-.18*arrived
   const distance=10.68-2.69*close+2.46*support-2.66*arrived
   camera.fov=47
+  camera.userData.focusDistance=distance
   camera.position.set(x+distance*Math.sin(yaw)*Math.cos(pitch),y+distance*Math.sin(pitch),targetZ+distance*Math.cos(yaw)*Math.cos(pitch))
   camera.lookAt(x,y,targetZ);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  }

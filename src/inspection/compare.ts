@@ -5,12 +5,14 @@ import {GroundedStride} from '../engine/grounded-stride'
 import {bake,box,group,pi,torus} from '../engine/kit'
 import {Carpenter,beam,wood,ink,gold,paper,sides,ease,clamp} from '../engine/edo-scenes/joinery'
 import {fx} from '../foley'
+import {trialSpeech} from '../trial-speech'
+import {hearingCut} from './hearing-cut'
 import type {Stage,Activity} from './types'
 import './compare.css'
 
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
-const font='KaiTi,"West Gate Kai",SimSun,serif'
-type Book={hand:T.Group,dispose:()=>void}
+const font='"West Gate Kai",KaiTi,STKaiti,SimSun,serif'
+type Book={hand:T.Group,stamp:()=>void,dispose:()=>void}
 
 function jail(root:T.Group){
  const b=new Carpenter(771),cell=group(root,2.27,0,0,-pi/2),gate=group(cell)
@@ -29,7 +31,7 @@ function jail(root:T.Group){
  b.box(gold,0,2.26,.097,.47,.184,.03)
  b.crest(0,2.26,.126,.076,ink)
  b.flush(cell,'牢口')
- for(let i=-4;i<=4;i++)b.box(i%2?beam:0x533731,i*.157+.06,1.12,.013,.047,2.04,.078)
+ for(let i=-4;i<=4;i++)b.box(i%2?beam:0x533731,i*.157+.06,1.12,.013,.036,2.04,.052)
  for(const y of [.19,1.03,2.073]){
   b.box(beam,0,y,.066,1.38,.104,.079)
   for(const s of sides)b.box(ink,s*.598,y,.109,.12,.115,.024)
@@ -61,6 +63,16 @@ function palm(root:T.Group){
  box(g,0xf0b385,-.078,.024,-.026,.052,.103,.059,.018).rotation.z=.52
  const mesh=bake(g)
  return {g,dispose:()=>mesh.geometry.dispose()}
+}
+
+function courtSeal(root:T.Group){
+ const seal=group(root),b=new Carpenter(254)
+ b.box(0x7d211b,0,0,0,.125,.059,.099)
+ b.box(gold,0,.033,0,.129,.012,.103)
+ b.rod(0xb43922,0,.081,0,.037,.086,true)
+ b.rod(gold,0,.124,0,.032,.012)
+ b.flush(seal,'奉行印')
+ return seal
 }
 
 function warrant(root:T.Group){
@@ -145,20 +157,24 @@ export function question(stage:Stage,book:Book,commit:boolean):Activity{
  const bag=bake(hood)
  const hand=palm(root),file=commit?warrant(root):null
  const cell=commit?jail(root):null
+ const shutter=commit?hearingCut(root):null
+ const laidFlat=new T.Quaternion().setFromEuler(new T.Euler(-pi/2,0,-.18))
+ const seal=commit?courtSeal(root):null
  const cue=document.createElement('div')
  cue.className=commit?'sasuke-lock':'sasuke-hood'
  cue.innerHTML=commit?'收　押':'<i></i><i></i><i></i><i></i>'
  host.insertBefore(cue,host.querySelector('header'))
  const {nodes:n}=thief
- let down:number[]|undefined,holding=false,hold=0,age=0,stamp=false,locked=false
+ let down:number[]|undefined,age=0,stamp=false,locked=false
+ let speech=!commit&&stage.display?trialSpeech(host,stage.display,'trial_poster'):undefined
  let pair:ReturnType<typeof likeness>|undefined
  let cx=.5,cy=.48
  const phase=(name:string)=>{host.dataset.compare=name;age=0}
- phase(commit?'arrest':'hold')
- hint(commit?'':'按住蒙头的嫌犯')
+ phase(commit?'arrest':speech?'listen':'unwrap')
+ hint(!commit&&!speech?'点头罩，揭开它':'')
+ cue.hidden=!!speech
  progress(0,commit?1:2)
  const onHood=(x:number,y:number)=>Math.hypot((x-cx)*camera.aspect,y-cy)<.157
- const onBody=(x:number,y:number)=>x>.13&&x<.87&&y>.27&&y<.645
  const point=v()
  function screen(g:T.Group,x:number,y:number,z:number,scale:number,angle:number){
   const h=z*Math.tan(camera.fov*pi/360)
@@ -170,52 +186,42 @@ export function question(stage:Stage,book:Book,commit:boolean):Activity{
  return {
   pointer(action,x,y){
    const state=host.dataset.compare
-   if(action==='down'){
-    down=[x,y]
-    if(state==='hold'&&onBody(x,y)){holding=true;fx('cloth')}
-    return
-   }
-   if(action==='move'){
-    if(state==='hold'&&!onBody(x,y))holding=false
-    return
-   }
+   if(speech){if(action==='up')speech.advance();return}
+   if(action==='down'){down=[x,y];return}
+   if(action==='move')return
    const tap=action==='up'&&down&&Math.hypot(x-down[0],y-down[1])<.079
-   holding=false
    down=undefined
    if(!tap)return
    if(state==='unwrap'&&onHood(x,y)){
     phase('reveal');hint('');fx('cloth');cue.hidden=true
    }else if(state==='match')pair?.tap(x,y)
    else if(state==='arrest'&&Math.abs(x-.5)<.218&&Math.abs(y-.8)<.046){
-    phase('take');cue.hidden=true;fx('stampHeavy');hint('押入牢中')
+    phase('take');cue.hidden=true;fx('uiConfirm');hint('押入牢中')
    }
   },
   frame(dt,time){
    age+=dt
+   if(speech?.draw(dt)){
+    speech.dispose();speech=undefined;phase('unwrap');cue.hidden=false
+    hint('点头罩，揭开它');fx('page')
+   }
    const state=host.dataset.compare!
    if(state==='match'){
     if(age>=2.2&&age-dt<2.2)pair?.help()
     return
    }
    const taking=state==='take'?age:0
-   const reveal=state==='reveal'?ease(0,.72,age):0
-   if(state==='hold'){
-    hold=holding?Math.min(1,hold+dt/.61):Math.max(0,hold-dt*5)
-    cue.style.setProperty('--hold',hold*360+'deg')
-    if(hold===1){
-     phase('unwrap');down=undefined;holding=false;hint('点头罩，揭开它');fx('uiConfirm')
-    }
-   }
+   const reveal=state==='reveal'?ease(.21,.78,age):0
    const pan=ease(.47,2.39,taking)
    const cross=ease(.53,2.36,taking)
    const guide=ease(.63,1.88,taking)
    const close=ease(0,.83,taking)
    const standing=commit?1:reveal
    camera.fov=51-3*reveal+4*pan
-   camera.position.set(.51*pan,1.624+.053*pan,2.11-.58*pan-.26*reveal)
-   camera.lookAt(2.26*pan,1.095+.088*reveal-.034*pan,-.11*pan)
+   camera.position.set(-.08*pan,1.624+.053*pan,2.11+.32*pan-.26*reveal)
+   camera.lookAt(1.96*pan,1.095+.088*reveal-.125*pan,.015*pan)
    camera.updateProjectionMatrix();camera.updateMatrixWorld()
-   const resist=(commit?.39:1-hold*.83)*(1-standing*.48)*(1-close)
+   const resist=(commit?.39:1)*(1-standing*.48)*(1-close)
    const sway=resist*(.109*Math.sin(time*6.9)+.032*Math.sin(time*13))
    const nod=resist*(.09+.11*Math.sin(time*9))
    thief.pose(.021+sway+2.67*cross,-.074-.108*cross,1.57*ease(.18,.84,taking)-2.71*ease(1.75,2.44,taking),time,cross>0&&cross<1?.65:0,0,0,'angry',cross*2.67)
@@ -227,7 +233,10 @@ export function question(stage:Stage,book:Book,commit:boolean):Activity{
    hood.visible=!commit&&reveal<.9
    hood.position.set(.65*reveal,.109+.46*reveal,.02+.17*reveal)
    hood.rotation.z=-1.02*reveal
-   escort.pose(.022+.19*sway+1.52*guide,-.607+.17*guide,1.27*ease(.34,1.01,taking),time,guide>0&&guide<1?.67:0,0,0,'battle',1.52*guide)
+   // After the hood comes off, move the escort to the near shoulder so
+   // that the view of both faces stays clear as the pair turn to the gate.
+   const offset=commit?.34*(1-guide):0
+   escort.pose(.022+.19*sway+1.52*guide-offset,-.607+.17*guide,.32*offset+1.27*ease(.34,1.01,taking),time,guide>0&&guide<1?.67:0,0,0,'battle',1.52*guide)
    boots.update(time)
    escort.nodes.Torso.rotation.x+=.16*(1-close)
    escort.nodes.Head.rotation.x+=.25*(1-close)
@@ -242,29 +251,52 @@ export function question(stage:Stage,book:Book,commit:boolean):Activity{
    cx=(1+centre.x)/2;cy=(1-centre.y)/2
    if(!commit){
     cue.style.left=100*cx+'%';cue.style.top=100*cy+'%'
-    screen(book.hand,.257,.746+.012*Math.sin(time*2)+.38*reveal,.76,.49,-.101+.018*Math.sin(time))
+    const lower=state==='listen'?1:state==='unwrap'?1-ease(0,.49,age):0
+    screen(book.hand,.257,.746+.012*Math.sin(time*2)+.38*(reveal+lower),.76,.49,-.101+.018*Math.sin(time))
     book.hand.rotateY(-.075)
    }else{
-    book.hand.position.set(-.352,.897,.828)
-    book.hand.scale.setScalar(.31)
-    book.hand.rotation.set(-pi/2,0,-.18)
+    const lift=ease(.37,1.57,taking)
+    screen(book.hand,.31,.74,.76,.42,.111)
+    book.hand.rotateX(-.43)
+    book.hand.position.lerp(point.set(-.352,.897,.828),1-lift)
+    book.hand.scale.lerp(point.setScalar(.31),1-lift)
+    book.hand.quaternion.slerp(laidFlat,1-lift)
     file!.sheet.position.set(.037+.28*close,.898,.83)
     file!.sheet.rotation.z=.084-.29*close
     cell!(taking)
+    shutter!.close((taking-3.13)/.75)
     if(taking>.34&&!stamp){stamp=true;fx('plank')}
+    if(taking>=2.53&&taking-dt<2.53){book.stamp();fx('stampHeavy')}
     if(taking>=2.68&&!locked){
      locked=true;fx('iron');progress(1,1);finish('黑田佐助，收押入牢')
     }
    }
-   const grasp=commit?Math.sin(pi*close):hold*(1-reveal)
-   screen(hand.g,.86-(commit?.21:.245)*grasp,.877-.319*grasp+.33*pan-.39*reveal,.62,1.19,.49+.24*grasp)
+   const grasp=commit?Math.sin(pi*close):state==='reveal'?ease(0,.22,age)*(1-reveal):0
+   const press=ease(1.88,2.53,taking)-ease(2.66,3.17,taking)
+   screen(hand.g,.86-(commit?.21:.245)*grasp-.51*press,.877-.319*grasp+.33*pan-.39*reveal-.49*press,.62,1.19,.49+.24*grasp)
    hand.g.rotateX(-.54)
+   if(seal){
+    const pick=ease(.66,1.16,taking)
+    seal.position.set(.208,.918,.498).lerp(hand.g.localToWorld(point.set(-.102,.039,-.089)),pick)
+    seal.rotation.x=pick*1.18
+    seal.scale.setScalar(1-.58*pick)
+    // Centre the underside on the printed stamp, even on narrow screens.
+    const contact=ease(2.23,2.53,taking)-ease(2.61,2.95,taking)
+    if(contact){
+     root.worldToLocal(book.hand.localToWorld(point.set(0,-.161,.013)))
+     point.sub(seal.position).multiplyScalar(contact)
+     seal.position.add(point)
+     hand.g.position.add(point)
+    }
+   }
    if(state==='reveal'&&age>.84){
     pair=likeness(stage)
     phase('match');fx('page');hint('点下方画像，找刀疤和肩缝')
    }
   },
   dispose(){
+   speech?.dispose()
+   shutter?.dispose()
    book.dispose();bag.geometry.dispose();hand.dispose();cue.remove();pair?.dispose();file?.dispose()
   }
  }

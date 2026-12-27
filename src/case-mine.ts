@@ -1,11 +1,8 @@
 import * as T from 'three'
-import {verticalFovForAspect} from './viewport'
-import {daylight} from './engine/edo-scenes/daylight'
-import {Carpenter,blue,beam,wood,red,gold,paper,ink,ease,pi} from './engine/edo-scenes/joinery'
-import {avenue,gate} from './engine/edo-scenes/landscape'
-import {ruin} from './engine/edo-scenes/street'
+import {frameGate,adjustScene} from './engine/frame-budget'
+import {ease,pi} from './engine/edo-scenes/joinery'
 import {cart,mount} from './engine/edo-scenes/procession'
-import {Person,type Role} from './engine/people'
+import {Person} from './engine/people'
 import {group,box} from './engine/kit'
 import {BrushFX} from './engine/brush-fx'
 import {fire} from './engine/fire'
@@ -15,93 +12,43 @@ import {speak,stopVoice,prepareVoice,voicePending} from './voice'
 import type {MineDisplay,MineHud} from './pxui/mine'
 import {fx} from './foley'
 import type {CaseState} from './judgment'
+import type {State} from './game'
+import type {CaseFrame,View} from './view'
+import {buildings} from './campaign'
+import {cityAt} from './city-plan'
+import {posts,lots,type Point} from './design'
+import {slidePlayer} from './path'
+import {startDefenseClock} from './field-status'
+import {mineBuildSeconds,mineElapsed,mineLine,rememberMine,resumeMine,type MineBeat as Beat} from './mine-progress'
+export {savedMineStop,type MineStop} from './mine-progress'
 import './case-mine.css'
 
-function scenery(scene:T.Scene){
- const town=group(scene),pit=group(scene),hall=group(scene)
- const b=new Carpenter(98)
- b.box(0xb9a57b,0,-.11,0,70,.2,85)
- avenue(b,[0,12],[0,-34],5.6)
- b.at(0,0,0,0,()=>gate(b,true))
- for(const s of [-1,1]){
-  for(let j=0;j<6;j++){
-   b.at(s*6.1,0,1.8-j*5.55,-s*pi/2,()=>b.house(5.37,4.19,3.4+j%2,0,j%2?red:blue,true))
-   b.tree(s*3.8,-j*5.55-.6,1.11,j%2)
-  }
- }
- b.flush(town,'赤松町 · 南门')
- b.box(0xc29c75,0,-.15,0,62,.28,68)
- for(let i=-6;i<=6;i++){
-  b.ball(0x6b5748,i*2,-.99,-7.24+Math.sin(i),2.77,3.57+Math.cos(i),2.82)
-  b.tree(i*2.2,-10.41,1.42,Math.abs(i)%2)
- }
- for(let i=0;i<3;i++){
-  b.ball([0x926044,0x694435,0x442e28][i],-4.86,.044+i*.068,-1.62,4.5-i, .096,4.12-i)
- }
- b.fence([-11,0,-4.22],[9,0,-4.22],10)
- for(let i=-6;i<=6;i++)b.box(wood,1.22,.014,i*.62,.81,.04,.12)
- b.flush(pit,'铁山 · 露天矿')
- const fallen=group(pit)
- b.at(0,0,-1.1,0,()=>ruin(b,3.1))
- b.flush(fallen,'倒塌的矿井')
- const lift=group(pit,0,0,-1)
- for(const s of [-1,1]){
-  b.box(beam,s*.63,1.78,0,.19,3.56,.32)
-  b.bar(wood,[s*1.47,0,0],[s*.63,2.3,0],.14)
- }
- b.box(wood,-.55,3.53,0,4.88,.25,.32)
- b.bar(ink,[-2.48,3.41,0],[-2.48,2.12,0],.034)
- b.house(1.62,1.44,1.4,1,blue,true)
- b.flush(lift,'矿井 · 辘轳')
- const bucket=group(lift,-2.48,2.06,0)
- b.tub(0,0,0);b.flush(bucket,'矿斗')
- const frame=group(pit)
- for(const k of [-1,1]){
-  for(const j of [-1,1])b.box(beam,k*1.83,1.62,-1+j*1.63,.13,3.22,.13)
-  for(const y of [1.26,2.97]){
-   b.box(wood,0,y,-1+1.63*k,3.9,.14,.18)
-   b.box(wood,k*1.83,y,-1,.13,.14,3.39)
-  }
- }
- b.flush(frame,'木脚手架')
+const iron=buildings[0].at,desk=posts.claim.gate
+const isDesk=(beat:Beat)=>['desk','hire','receipt','card','dispatch'].includes(beat)
+const isOffice=(beat:Beat)=>['jail','chapter','rebuildPlan','town'].includes(beat)
+const isTown=(beat:Beat)=>['return','tasks','gifts','meeting'].includes(beat)
+const lineupTime=1.12
+
+// Props live on the campaign's parcel. Only the actors and effects of this
+// chapter come and go. The buildings, workers, lighting and camera are shared.
+function scenery(view:View){
+ const pit=group(view.root.city,iron[0],.09,iron[1],-pi/4)
+ pit.scale.setScalar(.62)
+ const hall=group(view.root.prison)
  const flame=new BrushFX(pit,1600)
- // Continue the floor through the foreground and dress the far wall so that
- // the portrait camera never exposes the empty space under the room.
- for(let j=-16;j<=18;j++)b.box(j%2?wood:0x956248,0,-.049,j*.63,17,.09,.624)
- for(let j=-3;j<=3;j++){
-  b.box(beam,j*2.1,1.41,-3.51,.16,2.82,.16)
-  if(j%2)b.lantern(j*2.1,1.82,-3.14,.2)
- }
- b.box(beam,0,2.62,-3.64,16,.25,.34)
- for(const x of [-3.21,3.21]){
-  b.box(beam,x,.04,6.73,3.05,.13,4.94)
-  for(let i=0;i<10;i++)b.box(wood,x-1.32+i*.29,.81,4.29,.069,1.52,.076)
-  b.box(beam,x,1.58,4.29,3.05,.12,.15)
- }
- b.box(0x41505d,0,.015,7.18,2.55,.025,5.86)
- for(const x of [-1.2,1.2])b.box(gold,x,.036,7.18,.022,.013,5.86)
- b.box(paper,0,1.18,-3.68,14,2.36,.15)
- for(let j=-14;j<=14;j++)b.box(beam,j*.46,1.18,-3.59,.044,2.36,.064)
- b.box(beam,0,2.39,-3.63,14,.16,.18)
- b.box(0x38444e,3,.04,-1.27,3.93,.075,4.42)
- for(let j=0;j<=10;j++)b.box(ink,.99+j*.38,1,.92,.065,2.03,.087)
- for(let j=0;j<10;j++)b.box(ink,.99,1,-3.15+j*.427,.065,2.03,.087)
- for(const y of [.33,1.88])b.box(ink,2.92,y,.92,4.06,.09,.09)
- b.box(beam,-1.36,.78,.67,2.66,.15,1.17)
- for(const x of [-2.4,-.33])b.box(wood,x,.39,.67,.14,.78,.95)
- b.box(paper,-1.34,.88,.72,.69,.045,.44);b.box(red,-.61,.91,.87,.22,.11,.22)
- b.flush(hall,'奉行所 · 羁押间')
- const actor=(parent:T.Group,role:Role)=>new Person(parent,role)
- const lord=actor(hall,'141'),old=actor(hall,'139'),heir=actor(hall,'133-held')
- const miner=actor(pit,'117'),applicant=actor(hall,'117')
- const fighters=([['141',0,4.1],['170',-1.17,4.61],['138',1.23,4.8],['173',2.14,.1],['155',1.91,-1.62],['162',2.85,-1.24]] as const).map(([role,x,z])=>({p:actor(pit,role),x,z}))
- const wagon=cart(pit),horse=mount(pit,g=>group(g))
- const captive=actor(wagon.body,'133-held')
- const target=group(hall,-1.36,.066,1.91)
- // Depth testing keeps the seal on the floor, behind the character's feet.
+ const party=([['141',0,6.44],['170',1.56,7.18],['138',-1.58,7.07],
+  ['173',3.68,-.1],['155',2.45,-1.68],['162',4.73,-1.53]] as const).map(([role,x,z],i)=>({p:new Person(pit,role,1,i*.37),x,z}))
+ // The cross street at the north side of the keep runs east to west.
+ const road=group(view.root.city,iron[0],.057,cityAt(42.21,-21)[1],-pi/2)
+ road.scale.setScalar(.51)
+ const wagon=cart(road),horse=mount(road,g=>group(g))
+ const captive=new Person(wagon.body,'133-held')
+ const people=new Map<number,Person>()
+ const applicant=new Person(hall,'117',.92)
+ const target=group(hall,desk[0],.127,desk[1])
  const sealTex=new T.TextureLoader().load(new URL('../ui/assets/mono-book.webp',import.meta.url).href)
  sealTex.colorSpace=T.SRGBColorSpace
- const seal=new T.Mesh(new T.PlaneGeometry(.54,.54),new T.MeshBasicMaterial({map:sealTex,transparent:true,depthWrite:false}))
+ const seal=new T.Mesh(new T.PlaneGeometry(.58,.58),new T.MeshBasicMaterial({map:sealTex,transparent:true,depthWrite:false}))
  seal.rotation.x=-Math.PI/2;target.add(seal)
  const corners=[[-1,1],[-1,-1],[1,-1],[1,1]].map(([x,z])=>{
   const marks=[0xffffff,0x96fc44].map(color=>{
@@ -112,123 +59,160 @@ function scenery(scene:T.Scene){
   })
   return (lit:boolean)=>{marks[0].visible=!lit;marks[1].visible=lit}
  })
- let facing=Math.PI,stride=0
- const trail=Array.from({length:9},()=>box(hall,0xffe195,0,.065,0,.093,.045,.093))
- const spot=[1.65,3.06]
- const people=new Map<number,Person>([[141,lord],[139,old],[133,heir],[117,miner]])
- return {town,pit,hall,people,fighters,flame,spot,dispose(){seal.geometry.dispose();seal.material.dispose();sealTex.dispose()},run(t:number,burning:boolean,depart:number,rebuild:number,working:boolean,hiring:boolean,dx:number,dz:number,stay:number,dt:number,register:boolean){
-  if(hall.visible){
-   old.pose(-2.41,-.72,1.12,t);lord.pose(-.15,-.68,1.51,t)
-   heir.pose(1.96,-.66,-1.41,t);heir.bound()
-   applicant.root.visible=false;target.visible=register
-   corners.forEach((set,i)=>set(stay*4>i))
-   const distance=Math.hypot(spot[0]+1.36,spot[1]-1.91)
-   trail.forEach((dot,i)=>{
-    const f=(i+1)/10
-    dot.visible=register&&distance>.85
-    dot.position.set(spot[0]+f*(-1.36-spot[0]),.076,spot[1]+f*(1.91-spot[1]))
-    dot.scale.setScalar(1.24+.46*Math.sin(8*t-i))
-   })
-   if(hiring){
-    const distance=Math.hypot(dx,dz),yaw=distance?Math.atan2(dx,dz):stay?Math.PI:facing
-    stride+=distance
-    facing+=Math.atan2(Math.sin(yaw-facing),Math.cos(yaw-facing))*(1-Math.exp(-18*dt))
-    lord.pose(spot[0],spot[1],facing,t,distance?.73:0,0,0,'idle',stride)
-    old.pose(-1.36,-.31,0,t,0,.28)
+ const geo=new T.CircleGeometry(.06,12).rotateX(-pi/2)
+ const mat=new T.MeshBasicMaterial({color:0xfff9e9,toneMapped:false})
+ const dots=new T.InstancedMesh(geo,mat,32),pose=new T.Matrix4()
+ dots.frustumCulled=false;hall.add(dots)
+ const spot:Point=[posts.lobby.gate[0],17.97]
+ function inside(t:number,beat:Beat,stay:number):CaseFrame['stage']{
+  return (lord,elder,heir)=>{
+   people.set(141,lord);people.set(139,elder);people.set(133,heir)
+   const hire=isDesk(beat)
+   if(hire){
+    applicant.root.visible=true
+    applicant.pose(-5.465,16.194,.61,t,0,0,.094)
+    if(stay>0){
+     lord.root.rotation.y=-1.56
+     lord.bow(.5*Math.sin(stay*pi))
+    }
+   }else{
+    applicant.root.visible=false
+    lord.root.rotation.y=1.49
+    elder.root.visible=true
+    elder.pose(12.45,19.07,1.38,t,0,0,.073)
+    heir.root.visible=true
+    heir.pose(17.1,19.32,-1.45,t,0,0,.082,'angry');heir.bound()
    }
-   return
+   target.visible=beat==='desk'
+   const distance=Math.hypot(spot[0]-desk[0],spot[1]-desk[1])
+   corners.forEach((set,i)=>set(stay*4>i))
+   dots.count=0
+   if(target.visible){
+    for(let d=.48;d<distance-.78;d+=.32){
+     const f=d/distance
+     dots.setMatrixAt(dots.count++,pose.makeTranslation(spot[0]+f*(desk[0]-spot[0]),.119,spot[1]+f*(desk[1]-spot[1])))
+    }
+    dots.instanceMatrix.needsUpdate=true
+   }
   }
-  if(!pit.visible)return
-  const travel=depart>=0
-  horse.body.visible=wagon.body.visible=travel
-  if(travel){
-   wagon.move([[0,0,1.6],[2.92,0,12]],depart)
-   horse.move([[0,0,4.04],[2.92,0,14.44]],depart)
-   captive.pose(0,0,0,t,0,0,.79);captive.bound();captive.kneel(.94)
+ }
+ function stage(beat:Beat,t:number,age:number,stay:number):CaseFrame{
+  const burn=beat==='attack'||beat==='lineup'||beat==='battle',travel=beat==='cart'
+  hall.visible=isOffice(beat)||isDesk(beat)
+  pit.visible=burn||travel
+  road.visible=travel
+  if(hall.visible)return {
+   at:isDesk(beat)?[spot[0]*.75+desk[0]*.25,spot[1]]:[14.54,21.35],
+   scale:1,stage:inside(t,beat,stay)
   }
-  for(const {p,x,z} of fighters){
-   p.root.visible=burning
-   if(burning)p.pose(x,z,z>2?pi:0,t,0,0,.016,'battle')
+  if(isTown(beat)){
+   const [x,z]=lots.prison.at
+   const f=beat==='meeting'?ease(.8,15,age):0
+   return {at:[x-.95+2.91*f,z+1.5-3.2*f],scale:1.16-.23*f}
   }
-  flame.begin()
-  if(burning)for(let i=0;i<3;i++)fire(flame,-1.04+i*.85,.07,.78-i*.54,t,1.12,i)
-  flame.end()
-  frame.visible=rebuild>0&&rebuild<5
-  frame.position.y=5*(1-ease(0,.51,rebuild))
-  fallen.visible=rebuild<4.65;lift.visible=rebuild>=4.65
-  lift.scale.y=.025+.975*ease(4.65,5.12,rebuild)
-  miner.root.visible=working
-  if(working){miner.pose(-1.35,.72,-2.55,t,0,1);bucket.position.y=1.88+.64*Math.sin(t*2.7)}
+  if(pit.visible){
+   wagon.body.visible=horse.body.visible=travel
+   if(travel){
+    wagon.move([[0,0,-1.23],[2.92,0,9.17]],age)
+    horse.move([[0,0,1.21],[2.92,0,11.61]],age)
+    captive.pose(0,0,0,t,0,0,.9);captive.bound();captive.kneel(.94)
+   }
+   const form=beat==='attack'?0:beat==='lineup'?ease(.06,.89,age):1
+   for(const [i,{p,x,z}] of party.entries()){
+    people.set(Number(p.role),p)
+    p.root.visible=burn||i>3
+    if(!p.root.visible)continue
+    const arriving=i<3,walk=arriving&&form>0&&form<1
+    const step=arriving?1.53*(1-form):0
+    const yaw=arriving?pi-.32:-.47
+    p.pose(x,z+step,yaw,t,+walk,0,.016,travel?'hurt':'battle',arriving?1.53*form:0)
+    if(travel)p.kneel(.86)
+   }
+   flame.begin()
+   if(burn)for(let i=0;i<3;i++)fire(flame,-.55+i*.99,.07,1.23-i*.77,t,1.19,i)
+   flame.end()
+  }
+  const push=beat==='attack'?0:beat==='lineup'?ease(0,lineupTime,age):1
+  const follow=travel?Math.min(2.92,age)*1.27:0
+  const offset=burn?3.72-1.36*push:2.28
+  return {
+   at:[iron[0]-offset-follow,iron[1]+offset],scale:burn?1.39-.21*push:travel?1.27:1.1,
+   repair:beat==='build'?Math.min(1,age/5):undefined
+  }
+ }
+ return {stage,people,spot,dispose(){
+  pit.removeFromParent();hall.removeFromParent();road.removeFromParent()
+  flame.dispose();dots.dispose();geo.dispose();mat.dispose()
+  seal.geometry.dispose();seal.material.dispose();sealTex.dispose()
+  for(const root of [pit,hall,road])root.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
  }}
 }
 
-// Only input boundaries are durable. A previous build without mineStop still
-// resumes using its case phase. No pending action is synthesized on load.
-export type MineStop='tasks'|'gifts'|'chapter'|'town'|'wreck'|'miner'|'desk'|'hire'|'card'|'dispatch'|'farm'|'slots'|'assigned'|'produce'|'loot'
-type Beat=MineStop|'return'|'meeting'|'attack'|'battle'|'cart'|'jail'|'build'|'receipt'|'end'
 const automatic:TrialLine[]=['trial_meeting','trial_empty','trial_tough','trial_threat']
 const scenes:Partial<Record<Beat,TrialLine[]>>={
- meeting:automatic,attack:['trial_depart'],jail:['trial_caught','trial_reprisal','trial_rebuild'],
+ meeting:automatic,attack:['trial_stand'],jail:['trial_caught','trial_reprisal','trial_rebuild'],
+ rebuildPlan:['trial_rebuild'],
  miner:['trial_miner'],dispatch:['trial_assign'],end:['trial_harvest']
 }
-const saves:Partial<Record<CaseState['phase'],MineStop[]>>={
- scout:['tasks','gifts'],repair:['chapter','town','wreck'],recruit:['miner','desk','hire','card'],
- assign:['dispatch','farm','slots'],collect:['assigned','produce','loot']
-}
-function resume(t:CaseState):Beat{
- if(t.mineStop&&saves[t.phase]?.includes(t.mineStop))return t.mineStop
- switch(t.phase){
-  case 'scout':return t.chapterPaid?'meeting':'return'
-  case 'fight':return 'battle'
-  case 'repair':return 'cart'
-  case 'recruit':return 'desk'
-  case 'assign':return 'farm'
-  case 'collect':return 'loot'
-  default:return 'end'
- }
-}
-export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>void,finish:(battle:boolean)=>void,checkpoint:()=>void,display:MineDisplay){
+export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>void,finish:(battle:boolean)=>void,checkpoint:()=>void,display:MineDisplay,view:View,game:State){
+ const start=resumeMine(t)
+ if(start==='formation'){finish(true);return}
  const layer=document.createElement('div')
  layer.id='mine-chapter';layer.tabIndex=-1
- const canvas=document.createElement('canvas')
- layer.append(canvas);host.append(layer);layer.focus({preventScroll:true})
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,.07,100)
- const {sun}=daylight(scene,1024)
- scene.background=new T.Color(0xe1c9ab);scene.fog=new T.Fog(0xdbc4a6,24,65)
- const set=scenery(scene)
+ // This transparent host captures input only. The game renderer and scene
+ // remain alive underneath, including district workers and the release desk.
+ const anchor=document.createElement('span')
+ layer.append(anchor);host.append(layer);layer.focus({preventScroll:true})
+ const set=scenery(view)
  const speech:Callout[]=[]
- const bubbles=headBubbles(canvas,speech,id=>beat==='attack'?set.fighters.find(f=>f.p.role===String(id))?.p:set.people.get(id),3)
+ let miner:T.Object3D|undefined
+ const bubbles=headBubbles(anchor,speech,id=>{
+  if(id!==117)return set.people.get(id)
+  // The actual worker is only created once his assignment has been saved.
+  miner??=view.root.city.getObjectByName('铁山招工·井助')
+  return miner?{head:miner,root:miner}:undefined
+ },3)
+ const [mx,mz]=iron
+ const office:Point=[13.87,19.17]
+ let camera:T.Camera=view.camera
  const held=new Set<string>()
  let pointer:{x:number,y:number,id:number}|undefined,dx=0,dz=0,stay=0
+ let reading=false
  let beat:Beat,age=0,last=0,raf=0,clock=0,w=0,h=0,done=false
  let line:TrialLine|undefined,lineAge=0,index=0,waiting=false
- let transition:{next:Beat,title:string,left:number}|undefined
- const hint=(step:Beat)=>step==='desk'?'招募矿师':step==='farm'?'派遣职人':''
+ let transition:{next:Beat,left:number}|undefined
+ const covered=()=>!!host.querySelector('#mine-wipe:not([hidden])')
  function releaseInput(){pointer=undefined;held.clear();dx=dz=0}
+ // Both halves use the existing take and actor. The chapter interrupts the
+ // scene at a sentence boundary, so each half has its own natural media end.
+ const take=(id:TrialLine)=>id==='trial_rebuild'?(beat==='rebuildPlan'?'trial_rebuild_plan':'trial_rebuild_declare'):id
  function startLine(i:number){
   const list=scenes[beat]!
   index=i;line=list[i];lineAge=0;waiting=false
+  if(rememberMine(t,beat,i))checkpoint()
+  // Reset the arrow with the line. Input can change speakers between two
+  // animation frames, before cue() has sampled the next recording.
+  layer.dataset.ready='no'
   layer.dataset.line=line
   const actor=trialLines[line].actor
   speech.splice(0)
   if(beat!=='meeting'&&beat!=='miner')speech.push({step:line,at:age,span:300,actor,bubble:'…',lift:7,dx:0})
-  speak('trial',line)
-  if(list[i+1])prepareVoice('trial',list[i+1])
+  speak('trial',take(line))
+  if(list[i+1])prepareVoice('trial',take(list[i+1]))
+  else if(beat==='jail')prepareVoice('trial','trial_rebuild_plan')
  }
- function at(next:Beat){
+ function at(next:Beat,initialLine=0,elapsed=0){
   releaseInput()
-  beat=next;age=0;layer.dataset.beat=beat;line=undefined;waiting=false
+  beat=next;age=elapsed;layer.dataset.beat=beat;line=undefined;waiting=false
   delete layer.dataset.line;delete layer.dataset.ready
   speech.splice(0)
-  if(saves[t.phase]?.some(k=>k===beat)&&t.mineStop!==beat){
-   t.mineStop=beat as MineStop;checkpoint()
-  }
-  if(scenes[beat]&&beat!=='meeting')startLine(0)
+  if(beat==='chapter')startDefenseClock(t)
+  if(rememberMine(t,beat,initialLine,elapsed))checkpoint()
+  if(scenes[beat]&&(beat!=='meeting'||initialLine))startLine(initialLine)
  }
  function fade(next:Beat){
-  transition={next,title:hint(next),left:.56}
+  if(rememberMine(t,next))checkpoint()
+  transition={next,left:.68}
   releaseInput()
  }
  function stop(battle:boolean){
@@ -236,9 +220,10 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
   done=true;cancelAnimationFrame(raf);bubbles.dispose();display(null);stopVoice('trial')
   window.removeEventListener('keydown',key,true);window.removeEventListener('keyup',release,true)
   window.removeEventListener('blur',releaseInput)
-  set.dispose();set.flame.dispose()
-  scene.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})
-  sun.shadow.dispose();renderer.dispose();renderer.forceContextLoss();layer.remove()
+  window.removeEventListener('pagehide',saveBuild)
+  document.removeEventListener('visibilitychange',saveBuild)
+  set.dispose()
+  layer.remove()
   finish(battle)
  }
  function advance(){
@@ -246,8 +231,9 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
   if(index+1<scenes[beat]!.length){startLine(index+1);return}
   switch(beat){
    case 'meeting':fade('attack');break
-   case 'attack':at('battle');break
+   case 'attack':at('lineup');break
    case 'jail':at('chapter');break
+   case 'rebuildPlan':fade('wreck');break
    case 'miner':fade('desk');break
    case 'dispatch':fade('farm');break
    case 'end':stop(false);break
@@ -259,22 +245,34 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
   }
  }
  function action(id:string){
-  if(done||transition||age<.16)return
+  if(done||transition||covered()||age<.16)return
+  if(reading){if(id==='accept'){reading=false;fx('uiBack')}return}
+  if(id==='围剿进度'&&['town','wreck','desk','farm','loot'].includes(beat)){
+   releaseInput();reading=true;fx('page');return
+  }
   if(id==='skip'){skip();return}
   if(line){
    if(id==='next'&&beat!=='meeting'&&lineAge>.32){
-    if(voicePending('trial',line))waiting=true
+    if(voicePending('trial',take(line)))waiting=true
     else advance()
    }
    return
   }
   if(beat==='return'&&id==='tasks'){fx('page');at('tasks')}
-  else if(beat==='tasks'&&id==='accept'){apply('chapter');fx('collect');at('gifts')}
-  else if(beat==='gifts'&&id==='continue')at('meeting')
+  else if(beat==='tasks'&&id==='accept'){
+   apply('chapter')
+   if(t.chapterPaid){fx('collect');at('gifts')}
+  }
+  else if(beat==='gifts'&&id==='continue'){
+   at('meeting')
+  }
   else if(beat==='battle'&&id==='marker'){
    if(t.phase==='scout')apply(t.ruling==='decoy'?'tunnel':'bridge')
-   if(t.phase==='fight')stop(true)
-  }else if(beat==='chapter'&&id==='accept')at('town')
+   if(t.phase==='fight'){
+    if(rememberMine(t,'formation'))checkpoint()
+    stop(true)
+   }
+  }else if(beat==='chapter'&&id==='accept')at('rebuildPlan')
   else if(beat==='town'&&id==='city')fade('wreck')
   else if(beat==='wreck'&&id==='marker'){fx('hammer');at('build')}
   else if(beat==='hire'&&id==='领取工人')at('receipt')
@@ -290,12 +288,14 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
  function release(e:KeyboardEvent){held.delete(e.key.toLowerCase())}
  function key(e:KeyboardEvent){
   e.stopPropagation()
+  if(covered())return
+  if(reading){if(e.key==='Escape')reading=false;return}
   if(e.key==='Escape'&&!e.repeat&&!transition)skip()
   else if(beat==='desk')held.add(e.key.toLowerCase())
  }
  layer.onpointerdown=e=>{
   e.stopPropagation()
-  if(beat!=='desk'||transition||!e.isPrimary||e.button!==0)return
+  if(beat!=='desk'||reading||transition||covered()||!e.isPrimary||e.button!==0)return
   pointer={x:e.clientX,y:e.clientY,id:e.pointerId};layer.setPointerCapture(e.pointerId)
  }
  layer.onpointermove=e=>{
@@ -307,18 +307,28 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
   e.stopPropagation()
   if(pointer?.id===e.pointerId)releaseInput()
  }
+ // Use foreground simulation time. Leaving the page must neither restart the
+ // build nor grant an unseen repair while the app is in the background.
+ function saveBuild(){
+  if(!done&&beat==='build'&&rememberMine(t,beat,0,age))checkpoint()
+ }
  function cue(dt:number){
   if(transition){
    transition.left-=dt
    if(transition.left<=0){const next=transition.next;transition=undefined;at(next)}
   }else if(line){
    lineAge+=dt
-   const ready=!voicePending('trial',line)&&lineAge>.38
+   const ready=!voicePending('trial',take(line))&&lineAge>.38
    layer.dataset.ready=ready?'yes':'no'
    if(ready&&(waiting||beat==='meeting'&&lineAge>=Math.max(1.8,trialLines[line].zh.length*.13)))advance()
-  }else if(beat==='meeting'&&age>=.83)startLine(0)
+  }else if(beat==='lineup'&&age>=lineupTime)at('battle')
+  else if(beat==='town'&&!reading&&age>.42)fade('wreck')
+  else if(beat==='meeting'&&age>=.83)startLine(0)
   else if(beat==='cart'&&age>=2.93)fade('jail')
-  else if(beat==='build'&&age>=5.23){fx('buildDone');apply('repair');at('miner')}
+  else if(beat==='build'){
+   if(age>=mineBuildSeconds){fx('buildDone');apply('repair');at('miner')}
+   else if(age-(t.mineElapsed??0)>=.5)saveBuild()
+  }
   else if(beat==='receipt'&&age>=.36)at('card')
   else if(beat==='produce'&&age>=2.6)at('loot')
  }
@@ -328,15 +338,17 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
   return {nx:point.x,ny:point.y}
  }
  function hud():MineHud|null{
-  if(transition)return {page:'cut',title:transition.title}
-  if(line)return {page:beat,line,next:beat!=='meeting'&&layer.dataset.ready==='yes',skip:beat==='meeting'||beat==='jail'||beat==='attack'}
+  if(reading)return {page:'chapter'}
+  if(transition)return {page:'cut'}
+  if(line)return {page:beat,line,indoor:beat==='rebuildPlan',next:beat!=='meeting'&&layer.dataset.ready==='yes',skip:beat==='meeting'||beat==='jail'||beat==='attack'}
   switch(beat){
-   case 'meeting':return {page:'cut',title:'赤鬼众密议'}
+   case 'meeting':return {page:'cut'}
    case 'cart':return {page:'cart',skip:true}
+   case 'lineup':return null
    case 'build':return {page:beat,progress:Math.min(1,age/5)}
    case 'battle':case 'wreck':case 'farm':case 'loot':
-    return {page:beat,anchor:project(0,beat==='battle'?1.5:beat==='wreck'?1.6:3.5,-1)}
-   case 'desk':return {page:beat,indoor:true,anchor:project(-1.36,2.06,-.31),progress:stay}
+    return {page:beat,anchor:project(mx,beat==='battle'?2.15:beat==='wreck'?1.15:2.1,mz)}
+   case 'desk':return {page:beat,indoor:true,anchor:project(-5.465,2.46,16.194),progress:stay}
    case 'hire':return {page:'铁山招工'}
    case 'card':return {page:'矿师入职'}
    case 'assigned':case 'slots':return {page:'铁山派驻'}
@@ -345,9 +357,12 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
    default:return {page:beat}
   }
  }
+ const due=frameGate()
  function tick(now:number){
   if(done)return
   raf=requestAnimationFrame(tick)
+  if(!due(now))return
+  adjustScene(view.renderer,now)
   if(document.hidden){last=0;releaseInput();return}
   const dt=last?Math.min(.14,(now-last)*.001):0;last=now;age+=dt;clock+=dt
   cue(dt)
@@ -355,58 +370,39 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
   const width=layer.clientWidth,height=layer.clientHeight
   if(!width||!height)return
   if(w!==width||h!==height){
-   w=width;h=height;camera.aspect=w/h;camera.fov=verticalFovForAspect(37,w/h)
-   camera.updateProjectionMatrix();renderer.setSize(w,h,false)
+   w=width;h=height;view.resize()
   }
-  let movedX=0,movedZ=0
-  if(beat==='desk'&&!transition){
+  if(beat==='desk'&&!transition&&!reading){
    if(!pointer){
     dx=+(held.has('arrowright')||held.has('d'))-+(held.has('arrowleft')||held.has('a'))
     dz=+(held.has('arrowdown')||held.has('s'))-+(held.has('arrowup')||held.has('w'))
    }
-   const v=dt*3.61/Math.max(1,Math.hypot(dx,dz)),p=set.spot
-   movedX=T.MathUtils.clamp(p[0]+v*dx,-3.51,2.51)-p[0]
-   movedZ=T.MathUtils.clamp(p[1]+v*dz,1.5,3.59)-p[1]
-   p[0]+=movedX;p[1]+=movedZ
+   const v=dt*4/Math.max(1,Math.hypot(dx,dz)),p=set.spot
+   slidePlayer(p,dx*v,dz*v,true)
    layer.dataset.pos=p.join(',')
-   const inside=Math.abs(p[0]+1.36)<=.69&&Math.abs(p[1]-1.91)<=.69
+   const inside=Math.abs(p[0]-desk[0])<=.69&&Math.abs(p[1]-desk[1])<=.69
    stay=inside&&!dx&&!dz?Math.min(1,stay+dt):0
    layer.dataset.progress=String(stay)
    if(stay>=1){at('hire');fx('collect')}
   }
-  const town=set.town.visible=['return','tasks','gifts','meeting'].includes(beat)
-  const hall=set.hall.visible=['jail','chapter','town','desk','hire','receipt','card','dispatch'].includes(beat)
-  set.pit.visible=!town&&!hall
-  const working=['assigned','produce','loot','end'].includes(beat)
-  const built=working||['miner','desk','hire','receipt','card','dispatch','farm','slots'].includes(beat)
-  const attack=beat==='attack'||beat==='battle'
-  set.run(clock,attack,beat==='cart'?age:-1,beat==='build'?age:built?6:0,working,built,movedX,movedZ,stay,dt,beat==='desk')
-  if(town){
-   const push=beat==='meeting'?ease(.75,16,age):0
-   camera.position.set(5.2-2.3*push,20.6-2*push,24.25-2.8*push)
-   camera.lookAt(0,1.2,-4.7-2*push)
-  }else if(hall){
-   // Frame both the feet and the target from the first frame on a narrow screen.
-   const offset=built?set.spot[0]*.53:0,z=built?set.spot[1]*.65:0
-   camera.position.set(.14+offset,12.91,10.3+z);camera.lookAt(-.33+offset,.49,.22+z)
-  }else if(beat==='cart'){
-   const z=2.81+Math.min(2.92,age)*10.4/2.92
-   camera.position.set(12.1,14.4,19.2+z)
-   camera.lookAt(0,.87,z)
-  }else{
-   const push=attack?beat==='battle'?1:ease(.35,2.31,age):0
-   camera.position.set(7.74-1.04*push,21.26-2.2*push,22.11-1.8*push)
-   camera.lookAt(attack?.63:0,.9,attack?.9:-.71)
-  }
-  camera.updateMatrixWorld();bubbles.draw(camera,line||beat,age,w,h)
-  renderer.render(scene,camera)
+  const indoor=isOffice(beat)||isDesk(beat)
+  const time=game.clock+clock
+  const frame=set.stage(beat,time,age,stay)
+  const pos=isDesk(beat)?set.spot:indoor?office:game.pos
+  // The story clock and the real save remain untouched during the handoff.
+  // Only the rendering pose changes while the chapter owns input.
+  view.draw({...game,clock:time,scene:indoor?'prison':'city',pos,dialogue:'',workTime:0},dt,false,frame)
+  camera=indoor?view.perspective:view.camera
+  layer.dataset.scene=view.kind
+  bubbles.draw(camera,line||beat,age,w,h)
   display(hud(),action)
  }
- const start=resume(t)
  if(start==='hire'||start==='card'||start==='dispatch'){
-  set.spot[0]=-1.36;set.spot[1]=1.91;stay=1
+  set.spot[0]=desk[0];set.spot[1]=desk[1];stay=1
  }
- at(start)
+ at(start,mineLine(t,scenes[start]?.length??0),mineElapsed(t))
+ window.addEventListener('pagehide',saveBuild)
+ document.addEventListener('visibilitychange',saveBuild)
  window.addEventListener('keydown',key,true);window.addEventListener('keyup',release,true)
  window.addEventListener('blur',releaseInput)
  raf=requestAnimationFrame(tick)

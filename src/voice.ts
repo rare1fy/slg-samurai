@@ -1,4 +1,4 @@
-import {clip,enableAudio,voiceActive,pendingVoice} from './mix.ts'
+import {clip,releaseClip,enableAudio,voiceActive,pendingVoice} from './mix.ts'
 import {dialogue} from './lines.ts'
 // Keep the previous production's positional IDs out of this story bank.
 const language=new URLSearchParams(globalThis.location?.search).get('voice')??'ja'
@@ -7,10 +7,14 @@ type Cue={channel:Channel,id:string,player:HTMLAudioElement,blocked:boolean,fini
  completed:boolean,progressAt:number,attempt:number}
 let enabled=true,current:Cue|undefined
 let prepared:{channel:Channel,id:string,player:HTMLAudioElement}|undefined
+function discardPrepared(){
+ if(prepared)releaseClip(prepared.player)
+ prepared=undefined
+}
 export function setVoiceEnabled(on:boolean){
  enabled=on
  enableAudio(on)
- if(!on){prepared=undefined;stopVoice()}
+ if(!on){discardPrepared();stopVoice()}
 }
 export function stopVoice(channel?:Channel){
  const cue=current
@@ -21,8 +25,7 @@ export function stopVoice(channel?:Channel){
  const a=cue.player
  a.onplaying=a.onended=a.onerror=a.ontimeupdate=null
  a.pause()
- a.removeAttribute('src')
- a.load()
+ releaseClip(a)
 }
 function play(cue:Cue){
  if(cue!==current||document.hidden||!enabled||cue.finished)return
@@ -44,12 +47,11 @@ function finish(cue:Cue,completed=false){
  pendingVoice()
  voiceActive(false)
 }
-// One silent lookahead. Creating the blob and letting the browser read its
-// header while the current actor speaks avoids work on the next cut.
+// Keep one silent lookahead; cancel its request when the story changes course.
 export function prepareVoice(channel:Channel,id:string){
  if(!enabled||typeof document==='undefined'||document.hidden||typeof Audio==='undefined')return
  if(prepared?.channel===channel&&prepared.id===id)return
- prepared=undefined
+ discardPrepared()
  const url=(language==='ja'||language==='zh')?clip('akamatsu/'+language+'/'+id):''
  if(!url)return
  const a=new Audio()
@@ -91,9 +93,9 @@ export function voicePending(channel:Channel,id?:string){
  finish(c)
  return false
 }
-export function voiceClock(id:string){
+export function voiceClock(id:string,channel:Channel='story'){
  const c=current
- if(!c||c.channel!=='story'||c.id!==id)return null
+ if(!c||c.channel!==channel||c.id!==id)return null
  const a=c.player
  return {duration:Number.isFinite(a.duration)?a.duration:0,time:a.currentTime,
   ended:c.finished,completed:c.completed,playing:!a.paused&&!c.finished&&a.readyState>=2,blocked:c.blocked}

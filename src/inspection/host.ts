@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {daylight} from '../engine/edo-scenes/daylight'
+import {drawWarm,releaseWarm} from '../engine/warm-render'
+import {mobile,sizeScene,frameGate,adjustScene} from '../engine/frame-budget'
 import {fx} from '../foley'
 import type {Activity,Stage} from './types'
 import './inspection.css'
@@ -12,7 +14,7 @@ export type Exercise={
 
 // A close-up owns input and its own camera. Its caller keeps the station or
 // hearing paused, and commits the quest action only after the result is shown.
-export function inspect(host:HTMLElement,exercise:Exercise,complete:()=>void,leave?:()=>void){
+export function inspect(host:HTMLElement,exercise:Exercise,complete:()=>void,leave?:()=>void,display?:Stage['display']){
  const layer=document.createElement('div')
  layer.id='inspection'
  layer.dataset.kind=exercise.id
@@ -31,7 +33,7 @@ export function inspect(host:HTMLElement,exercise:Exercise,complete:()=>void,lea
  exit.hidden=!leave
  host.append(layer)
  layer.focus({preventScroll:true})
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
+ const renderer=new T.WebGLRenderer({canvas,antialias:!mobile})
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFSoftShadowMap
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
@@ -48,7 +50,7 @@ export function inspect(host:HTMLElement,exercise:Exercise,complete:()=>void,lea
   if(!w||!h)return
   camera.aspect=w/h
   camera.updateProjectionMatrix()
-  renderer.setSize(w,h,false)
+  sizeScene(renderer,w,h)
  }
  resize()
  let time=0,last=0,raf=0,ending=0,closed=false,active:number|null=null
@@ -61,7 +63,7 @@ export function inspect(host:HTMLElement,exercise:Exercise,complete:()=>void,lea
   label.textContent=total>1&&total<10&&Number.isInteger(n)?n+' / '+total:pct
  }
  progress(0,1)
- const game=exercise.create({host:layer,root,scene,camera,progress,
+ const game=exercise.create({host:layer,root,scene,camera,progress,display,
   hint(text){if(!ending&&prompt.textContent!==text)prompt.textContent=text},
   finish(text){
    if(ending)return
@@ -92,7 +94,7 @@ export function inspect(host:HTMLElement,exercise:Exercise,complete:()=>void,lea
    }
   })
   scene.clear();sun.shadow.dispose()
-  renderer.dispose();renderer.forceContextLoss()
+  releaseWarm(renderer);renderer.dispose();renderer.forceContextLoss()
   layer.remove()
   callback()
  }
@@ -140,9 +142,12 @@ export function inspect(host:HTMLElement,exercise:Exercise,complete:()=>void,lea
   if(e.key===' '){active=-1;game.pointer('down',x,y)}
   else held.add(e.key)
  }
+ const due=frameGate()
  function frame(now:number){
   if(closed)return
   raf=requestAnimationFrame(frame)
+  if(!due(now))return
+  adjustScene(renderer,now)
   if(document.hidden)return
   const dt=last?Math.max(0,Math.min(.1,(now-last)*.001)):0
   last=now;time+=dt
@@ -154,7 +159,8 @@ export function inspect(host:HTMLElement,exercise:Exercise,complete:()=>void,lea
    if(active===-1&&held.size)game.pointer('move',x,y)
   }
   game.frame(dt,time)
-  renderer.render(scene,camera)
+  game.renderInset?.(renderer)
+  drawWarm(renderer,scene,camera,exercise.id==='range'?'outdoor':'inspection',camera.userData.focusDistance)
  }
  window.addEventListener('resize',resize)
  window.addEventListener('blur',pause)

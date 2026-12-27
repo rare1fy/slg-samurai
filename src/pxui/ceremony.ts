@@ -1,26 +1,30 @@
-import { activeReport, battlePrizeItems, scoreName, scoreValue, type BattleReport } from '../battle/report.ts'
+import {gradeTag} from './grade'
+import { activeReport, battlePrizeItems, scoreValue, type BattleReport } from '../battle/report.ts'
+import { roadLevel } from '../battle/road.ts'
+import { roadPrizeItems, prizeAsset } from '../battle/road-pay.ts'
+import { rarity } from '../../art/edo-ui/runtime/progression.mjs'
 import { arakiId } from '../battle/wolf-relief.ts'
 import {busts} from '../cast-art.ts'
 import { ayaId } from '../battle/combat.ts'
-import { buildings, points, zones } from '../campaign.ts'
+import { buildings, points, zones, warehouses } from '../campaign.ts'
 import { mainQuestCount } from '../land.ts'
 import { rates, workerReward, type Cost, type State } from '../game.ts'
 import { worker, millHand, riceHand, appointment } from '../workers.ts'
 import { contracts, workerPortrait, mineRate } from '../worker-shifts.ts'
 import { itemNumber, resources, type Prize } from '../items.ts'
-import { festivalPay, firstChapterPay, firstGift, openingPay, supplyPack } from '../quest-payout.ts'
+import { bountyPay, defensePay, festivalPay, firstChapterPay, firstGift, openingPay, supplyPack } from '../quest-payout.ts'
 import { gainRows } from '../upgrade.ts'
 import { fx } from '../foley.ts'
 
 type Button = [act:string, label:string, enabled?:boolean]
 const asset = (key: string) => 'assets/' + key + '.webp'
 const face = (id: number) => id===153||id===arakiId?busts[id]:asset(id === ayaId ? 'ceremony-aya' : 'hero-face-' + id)
-let award: { pay: Cost, go: string, note:string } | undefined
+let award: { pay: Cost, go: string, bonus:Prize[] } | undefined
 let structure: { id: string, name: string, level: number } | undefined
 
 // Store the transaction details before opening the page. A refresh is read-only.
-export function setAward(pay: Cost, go = '关', note = '') {
-  award = { pay: { ...pay }, go, note }
+export function setAward(pay: Cost, go = '关', bonus:Prize[] = []) {
+  award = { pay: { ...pay }, go, bonus }
   return '回报'
 }
 export function setStructure(id: string, name: string, level: number) {
@@ -28,7 +32,7 @@ export function setStructure(id: string, name: string, level: number) {
   return '营造回执'
 }
 
-export function bindCeremony(ui: any, act: (id: string) => void, preview: (item: Prize) => void) {
+export function bindCeremony(ui: any, act: (id: string) => void, preview: (item: Prize) => void, remember?: (area:'win'|'reward',items:Prize[])=>void) {
   const actions = new Map<string, () => void>()
   function handles(area: string) {
     const prefix = 'ceremony_' + area + '_'
@@ -57,17 +61,23 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
       }
     }
     function prizes(items: Prize[]) {
-      for (let i = 0; i < (area === 'win' ? 5 : 6); i++) {
+      // PXUI wraps horizontally but cannot infer a wrapped row's height.
+      // Only reserve the second line once the first line is full.
+      const win = area === 'win', line = win ? 94 : 108
+      node('prizes_grid').set({ h: items.length > (win ? 5 : 4) ? line * 2 + 4 : line })
+      if (area === 'win') value('prizes_preload', items.map(p => '[i=' + prizeAsset(p) + ']').join(''))
+      for (let i = 0; i < (area === 'win' ? 10 : 6); i++) {
         const key = 'prize_' + i, p = items[i]
         show(key, !!p)
         if (!p) continue
-        const src = p.stock ? asset(p.stock === 'jade' ? 'gem' : p.stock) :
-          p.mark ? p.art : asset(p.name === '修行经验' ? 'star' : p.name === '朱印' ? 'wanted' : p.name === '技能书' ? 'book' : 'wild')
+        const src = prizeAsset(p)
         node(key + '_frame').set({ frame: 'item_' + (p.tone || 'blue') })
         node(key + '_icon').set({ src })
+        // The grid has a four-pixel gutter. Let a six-character label use it.
+        if(win)node(key + '_label').set({x:-2,w:72})
         value(key + '_label', p.name)
         value(key + '_mark', p.mark || '')
-        value(key + '_rank', p.rank || '')
+        node(key + '_rank').set(gradeTag(p.rank))
         value(key + '_qty', p.amount ? itemNumber(p.amount) : '')
         tap(key, () => preview(p))
       }
@@ -82,19 +92,26 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
     value('mission', caption + '　' + time.toFixed(1) + ' 秒')
     value('prizes', won ? '奖励' : scripted ? '战况' : '变强')
     if (won) {
-      prizes(battlePrizeItems(result, face, inventory))
+      const drops=report.roadRewards ? roadPrizeItems(result, report.roadRewards, inventory) : battlePrizeItems(result, face, inventory)
+      prizes(drops)
+      // Swapping the content must never move the tab that is under the finger.
+      const bodyHeight=Math.max(drops.length>5?192:94,Math.min(6,allies.length)*46+2)
+      node('scores').set({h:bodyHeight})
+      node('prizes_grid').set({h:bodyHeight})
+      remember?.('win',drops)
       value('next', back)
       tap('next', 'confirm')
       tap('backdrop', 'confirm')
     } else {
       value('prompt', prompt)
-      node('teacher').set({ src: course == null ? asset('hero') : face(course) })
+      node('teacher').set({ src: course == null ? asset('star') : face(course) })
       value('xp', '修行经验 +' + result.xp)
       value('story', retreat ? '佯退引敌出门，沿西巷追上押车人。' : '伏兵截断去路，先退回城内。')
       value('confirm', back)
       show('retry', !scripted && course == null)
       tap('confirm', 'confirm')
       tap('retry', 'retry')
+      value('recruit','前往')
       tap('recruit','recruit')
       value('train','前往')
       tap('train', 'train')
@@ -103,11 +120,11 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
     const assisted = allies.some(u=>u.hero===arakiId)
     function select(tab: string) {
       const main = tab === 'prizes'
-      for (const name of tabs) node(name).set({ frame: name === tab ? won ? 'red' : 'blue' : 'nav' })
+      for (const name of tabs) node(name).set({ frame: name === tab ? 'b_red' : 'b_dark' })
       if (won) show('prizes_grid', main)
       else {
         show('improve', main && !scripted)
-        show('recruit',main && !!report.recruit && !course && !scripted)
+        show('tavern',main && !!report.recruit && course == null && !scripted)
         show('xp', main && !report.recruit && !scripted && !!result.xp)
         show('story', main && scripted)
       }
@@ -121,23 +138,41 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
         show('score_' + k, !!unit)
         if (!unit) continue
         const src = unit.role === '130' ? asset('ceremony-aid') : face(unit.hero)
-        node('face_' + k).set({ src,fill:unit.hero===arakiId?'#f39527':'#b87723' })
-        value('name_' + k, scoreName(unit))
+        // The townspeople and generic reinforcements share an internal hero
+        // index with retainers but do not inherit their rarity or training.
+        const guest = unit.role === '130' || unit.name === '援军'
+        const grade = unit.hero === arakiId ? 'UR' : rarity[unit.hero]
+        const tone = guest ? 'silver' : grade === 'UR' ? 'gold' : grade === 'SSR' ? 'purple' : 'blue'
+        const level = unit.hero === arakiId ? 20 : roadLevel(inventory, unit.hero)
+        node('grade_' + k).set({ frame: 'item_' + tone })
+        node('face_' + k).set({ src })
+        value('level_' + k, guest ? '' : 'Lv.' + level)
+        value('name_' + k, unit.name)
         value('points_' + k, assisted?scoreValue(unit[stat]):unit[stat].toLocaleString('zh-CN'))
-        node('bar_' + k).set({ value: unit[stat], max })
+        show('bar_' + k, stat === 'damage')
+        show('taken_bar_' + k, stat === 'taken')
+        node((stat === 'taken' ? 'taken_bar_' : 'bar_') + k).set({ value: unit[stat], max })
       }
     }
-    for (const tab of tabs) tap(tab, () => { fx('uiTap'); select(tab) })
+    // The rider battle opens on stats. Prime the pxui texture cache here so
+    // switching to its ten rewards does not flash empty frames on a cold save.
+    if (won) show('prizes_preload', !!report.roadRewards && assisted)
+    for (const tab of tabs) tap(tab, () => {
+      if (won) show('prizes_preload', false)
+      fx('uiTap'); select(tab)
+    })
     select(won&&assisted?'stats':'prizes')
     return ['ceremony_' + area]
   }
 
-  function reward(title: string, pay: Cost, next?: string, buttons: Button[] = [], note = '') {
+  function reward(title: string, pay: Cost, next?: string, buttons: Button[] = [], note = '', bonus: Prize[] = []) {
     const { value, show, footer, prizes } = handles('reward')
     value('title', title)
     value('note', note)
     show('note', !!note)
-    prizes(resources(pay))
+    const items=[...bonus,...resources(pay)]
+    prizes(items)
+    if(next)remember?.('reward',items)
     footer(buttons, next)
     return ['ceremony_reward']
   }
@@ -174,14 +209,14 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
   }
   function hire(s: State, page: string) {
     const mine = page === '铁山招工' || page === '矿师入职'
-    const count = mine ? 1 : workerReward(s), staff = [4, 5, 3].map(i => buildings[i])
+    const count = mine ? 1 : workerReward(s), staff = warehouses.map(w => buildings[w.site])
     const { node, value, show, tap } = handles('hire')
     if (!count) return
     const group = mine ? undefined : contracts(s), single = page !== '招工' && page !== '铁山招工'
     const guards = page.startsWith('库管-') && !group && count === 3, index = +page.split('-')[1]
     // The farmer uses the same portrait on the receipt, recruitment card and first occupied slot.
     // Quote the farm's own production rules. No stock or worker is credited on preview.
-    const farmer = count === 1
+    const farmer = count === 1, riding = !!group && count === 2, trades = !!group && count === 3
     const receipt = !single && (farmer || !!group || count === 3)
     const jobTitle = mine ? '矿师入职' : '农夫入职'
     const post = page === '矿师入职' ? {
@@ -191,7 +226,8 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
       person: riceHand, name: '稻田',
       effect: '派驻后每小时产出稻米 +' + (3600 * rates({...s, assigned: {...s.assigned, farm: true}}).farm).toLocaleString('zh-CN', {maximumFractionDigits: 2}),
     } : guards && staff[index] ? {
-      person: staff[index].staff, name: staff[index].name, effect: '',
+      person: staff[index].staff, name: staff[index].name,
+      effect: warehouses[index].resource + '保护 +' + warehouses[index].bonus + '%',
     } : single ? group?.[index] : undefined
     if (page.startsWith('库管-') && !post && !(guards && staff[index]) || page === '新农夫' && count !== 1) return
     const people = mine ? [buildings[0].staff] : group ? group.map(p => p.person) : guards ? [staff[index].staff] : count === 3 ? staff.map(site => site.staff) :
@@ -203,7 +239,7 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
     show('contract_title', !!post)
     if (post) value('contract_title', farmer ? jobTitle : (guards ? '新库管 ' : '新职人 ') + (index + 1) + ' / ' + count)
     if (post) {
-      node('contract').set({ frame: post.person.role === '118' || guards && index === 2 ? 'green' : 'nav' })
+      node('contract').set({ frame: riding ? index ? 'item_green' : 'item_silver' : guards ? index === 2 ? 'item_green' : 'item_silver' : trades ? index === 0 ? 'item_green' : 'item_silver' : count === 4 ? 'item_silver' : 'b_row' })
       node('contract_portrait').set({ src: asset(workerPortrait(post.person)) })
       value('contract_name', post.person.fullName)
       value('contract_job', post.name + ' · ' + post.person.job)
@@ -213,15 +249,17 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
       const person = people[i]
       show('worker_' + i, !!person)
       if (!person) continue
-      const compact = count === 4, width = farmer ? 98 : compact ? 94 : 122
-      node('worker_' + i).set({ frame: farmer ? 'item_silver' : person.role === '118' ? 'green' : 'nav', w: width, h: farmer ? 98 : compact ? 136 : 190 })
-      node('portrait_' + i).set({ src: asset(workerPortrait(person)), w: width - 6, h: farmer ? 87 : compact ? 95 : 120 })
-      node('worker_name_' + i).set({ w: width - 8, y: farmer ? 102 : compact ? 101 : 128, h: farmer || compact ? 28 : 52 })
+      const keepers = count === 3 && !group
+      const compact = count === 4 || trades, width = trades ? 84 : keepers ? 80 : farmer ? 98 : compact ? 76 : 122
+      const frame = riding ? i ? 'item_green' : 'item_silver' : keepers ? i === 2 ? 'item_green' : 'item_silver' : trades && !i ? 'item_green' : farmer || compact ? 'item_silver' : 'nav'
+      node('worker_' + i).set({ frame, w: width, h: farmer || keepers || compact ? width : 190 })
+      node('portrait_' + i).set({ src: asset(workerPortrait(person)), w: width - 6, h: keepers ? 71 : farmer ? 87 : compact ? width - 8 : 120 })
+      node('worker_name_' + i).set({ w: width - 8, y: keepers ? 82 : farmer ? 102 : compact ? width + 2 : 128, h: farmer || compact || keepers ? 28 : 52 })
       value('worker_name_' + i, single ? person.fullName + '\n' + (guards ? staff[index].name : '稻田') + ' · ' + person.job :
         farmer || count >= 3 ? person.fullName : appointment(person))
     }
     tap('backdrop', receipt ? '领取工人' : '')
-    node('claim').set({ frame: receipt ? '' : single ? 'green' : 'gold', fontSize: receipt ? 12 : 24 })
+    node('claim').set({ frame: receipt ? '' : single ? 'b_gold' : 'b_red', color: single ? '#37291f' : '#fff1d4', fontSize: receipt ? 12 : 24 })
     value('claim', single ? '确认' : receipt ? '点击屏幕继续' : '领取')
     tap('claim', '领取工人')
     return ['ceremony_hire']
@@ -229,8 +267,10 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
 
   return (s: State, id: string, _demo: boolean, _html = ''): string[] | undefined => {
     if (id === '战斗胜利' || id === '战斗失败') return activeReport && battle(activeReport)
-    if (id === '回报' && award) return reward('恭喜获得', award.pay, award.go, [], award.note)
+    if (id === '回报' && award) return reward('恭喜获得', award.pay, award.go, [], '', award.bonus)
     if (id === '铁山招工' || id === '矿师入职') return hire(s, id)
+    if (id === '黑狼赏金') return reward('获得赏金', bountyPay, 'continue')
+    if (id === '守城章赏') return reward('恭喜获得', defensePay, 'continue')
     if (id === '铁山章赏') return reward('恭喜获得', firstChapterPay, 'continue')
     if (id === '铁山入库') return reward('恭喜获得', {iron:1000,jade:8,[s.trial?.ruling==='decoy'?'food':'wood']:30}, 'exit')
     if (id === '入库单-gift') return reward('恭喜获得', firstGift, '关')

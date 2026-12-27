@@ -49,7 +49,8 @@ function opacity(root:T.Object3D,blocked:boolean,now:number,dt:number){
  if(!was||!state.weight)for(const part of state.parts){
   part.mesh.material=state.weight?part.ghost:part.original
  }
- for(const [m,ghost] of state.copies)ghost.opacity=m.opacity*(1-.89*state.weight)
+ const cut=root.userData.cutOpacity??.11
+ for(const [m,ghost] of state.copies)ghost.opacity=m.opacity*(1-(1-cut)*state.weight)
 }
 
 const focus=new T.Vector3(),point=new T.Vector3(),ndc=new T.Vector2()

@@ -1,0 +1,36 @@
+opening horse
+opening capture
+opening rice_farewell_0
+opening rice_farewell_1
+opening arrival_gate_0
+opening arrival_gate_1
+opening arrival_gate_2
+opening arrival_gate_3
+opening arrival_gate_4
+opening arrival_gate_5
+opening arrival_gate_6
+2026-12-27T06:17:19.596Z 0_0 {"position":"0.000,21.580","cue":"0_0","phase":"talk","speakers":[["elder",127,326]]}
+2026-12-27T06:17:29.832Z pan {"position":"0.000,21.430","phase":"play","speakers":[]}
+2026-12-27T06:17:32.906Z follow {"position":"5.576,16.429","phase":"play","speakers":[]}
+2026-12-27T06:17:34.972Z turn {"position":"13.081,16.429","phase":"handover","speakers":[]}
+2026-12-27T06:17:37.050Z desk {"position":"11.920,20.623","phase":"handover","speakers":[]}
+2026-12-27T06:17:44.940Z return {"position":"13.580,18.557","phase":"handover","speakers":[]}
+2026-12-27T06:17:46.551Z 1_0 {"position":"13.580,16.120","cue":"1_0","phase":"talk","speakers":[]}
+2026-12-27T06:17:48.280Z listen {"position":"13.580,16.120","cue":"1_0","phase":"talk","speakers":[]}
+2026-12-27T06:17:56.292Z lead {"position":"11.080,16.120","phase":"play","speakers":[]}
+2026-12-27T06:17:57.823Z aisle {"position":"5.505,16.120","phase":"play","speakers":[]}
+2026-12-27T06:18:18.033Z 2_0 {"position":"0.000,21.680","cue":"2_0","phase":"pan","speakers":[]}
+2026-12-27T06:18:18.154Z pan-back {"position":"0.000,21.680","cue":"2_0","phase":"return","speakers":[]}
+2026-12-27T06:18:26.848Z 2_1 {"position":"0.000,21.680","cue":"2_1","phase":"talk","speakers":[["lord",180,338]]}
+2026-12-27T06:18:35.207Z 2_2 {"position":"0.000,21.680","cue":"2_2","phase":"talk","speakers":[]}
+2026-12-27T06:18:44.072Z 3_0 {"position":"1.850,21.680","cue":"3_0","phase":"talk","speakers":[["soji",200,401]]}
+2026-12-27T06:18:51.221Z 3_1 {"position":"1.850,21.680","cue":"3_1","phase":"talk","speakers":[["lord",179,339]]}
+2026-12-27T06:19:00.098Z 3_2 {"position":"1.850,21.680","cue":"3_2","phase":"talk","speakers":[["lord",181,338]]}
+2026-12-27T06:19:05.247Z 3_3 {"position":"1.850,21.680","cue":"3_3","phase":"talk","speakers":[]}
+2026-12-27T06:19:12.230Z leave {"position":"1.850,21.680","phase":"play","speakers":[]}
+Voice ends rice_help rice_halt rice_path rice_horse rice_caught rice_farewell_0 rice_farewell_1 arrival_street_0 arrival_street_1 arrival_street_2 arrival_gate_0 arrival_gate_1 arrival_gate_2 arrival_gate_3 arrival_gate_4 arrival_gate_5 arrival_gate_6 0_0 1_0 street_0 street_1 street_2 street_3 street_4 2_0 2_1 2_2 3_0 3_1 3_2 3_3
+2026-12-27T06:19:12.317Z failure {"position":"1.850,21.680","phase":"play","speakers":[]}
+    '1_0 missing elder',
+    '2_0 missing elder',
+    '2_2 missing elder',
+    '3_3 missing elder'

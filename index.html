@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Samurai War</title>
 <link rel="icon" href="data:,">
+<!-- entry-shell -->
 <script>
 if (window.__PXUI_DEV && (location.pathname === '/' || location.pathname === '/index.html')) {
   location.replace('/dist/index.html' + location.search)
@@ -29,7 +30,7 @@ if (window.__PXUI_DEV && (location.pathname === '/' || location.pathname === '/i
    <div id="story-footer"><span id="counter"></span><span id="more">点击继续</span></div>
   </div>
  </div>
- <div id="loading" role="status">
+ <div id="loading" role="status" data-waiting>
   <div class="ld-art" aria-hidden="true"></div>
   <div class="ld-embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <header class="ld-brand">
@@ -67,11 +68,12 @@ if (window.__PXUI_DEV && (location.pathname === '/' || location.pathname === '/i
    <p class="ld-sub"><b>赤松</b><span>乱世平定 · 奉行出阵</span></p>
   </header>
   <div class="ld-dock">
-   <div class="ld-meta"><span id="ld-stage">整备赤松奉行所…</span><strong id="ld-pct">0%</strong></div>
-   <div class="ld-bar"><div class="ld-track"><div id="ld-fill"><i></i></div></div></div>
+   <div class="ld-meta"><span id="ld-stage">正在加载游戏资源…</span><strong id="ld-pct"></strong></div>
+   <div class="ld-bar" id="ld-progress" role="progressbar" aria-labelledby="ld-stage"><div class="ld-track"><div id="ld-fill"><i></i></div></div></div>
    <p id="ld-tip">提示：合理搭配前排与后排家臣，可激活全队阵型羁绊加成。</p>
   </div>
  </div>
 </main>
+<!-- entry-cover -->
 <script type="module" src="/src/main.ts"></script>
 </body></html>
