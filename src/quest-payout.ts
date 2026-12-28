@@ -3,10 +3,15 @@ import {keys} from './design.ts'
 
 // Only guaranteed completion payouts go on the ledger. In-world earnings
 // (release fees, orders, combat loot) continue to settle at their own events.
+export const millVictoryPay:Cost={jade:50}
+export const farmVictoryPay:Cost={jade:50,food:2000}
+export function openingBattlePay(id:number):Cost|undefined{
+ return id===17?millVictoryPay:id===33?farmVictoryPay:undefined
+}
 export function openingPay(id:number):Cost{
  const coin=id===11||id===14?50:id===13||id===15?100:20
- if(id===17)return {coin,jade:50}
- if(id===33)return {coin,jade:50,food:2000}
+ const battle=openingBattlePay(id)
+ if(battle)return {coin,...battle}
  return id===38?{coin,food:1000,wood:1000,jade:10,herb:10}:{coin}
 }
 export const shiftPay={coin:65,wood:20,food:15}

@@ -1,3 +1,4 @@
+import {QUEST_UNLOCK_DURATION_MS} from './pxui/quest-unlock.ts'
 import type {WarrantDisplay,WarrantPage,WarrantPhase} from './pxui/warrant'
 import {zones} from './campaign.ts'
 import {fx} from './foley.ts'
@@ -154,7 +155,8 @@ export function showWolfBoard(display:WarrantDisplay,s:State,save:()=>void,done:
 
 export function showExploration(display:WarrantDisplay,s:State,index:number,done:()=>void){
  const {show,finish,close,wait}=board(display,done,()=>{})
- show({phase:'explore',state:s,title:'探索 '+index+' · '+(zones[index-1]?.name??'城外')})
- fx('map');wait(1530,finish)
+ const unlock=index===1&&!s.land?.bounties.includes(1)
+ show({phase:'explore',state:s,unlock,title:'探索 '+index+' · '+(zones[index-1]?.name??'城外')})
+ fx('map');wait(unlock?QUEST_UNLOCK_DURATION_MS:1530,finish)
  return close
 }

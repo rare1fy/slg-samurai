@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {seated} from './saddle'
 import {group,shade} from './kit'
 import {Person,type Role} from './people'
 import {BrushFX} from './brush-fx'
@@ -324,15 +325,9 @@ function arakiSupport(root:T.Group){
   // Keep the left hand on the rein as he signals over the rear rank,
   // then cut decisively across the east flank during both advances.
   const lift=pulse(s,18.25,18.95,21.85,22.52)+pulse(s,32.7,33.55,36.56,37.66)
-  rider.pose(0,-.144,0,time,0,0,.58,'battle')
+  rider.pose(0,0,0,time,0,0,0,'battle')
+  seated(rider)
   const n=rider.nodes
-  n.Hips.position.set(0,.795,0)
-  for(const id of ['L','R'] as const){
-   const sign=id==='L'?1:-1
-   n['Leg_'+id].rotation.set(-.82,0,sign*.59,'ZXY')
-   n['Shin_'+id].rotation.set(1.08,0,0)
-   n['Foot_'+id].rotation.set(-.26,0,-sign*.28)
-  }
   n.Torso.rotation.set(.18*gait-.11*brake-.06*lift-.12*load+.28*drive,.52*load-.66*drive-.35*follow-.16*lift,.036*Math.sin(time*3))
   rider.head.rotation.set(-.12*gait,.24+.18*Math.sin(time*1.61)-.32*n.Torso.rotation.y,0)
   rider.reach('L',hand.set(.24,1.49,.167),trunk)

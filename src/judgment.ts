@@ -6,7 +6,7 @@ import {fx} from './foley.ts'
 import {spokenLine,stopVoice} from './voice.ts'
 import type {State} from './game.ts'
 import {pict} from './hud.js'
-import {busts} from './cast-art.ts'
+import {busts,constableBust} from './cast-art.ts'
 import './judgment.css'
 
 type Phase='inspect'|'judge'|'pledge'|'scout'|'fight'|'repair'|'recruit'|'assign'|'collect'|'settled'
@@ -171,7 +171,7 @@ function choices(t:CaseState,page:ReturnType<typeof currentPage>){
   }
 }
 
-function stage(t:CaseState,{place,beat}:Page,person:number){
+function stage(t:CaseState,{place,beat,line}:Page,person:number){
   const court=place!=='铁山'&&place!=='驯马场'
   const repaired=['recruit','assign','collect','settled'].includes(t.phase)
   const wheel=`<g fill="none" stroke="#422e24" stroke-width="6" class="jc-wheel">
@@ -223,7 +223,8 @@ function stage(t:CaseState,{place,beat}:Page,person:number){
        <g class="jc-lamp"><path d="M206 134H224V158H206Z" fill="#edb157"/><path d="M205 134H225M205 158H225" stroke="#652c24" stroke-width="4"/></g>`}
     <path d="M0 121H400V300H0Z" fill="url(#jc-shade)"/>
   </svg>`
-  const figure=(id:number,place:string)=>`<div aria-hidden="true" class="jc-figure jc-${place} jc-actor-${id}${person===id?' jc-speaking':''}" style="background-image:url(${busts[id]})"></div>`
+  const bust=(id:number)=>line==='trial_retry'&&id===147?constableBust:busts[id]
+  const figure=(id:number,place:string)=>`<div aria-hidden="true" class="jc-figure jc-${place} jc-actor-${id}${person===id?' jc-speaking':''}" style="background-image:url(${bust(id)})"></div>`
   if(!court)return panorama+figure(person,'solo')
   if(place!=='公堂'){
     const [left,right]=place==='赤鬼众'?[person===173?155:person,173]:
@@ -301,7 +302,7 @@ export function openCase(parent:HTMLElement,s:State,launch:(won:(success:boolean
     layer.setAttribute('aria-label',title)
     layer.innerHTML=`<div class="jc-head">${pict(place==='铁山'?'city':'fan')}<div><small>赤松奉行所　第二幕</small><strong>${title}</strong></div><button data-case="exit" aria-label="暂时离开"></button></div>
       <div class="jc-scene">${stage(t,page,actor)}<b>${place} · ${beat}</b></div>
-      <div class="jc-page"><div class="jc-line"><i class="jc-actor-${actor}" style="background-image:url(${busts[actor]})" aria-hidden="true"></i><strong>${who}</strong><b>${beat}</b></div>
+      <div class="jc-page"><div class="jc-line"><i class="jc-actor-${actor}" style="background-image:url(${line==='trial_retry'&&actor===147?constableBust:busts[actor]})" aria-hidden="true"></i><strong>${who}</strong><b>${beat}</b></div>
       <div class="jc-tale" aria-live="polite">${escapeLine(body)}</div>
       <div class="jc-note">${hint}</div>
       <div class="jc-choices">${buttons}</div></div>`

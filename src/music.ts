@@ -1,12 +1,13 @@
 import {musicOutput} from './foley.ts'
 
-// Match the nine full loops at about -36 LUFS. The two close-up chase
-// cues sit lower; 03 also plays during travel outside the opening.
+// Match the nine full loops at about -33 LUFS (+3 dB over the prior -36 LUFS
+// mix). The two close-up chase cues sit lower; 03 also plays during travel
+// outside the opening. Keep S01-S03 short stings at their original levels.
 const levels:Record<string,number>={
- '01':.097,'02':.104,'03':.114,'04':.078,'05':.09,'06':.094,'07':.09,'08':.093,'09':.087,
+ '01':.137,'02':.147,'03':.161,'04':.11,'05':.127,'06':.133,'07':.127,'08':.131,'09':.123,
  S01:.092,S02:.084,S03:.082
 }
-const chaseLevels:Record<string,number>={'02':.043,'03':.05}
+const chaseLevels:Record<string,number>={'02':.061,'03':.071}
 type Track={
  id:string,el:HTMLAudioElement,once:boolean,gain:number,
  ready:boolean,attempt:number,started:boolean,output?:ReturnType<typeof musicOutput>

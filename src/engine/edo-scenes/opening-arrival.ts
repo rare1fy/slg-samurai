@@ -8,6 +8,7 @@ import {cart,mount,path,watchPrisoner,type Key} from './procession'
 import {disembark} from './disembark'
 import {boarding} from './escort-acting'
 import {worldStep} from '../custody'
+import {saddlePath} from '../saddle'
 import {cameraTrack,partyOrigin,bridgeLift} from './street'
 import {walkSmooth,lerpAngle,smoothHeading} from './opening-motion'
 import type {Actor,Stage} from './stage'
@@ -104,13 +105,12 @@ export function openingArrival(root:T.Group,actor:Actor,slide:(u:number)=>void,c
  )
  // Magistrate dismounts cleanly (17.45..18.20) and walks calmly to Genzo (1.29 m/s, never runs).
  const toGate:Key[]=[
-  [17.45,4.05,1.10],[18.20,3.35,.55],[19.55,1.55,.42],[20.55,.34,.696],
+  [18.20,3.35,.55],[19.55,1.55,.42],[20.55,.34,.696],
   [23.20,.34,.696],[24.75,.13,1.414],[26.15,-.61,2.21],[27.35,.32,1.46],
   [30.50,1.06,-2.48],[32.85,.89,-4.48]
  ]
  const hinge=worldStep(-2.453,2.179,pi-.55,-1.31,-2.02)
  const receiving:Key[]=[
-  [17.45,...worldStep(-2.453,2.179,pi-.55,0,3.146)],
   [18.20,.13,.08],[19.35,.03,1.36],[20.30,-.26,2.26],[21.95,...hinge],
   [28.55,...hinge],[29.95,-1.11,3.59],[31.25,.31,1.32],[32.85,1.0,-1.44]
  ]
@@ -155,31 +155,18 @@ export function openingArrival(root:T.Group,actor:Actor,slide:(u:number)=>void,c
   horse.body.position.y+=.65*clamp((-horse.body.position.z-1.01)/1.89)
   haze(t,road,(1-ease(15.6,17.3,t))*(1-ease(.015,.25,cage.body.position.y)))
 
-  walkSmooth(hero,toGate,t,.084,t<23.6?2.231:pi,{turnWindow:.75})
+  walkSmooth(hero,toGate,Math.max(t,18.2),.084,t<23.6?2.231:pi,{turnWindow:.75})
   walkSmooth(elder,clerk,t,.084,-1.032,{turnWindow:.45})
   elder.position.y=floor(elder.position.z)
 
-  if(t<17.45){
-   receiver.position.copy(horse.body.position)
-   receiver.position.y+=.55+horse.trunk.position.y
-   receiver.rotation.y=horse.body.rotation.y;receiver.userData.motion='ride';receiver.userData.clock=undefined
-  }else{
-   const drop=ease(17.45,18.20,t)
-   walkSmooth(receiver,receiving,t,.084,cage.body.rotation.y+1.705,{startFacing:horse.body.rotation.y,turnWindow:.62})
-   receiver.position.y=floor(receiver.position.z)+.496*(1-drop)+.22*sin(pi*drop)
-   if(drop<1)receiver.rotation.y=lerpAngle(horse.body.rotation.y,receiver.rotation.y,drop)
-  }
+  walkSmooth(receiver,receiving,Math.max(t,18.2),.084,cage.body.rotation.y+1.705,{startFacing:horse.body.rotation.y,turnWindow:.62})
+  receiver.position.y=floor(receiver.position.z)
+  saddlePath(receiver,horse,(18.20-t)/.75,-1)
   // Map hatch open/close (23.15..27.85) & lead-rope handoff (~28.0..28.6) into disembark.receive().
   receiver.userData.receiveTime=40.59+(t-23.15)*(44.01-40.59)/(27.85-23.15)
 
-  if(t<17.45){
-   hero.position.copy(rider.body.position);hero.position.y+=.55+rider.trunk.position.y
-   hero.rotation.y=rider.body.rotation.y;hero.userData.motion='ride';hero.userData.clock=undefined
-  }else{
-   const drop=ease(17.45,18.20,t)
-   hero.position.y=floor(hero.position.z)+.49*(1-drop)+.27*sin(pi*drop)
-   if(drop<1)hero.rotation.y=lerpAngle(rider.body.rotation.y,hero.rotation.y,drop)
-  }
+  hero.position.y=floor(hero.position.z)
+  saddlePath(hero,rider,(18.20-t)/.75,1)
   hero.userData.direct=ease(23.85,24.45,t)-ease(24.95,25.60,t)
 
   prisoner.userData.passage=t<=arrivalDisembarkEnd?step.step:undefined
@@ -196,8 +183,9 @@ export function openingArrival(root:T.Group,actor:Actor,slide:(u:number)=>void,c
 
   watchPrisoner(hero,prisoner,ease(23.25,24.25,t)-ease(26.05,27.05,t))
   watchPrisoner(receiver,prisoner,ease(28.40,29.15,t))
-  elder.rotation.x=.274*(ease(20.65,21.05,t)-ease(21.35,21.85,t))
-  hero.rotation.x=.215*(ease(21.70,22.05,t)-ease(22.10,22.38,t))
+  // Hinge at the waist so the bow doesn't rotate either shoe into the road.
+  elder.userData.bow=.274*(ease(20.65,21.05,t)-ease(21.35,21.85,t))
+  hero.userData.bow=.215*(ease(21.70,22.05,t)-ease(22.10,22.38,t))
 
   const open=ease(19.90,20.65,t)-ease(22.42,23.10,t)
   warrant.visible=open>0

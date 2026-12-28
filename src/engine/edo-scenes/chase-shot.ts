@@ -98,36 +98,20 @@ function archery(horse:T.Group,root:T.Group){
  return {bow,strings,arrow,streak}
 }
 
-// Swing the outside boot across the saddle while blending arms smoothly between walk and reins.
-function stirrup(n:Bones,side:'R'|'L',seat:number){
- const swing=Math.sin(pi*seat)
- n.Hips.position.y+=((.76)-n.Hips.position.y)*seat
- n.Torso.rotation.x+=.32*swing
- for(const leg of ['L','R']){
-  const out=.53*seat+(leg===side?1.51:.21)*swing
-  const l=n['Leg_'+leg],s=n['Shin_'+leg],a=n['Arm_'+leg],f=n['Forearm_'+leg]
-  l.rotation.set(l.rotation.x+(-0.84-l.rotation.x)*seat,l.rotation.y*(1-seat),leg==='L'?out:-out,'ZXY')
-  s.rotation.set(s.rotation.x+(1.09-s.rotation.x)*seat,0,0)
-  a.rotation.x+=(-0.64-.18*swing-a.rotation.x)*seat
-  f.rotation.x+=(-0.55-f.rotation.x)*seat
- }
-}
-
 export function roadShot(root:T.Group,hero:T.Group,thief:T.Group,horse:T.Group,horseKeys:Key[]){
  const {target,catchPin,drop}=checkpoint(root)
  const {bow,strings,arrow,streak}=archery(horse,root)
  // Compute the release pose once in scene space. The horse continues to
  // gallop underneath the flight and must never drag the arrow forwards.
  const [x,z]=path(horseKeys,looseAt,false),[x1,z1]=path(horseKeys,looseAt+.04,false)
- const high=v(.286,1.42,.647),low=v(.492,1.155,-.06)
- const start=high.clone().applyAxisAngle(up,Math.atan2(x1-x,z1-z)).add(v(x,.575,z))
+ // Leave the mounting side clear, then stow the bow opposite the landing side.
+ const high=v(.286,1.42,.514),before=v(-.492,1.155,-.06),after=v(.492,1.155,-.06)
+ const start=high.clone().applyAxisAngle(up,Math.atan2(x1-x,z1-z)).add(v(x,.725,z))
  const direction=target.clone().sub(start).normalize()
  start.addScaledVector(direction,.592)
  const hand=v(),aim=new T.Quaternion()
  const raise=(t:number)=>ease(15.65,16.50,t)-ease(17.25,18.00,t)
  hero.userData.drawBow=(n:Bones,t:number)=>{
-  if(t>=9.90&&t<10.35)return stirrup(n,'R',ease(9.90,10.35,t))
-  if(t>=18.45&&t<19.00)return stirrup(n,'L',1-ease(18.45,19.00,t))
   const lift=raise(t)
   if(!lift)return
   const blend=ease(0,.35,lift)
@@ -165,18 +149,12 @@ export function roadShot(root:T.Group,hero:T.Group,thief:T.Group,horse:T.Group,h
   n.Arm_L.rotation.x-=.79*fall
   n.Arm_L.rotation.z+=.52*fall
   n.Arm_R.rotation.z-=.84*fall
-  if(fall)for(const leg of ['L','R']){
-   const bend=leg==='L'?1.06:.68
-   n['Leg_'+leg].rotation.x+=(-bend-n['Leg_'+leg].rotation.x)*fall
-   n['Shin_'+leg].rotation.x+=(2.54-n['Shin_'+leg].rotation.x)*fall
-   n['Foot_'+leg].rotation.x=-.92*fall
-  }
  }
  return (t:number)=>{
   drop(t)
   const lift=raise(t)
   const draw=ease(16.18,16.80,t)-ease(looseAt,looseAt+.08,t)
-  bow.position.lerpVectors(low,high,lift)
+  bow.position.lerpVectors(t<looseAt?before:after,high,lift)
   bow.position.y+=lift*(hero.position.y-horse.position.y)
   const bearing=horse.worldToLocal(target.clone()).sub(bow.position).normalize()
   aim.setFromUnitVectors(forward,bearing)

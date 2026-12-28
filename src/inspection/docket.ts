@@ -71,6 +71,7 @@ export function writ({host,root,camera,scene,finish,hint}:Stage):Activity{
    thief.pose(.18,z,0,time,step>0&&step<1.6?.68:0,0,0,'hurt',2.64*track)
    thief.bound()
    bounty.pose(-.56,z-.61,.22,time,step>0&&step<1.6?.72:0,0,0,'idle',2.64*track)
+   thief.ground(time);bounty.ground(time)
    if(!cut&&step>1.51){cut=true;finish('提审黑田佐助')}
    shutter.close((step-1.83)/.88)
   },

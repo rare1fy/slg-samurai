@@ -1,3 +1,4 @@
+import {drawQuestUnlock} from './quest-unlock.ts'
 import {busts} from '../cast-art'
 import {fitPxuiQuote} from './mine'
 import {wantedClock,wantedRemaining,pursuitStatus} from '../field-status'
@@ -5,7 +6,7 @@ import type {State} from '../game'
 import {fortChief,outlaws} from '../edo-records'
 
 export type WarrantPhase='speech'|'accept'|'poster'|'punch'|'claim'|'receipt'|'trial'|'explore'
-export type WarrantPage={phase:WarrantPhase,state:State,title?:string,line?:readonly [number,string,string],letters?:number}
+export type WarrantPage={phase:WarrantPhase,state:State,unlock?:boolean,title?:string,line?:readonly [number,string,string],letters?:number}
 export type WarrantDisplay=(m:WarrantPage|null,send?:(id:string)=>void)=>void
 
 export function bindWarrant(ui:any,send:(id:string)=>void,reduceMotion:boolean){
@@ -18,6 +19,21 @@ export function bindWarrant(ui:any,send:(id:string)=>void,reduceMotion:boolean){
  for(const [key,id] of Object.entries({advance:'next',post:'poster',claim:'claim',trial:'trial',accept:'accept'}))
   node(key).on('tap',()=>send(id))
  let model:WarrantPage|undefined,entered=0,changed=0,speakerAt=0
+ // Reuse the exploration modal and its input shield. The target follows the
+ // actual HUD layout including the safe area and the current device scale.
+ const previousDraw=ui.platform?.drawSprite
+ if(ui.platform)ui.platform.drawSprite=(d:any,r:any,im:any,x:number,y:number,x1:number,y1:number,time:number,a:number,rect:any)=>{
+  if(d.id!=='warrant_map'||!model?.unlock||reduceMotion)
+   return previousDraw?.(d,r,im,x,y,x1,y1,time,a,rect)??false
+  const {cw,ch,dpr,S}=ui._st.M
+  const badge=rect('home_quest_book')
+  const root=ui.layout.screens.home_quest.children[0]
+  const safe=ui.platform.safeArea?.()?.bottom??0
+  const tx=badge?.w?(badge.x+badge.w/2)*dpr:(root.x+28)*S
+  const ty=badge?.h?(badge.y+badge.h/2)*dpr:ch-safe*dpr-(root.y+root.h/2)*S
+  drawQuestUnlock(r,im,Math.max(0,time*1000-changed),cw,ch,tx,ty,a)
+  return true
+ }
  const unit=(v:number)=>Math.min(1,Math.max(0,v))
  // The three existing beats set the seal and reveal 归、案 down its face.
  // A restored claim or hearing opens with the complete impression.
@@ -37,7 +53,21 @@ export function bindWarrant(ui:any,send:(id:string)=>void,reduceMotion:boolean){
   if(before?.phase!==phase)changed=performance.now()
   model=m
   if(phase==='receipt')return
-  if(phase==='explore'){set('zone',m.title!);return}
+  if(phase==='explore'){
+   const unlock=!!m.unlock&&!reduceMotion
+   node('map').set({src:m.unlock?'assets/b-icon-quest.webp':'assets/b-icon-world.webp'})
+   node('sash').set({x:0,opacity:1})
+   if(unlock){
+    node('sash').set({frame:''})
+    node('scrim').set({fill:'#00000000',opacity:1})
+   }else{
+    node('sash').reset('frame')
+    node('scrim').reset('fill')
+   }
+   show('zone',!unlock)
+   set('zone',m.title!)
+   return
+  }
   if(first||before?.phase!==phase){
    for(const id of ['accept','claim','trial'])show(id,phase===id)
    show('post',phase==='poster')
@@ -79,6 +109,7 @@ export function bindWarrant(ui:any,send:(id:string)=>void,reduceMotion:boolean){
   const now=performance.now(),phase=model.phase,age=now-changed
   if(phase==='receipt')return
   if(phase==='explore'){
+   if(model.unlock&&!reduceMotion)return
    const t=unit(age/1500),alpha=reduceMotion?1:Math.min(unit(t/.12),unit((1-t)/.16))
    node('scrim').set({opacity:alpha})
    const shift=reduceMotion?0:t<.19?-432*(1-t/.19)**3:t>.82?432*((t-.82)/.18)**3:0

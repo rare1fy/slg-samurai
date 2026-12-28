@@ -1,6 +1,6 @@
 import {free,marches,power,squadLimit,squads,tactics,task,visible,type State} from '../game.ts'
 import {sites} from '../design.ts'
-import {current,halls,prisonTarget} from '../land.ts'
+import {current,halls} from '../land.ts'
 import {wardAdmission} from '../station.ts'
 import {wantedClock,wolfBoardStep,timedNotice,defenseClock,cityGuidance} from '../field-status.ts'
 import {firstChapterClock,firstChapterNotice} from '../first-chapter.ts'
@@ -12,6 +12,7 @@ import {pubQueues} from '../retainer-pub.ts'
 import {hasIncome,starReady} from '../indoor-rewards.ts'
 import {fieldStatus} from '../field-actions.ts'
 import {researchStatus} from '../research.ts'
+import {bindQuestHud} from './quest-hud.ts'
 
 const amount=(n:number)=>n>=10000?Math.floor(n/1000)/10+'万':Math.floor(n).toLocaleString('en-US')
 // Chat is plain text. User input must never be parsed as a pxui image or style.
@@ -41,6 +42,7 @@ export function bindHome(ui:any,act:(id:string)=>void){
  }
  const folded=new WeakSet<State>()
  let state:State
+ const questHud=bindQuestHud(ui,act)
  const routes=new Map<string,string>()
  function route(id:string,action:string){
   routes.set('home_'+id,action)
@@ -48,6 +50,8 @@ export function bindHome(ui:any,act:(id:string)=>void){
  }
  function bind(d:LayoutNode){
   if(d.act)ui.node(d.id).on('tap',()=>{
+   if(d.id==='home_quest_book'){questHud.tapBook(state);return}
+   if(d.id==='home_quest_action'){questHud.tapAction(state);return}
    const id=routes.get(d.id)??d.act!
    if(id==='exp-fold'){
     if(folded.has(state))folded.delete(state)
@@ -92,29 +96,14 @@ export function bindHome(ui:any,act:(id:string)=>void){
   value('energy_label',energy)
  }
 
- function quest(s:State,screens:string[],pendingTasks:number){
+ function quest(s:State,screens:string[]){
   if((current(s)?.id===98||current(s)?.id===106||current(s)?.id===117)&&s.scene==='room')return
   const row=taskBanner(s)
   if(!row)return
   screens.push('home_quest')
-  const b=s.scene==='room'&&(s.land?.prisonStop||current(s)?.id===65||current(s)?.id===113)&&current(s)
-  const text=b?prisonTarget(s,b).title:row.text
-  const done=!b&&row.mode==='done',short=row.mode==='short',claim=row.mode==='claim'
-  show('quest_text',!done&&!short)
-  show('quest_done',done)
-  show('quest_short',short)
-  value(done?'quest_done':short?'quest_short':'quest_text',text)
-  show('quest_check',done)
-  show('quest_reward',claim)
-  const focus=s.scene==='city'&&current(s)?.id===57&&timedNotice(s)==='defense'
-  show('quest_speaker_disc',focus)
-  node('quest_pic').set(focus?{src:'assets/agent-139.webp',x:7,y:-1,w:50,h:50}:{src:'assets/b-icon-quest.webp',x:12,y:3,w:40,h:42})
-  node('quest_bg').set(focus?{src:'assets/b-ivory.webp',x:27,y:4,w:214,h:41}:{src:'assets/b-scroll.webp',x:2,y:-4,w:247,h:57})
-  for(const name of ['quest_text','quest_short','quest_done'])node(name).set({x:focus?12:2,w:focus?165:156})
-  show('quest_more',!done&&!claim&&!focus)
-  alert('quest',free(s)?pendingTasks+Number(claim):claim)
-  route('quest_action',b?'令':row.action)
-  show('quest_hint',s.step===2||s.step===3)
+  questHud.update(s,row)
+  // Daily counts belong to the daily shortcut, never the current objective.
+  alert('quest',false)
  }
 
  function expedition(s:State){
@@ -163,7 +152,7 @@ export function bindHome(ui:any,act:(id:string)=>void){
   }
   return pubReady
  }
- return (s:State,demo:boolean,resourcesOnly:boolean):string[]=>{
+ return (s:State,demo:boolean,resourcesOnly:boolean,collecting=false):string[]=>{
   state=s
   const screens=['home_profile']
   profile(s)
@@ -178,6 +167,8 @@ export function bindHome(ui:any,act:(id:string)=>void){
    node('defense_back').set({src:first?'assets/b-mine-objective.webp':'assets/b-timed.webp'})
    for(const id of ['hero0','hero1','hero2','clock'])show('defense_'+id,!first)
   }
+  // Show the old objective's checkmark while the first harvest travels to stock.
+  if(collecting){quest(s,screens);return screens}
   if(resourcesOnly||room&&wardAdmission(s))return screens
   const notice=first?'first':timedNotice(s)
   if(notice==='defense'||notice==='first'){
@@ -188,7 +179,7 @@ export function bindHome(ui:any,act:(id:string)=>void){
    screens.push('home_pursuit')
   }
   const pendingTasks=free(s)?pending(s):0
-  quest(s,screens,pendingTasks)
+  quest(s,screens)
   if(room||wing){
    if(room&&s.land?.hall==='blackwall'&&current(s)?.actor===166)return screens
    const beat=current(s)

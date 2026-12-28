@@ -5,6 +5,7 @@ import {galleryResidents} from './prison-idle'
 import {GroundedStride} from './grounded-stride'
 import {BrushFX} from './brush-fx'
 import {mount} from './edo-scenes/procession'
+import {footShadow,saddlePath,saddlePose} from './saddle'
 import {Carpenter,beam,ink,gold,clamp,pi,ease} from './edo-scenes/joinery'
 import {jailSet} from './jail'
 import {cells,posts as stationPosts,story} from '../design'
@@ -56,26 +57,10 @@ function club(p:Person){
 
 // Transfer the hips across the saddle and sweep the far leg over the croup.
 // The same seat, stirrup and landing marks are used for both transitions.
-function vault(p:Person,m:Pony,t:number,f:number,side:number){
- const yaw=m.body.rotation.y,sin=Math.sin(yaw),cos=Math.cos(yaw)
- const across=ease(.22,.93,f),down=clamp((f-.52)/.48)**2
- const lift=Math.sin(pi*ease(.02,.9,f))
- const z=-.125*(1-across),x=side*.98*across
- p.pose(m.body.position.x+x*cos+z*sin,m.body.position.z+z*cos-x*sin,yaw-.48*side*lift,t,0,0,floor(m.body.position.z),'battle')
- p.sit()
- const n=p.nodes
- p.rig.position.y=0
- const scale=n.Hips.parent!.scale.y
- n.Hips.position.y=mix((1.307+.24*lift+m.trunk.position.y)/scale,.733,down)
- n.Torso.rotation.set(.115+.28*lift,.08*lift,-side*.25*lift)
- for(const leg of ['L','R']){
-  const k=leg==='L'?1:-1
-  const sweep=k===-side?Math.sin(pi*ease(.07,.84,f)):0
-  n['Leg_'+leg].rotation.set(-.93+.72*across+1.74*sweep,0,k*(.56-.47*across)+side*.71*sweep,'ZXY')
-  n['Shin_'+leg].rotation.x=1.09-.68*across-.81*sweep
-  n['Foot_'+leg].rotation.set(-.16-.56*sweep,0,-k*.21*(1-across))
- }
- p.reach(side===1?'R':'L',v(-side*.21,-.12,.36-.24*across))
+function vault(p:Person,m:Pony,t:number,amount:number){
+ p.pose(doorX+.98,doorZ,pi,t,0,0,floor(doorZ),'battle')
+ saddlePath(p.root,m,amount,-1)
+ saddlePose(p.nodes,p.root.userData.saddle,-1,true,p.root.userData.saddleYaw,p.root.scale.x)
 }
 
 export function ranchReturn(root:T.Group,hero:Person,pony:Pony,player:(role:Role)=>Person){
@@ -131,9 +116,10 @@ export function ranchReturn(root:T.Group,hero:Person,pony:Pony,player:(role:Role
   pony.body.position.set(px,floor(pz)-.006,pz)
   pony.body.rotation.y=pi-.095*(1-arrival)-pi*turn
   if(speed>.2)for(let i=0;i<2;i++)dust.dust(px+.19*(i?1:-1),.12,pz+Math.cos(pony.body.rotation.y)*(-.76-i*.43),(t+i*.33)%.66,.46)
+  footShadow(hero,a>=2.27&&e<1.67)
   if(a<2.27||e>=1.67){
    stride.reset()
-   vault(hero,pony,t,go?1-ease(1.67,2.48,e):ease(1.45,2.27,a),-1)
+   vault(hero,pony,t,go?(e-1.67)/.81:(2.27-a)/.82)
    hero.nodes.Torso.rotation.x+=speed*.15
    if(call?.actor===0)hero.reply(age-call.at)
   }else{

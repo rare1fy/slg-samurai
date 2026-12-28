@@ -198,7 +198,7 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
     const land = s.land
     value('label', '奉行所　' + s.levels.prison + '级')
     row('cells', '牢房', s.cells + ' 间')
-    row('guards', '在岗家臣', s.guards + ' 名')
+    row('guards', '在岗差役', s.guards + ' 名')
     row('released', '已释放', s.released + ' 人')
     row('income', '每八秒入账', s.levels.prison * 10 + ' 文')
     show('power', !!land)

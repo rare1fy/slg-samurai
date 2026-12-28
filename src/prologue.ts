@@ -5,12 +5,14 @@ import {frameGate,mobile,sizeScene,adjustScene} from './engine/frame-budget'
 import * as T from 'three'
 import {chase,escort,mountAt,disarmAt,arrestAt,bindDoneAt,escortTalk} from './engine/edo-scenes/postroad'
 import {hitAt,splashAt} from './engine/edo-scenes/chase-shot'
+import {arrivalThreatAt} from './engine/edo-scenes/opening-clock'
 import {soundMarks,type SoundMark} from './engine/comic'
 import {muddyClothes} from './engine/mud'
 import {mudTracks} from './engine/mud-tracks'
 import {bindings,escortActing} from './engine/edo-scenes/escort-acting'
 import {receive,stepDown} from './engine/edo-scenes/disembark'
 import {fx} from './foley.ts'
+import {voiceUnlockedBy} from './mix.ts'
 import {partyOrigin,bridgeLift} from './engine/edo-scenes/street'
 import {openingArrival,arrivalTalk} from './engine/edo-scenes/opening-arrival'
 import {roadside,streetVoices} from './engine/roadside'
@@ -29,6 +31,8 @@ import {busts} from './cast-art.ts'
 const magistrate=busts[141],keeper=busts[144],jailer=busts[139]
 import {roster} from '../art/edo-cast/roster.js'
 import {Person} from './engine/people'
+import {saddlePose} from './engine/saddle'
+import {GroundedStride} from './engine/grounded-stride'
 import {createCharacter} from '../art/edo-cast/character.js'
 import {durations,pose} from '../art/kagehisa-block/motion/motion.js'
 import './prologue.css'
@@ -94,15 +98,25 @@ function company(part:Part){
     else if(detained)man.bound()
     if(d.descent!==undefined)stepDown(man,d.descent)
     act?.(t)
-    if(role==='prisoner')return
+    if(role==='prisoner'){
+     // Boarding and disembarking have their own deck and landing contacts.
+     if(!d.passage)man.ground(t)
+     return
+    }
     const n=man.nodes
     const pin=d.pin||0
     if(pin>0){
      // Natural physical resistance while restrained on one knee (no 2Hz vibration).
      const struggle=(Math.sin(t*5.4)+.35*Math.sin(t*8.2))*(1-ease(arrestAt+1.95,arrestAt+2.45,t))
      man.pinKneel(struggle*.75,pin,d.gather||0)
+     // Brace the right sandal, then tuck the left under the bent knee.
+     // The reverse sequence frees one foot at a time when hauled upright.
+     const brace=Math.min(1,pin/.42),kneel=Math.max(0,(pin-.42)/.58)
+     man.plant(.04-.381*kneel,-.04+.294*brace,n.Hips.position.y,.04*pin,.035,
+      .093*Math.sin(Math.PI*kneel),.071*Math.sin(Math.PI*brace))
     }
-    n.Hips.position.y-=.47*d.fall
+    if(d.fall)man.plant(.14,-.115,.713-.38*d.fall,.047*d.fall,.035)
+    man.ground(t)
     n.Torso.rotation.x+=.83*d.fall
     n.Head.rotation.y-=.67*ease(disarmAt-.04,disarmAt+.30,t)*(1-pin)
     // Smoothly blend knife guard stance in and out (no 1-frame snap to idle).
@@ -138,6 +152,7 @@ function company(part:Part){
   parent.add(body);body.add(root)
   const shadow=shade(body,0,0,1.27,.87,.028,.51),phase=performers.length*.333
   const n=nodes as Record<string,T.Object3D>
+  const steps=new GroundedStride({nodes:n,phase})
   const escortPose=part==='escort'&&(role==='hero'||role==='guard')?escortActing[role](body,n):undefined
   let receivePose:ReturnType<typeof receive>|undefined
   const truncheon=group(n.Hand_R,0,-.083,0)
@@ -152,24 +167,24 @@ function company(part:Part){
   performers.push({body,update(t,speaker,ambient=t,cueId){
    const d=body.userData
    body.visible=!d.hide
-   if(!body.visible)return
+   if(!body.visible){steps.reset();return}
    const motion=d.motion
-   const clip:keyof typeof durations=motion==='cast'||motion==='run'||motion==='walk'?motion:'idle'
+   const base=motion==='ride'?d.saddleClip:motion
+   const clip:keyof typeof durations=base==='cast'||base==='run'||base==='walk'?base:'idle'
    const time=d.clock??((clip==='idle'?ambient:t)*(d.rate||1)+(clip==='idle'?phase:0))
    pose(n,clip,(time%durations[clip])/durations[clip])
+   if(d.armSwing<1){
+    for(const side of ['L','R']){
+     const upper=n['Arm_'+side],fore=n['Forearm_'+side]
+     upper.rotation.x=T.MathUtils.lerp(.12,upper.rotation.x,d.armSwing)
+     fore.rotation.x=T.MathUtils.lerp(-.227,fore.rotation.x,d.armSwing)
+    }
+   }
    const acting=part==='chase'
    const jaw=speaker===role&&cueId?aperture(cueId,voiceClock(cueId,'opening')):undefined
    face(speaker===role?'talk':acting&&role==='hero'?'battle':'idle',ambient,jaw)
-   shadow.visible=motion!=='ride'
-   if(motion==='ride'){
-    n.Hips.position.y=.76
-    for(const side of ['L','R']){
-     n['Leg_'+side].rotation.set(-.84,0,side==='L'?.53:-.53)
-     n['Shin_'+side].rotation.x=1.09
-     n['Arm_'+side].rotation.x=-.64
-     n['Forearm_'+side].rotation.x=-.55
-    }
-   }
+   shadow.visible=motion!=='ride'&&!d.saddle
+   if(motion==='ride'||d.saddle>0)saddlePose(n,d.saddle??1,d.mountSide,true,d.saddleYaw)
    if(acting&&role==='elder'){
     // Smoothly eased waving during rice_help (0.75..3.05s) without single-frame arm pops.
     const waveEnv=ease(.80,1.15,t)*(1-ease(2.65,3.05,t))
@@ -195,10 +210,18 @@ function company(part:Part){
     const br=d.brake as number
     n.Hips.position.y-=.10*br
     n.Torso.rotation.x-=.22*br
-    n.Leg_R.rotation.x-=.48*br;n.Shin_R.rotation.x+=.35*br
-    n.Leg_L.rotation.x+=.36*br;n.Shin_L.rotation.x+=.42*br
     n.Arm_R.rotation.x-=.45*br;n.Arm_L.rotation.x+=.35*br
    }
+   // Solve from the final world trajectory, including side steps around
+   // the wagon, before aiming either hand at the rope, hatch or prisoner.
+   const binding=acting&&role==='hero'&&suspect&&t>=arrestAt&&t<arrestAt+3
+   const bt=t-arrestAt
+   const crouch=binding?ease(0,.35,bt)*(1-ease(2.40,2.95,bt)):0
+   n.Hips.position.y-=.34*crouch
+   n.Hips.position.z+=.20*crouch
+   n.Torso.rotation.x+=.52*crouch+(d.bow??0)
+   if(motion==='ride'||d.saddle>0)steps.reset()
+   else steps.update(t,false,crouch>0)
    escortPose?.(t)
    if(d.receiving)(receivePose??=receive(body,n))(d.receiveTime??t)
    if(role==='hero'&&part==='arrival'){
@@ -224,18 +247,11 @@ function company(part:Part){
      n.Torso.rotation.x+=(.32*strike-.16*hold)*jitteEnv
      n.Arm_L.rotation.x+=(-.57-.67*hold-n.Arm_L.rotation.x)*jitteEnv
      n.Arm_L.rotation.z+=(.21-.32*hold-n.Arm_L.rotation.z)*jitteEnv
-    }else if(suspect&&t>=arrestAt&&t<arrestAt+3.00){
+    }else if(binding&&suspect){
      // 5-phase world-space IK binding with smooth entry & release and 2 readable rope wraps:
      // 1. Pin (+0..+0.35) -> 2. Gather (+0.35..+0.75) -> 3. 2 wraps (+0.75..+2.05)
      // -> 4. Knot yank (+2.05..+2.40) -> 5. Haul up & blend back (+2.40..+2.95).
-     const bt=t-arrestAt
-     const crouch=ease(0,.35,bt)*(1-ease(2.40,2.95,bt))
      const armBlend=ease(0,.28,bt)*(1-ease(2.50,2.95,bt))
-     n.Hips.position.y-=.34*crouch
-     n.Hips.position.z+=.20*crouch
-     n.Torso.rotation.x+=.52*crouch
-     n.Leg_L.rotation.x-=.50*crouch;n.Shin_L.rotation.x+=.88*crouch
-     n.Leg_R.rotation.x+=.32*crouch;n.Shin_R.rotation.x+=.64*crouch
      body.updateMatrixWorld(true)
      if(armBlend>.01){
       suspect.grip.L.getWorldPosition(_wL)
@@ -348,13 +364,16 @@ function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:Live
  const crowd=part==='arrival'&&city?roadside(root,renderer.domElement,part,z=>.068+bridgeLift(z)):undefined
  const release=isolate(root)
  const mud=prepareMud(root)
- const effects=part==='chase'?soundMarks(renderer):undefined
- const hits:SoundMark[]=effects?[
+ const threat=crowd?.actor('142')
+ const effects=part==='chase'||threat?soundMarks(renderer):undefined
+ const hits:SoundMark[]=part==='chase'?[
   {at:.30,word:'唰！',point:new T.Vector3(0,1.9,-5.42),angle:-12,dx:20,dy:2,size:10.6,span:.58},
   {at:.48,word:'哐！',point:new T.Vector3(-1.15,.82,-4.45),angle:13,dx:-13,dy:-1,size:11,span:.69},
   {at:hitAt,word:'啪！',point:root.getObjectByName('绳结')!,angle:-19,dx:-9,dy:-9,size:10.8,span:.53},
   {at:splashAt,word:'扑通！',point:root.getObjectByName('bandit')!,angle:-21,dx:8,dy:-23,size:10.7,span:.77},
   {at:disarmAt,word:'锵！',point:new T.Vector3(35.68,1.08,-47.64),angle:-32,dx:14,dy:-10,size:13.2,span:.67}
+ ]:threat?[
+  {at:arrivalThreatAt,word:'咚！',point:threat,angle:-10,dx:-17,dy:13,size:9.4,span:.82}
  ]:[]
  // The transient cast and camera use metres. The town stays in its live
  // coordinate space, outside the material isolation and disposal pass.
@@ -474,16 +493,26 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
  const canvas=layer.querySelector('canvas')!
  let renderer:T.WebGLRenderer|undefined
  let skipped=false,wait:Wait|''='',queued=false,reset=true
- let pressed:HTMLButtonElement|null=null
+ let pressed:HTMLButtonElement|null=null,blockedLine=''
  function buttonFor(event:Event){
-  return (event.target as Element).closest('button')??(wait==='talk'?talk:null)
+  const node=event.target as (Element&{parentElement?:Element|null})|null
+  const el=node&&(typeof node.closest==='function'?node:node.parentElement)
+  return el?.closest('button')??(wait==='talk'?talk:null)
  }
+ const blockedNow=()=>!!(layer.dataset.line&&voiceClock(layer.dataset.line,'opening')?.blocked)
  const key=(e:KeyboardEvent)=>{
   e.stopPropagation()
-  if(e.key==='Escape'){e.preventDefault();skipped=true}
-  if((e.key===' '||e.key==='Enter')&&e.target===layer&&wait){
-   e.preventDefault()
-   if(!e.repeat)(wait==='talk'?talk:target).click()
+  if(e.key==='Escape'){e.preventDefault();skipped=true;return}
+  if((e.key===' '||e.key==='Enter')&&wait){
+   if(wait==='talk'&&(e.target===layer||talk.contains(e.target as Node))&&!e.repeat&&(blockedNow()||voiceUnlockedBy(e))){
+    e.preventDefault()
+    layer.focus({preventScroll:true})
+    return
+   }
+   if(e.target===layer){
+    e.preventDefault()
+    if(!e.repeat)(wait==='talk'?talk:target).click()
+   }
   }
  }
  // A press on the film cannot activate a target that appeared under it.
@@ -491,21 +520,34 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
  layer.onpointerdown=e=>{
   e.stopPropagation()
   pressed=e.isPrimary&&e.button===0?buttonFor(e):null
+  blockedLine=wait==='talk'&&pressed===talk&&blockedNow()?layer.dataset.line||'':''
+ }
+ layer.ontouchstart=e=>{
+  if(wait==='talk'&&buttonFor(e)===talk&&blockedNow())blockedLine=layer.dataset.line||''
  }
  layer.onpointerup=e=>e.stopPropagation()
- layer.onpointercancel=e=>{e.stopPropagation();pressed=null}
+ layer.onpointercancel=e=>{e.stopPropagation();pressed=null;blockedLine=''}
+ layer.ontouchcancel=()=>{blockedLine=''}
  layer.onclick=e=>{
   e.stopPropagation()
-  const button=buttonFor(e),down=pressed
-  pressed=null
-  if(skipped||!button||e.button!==0||e.detail&&button!==down)return
-  if(button===skip)skipped=true
+  const button=buttonFor(e),down=pressed,heldLine=blockedLine
+  pressed=null;blockedLine=''
+  const pointer=e.detail!==0||('pointerType' in e&&!!e.pointerType)||
+   (e as MouseEvent&{sourceCapabilities?:{firesTouchEvents?:boolean}}).sourceCapabilities?.firesTouchEvents
+  if(skipped||!button||e.button!==0||(down||pointer)&&button!==down)return
+  if(button===skip){skipped=true;return}
+  if(wait==='talk'&&button===talk&&layer.dataset.line&&(heldLine===layer.dataset.line||voiceUnlockedBy(e))){
+   // Let the first tap unlock and play a NotAllowedError-blocked opening line
+   // instead of stopping it on the same click and advancing to the next line.
+   layer.focus({preventScroll:true})
+   return
+  }
   if(wait&&button===(wait==='talk'?talk:target)&&!queued){
    fx('uiTap')
    queued=true;target.hidden=true;layer.focus({preventScroll:true})
   }
  }
- const vis=()=>{reset=true;pressed=null}
+ const vis=()=>{reset=true;pressed=null;blockedLine=''}
  window.addEventListener('keydown',key,true)
  document.addEventListener('visibilitychange',vis)
  // The mixer can run before the first film frame sets the stage. Don't

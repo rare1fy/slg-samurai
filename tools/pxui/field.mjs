@@ -120,7 +120,7 @@ const brief=screen([
   const id='agent_'+i
   return group(id,0,0,76,128,[
    art(id+'_face',2,2,72,95,'agent-'+[132,147,170,142,153][i]),
-   val(id+'_name',2,97,72,27,['千代','宗次','绫','玄次','甚六'][i],cream,{outline:ink}),
+   val(id+'_name',2,97,72,27,['千代','捕吏','绫','玄次','甚六'][i],cream,{outline:ink}),
    txt(id+'_busy',0,33,76,22,'执行中',cream,{fill:'#703225',visible:false}),
    group(id+'_mark',0,0,76,128,[],{frame:'thin',visible:!i})
   ],{frame:'nav'})

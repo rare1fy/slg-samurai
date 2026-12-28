@@ -31,7 +31,6 @@ import {releaseEscort} from './engine/release-escort'
 import {workbench} from './engine/workshop'
 import {prisonActions,register,releaseWindow} from './engine/prison-actions'
 import {createPrisonIdle} from './engine/prison-idle'
-import {GroundedStride} from './engine/grounded-stride'
 import {portraits} from './engine/portraits'
 import {scenes} from './story'
 import {districts} from './engine/districts'
@@ -134,13 +133,13 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
  let escorts:ReturnType<typeof returnToGaol>|undefined
  const [lord]=actor(root,'lord',1.05),[elder]=actor(root,'elder',.932)
  const lineup=(roles:Role[],size:number)=>roles.map((role,i)=>new Person(root,role,size,i*1.37))
- const guards=lineup(['147','guard','152','163'],.872),clerks=lineup(['clerk','123','151'],.877)
+ const guards=lineup(['147','147-patrol','147-jailer','147-bailiff'],.872),clerks=lineup(['clerk','123','147-release'],.877)
  const [yachi]=actor(root,'149-held',.934),[genji]=actor(root,'142-held',.95)
  const mud=muddyClothes(yachi)
  let prints:ReturnType<typeof mudTracks>|undefined,printState:State|undefined
  // Slots 1–6 can all be escorted across the court to the four occupied
  // benches. Keep their faces separate from the staff and workers there.
- // 7 is Chiyo's escort, 9 is the story farmer, 10–11 wait in the pen.
+ // 7 is the patrol officer's escort, 9 is the story farmer, 10–11 wait in the pen.
  // None of them can already be sawing at one of the four benches.
  const inmates=lineup(['145','164-cell','127-cell','155-cell','159-cell','160-cell','162-cell','120-cell','156-cell','115-cell','102-cell','161-cell'],.92)
  const captives=lineup(['133-held','166-held'],.93)
@@ -167,7 +166,6 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
  const mark=ring(root,.867,0xffda68,.061)
  const crew=[...captives,...inmates,...workers,...guards,...clerks,yachi,genji,marked,visitor,releasedFarmer,shop,elder,lord]
  const facing=new Map<Person,number>()
- const guardFeet=new Map([...guards,clerks[2]].map(a=>[a,new GroundedStride(a)] as const))
  const pos=(a:Person):Point=>[a.root.position.x,a.root.position.z]
  const unit=(v:number)=>Math.max(0,Math.min(v,1))
  const rope=tether(root,'押送绳','R'),rope2=tether(root,'连押绳','L'),dutyRope=tether(root,'值勤押送绳','R')
@@ -212,7 +210,9 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
   const moved=distance(last,pt),moving=moved>.001&&!newlyLoaded&&moved<2
   if(moving)lordTravel+=moved
   const target=targetPost(s)
+  const bay=onPlot(s)&&working?current(s)?.id:undefined
   if(moving)yaw=heading(last,pt)
+  else if(bay===45||bay===46||bay===94||bay===95)yaw=bay<90?-pi/2:pi/2
   else if(working&&target)yaw=heading(pt,posts[target].at)
   else if(!s.dialogue)yaw+=Math.atan2(Math.sin(-.34-yaw),Math.cos(-.34-yaw))*Math.min(1,dt*2.7)
   pulse.visible=!!target&&!s.office&&!s.dialogue&&!tariff(s)&&i!==15&&!working&&current(s)?.id!==110
@@ -272,7 +272,7 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
   }else if(i===3&&afterTalk<2.76){
    walk(guards[0],[gateStand,gateExit,[3.79,30.47]],afterTalk/2.76)
   }
-  // Step 6-7: Chiyo visibly awaits recruitment at the entrance, introduces herself & bows at 7_0/7_1, then marches onto patrol!
+  // Step 6-7: Second patrol constable visibly awaits recruitment at the entrance, introduces himself & bows at 7_0/7_1, then marches onto patrol!
   const chiyoArrival=escortBreak&&s.line===6
   const chiyoIntro=i===6&&!s.dialogue||i===7&&s.dialogue==='7'&&s.line<2
   const chiyoMarch=i===7&&(s.dialogue==='7'&&s.line>=2||!s.dialogue&&afterTalk<2.4)
@@ -413,18 +413,24 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
       a.bound();a.face('angry',t)
       lord.pose(side*.64,5.24,intoCell,t,0,0,.051)
      }else{
-      // Phase 2 & 3: Magistrate delivers rear boot kick (0.92..1.28s, contact at 1.06s) -> decelerating stumble into cell -> recovery
+      // Keep the brace to contact. The prisoner then catches his weight
+      // with quick steps and turns back only once he has cleared the bars.
       const kickAge=age-.92
       if(kickAge>=.14&&kickPlayed!==entry){kickPlayed=entry;fx('impact',.38)}
-      const u=unit((age-1.06)/.56)
-      const fly=1-(1-u)**2.2
-      const arc=Math.sin(u*pi)
-      const recover=unit((age-1.62)/.23)
-      show(a,doorPt[0]+(cellPt[0]-doorPt[0])*fly,doorPt[1]+(cellPt[1]-doorPt[1])*fly,intoCell*(1-recover)+(-side*.849)*recover,0,0,.075+arc*.26)
-      a.rig.rotation.x=.38*arc*(1-recover)
-      a.nodes.Torso.rotation.x+=.28*arc*(1-recover)
+      const u=unit((age-1.06)/.59),stumble=1-(1-u)**1.74
+      const catchStep=Math.sin(pi*stumble)
+      const recover=T.MathUtils.smoothstep(age,1.52,1.85)
+      const stride=distance(doorPt,cellPt)*stumble
+      a.root.visible=true
+      a.pose(doorPt[0]+(cellPt[0]-doorPt[0])*stumble,doorPt[1]+(cellPt[1]-doorPt[1])*stumble,
+       intoCell*(1-recover)-side*.849*recover,t,u>0&&u<1?1:0,0,.07,'hurt',stride)
+      if(!u)a.plant(.18,-.18,.68,-.05,.06)
+      a.nodes.Torso.rotation.x+=.48*catchStep-.26*(1-unit(u*6))
+      a.nodes.Torso.rotation.z+=side*.14*Math.sin(2*pi*stumble)
+      a.head.rotation.y+=side*1.28*(1-unit(u*5))
       a.bound();a.face(u<1?'hurt':'angry',t)
-      lord.pose(side*.64,5.24,intoCell,t,0,0,.051)
+      const back=T.MathUtils.smoothstep(kickAge,.44,.93)
+      lord.pose(T.MathUtils.lerp(side*.64,pt[0],back),T.MathUtils.lerp(5.24,pt[1],back),intoCell,t,back>0?.56:0,0,.051)
       if(kickAge<.44)lord.kick(kickAge)
      }
     }else if(i===trial&&working&&s.leg===0){
@@ -527,7 +533,7 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
       i===12||i===14||patrol&&s.duty===4?courtHandoff(pt):
       i===17?(s.progress?lastMarkedPos??[-.84,-17.756]:[-.84,-15.748]):
       patrol&&s.duty===5?[pt[0]+(pt[0]<0?1.31:-1.31),pt[1]-.49]:[pt[0],pt[1]+1.77]
-    const exactStart=i===17&&(!newlyLoaded||!!lastMarkedPos)
+    const exactStart=i===17&&(!newlyLoaded||!!lastMarkedPos)||!newlyLoaded&&(i===12||i===14||handoff)
     trail.reset(from,pt,!newlyLoaded,exactStart)
     if(i===17&&s.progress===0){
      trail2.reset([-.84,-17.756],from,!newlyLoaded,!newlyLoaded)
@@ -717,29 +723,28 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
     }
    }
   }
+  // A hearing can restore the prisoner after the aisle cast hid him.
+  // Carry the final facing through the chair -> doorway -> rope handoff.
+  const prisoner=free(s)?inmates[8]:i>=13?marked:inmates[0]
+  const hearing=interview(s,t,dt,prisoner,entryPoint,working&&target==='court'&&(i===12||i===14),active)
+  actions(s,t,dt,age,working,newlyLoaded,idleSignals.pulses)
   for(const a of crew){
-   if(!a.root.visible){facing.delete(a);guardFeet.get(a)?.reset();continue}
+   if(!a.root.visible){facing.delete(a);continue}
    const before=facing.get(a)
    if(before!==undefined){
     const delta=a.root.rotation.y-before
-    const angle=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*14))
-    a.root.rotation.y=before+(escort&&a===priorTail&&!moving?T.MathUtils.clamp(angle,-2*pi*dt,2*pi*dt):angle)
+    const angle=Math.atan2(Math.sin(delta),Math.cos(delta))
+    const limit=dt*(escort&&a===priorTail&&!moving?2*pi:9)
+    const target=(hearing&&(a===prisoner||a===lord)||a===lord&&i>=11&&i<=16)?angle:angle*(1-Math.exp(-dt*14))
+    a.root.rotation.y=before+T.MathUtils.clamp(target,-limit,limit)
    }
    facing.set(a,a.root.rotation.y)
-   // Solve after the final facing is known, before the hand ropes are drawn.
-   const feet=guardFeet.get(a)
-   if(feet){
-    if(newlyLoaded)feet.reset()
-    feet.update(t)
-   }
   }
   benches.forEach(({sawWood,yaw},j)=>{
    const a=onShift[j],arrived=i===(j===1?13:j===2?15:-1)?age-1.56:2
    if(a&&arrived>=.26)a.root.rotation.y=yaw
    sawWood(a,t,arrived,!!a&&active===(j===1?'carpenter':j===2?'gang':''))
   })
-  const prisoner=free(s)?inmates[8]:i>=13?marked:inmates[0]
-  const hearing=interview(s,t,dt,prisoner,entryPoint,working&&target==='court'&&(i===12||i===14),active)
   if(hearing?.mix){
    mark.visible=pulse.visible=false
    // The prisoner can be hidden during the escort-to-chair handoff. The
@@ -750,10 +755,12 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
    }
   }
   if(hearing&&escort){rope();rope2()}
+  print(i===8?marked:inmates[0],changing?job:0)
+  // Handoffs, aisle sidesteps and work animations override the initial
+  // walk. Solve the resulting motion before the ropes read the wrists.
+  for(const a of crew)a.ground(t,newlyLoaded)
   rope.draw(dt);rope2.draw(dt);dutyRope.draw(dt)
   ropeJailer.draw(dt);ropeCourt.draw(dt);ropeRelease.draw(dt)
-  print(i===8?marked:inmates[0],changing?job:0)
-  actions(s,t,dt,age,working,newlyLoaded,idleSignals.pulses)
   set.workshop(s,dt,age,crew)
   if(inmateHeads){
    inmateHeads.clear()
@@ -855,7 +862,7 @@ function town(root:T.Group){
  const cut=station(frame,millHand.role,.702,.22,'lumber',.154,3.36)
  const split=station(frame,'104',.683,.85,'lumber',-1.24,3.36)
  const men=(['102','106','108'] as const).map((role,i)=>new Person(root,role,.58,i*1.37))
- const guard=[new Person(root,'guard',.633),new Person(root,'147',.633,1.37)]
+ const guard=[new Person(root,'147-patrol',.633),new Person(root,'147',.633,1.37)]
  const breach=group(root)
  const veteran=new Person(root,'138',.69),senior=new Person(root,'elder',.61)
  const effects=new BrushFX(breach,2850),foam=new BrushFX(frame,112)
@@ -1072,7 +1079,7 @@ function map(root:T.Group){
  // Allocate a column only when the player sends it. A site has at most one order.
  function column(){
   const container=group(root)
-  const party=(['147','guard','152'] as const).map((role,i)=>new Person(container,role,.626,i*1.37))
+  const party=(['147','147-patrol','147-jailer'] as const).map((role,i)=>new Person(container,role,.626,i*1.37))
   const line=Array.from({length:19},()=>batch(container,g=>{
    for(const i of [-1,1])box(g,0x009e98,.1*i,0,0,.179,.068,.435).rotation.y=-i*.86
   }))
@@ -1514,6 +1521,7 @@ export class View{
     else hero.bow(.29+.13*Math.sin(t*3.1))
    }
    dojoCare(hero,s,t)
+   hero.ground(t)
    if(line)this.speaker=line[0]==='lord'?hero.head:s.land?.hall==='office'?this.root.prison.getObjectByName('office-'+line[0]):ward?this.root.prison.getObjectByName('clinic-'+line[0]):dojo?this.root.prison.getObjectByName('dojo-'+line[0]):undefined
    this.priorRoomPos=[x,z]
   }

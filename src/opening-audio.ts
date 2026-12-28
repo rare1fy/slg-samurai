@@ -1,7 +1,7 @@
 import {fx,prepareFx,stopFx,type FxName} from './foley.ts'
 import {voiceLanguage} from './lines.ts'
 import {mountAt,looseAt,hitAt,crashAt,splashAt,disarmAt,arrestAt,bindDoneAt,
- arrivalAsides,arrivalDisembarkAt,arrivalDisembarkEnd,landingProgress} from './engine/edo-scenes/opening-clock.ts'
+ arrivalAsides,arrivalThreatAt,arrivalDisembarkAt,arrivalDisembarkEnd,landingProgress} from './engine/edo-scenes/opening-clock.ts'
 
 type Part='chase'|'escort'|'arrival'
 type Mark=readonly [at:number,name:FxName,gain?:number,pan?:number]
@@ -14,6 +14,7 @@ const arrival:Mark[]=[
  [.45,'rope',.36],[2.04,'plank',.4],[2.53,'plank',.31],
  [2.68,'arrivalCrowd'],...remarks,
  [7.19,'plank',.36],[7.73,'plank',.29],[10.39,'plank',.36],[10.94,'plank',.29],
+ [arrivalThreatAt-.14,'cloth',.28,.45],[arrivalThreatAt,'stampHeavy',.38,.45],
  [13.42,'rope',.36],[14.62,'crank',.28],[16.35,'rope',.42],
  [17.45,'wood',.28],[17.62,'arrivalHorse'],[18.20,'fall',.32],[19.90,'page',.32],
  [22.55,'cloth'],[arrivalDisembarkAt,'latch'],[24.90,'arrivalGate'],[feetDown,'fall',.36],

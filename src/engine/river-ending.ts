@@ -187,6 +187,7 @@ export function riverEnding(root:T.Group,hero:Person,focus:T.Vector3,cast?:Perso
    person.root.visible=walk>0
    person.pose(x,-16.16,-side*pi/2*(1-wave),t,wave===1?0:1,0,bank+.16+.8*clamp(1-(x/4.12)**2),'soft',walk*4.66)
    person.nodes.Arm_R.rotation.x-=wave*2.5
+   person.ground(t)
    person.nodes.Arm_R.rotation.z+=wave*(.77+.48*sin(t*8+i))
   })
   breakDam(elapsed);flow(elapsed,t)

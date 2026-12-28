@@ -3,6 +3,9 @@ export const mountAt=9.40,disarmAt=20.30,arrestAt=21.00,bindDoneAt=23.25
 export const looseAt=16.95,hitAt=17.42,crashAt=17.85,splashAt=18.30
 export const arrivalDisembarkAt=23.2,arrivalDisembarkEnd=25.95
 export const landingProgress=.697
+// Sakai Genji's intimidation stomp & sweep during arrival_street_2 (10.45..13.20s),
+// landing in the brief breath pause (11.48..11.82s) between its two clauses.
+export const arrivalThreatAt=11.55
 
 // Actor, road side, position, cue time, captions and optional listener.
 // Quieter remarks can overlap the three foreground calls without holding

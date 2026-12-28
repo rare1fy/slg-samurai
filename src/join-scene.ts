@@ -219,7 +219,7 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
   if(!skip)for(const [at,sound] of cues[part])if(prev<at&&age>=at)fx(sound)
   draw(dt)
   if(age>=stop){
-   if(!skip&&(part==='entry'||part==='pay')&&voicePending('land'))return
+   if(!skip&&(part==='entry'||part==='pay'||part==='join'||part==='post'&&revealed)&&voicePending('land'))return
    if(part==='post'&&revealed)change('range')
    else atEnd()
   }

@@ -2,19 +2,26 @@ import {Vector3,type Group} from 'three'
 import {bake,box,group,cyl,pi} from './kit'
 import {Person,type Role} from './people'
 import type {State} from '../game'
-import {wingTask,wingIds,attendants,type Wing} from '../wings'
+import {wingTask,wingIds,type Wing} from '../wings'
 import {lamp,banner} from './indoor-craft'
 import {interiorKit as f} from './edo-scenes/interior'
 import {mount} from './edo-scenes/procession'
 import {ease,practice,rest} from './hall-motion'
 import {BrushFX} from './brush-fx'
 
+// Non-hero 3D attendants and guests per wing (keeps combat heroes 138/153 out of ordinary hall posts).
+const wingAttendants:Record<Wing,Role>={
+ clinic:'114',
+ dojo:'154',
+ range:'157',
+ stable:'120'
+}
 // Guests correspond to the left, middle and right jobs in the service plan.
 const teams:Record<Wing,[Role,Role,Role]>={
- clinic:['158','154','140'],
+ clinic:['105','113','158'],
  dojo:['129','152','168'],
- range:['157','farmer','140'],
- stable:['161','121','120']
+ range:['158','105','118'],
+ stable:['161','121','111']
 }
 
 const goal=new Vector3()
@@ -66,6 +73,7 @@ function dojo(g:Group,a:Person):Service{
 }
 
 function clinic(g:Group,a:Person,i:number):Service{
+ if(a.spear)a.spear.visible=false
  const bed=group(g,0,0,0,pi/2)
  bed.add(a.root)
  const quilt=group(bed)
@@ -85,6 +93,7 @@ function clinic(g:Group,a:Person,i:number):Service{
 }
 
 function range(a:Person):Service{
+ if(a.spear)a.spear.visible=false
  const bow=group(a.root),stave=group(bow)
  const fx=new BrushFX(a.root,48)
  for(let j=-5;j<=5;j++){
@@ -265,7 +274,7 @@ export function wingHall(root:Group){
  const hero=new Person(root,'lord',1.03,0)
  function room(kind:Wing){
   const floor=group(root)
-  const staff=new Person(floor,attendants[kind].role,.94,1)
+  const staff=new Person(floor,wingAttendants[kind],.94,1)
   const stations=teams[kind].map((role,i)=>{
    const g=group(floor,(i-1)*6,.111,-2.63)
    equipment(g,kind)

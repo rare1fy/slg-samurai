@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {saddlePath,saddlePose} from '../engine/saddle'
 import {group,pi,shade,torus} from '../engine/kit'
 import {mount,trail} from '../engine/edo-scenes/procession'
 import type {Person} from '../engine/people'
@@ -10,7 +11,8 @@ const up=new T.Vector3(0,1,0)
 
 // Araki keeps his foot rig and sword through the transfer from the saddle.
 export function blackSteed(root:T.Group,rider:Person){
- const {body,trunk,legs,breathe}=mount(root,p=>group(p),undefined,false,true)
+ const horse=mount(root,p=>group(p),undefined,false,true)
+ const {body,trunk,legs,breathe}=horse
  body.name='荒木甚内 · 黑马'
  body.scale.setScalar(1.19)
  shade(body,0,0,1.55,2.78,.023,.6)
@@ -59,19 +61,12 @@ export function blackSteed(root:T.Group,rider:Person){
    stroke.position.set(-.32+side*f*1.63,1.32-.39*f,-.84-.82*f)
    stroke.scale.set(1.02+.85*f,1.12+1.03*f,1-f)
   }
-  const x=u.x-1.42*landing,z=u.z+.17+.52*landing
-  const heading=yaw+.73*landing
-  rider.pose(x,z,heading,t,0,0,.063+(.69+bounce)*(1-landing)+.26*spring,'battle')
+  rider.pose(u.x-1.42,u.z+.69,yaw+.73,t,0,0,.063,'battle')
+  saddlePath(rider.root,horse,1-landing,1)
   for(const shadow of feet)shadow.visible=landing>.79
-  ring.position.set(x,.078,z)
+  ring.position.set(rider.root.position.x,.078,rider.root.position.z)
   const n=rider.nodes
-  for(const id of ['L','R'] as const){
-   const sign=id==='L'?1:-1
-   const leg=n['Leg_'+id],shin=n['Shin_'+id],foot=n['Foot_'+id]
-   leg.rotation.set(-.82*(1-landing)-.37*spring,0,sign*(.59*(1-landing)+.29*spring),'ZXY')
-   shin.rotation.set(1.08*(1-landing)+.73*spring,0,0)
-   foot.rotation.set(-.26*(1-landing)-.36*spring,0,-sign*.28*(1-landing))
-  }
+  saddlePose(n,1-landing,1,false,rider.root.userData.saddleYaw,rider.root.scale.x/body.scale.x)
   const slash=Math.sin(pi*cut)
   n.Torso.rotation.set(.21*gait-.16*halt+.27*spring+.24*landing,-.35*lift+.73*slash,.21*spring)
   rider.head.rotation.set(-.08*gait+.29*landing,.18*Math.sin(t*3)+.38*halt,0)

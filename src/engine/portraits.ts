@@ -2,7 +2,7 @@
 import type {WebGLRenderer} from 'three'
 import {acting,expression} from '../expressions.ts'
 import type {Speaker} from '../story'
-import {avatars as castAvatars,busts} from '../cast-art.ts'
+import {avatars as castAvatars,busts,constableBust} from '../cast-art.ts'
 
 const avatars={
  spokesman:castAvatars[130],
@@ -16,7 +16,7 @@ const faces:Record<Speaker,string>={
  deputy:busts[176],warden:busts[150],envoy:busts[140],innkeeper:busts[148],wolf:busts[166],
  hunter:busts[153],bull:busts[126],engineer:busts[151],shino:busts[158],otter:busts[156],
  thug:busts[165],villager:busts[164],
- lord:busts[141],soji:busts[147],guard:busts[132],elder:busts[139],carpenter:busts[149],farmer:busts[135],gang:busts[142]
+ lord:busts[141],soji:busts[147],guard:constableBust,elder:busts[139],carpenter:busts[149],farmer:busts[135],gang:busts[142]
 }
 
 function costume(speaker:Speaker,detained:boolean){
@@ -42,6 +42,7 @@ function card(src:string,show=false){
  return image
 }
 function portraitSource(speaker:Speaker,detained:boolean,mood:ReturnType<typeof expression>){
+ if(speaker==='guard')return faces.guard
  return mood&&acting[mood]||costume(speaker,detained)
 }
 export function preparePortrait(speaker:Speaker,scene:string,line:number,step:number){

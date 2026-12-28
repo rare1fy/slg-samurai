@@ -130,6 +130,11 @@ export function walkSmooth(
  const clip=speed>runThreshold?'run':moving?'walk':'idle'
  g.userData.motion=clip
  g.userData.rate=1
+ // Ease out the arm swing during a short shuffle or a stop. The legs
+ // still follow the entire trajectory, including the last few centimetres.
+ g.userData.armSwing=clip==='walk'?ease(.08,1,speed)
+  *(segs[idx-1]?.moving?1:ease(cur.a,cur.a+.16,t))
+  *(segs[idx+1]?.moving?1:ease(0,.16,cur.b-t)):1
  const {cycles}=strideClock(keys,t,runThreshold)
  g.userData.clock=clip==='run'?cycles*durations.run:clip==='walk'?cycles*durations.walk:undefined
  // Keep Person.pose travel / stride[clip] equal to the continuous cycle count.

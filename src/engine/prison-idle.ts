@@ -4,7 +4,6 @@ import {free,targetPost,type State} from '../game'
 import {floor,slide} from '../path'
 import {copperCash} from '../cash-pickup'
 import {Person} from './people'
-import {GroundedStride} from './grounded-stride'
 import {bake,box,group} from './kit'
 import {tether} from './tether'
 import {escortPositions,fromRelease,hearings,releaseBench,releaseWatch,releaseWindow,toRelease} from './prison-routes'
@@ -227,7 +226,7 @@ function galleryShift(root:T.Group,second=false){
  const roles=galleryResidents.map(pair=>pair[second?1:0])
  let actors:Person[]=[]
  let arrival=0,hearing=0,guardZ=NaN,walked=0
- let patrol:Person|undefined,lineToGuard:Rope|undefined,steps:GroundedStride|undefined
+ let patrol:Person|undefined,lineToGuard:Rope|undefined
  const gallery=second?19.48:15.99,seat:Point=[gallery-side*1.63,-26.11]
  const stool=group(root,seat[0],.17,seat[1])
  for(const z of [-.24,.24])box(stool,0x633623,0,.14,z,.52,.28,.09)
@@ -242,7 +241,7 @@ function galleryShift(root:T.Group,second=false){
    lineToGuard()
    if(!across||!s.land?.done.includes(base+3))lineToGuard.draw(dt)
   }
-  if(!across||reset){guardZ=NaN;steps?.reset();walked=0}
+  if(!across||reset){guardZ=NaN;walked=0}
   for(const a of actors)a.root.visible=false
   const l=s.land
   if(!l?.done.includes(base)||!l.done.includes(base+3)){
@@ -256,7 +255,6 @@ function galleryShift(root:T.Group,second=false){
   const staffed=stool.visible&&l.done.includes(base+4)
   if(across){
    patrol??=new Person(root,second?'watch-1':'watch-0',.97,.6)
-   steps??=new GroundedStride(patrol)
    lineToGuard??=tether(root,second?'对侧押送绳':'旧舍押送绳')
   }
   if(reset){
@@ -292,8 +290,8 @@ function galleryShift(root:T.Group,second=false){
    const prev=patrol.root.rotation.y,turn=yaw-prev
    const facing=first?yaw:prev+Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*14))
    patrol.root.visible=true
-   patrol.pose(x,guardZ,facing,t,move>.003?.88:0,0,.058,'idle',walked)
-   steps?.update(t)
+   patrol.pose(x,guardZ,facing,t,move>.003||Math.abs(dx)>.003?.88:0,0,.058,'idle',walked)
+   patrol.ground(t,first)
   }
   const escort=(a:Person,z:number,start:number,end:number)=>{
    if(!across||!patrol||!lineToGuard)return
@@ -308,10 +306,11 @@ function galleryShift(root:T.Group,second=false){
    const z=-14.11-4*j-.51 // clear strip between jamb and slid leaf
    const spot:Point=[gallery-side*2.9,z],door:Point=[gallery,z]
    const line:Point[]=[[gallery,-10.74],door,spot]
-   const u=(arrival-(count-1-j)*1.12)/(pathLen(line)/3.62)
-   if(j>=count||u<0){a.root.visible=false;continue}
+   const duration=pathLen(line)/3.62,age=arrival-(count-1-j)*1.12
+   const u=age/duration
+   if(j>=count||u<0){a.root.visible=false;a.ground(t);continue}
    if(u<1){
-    walkPath(a,line,u,t,s.pos,.1,pathLen(line)/3.62)
+    walkPath(a,line,u,t,s.pos,.1,duration)
     a.bound()
     if(j===count-1)escort(a,a.root.position.z,line[0][1],z)
    }else if(hearing&&j===active&&phase<13.2){
@@ -324,8 +323,12 @@ function galleryShift(root:T.Group,second=false){
     }else{
      const f=phase-3.4,speak=f>1&&f<4.6
      a.root.visible=true
-     a.pose(...seat,-side*pi/2,t,0,0,.177,speak?'talk':'idle')
-     a.plant(.29,.25,.47/(a.root.scale.x*a.nodes.Hips.parent!.scale.y),0,.04)
+     // Finish the turn on the stool before the escort starts back.
+     const turn=T.MathUtils.smoothstep(f,5.78,6.4)
+     const sit=T.MathUtils.smoothstep(f,0,.38)*(1-turn)
+     a.pose(...seat,side*pi*(turn-.5),t,0,0,.1+.077*sit,speak?'talk':'idle')
+     const height=.47/(a.root.scale.x*a.nodes.Hips.parent!.scale.y)
+     a.plant(.06+.23*sit,-.06+.31*sit,.721+(height-.721)*sit,0,.04)
      a.nodes.Torso.rotation.x=.17+.06*Math.sin(t*3)
      a.head.rotation.x=.07+(speak?.14:.042)*Math.sin(t*5.6)
      a.bound()
@@ -334,7 +337,11 @@ function galleryShift(root:T.Group,second=false){
      if(f>=5.72)pulses.push({kind:'verdict',x:seat[0]-side*.87,z:seat[1],age:f-5.72})
     }
    }else{
-    standAt(a,...spot,side*pi/2+.21*Math.sin(t*.81+j),t,.18)
+    // A returning inmate still faces the back wall when he crosses the
+    // threshold. Give him time to pivot before he looks down the aisle.
+    const home=hearing&&j===active&&phase>=13.2?phase-13.2:age-duration
+    const turn=T.MathUtils.smoothstep(home,0,.65)
+    standAt(a,...spot,side*pi*(turn-.5)+.21*Math.sin(t*.81+j)*turn,t,.18)
     if(j===1)a.bound()
     else a.restless()
     if(across&&staffed){
@@ -344,6 +351,8 @@ function galleryShift(root:T.Group,second=false){
      hearingBadge(a,'gallery-cell-'+(second?3+j:j),unit((age-13.2)/(cycle-13.2)),badges)
     }
    }
+   // Gallery residents are not in the main hall's shared cast.
+   a.ground(t,reset)
   }
   if(across&&patrol){
    if(!patrol.root.visible){
@@ -368,7 +377,7 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
  // to be hired or working at the farm, even when this loop restarts.
  let discharge:{prisoner:Person,freed:Person}|undefined
  let lastStep=-1,lastProgress=-1
- let jailerClock=0,courtClock=0,releaseClock=0,courtTravel=0
+ let jailerClock=0,courtClock=0,releaseClock=0,courtTravel=0,recordX=4.16
  const courtPassing={side:0},releasePassing={side:0}
  let targetCell=-1,srcCell=-1,courtIdx=0,nextCourt=0
  let courtStart:Point=[0,-11.5],jailerStart:Point=[.36,8.2],workshop:Point=[0,-22.53]
@@ -490,7 +499,10 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
      const inmate=phase<6.95?held:uniform
      const [cx,cz]=posts[cells[targetCell]].at,side=Math.sign(cx)
      const fetchPad:Point=[6.11,16.5],holding:Point=[6.38,19.22],sill:Point=[6.11,17.73]
-     const desk:Point=[playerBusyWithRecord?3.25:4.16,12.15],change:Point=[5.45,12.38]
+     // Once the escort turns for the counter, keep that mark until the
+     // party leaves. A new task can change while both soles are planted.
+     if(phase<=3.8+dt||newlyLoaded)recordX=playerBusyWithRecord?3.25:4.16
+     const desk:Point=[recordX,12.15],change:Point=[5.45,12.38]
      const door:Point=[side*1.15,cz-.86],stop:Point=[side*.24,cz]
      if(phase<2.6){
       walkPath(jailer,[jailerStart,[1.28,11.82],[4.58,15.33],fetchPad],phase/2.6,t,s.pos,.06,2.6)
@@ -499,7 +511,9 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
       inmate.restless()
      }else if(phase<3.8){
       autoFetch=true
-      standAt(jailer,...fetchPad,heading(fetchPad,holding),t)
+      const face=heading(fetchPad,holding),out=heading(fetchPad,[5.16,14.44])
+      const turn=T.MathUtils.smoothstep(phase,3.23,3.8)
+      standAt(jailer,...fetchPad,face+Math.atan2(Math.sin(out-face),Math.cos(out-face))*turn,t)
       walkPath(inmate,[holding,sill],(phase-2.6)/1.2,t,s.pos,.06,1.2)
       inmate.bound()
       cast.ropeJailer(jailer,inmate)
@@ -569,11 +583,18 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
       // The remaining path shrinks every frame. Accumulate real travel,
       // including any sidestep around the player, instead of sampling frame zero.
       const before:Point=[guard3.root.position.x,guard3.root.position.z]
-      const at=giveWay(courtStart,s.pos,1.05)
+      // Pass beside the player. Radial separation at the crossing point
+      // used to throw the guard from one end of the exclusion zone to the other.
+      const near=T.MathUtils.smoothstep(2.7-Math.abs(courtStart[1]-s.pos[1]),0,1.85)
+      const side=s.pos[0]>0?-1:1
+      const dx=side*Math.max(0,1.05-side*(courtStart[0]-s.pos[0]))*near
+      const next=courtStart[0]+dx*unit(distance(courtStart,dest)/1.35)
+      const x=Math.abs(before[1]-courtStart[1])<1?before[0]+T.MathUtils.clamp(next-before[0],-dt*3.55,dt*3.55):next
+      const at:Point=[x,courtStart[1]]
       const step=distance(before,at)
       if(step<1)courtTravel+=step
       guard3.root.visible=true
-      guard3.pose(...at,heading(courtStart,dest),t,step>.0001?1:0,0,.06,'idle',courtTravel)
+      guard3.pose(...at,step>.0001&&step<1?heading(before,at):heading(courtStart,dest),t,step>.0001?1:0,0,.06,'idle',courtTravel)
      }
      else standAt(guard3,...dest,.24*Math.sin(t),t)
     }else{
@@ -669,7 +690,8 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
     elderStampJob=sub
     flash(window,sub-1.76)
     standAt(clerk,...watch,heading(watch,window),t)
-    standAt(sub<1.76?prisoner:freed,...window,-1.59,t)
+    const leave=T.MathUtils.smoothstep(sub,2.59,3.02)
+    standAt(sub<1.76?prisoner:freed,...window,-1.59+1.797*leave,t)
     if(sub<1.76){
      prisoner.bound()
      prisoner.bow(.29*Math.sin(pi*unit(sub/.98)))
@@ -685,6 +707,14 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
    }
   }
 
+  // Hired staff and uniformed inmates finish in view.ts, after final
+  // facing. These locally spawned figures have no further pose passes.
+  if(waiting.length)waiting[0].ground(t,newlyLoaded)
+  for(const actor of civilian)actor?.ground(t,newlyLoaded)
+  if(discharge){
+   discharge.prisoner.ground(t,newlyLoaded)
+   discharge.freed.ground(t,newlyLoaded)
+  }
   lastStep=i;lastProgress=s.progress
   // Real smooth labor cycle ratio for Step 28+ workshop benches
   // Progress ends as the assigned escort opens the door. Each earlier

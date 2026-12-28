@@ -1,5 +1,5 @@
 import {deck,lip,road,wait,worldStep,type Transfer} from '../custody'
-import {landingProgress} from './opening-clock'
+import {arrivalDisembarkAt,arrivalDisembarkEnd,landingProgress} from './opening-clock'
 import * as T from 'three'
 import {Person} from '../people'
 import {escortActing,leadLine} from './escort-acting'
@@ -15,7 +15,7 @@ export function disembark(van:ReturnType<typeof cart>,progress:number){
  const shuffle=ease(.16,.49,u),drop=clamp((u-push)/(land-push))
  const z=-.09-(lip-.17-.09)*shuffle-.91*drop-(wait-lip-.74)*ease(land,.99,u)
  const y=deck-(deck-road)*drop*drop
- const step:Transfer={z,y,yaw:pi*turn,crouch:1-ease(push,.77,u),sit:1-ease(.17,.36,u),
+ const step:Transfer={z,y,yaw:pi*turn,crouch:1-ease(push,.77,u),sit:1-ease(0,.125,u),
   open:ease(0,.17,u)-ease(.84,1,u),ramp:0,
   stride:ease(.15,.26,u)-ease(.42,.51,u),travel:-.09-z}
  van.ramp.visible=false
@@ -26,14 +26,20 @@ export function disembark(van:ReturnType<typeof cart>,progress:number){
 }
 
 export function stepDown(man:Person,progress:number){
- if(progress<.43)return
+ if(progress<0)return
  const u=clamp(progress),leap=ease(.43,.55,u),impact=ease(.64,.73,u)-ease(.73,.86,u)
- const run=ease(.75,.81,u)-ease(.93,1,u),swing=run*Math.sin((u-.75)*pi*8)
  const stretch=leap-ease(.7,.81,u)
- man.plant(.14*stretch+.16*swing,-.13*stretch-.16*swing,
-  .56+.14*leap-.185*impact,.014,.035,
-  .072*stretch*(1-ease(.58,.66,u))+.105*Math.max(0,swing),
-  .172*(ease(.53,.6,u)-ease(.66,.735,u))+.105*Math.max(0,-swing))
+ // Straighten before pivoting: at seated height the calf would sweep
+ // through the deck as the supporting knee folds under the body.
+ const sit=1-ease(0,.125,u)
+ man.plant(.23*sit+.14*stretch,.23*sit-.13*stretch,
+  .676-.284*sit+.024*leap-.185*impact,.014,.035,
+  .072*stretch*(1-ease(.58,.66,u)),
+  .172*(ease(push,.594,u)-ease(.63,land,u)))
+ // The doors and vehicle are stationary during the turn. Lock contacts
+ // while shuffling out, let the authored jump take over in mid-air, then
+ // resume stepping on the street with a fresh contact pair.
+ if(u<=push||u>=land)man.ground((arrivalDisembarkEnd-arrivalDisembarkAt)*u)
  man.nodes.Torso.rotation.x+=.28*impact+.11*stretch
  man.head.rotation.x+=.21*impact
 }

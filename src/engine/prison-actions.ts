@@ -4,11 +4,17 @@ import {interiorKit as f} from './edo-scenes/interior'
 import type {Person} from './people'
 import type {State} from '../game'
 import {cells,posts} from '../design'
+import {current} from '../landRoute'
 import {BrushFX} from './brush-fx'
 import type {IdleSignals} from './prison-idle'
 
 const smooth=(a:number,b:number,t:number)=>T.MathUtils.smoothstep(t,a,b)
 const goal=new T.Vector3()
+// Short ramps on either end keep most of the walk at a steady pace.
+function strideProgress(u:number){
+ const ramp=.14
+ return (u<ramp?u*u/(2*ramp):u>1-ramp?1-ramp-(1-u)**2/(2*ramp):u-ramp/2)/(1-ramp)
+}
 
 // The register sits on the near edge of the counter, within arm's reach.
 export function register(root:T.Group){
@@ -98,8 +104,9 @@ function pipe(root:T.Group){
   windings.forEach((loop,j)=>loop.visible=!repaired&&(patched||burst&&fix>(j+1)/8))
   if(wetness<=0)return
   const x=joint.position.x,y=joint.position.y,z=joint.position.z
-  const pressure=burst&&!patched?1-smooth(.15,.89,fix):0
-  const poolX=x-.42,poolZ=z+1.18,wetScale=.55+.45*wetness
+  const pressure=burst&&!patched?1-smooth(0,.83,fix):0
+  // Direct the jet off the left shoulder, clear of the repairer's face.
+  const sprayX=-1.04,poolX=x+sprayX,poolZ=z+1.18,wetScale=.55+.45*wetness
   for(let i=0;i<4;i++){
    const dx=.62*Math.cos(i*4)*wetScale,dz=.44*Math.sin(i*4)*wetScale
    fx.wash(poolX+dx,.087,poolZ+dz,.92*wetScale,.74*wetScale,0x293543,.62*wetness,i,0,.74)
@@ -111,17 +118,17 @@ function pipe(root:T.Group){
   for(let j=0;j<3;j++){
    fx.ribbon(24,x,y+.04,z+.10,j?0xeafffd:0x87ccd6,j?0x8ed6e4:0x337895,(u,p)=>{
     const wave=Math.sin(t*19-15*u+j*2.17)
-    p.set(x-.42*u+.033*j*u*wave,y+.05+.017*j+2.15*pressure*u*(1-u)-.96*u*u,
+    p.set(x+sprayX*u+.033*j*u*wave,y+.05+.017*j+2.15*pressure*u*(1-u)-.96*u*u,
       z+.10+u*len+(.048+j*.054)*u*u*wave)
     return (j?.021:.078)*pressure*(1+.24*wave)*(1-u**6)
    },.92*pressure)
   }
   for(let i=0;i<21;i++){
    const u=(t*1.54+i/21)%1
-   const dz=.12+u*len,dx=-.42*u+Math.sin(i*5.7+t*3)*u*u*.32
+   const dz=.12+u*len,dx=sprayX*u+Math.sin(i*5.7+t*3)*u*u*.32
    const py=y+.06+(.82+.087*Math.cos(i*4))*pressure*u*(1-u)*2.8-.95*u*u
    const vy=2.15*pressure*(1-2*u)-1.9*u
-   fx.stroke(x+dx,py+.034,z+dz,-.025*len,.058*vy,.058*len,.023*pressure,0xffffff,0xc4fffa,.87)
+   fx.stroke(x+dx,py+.034,z+dz,.058*sprayX,.058*vy,.058*len,.023*pressure,0xffffff,0xc4fffa,.87)
    const v=(u*2)%1,rad=(.12+.46*v)*pressure
    const a=i*2.4
    fx.stroke(poolX+rad*Math.cos(a),.12+v*(1-v)*1.32*pressure,poolZ+rad*Math.sin(a),
@@ -161,13 +168,21 @@ export function prisonActions(root:T.Group,lord:Person){
  box(lever,f.red,0,.58,0,.46,.119,.111)
  for(const s of [-1,1])cyl(lever,f.brass,.22*s,.58,0,.081,.053).rotation.z=pi/2
  bake(lever)
- const broom=group(lord.grip.R)
- cyl(broom,0x805430,0,.11,0,.029,1.45)
+ // Pivot at the bristles. The two palms follow the rigid shaft, so the
+ // sweep stays level regardless of arm length and the bend in the knees.
+ const broom=group(lord.root)
+ broom.name='竹扫帚'
+ cyl(broom,0x996135,0,.932,0,.032,1.36)
+ cyl(broom,0xe0ac56,0,1.59,0,.037,.055)
  for(let i=-4;i<=4;i++){
-  box(broom,i%2?0xe3b361:0xae743c,i*.053,-.704,0,.061,.365,.077,.018).rotation.z=i*.052
+  box(broom,i%2?0xf4cb77:0xc98e40,i*.047,.174,0,.073,.34,.075,.012).rotation.z=i*.079
  }
- box(broom,0x793e23,0,-.598,0,.46,.086,.104)
+ box(broom,0x73361f,0,.301,0,.386,.081,.101)
+ box(broom,0xc14928,0,.281,0,.395,.032,.106)
  bake(broom)
+ broom.visible=false
+ const axis=new T.Vector3(),edgeAxis=new T.Vector3(),normal=new T.Vector3(),basis=new T.Matrix4()
+ let station=0,approach=0,release=0
  return (s:State,t:number,dt:number,age:number,working:boolean,newlyLoaded=false,idlePulses?:IdleSignals['pulses'])=>{
   const {step:i,workTime:job}=s
   if(newlyLoaded||lastStep<0){
@@ -196,30 +211,52 @@ export function prisonActions(root:T.Group,lord:Person){
   }
   fx.begin()
   const nearPipe=Math.hypot(s.pos[0]+2.236,s.pos[1]-4.2)<3.2
-  const pulling=i===11&&working,repair=i===15&&working&&nearPipe
+  const using=i===11&&working||i===15&&nearPipe&&job>0
   const pull=i>=12?1:i===11?smooth(.46,1.37,Math.max(job,s.leverTime)):0
   lever.rotation.x=.66+1.86*pull
-  const fix=i>=16?1:i===15?job/1.5:0
+  const fix=i>=16?1:i===15?smooth(.915,1.49,job):0
   const broken=i===15&&(s.dialogue!=='15'||s.line>0&&s.beatTime>=1)
   const patched=i>=16&&i<22,repaired=i>=22
   const wetness=broken?1:patched?Math.max(.25,1-(i-16)*.14):0
   drawPipe(fx,broken,patched,repaired,t,fix,wetness)
-  const release=(i===12||i===16&&nearPipe)&&age<.38
-  if(pulling||repair||release){
-   const latch=pulling||i===12
-   const u=release?1-smooth(.03,.38,age):latch?smooth(0,.389,job):smooth(.15,.48,job)
-   const grip=release?1-smooth(0,.14,age):smooth(.26,.458,job)
+  // Only unwind a visit we actually drew. Dialogue clocks restart on
+  // every line and are unrelated to where the officer is standing.
+  if(newlyLoaded||i!==station&&i!==station+1||station===15&&!nearPipe){
+   station=approach=release=0
+  }
+  if(using){
+   station=i
+   approach=newlyLoaded?job:Math.min(job,approach+dt)
+   release=0
+  }
+  if(station){
+   const latch=station===11
+   const duration=latch?.36:.865
+   const contactTime=latch?.12:.137
+   approach=Math.min(duration+contactTime,approach)
+   if(!using){
+    release+=dt
+    // Stand up and turn clear of the pipe before retracing the doorway.
+    if(latch||approach>duration||release>.36)approach=Math.max(0,approach-dt)
+    if(!approach)station=0
+   }
+   const f=Math.min(1,approach/duration),u=strideProgress(f),v=1-u
+   const grip=smooth(duration,duration+contactTime,approach)
    const [x,z]=s.pos,tx=latch?2.12:-2.82,tz=latch?-19.176:3.38
-   const yaw=latch?pi:pi,turn=lord.root.rotation.y
-   const delta=Math.atan2(Math.sin(yaw-turn),Math.cos(yaw-turn))
-   lord.pose(x+(tx-x)*u,z+(tz-z)*u,turn+delta*u,t,u<.97?.71:0,0,.056)
+   // Enter straight through the opening, then bend north along the wall.
+   const cx=latch?(x+tx)/2:-2.91,cz=latch?(z+tz)/2:5.23
+   const px=x*v*v+2*cx*u*v+tx*u*u,pz=z*v*v+2*cz*u*v+tz*u*u
+   const heading=Math.atan2((cx-x)*v+(tx-cx)*u,(cz-z)*v+(tz-cz)*u)
+   const yaw=latch?pi:heading-pi*smooth(.04,.4,release)
+   const walk=smooth(0,.13,f)*(1-smooth(.84,1,f))
+   lord.pose(px,pz,yaw,t,walk,0,.051,'idle',(latch?Math.hypot(tx-x,tz-z):2.97)*(using?u:2-u))
    if(latch){
-    lord.plant(.115,-.1,.745-.26*pull*u,.058*grip,.072)
+    if(grip)lord.plant(.115,-.1,.745-.26*pull*grip,.058*grip,.072)
     lord.nodes.Torso.rotation.set((.245-.21*Math.sin(pi*pull)+.298*pull)*grip,.059*Math.sin(pi*pull),0)
     lord.head.rotation.x=(-.39+.57*pull)*grip
     contact(lord,'R',lever,grip,.216,.58,0)
     contact(lord,'L',lever,grip,-.216,.58,0)
-   }else{
+   }else if(grip){
     const twist=Math.sin(fix*6*pi),press=.5-.5*Math.cos(fix*6*pi)
     lord.plant(.136,-.16,.75-(.162+.082*press)*grip,.039*grip,.054)
     lord.nodes.Torso.rotation.set(.32*grip,.15*twist*grip,-.07*twist*grip)
@@ -228,21 +265,33 @@ export function prisonActions(root:T.Group,lord:Person){
     contact(lord,'R',root,grip,-2.76+.14*fix,1.02+.14*Math.cos(fix*6*pi),2.86-.06*twist)
    }
   }
-  const sweeping=working&&[3,7,9,22,23,24,25,26].includes(i)&&!s.deposit.short
-  broom.visible=sweeping
-  if(sweeping){
-   const beat=s.deposit.dwell*1.57%1
-   const push=smooth(.12,.52,beat)-smooth(.58,1,beat)
-   const lift=.14*Math.sin(pi*smooth(.57,1,beat))
-   lord.plant(.115,-.133,.714-.047*push,.045*push,.055)
-   lord.nodes.Torso.rotation.set(.26+.149*push,.34*push-.21,-.043)
-   lord.head.rotation.x=.095
-   const scale=lord.root.scale.x
-   lord.reach('R',goal.set(-.34+.29*push,.735+lift,.398+.143*push),lord.root)
-   broom.rotation.set(-.544,0,-.28+.376*push)
-   lord.reach('L',goal.set(0,.412,0),broom)
-   const edge=root.worldToLocal(broom.localToWorld(goal.set(0,-.865,0)))
-   if(beat>.15&&beat<.62)fx.dust(edge.x,.095,edge.z,(beat-.15)*1.39,.49*scale)
+  const bay=s.scene==='room'?current(s)?.id:undefined
+  const cleaning=bay!==undefined?[45,46,94,95].includes(bay):s.scene==='prison'&&[3,7,9,22,23,24,25,26].includes(i)
+  const phase=cleaning&&!s.dialogue&&!s.deposit.short&&s.deposit.phase
+  broom.visible=!!phase
+  if(phase){
+   // Dwell stops at the payment threshold. Phase time advances from
+   // zero to one, including on a second visit to a partly paid pad.
+   const beat=(2*Math.max(0,phase.time))%1
+   const push=smooth(.035,.57,beat)-smooth(.61,.99,beat)
+   const lift=Math.sin(pi*smooth(.585,1,beat))
+   lord.plant(.13,-.128,.71-.055*push+.036*lift,.046*push,.061)
+   lord.nodes.Torso.rotation.set(.242+.197*push-.084*lift,.61*push-.33,-.097+.164*push)
+   lord.head.rotation.set(.147+.116*lift,.38*push-.2,0)
+   broom.position.set(-.602+1.064*push,.024+.155*lift,.814+.102*Math.sin(push*pi))
+   const lower=goal.set(-.294+.326*push,.772+.086*lift,.397+.061*push)
+   axis.subVectors(lower,broom.position)
+   const grip=axis.length()
+   // Keep the whole bristle edge level while the handle changes angle.
+   axis.normalize()
+   edgeAxis.set(-axis.z,0,axis.x).normalize()
+   broom.quaternion.setFromRotationMatrix(basis.makeBasis(edgeAxis,axis,normal.crossVectors(edgeAxis,axis)))
+   lord.reach('R',goal.set(0,grip,0),broom)
+   lord.reach('L',goal.set(0,grip+.323,0),broom)
+   if(beat>.08&&beat<.6){
+    const edge=root.worldToLocal(broom.getWorldPosition(goal))
+    fx.dust(edge.x,edge.y,edge.z,(beat-.08)*1.18,.63*lord.root.scale.x)
+   }
   }
   if(working&&(i===4||i===8)&&s.leg===1)exchange(fx,4.351,11.92,job-2)
   if(working&&i===17&&s.leg===1)exchange(fx,-3.38,13.48,job-2)

@@ -106,7 +106,7 @@ const command=screen(
   box('order',0,0,350,'hug',[
     box('order_scene',0,0,338,116,[
       pic('order_bg','cover-town',0,0,338,116,{fit:'stretch'}),
-      pic('order_actor','agent-132',137,-61,177),
+      pic('order_actor','agent-147',137,-61,177),
       pic('order_icon','quest',15,66,39),
       text('order_urgent','急\n报',15,-8,48,83,cream,{fontSize:24,frame:'b_seal',...hide}),
       box('order_close_back',297,8,33,33,[],{frame:'b_seal'}),

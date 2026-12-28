@@ -1,6 +1,7 @@
 import {Quaternion,Vector3,type Object3D} from 'three'
 import type {Person} from './people'
 
+type Walker=Pick<Person,'nodes'|'phase'>
 const sole=.084,turnStep=.85
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 const angle=(x:number)=>Math.atan2(Math.sin(x),Math.cos(x))
@@ -18,7 +19,7 @@ class Foot {
  x=0;z=0;yaw=0;lift=0;pitch=0
  homeX=0;homeZ=0;raised=0;error=0
  dx=0;dz=0
- constructor(actor:Person,readonly side:number){
+ constructor(actor:Walker,readonly side:number){
   const n=actor.nodes,s=side>0?'_L':'_R'
   this.thigh=n['Leg'+s];this.shin=n['Shin'+s];this.ankle=n['Foot'+s];this.coat=n['Coat'+s]
   this.length=-this.shin.position.y-this.ankle.position.y
@@ -85,7 +86,7 @@ export class GroundedStride {
  private speed=0
  private authored:Foot|null=null
 
- constructor(actor:Person){
+ constructor(actor:Walker){
   this.feet=[new Foot(actor,1),new Foot(actor,-1)]
   this.hip=actor.nodes.Hips.position
   this.model=actor.nodes.Hips.parent!

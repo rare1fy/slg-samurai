@@ -90,7 +90,8 @@ let escortGap=Infinity
 for(let n=0;n<42*30;n++){
  const people=frame(s,1/30)
  assert.deepEqual(watches(people),guardPosts)
- for(const id of ['147','152'])assert(people.has(id))
+ for(const id of ['147','147-jailer'])assert(people.has(id))
+ assert(!people.has('132'),'hero Chiyo must not work inside the precinct')
  for(const [i,aisle] of aisles.entries()){
   const id='watch-'+i
   aisle.walk.push(people.get(id).root.position.z)

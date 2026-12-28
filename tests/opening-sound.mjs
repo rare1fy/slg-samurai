@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {statSync} from 'node:fs'
 import {openingMarks,openingSound} from '../src/opening-audio.ts'
-import {looseAt,hitAt,crashAt,splashAt,disarmAt,arrivalAsides,arrivalDisembarkAt,arrivalDisembarkEnd,landingProgress} from '../src/engine/edo-scenes/opening-clock.ts'
+import {looseAt,hitAt,crashAt,splashAt,disarmAt,arrivalAsides,arrivalThreatAt,arrivalDisembarkAt,arrivalDisembarkEnd,landingProgress} from '../src/engine/edo-scenes/opening-clock.ts'
 
 const street=openingMarks.arrival
 assert.equal(street.filter(([,key])=>key.startsWith('arrival_murmur_')).length,4)
@@ -17,6 +17,11 @@ for(const key of ['arrivalCrowd','arrivalHorse','arrivalGate']){
  assert.ok(statSync('src/audio/'+key+'.mp3').size>900)
 }
 assert.equal(street.filter(([at,key])=>at<11&&key==='plank').length,6)
+for(const [at,key] of [[arrivalThreatAt-.14,'cloth'],[arrivalThreatAt,'stampHeavy']]){
+ const mark=street.find(([t,k])=>k===key&&Math.abs(t-at)<1e-6)
+ assert.ok(mark&&mark[3]>0,`missing right-panned arrival threat cue ${key} @ ${at}`)
+ assert.ok(statSync('src/audio/fx/'+key+'.ogg').size>900)
+}
 for(const [name,at] of Object.entries({bow:looseAt,arrowHit:hitAt,wood:crashAt,mud:splashAt,blade:disarmAt})){
  assert.equal(openingMarks.chase.find(m=>m[1]===name)?.[0],at)
 }

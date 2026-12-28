@@ -58,17 +58,19 @@ export type CourtView={
 
 // From the public interaction pad to opposite seats, with separate lanes
 // through the opening. Reverse the walk when leaving or cancelling.
-function approach(a:Person,officer:boolean,from:Point,u:number,t:number,leaving:boolean){
+function approach(a:Person,officer:boolean,from:Point,u:number,t:number,leaving:boolean,lead?:Point){
  const side=officer?-1:1,face=-side*pi/2
  const lane=cx+side*.54,x=cx+side*seat
  const path:Point[]=[from,[lane,-13.46],[lane,-14.32],[x-side*.16,cz+1.32],[x-side*.14,cz]]
- const walk=clamp(u/.79)
+ const phase=clamp(u/.8)
+ const walk=(phase<.1?5*phase*phase:phase>.9?.9-5*(1-phase)**2:phase-.05)/.9
  const [px,pz]=along(path,walk)
  const prev=along(path,Math.max(0,walk-.045)),next=along(path,Math.min(1,walk+.045))
- const yaw=Math.atan2(next[0]-prev[0],next[1]-prev[1])+(leaving?pi:0)
+ let yaw=Math.atan2(next[0]-prev[0],next[1]-prev[1])+(leaving?pi:0)
+ if(lead&&leaving)yaw=turn(yaw,Math.atan2(lead[0]-px,lead[1]-pz),1-ease(0,.24,u))
  const sit=ease(.77,1,u),pivot=ease(.65,.86,u)
  const length=path.slice(1).reduce((n,p,i)=>n+distance(path[i],p),0)
- const speed=1-ease(.69,.81,u)
+ const speed=ease(0,.09,u)*(1-ease(.71,.8,u))
  a.root.visible=true
  a.pose(px+side*.14*sit,pz,turn(yaw,face,pivot),t,speed,0,ground,'idle',length*(leaving?1-walk:walk))
  if(!officer)a.bound()
@@ -121,7 +123,9 @@ function examine(a:Person,officer:boolean,t:number,speaking:boolean,voice:number
 export function interrogation(root:Group,officer:Person){
  const view:CourtView={mix:0,focus:[cx,cz],heads:[new Vector3(),new Vector3()],progress:null,speaker:0}
  let entry:Point|undefined,back:Point|undefined,seatTime=0,last=-1
- let walkOut=0
+ let walkOut=0,withdraw=0,threshold:Point|undefined
+ const door=[new Vector3(),new Vector3()]
+ let atDoor:Person|undefined
  return (s:State,t:number,dt:number,prisoner:Person,from:Point|undefined,pickup:boolean,active:string|false|undefined)=>{
   const i=s.step,job=s.workTime,patrol=!s.land?.active&&s.duty===3&&!!from
   const talk=s.dialogue==='11'||s.dialogue==='14'
@@ -144,34 +148,61 @@ export function interrogation(root:Group,officer:Person){
    seatTime=Math.max(0,seatTime-dt/courtTime.leave)
    entry=back=undefined
   }
-  if(!seatTime&&!waiting&&!from)return null
+  if(!seatTime&&!waiting&&!from){walkOut=withdraw=0;threshold=atDoor=undefined;return null}
   // On an interrupted pickup walk back to the seat, rather than popping
   // between the entrance and stool when the player steps off the pad.
-  const lastOut=walkOut
-  walkOut=waiting?Math.max(0,walkOut-dt/courtTime.leave,pickup?clamp(job/courtTime.leave):0):0
+  const requested=pickup?clamp(job/courtTime.leave):0
+  const returning=waiting&&!pickup&&walkOut>0
+  // Allow a step to settle and pivot on cancellation. At low frame rates
+  // reversing at full speed otherwise leaves the old support out of reach.
+  withdraw=returning?Math.min(.38,withdraw+dt):Math.max(0,withdraw-dt)
+  // When recalled, turn in place until the task clock catches up.
+  const retreat=returning?dt*.66*ease(.09,.37,withdraw)/courtTime.leave:0
+  walkOut=waiting?Math.max(requested,walkOut-retreat):0
+  if(!walkOut){threshold=undefined;withdraw=0}
+  else if(pickup){
+   threshold??=[0,0]
+   threshold[0]=s.pos[0];threshold[1]=s.pos[1]
+  }
   const prisonerTime=waiting?1-walkOut:seatTime
   const q=progress??0,first=q<.26,second=q>=.57&&q<.75
   const speaker=talk?active==='lord'?1:active==='carpenter'||active==='gang'?2:0:
    progress===null||q===0?0:first||second?1:2
   const voice=talk?s.lineTime:(q-(first?0:q<.57?.26:second?.57:.75))*courtTime.question
   const abort=leaving&&!patrol&&!waiting
-  const outside:Point=abort?[prisoner.root.position.x,prisoner.root.position.z]:courtHandoff(s.pos)
+  const outside:Point=abort?[prisoner.root.position.x,prisoner.root.position.z]:courtHandoff(threshold??s.pos)
   const draw=(a:Person,isOfficer:boolean,u:number,start:Point,index:number)=>{
-   approach(a,isOfficer,start,u,t,isOfficer||!waiting?leaving:walkOut>=lastOut)
+   approach(a,isOfficer,start,u,t,isOfficer||!waiting?leaving:!returning,
+    !isOfficer&&(waiting||patrol)?s.pos:undefined)
    if(u>.78)examine(a,isOfficer,t,speaker===index+1,voice,ease(.78,1,u),waiting&&!talk&&!isOfficer)
-   root.worldToLocal(a.head.getWorldPosition(view.heads[index]))
   }
-  if(seatTime>0)draw(officer,true,seatTime,leaving?s.pos:entry??s.pos,0)
+  // Pick the free side of the threshold before walking out. Pulling the
+  // whole seated path sideways made the officer rush the last two steps.
+  const aside=(waiting&&walkOut>0||leaving&&patrol)?
+   ease(0,.29,prisonerTime)*(1-ease(.36,.74,prisonerTime))*(1-ease(0,.38,withdraw)):0
+  const stand:Point=[s.pos[0]+(cx-.78-s.pos[0])*aside,s.pos[1]+(-12.41-s.pos[1])*aside]
+  if(seatTime>0)draw(officer,true,seatTime,leaving?stand:entry??s.pos,0)
   draw(prisoner,false,prisonerTime,leaving||pickup?outside:back??outside,1)
   // Step left to free the doorway before taking the lead. The actor returns
   // to the actual input position as the prisoner reaches the right shoulder.
-  if(pickup||leaving&&patrol){
-   const aside=ease(0,.18,prisonerTime)*(1-ease(.38,.7,prisonerTime))*(1-ease(.08,.29,seatTime))
+  if(aside&&!seatTime){
    const p=officer.root.position
-   p.x+=(cx-.78-p.x)*aside
-   p.z+=(-12.41-p.z)*aside
+   p.x=stand[0];p.z=stand[1]
    officer.root.rotation.y=turn(officer.root.rotation.y,Math.atan2(prisoner.root.position.x-p.x,prisoner.root.position.z-p.z),aside)
   }
+  // Moving off the pad shifts the endpoint as well as the actor. Keep
+  // those two velocities from adding together during the last steps.
+  const exiting=waiting&&walkOut>0
+  for(let j=0;j<2;j++){
+   const a=j?prisoner:officer,p=a.root.position
+   if(exiting&&atDoor===prisoner&&dt>0){
+    const d=Math.hypot(p.x-door[j].x,p.z-door[j].z)
+    if(d>dt*5.4&&d<2)p.lerp(door[j],1-dt*5.4/d)
+   }
+   door[j].copy(p)
+   root.worldToLocal(a.head.getWorldPosition(view.heads[j]))
+  }
+  atDoor=exiting?prisoner:undefined
   view.mix=ease(.03,.97,seatTime)
   view.progress=progress;view.speaker=speaker
   return view

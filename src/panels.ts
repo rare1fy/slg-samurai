@@ -214,7 +214,7 @@ export function panel(s:State,id:string,demo:boolean){
  if(id==='记录'||id==='邮件')return title('mail','最近记录',s.log.slice(0,10).map((msg,i)=>row(i?'之前':'最新',msg)).join(''))
  if(id==='职人名册'&&can)return staffBook(s)
  if(id==='轮值'||id==='家臣'||id==='身份')return title('alliance','值班安排',
-  card(row('牢房',s.cells+' 间','clinic')+row('在岗家臣',s.guards+' 名','alliance')+row('已释放',s.released+' 人')+
+  card(row('牢房',s.cells+' 间','clinic')+row('在岗差役',s.guards+' 名','alliance')+row('已释放',s.released+' 人')+
   row('每八秒入账',lv.prison*10+' 文','coin')+(l?row('家臣和步兵战力','+'+(8*l.members.length+5*l.trained.reduce((a,v)=>a+v,0)),'sword'):''))+fine('捕吏负责押送，审讯官负责查案，工匠负责教手艺。有人办释放手续后，离线也能领到离线收入。')+
   (can?button('职人名册','查看城内和四馆的人手','sub','ronin'):'')+
   button('l-prison','扩建奉行所','sub'))

@@ -50,7 +50,7 @@ import {lesson,quickDeploy,confirmDeployment,formationRules,takeLesson} from './
 import {battleSlot as slot,validRoster} from '../saves'
 
 const illustrations:Partial<Record<string,string>>={lord:kagehisa,guard:chiyo,elder:genzo,ronin:veteran,genji,carpenter:yashichi}
-const offices:Record<string,string>={lord:'赤松奉行',guard:'捕吏',elder:'老牢番',ronin:'归乡武士',genji:'赤鬼众',carpenter:'木匠'}
+const offices:Record<string,string>={lord:'赤松奉行',guard:'枪士',elder:'老牢番',ronin:'归乡武士',genji:'赤鬼众',carpenter:'木匠'}
 const troopTag=(role:string,front:boolean)=>role==='guard'?'枪':role==='genji'||role==='ronin'&&front?'刀':role==='elder'?'医':role==='carpenter'?'火':front?'盾':'弓'
 // Shared by the standalone training panel and the gallery injected by hero21.
 // The red series replaces a gold socket one petal at a time from star five.
@@ -548,7 +548,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   const caption=objective&&won?(o.stage===12?'擒获望月源十郎':objective):o.title
   const prompt=course?'让'+fighter(o,course.id).name+'升至 '+course.level+' 级再战':'提升家臣等级和技能'
   const back=won?(o.drill?'返回培养':'点击空白处继续'):retreat?'撤离追击':scripted?'撤离':'返回'
-  setBattleReport({won,scripted,retreat,roadRewards:o.roadRewards,recruit:!!o.onRecruit,caption,prompt,course:course?.id,time:sim.time,allies,result:report,inventory:roster,back})
+  setBattleReport({won,scripted,retreat,roadRewards:o.roadRewards,victoryPay:o.victoryPay,recruit:!!o.onRecruit,caption,prompt,course:course?.id,time:sim.time,allies,result:report,inventory:roster,back})
   // Arm the lock now. Start its clock on the frame after the first draw,
   // so decoding reward textures never spends the player's reading time.
   confirmAt=won?Infinity:0
@@ -573,7 +573,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    <div class="report-mission"><b></b><span>${sim.time.toFixed(1)} 秒</span></div>
    ${tabs(won,scripted)}
    <div class="report-content">
-    <div class="bt-earn" role="tabpanel" data-result="prizes">${won?battlePrizes(report,icon,roster):tips}</div>
+    <div class="bt-earn" role="tabpanel" data-result="prizes">${won?battlePrizes(report,icon,roster,o.victoryPay):tips}</div>
     <div class="report-stats" role="tabpanel" data-result="stats" hidden>${performanceList(allies,'damage',unitIcon)}</div>
     <div class="report-stats" role="tabpanel" data-result="taken" hidden>${performanceList(allies,'taken',unitIcon)}</div>
    </div>

@@ -103,14 +103,14 @@ function quick(id,act,key='mono-'+id,visible=true){
 }
 const column={layout:{dir:'column',gap:2},...bottom}
 const field=screen(
-  group('shortcuts',4,124,47,'hug',[
+  group('shortcuts',6,149,47,'hug',[
     quick('daily','每日必做'),quick('trade','马车贸易'),quick('secret','秘密行动'),
     quick('radar','瞭望'),quick('tools','建造'),quick('search','搜索','mono-search',false)
   ],column)
 )
 const prison=screen(
   {...quick('shift','轮值','quest'),x:4,y:104},
-  group('indoor',4,129,47,'hug',[quick('chest','挂机收益'),quick('goto','令')],column),
+  group('indoor',6,149,47,'hug',[quick('chest','挂机收益'),quick('goto','令')],column),
   right('star','评星',229)
 )
 
@@ -176,19 +176,21 @@ const world=screen(
 )
 
 const quest=screen(
-  group('quest',0,75,250,49,[
-    cut('quest_bg','scroll',2,-4,247,57),
-    group('quest_book',0,0,52,49,[
-      art('quest_pic','quest',12,3,40,42),...alert('quest',40,1,2)
+  group('quest',7,94,264,50,[
+    cut('quest_bg','ivory',26,1,236,48),
+    group('quest_action',52,7,206,36,[
+      value('quest_text','审理黑田佐助案',6,0,174,36,{align:'left',wrap:true,color:'#ffffff',outline:'#0b121c',outlineW:.75}),
+      value('quest_short','稻米不足，前往补给',6,0,174,36,{align:'left',wrap:true,color:'#fff5e6',outline:'#2b0d08',outlineW:.75,...hidden}),
+      value('quest_done','打扫牢房 (1/1)',6,0,174,36,{align:'left',wrap:true,color:'#f2fff5',outline:'#0a1f16',outlineW:.75,...hidden}),
+      cut('quest_more','next',176,2,26,32,hidden),
+      art('quest_reward','gift',164,5,26,26,hidden),
+      icon('quest_check','check',166,8,20,hidden)
+    ],{act:'令',clip:true}),
+    group('quest_book',0,0,56,50,[
+      art('quest_speaker_disc','seal-ivory',-3,-6,62,62,{fit:'stretch'}),
+      art('quest_pic','quest',5,2,46,46),...alert('quest',41,1,2)
     ],{act:'任务簿'}),
-    group('quest_action',52,0,198,49,[
-      value('quest_text','审理黑田佐助案',2,6,156,38,{align:'left',wrap:true,...ink}),
-      value('quest_short','稻米不足，前往补给',2,6,156,38,{align:'left',wrap:true,...ink,color:'#a93320',...hidden}),
-      value('quest_done','打扫牢房 (1/1)',2,6,156,38,{align:'left',wrap:true,...ink,color:'#24594c',...hidden}),
-      cut('quest_more','next',163,8,26,32),
-      art('quest_reward','gift',167,11,27,27,hidden),
-      icon('quest_check','check',171,15,20,hidden)
-    ],{act:'令'}),
+    cut('quest_fx','dot',-6,-11,268,72),
     art('quest_hint','hand',224,13,56,56,{anim:'bob',...hidden})
   ],bottom)
 )

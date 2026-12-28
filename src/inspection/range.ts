@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {seated} from '../engine/saddle'
 import {Person,type Role} from '../engine/people'
 import {bake,box,cyl,group,shade,torus} from '../engine/kit'
 import {Carpenter,beam,wood,red,gold,paper,pi,ease,clamp,sides,blue} from '../engine/edo-scenes/joinery'
@@ -44,9 +45,9 @@ export function ridingField(root:T.Group,rail=false){
 function onlookers(root:T.Group){
  // The stable hands and the two different constables watch alongside the
  // villagers. Using both 'elder' and '139' would put Genzo at two posts.
- const roles:Role[]=['149','135','121','132','139','141','147','120']
+ const roles:Role[]=['149','135','121','147-patrol','139','141','147','120']
  const watchers=roles.map((role,i)=>{
-  const actor=new Person(root,role,1,i*.43,role==='132')
+  const actor=new Person(root,role,1,i*.43)
   if(role==='139'||role==='141')actor.head.name=role==='139'?'骑射·大场源藏':'骑射·赤松景久'
   const z=[-10.1,-8.9,-1.6,5.3,7.66,8.89,10.5,13.76][i]
   return {actor,x:-3.67+(i%3)*.15,z}
@@ -206,15 +207,9 @@ export function ridingTrial(root:T.Group,camera:T.PerspectiveCamera,impact:(hits
   const depth=.487*draw*(1-loose)+.029*loose*Math.exp(-16*Math.max(0,age))*Math.sin(95*age)
   const finish=ease(7.45,8.48,t),nod=Math.sin(pi*ease(8.1,9.12,t))
   const look=ease(-1.08,-.54,age)-ease(.13,.48,age)
-  rider.pose(0,-.144,0,t,0,0,.563-bounce*.5,finish>.72?'talk':'battle')
+  rider.pose(0,0,0,t,0,0,0,finish>.72?'talk':'battle')
+  seated(rider)
   const n=rider.nodes
-  n.Hips.position.set(0,.765,0)
-  for(const side of ['L','R']){
-   const s=side==='L'?1:-1
-   n['Leg_'+side].rotation.set(-.84,0,s*.56,'ZXY')
-   n['Shin_'+side].rotation.set(1.09,0,0)
-   n['Foot_'+side].rotation.set(-.25,0,-s*.32)
-  }
   const yaw=.044+.164*up+.122*look-.343*finish
   n.Torso.rotation.set(.18*gait-.1*up+.14*nod,yaw,-.07*up)
   n.Head.rotation.set(-.093+.16*nod,.05+look*(1.07-active.lead*.23)-.318*finish,-.064*up)

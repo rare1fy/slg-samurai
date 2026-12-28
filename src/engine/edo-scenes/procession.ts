@@ -112,7 +112,7 @@ export function mount(root:T.Group,actor:Actor,role?:Cast,light=false,black=fals
   coat:black?0x303340:light?0xcf9156:0x954728,mane:black?0x15141e:light?0x67372a:0x341e20,
   seed:black?3:light?2:0,cloth:black?0x79252c:blue,reins:true
  })
- const rider=role?actor(trunk,role,0,.543,-.144):undefined
+ const rider=role?actor(trunk,role,0,.699,-.133):undefined
  if(rider)rider.userData.motion='ride'
  function move(keys:Key[],t:number,angle=0,strength=1){
   const speed=walk(body,keys,t,.026,angle),pace=clamp(speed*.44),gait=pace*strength

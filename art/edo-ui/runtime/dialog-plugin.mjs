@@ -47,7 +47,7 @@ export default function dialogPlugin(root){
   name:'edo-dialogue',enforce:'pre',
   transform(src,id){
    const f=id.replaceAll('\\','/').split('?')[0]
-   if(!/\/src\/(main|view|incident|mix)\.ts$/.test(f))return
+   if(!/\/src\/(main|view|incident)\.ts$/.test(f))return
    let s=src.replaceAll('\r\n','\n')
    if(f.endsWith('/main.ts'))s=main(s)
    if(f.endsWith('/view.ts'))s=view(s)
@@ -56,14 +56,6 @@ export default function dialogPlugin(root){
     s=change(s,'function stopSounds(){','function stopSounds(keepLine=false){')
     s=change(s,'stopVoice();for(const el of voices)','if(!keepLine)stopVoice();for(const el of voices)')
     if(!s.includes('function paymentSound('))s+="\nexport function paymentSound(done=false){fx(done?'buildDone':'coins')}\n"
-   }
-   if(f.endsWith('/mix.ts')){
-    // A pending autoplay retry must not start a stale line on pointerup
-    // just before the click selects the next subtitle.
-    s=change(s,"if((e.target as Element)?.id!=='enable-audio')unlock()",
-     "if((e.target as Element)?.id!=='enable-audio'&&document.getElementById('story')?.hidden&&!document.querySelector('#prologue[data-line],#land-scene,#play[data-phase=raid],#play[data-phase=bridge],#play[data-phase=rescue]'))unlock()")
-    s=change(s,"document.addEventListener('keydown',unlock,true)",
-     "document.addEventListener('keydown',e=>{if(document.getElementById('story')?.hidden||![' ','Enter','Escape'].includes(e.key))unlock()},true)")
    }
    return {code:s,map:null}
   }

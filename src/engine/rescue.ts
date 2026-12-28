@@ -154,7 +154,7 @@ export function rescue(root:T.Group){
 
  // The engineer is freed before the party sets off for the dam.
  const prisoner=new Person(frame,'151',.801)
- const helper=new Person(scene,'guard',.841)
+ const helper=new Person(scene,'147-patrol',.841)
  const fx=new BrushFX(scene)
  const shaft=helper.spear!,point=new T.Vector3()
  const up=new T.Vector3(0,1,0)
@@ -312,6 +312,7 @@ export function rescue(root:T.Group){
     helper.plant(.212,-.173,.731-.095*jab,.061*jab,.045)
     helper.nodes.Torso.rotation.set(.079+.12*jab,-.29*jab,0)
    }
+   helper.ground(animClock)
    helper.reach('L',point.set(.098,.255,.215+.345*jab))
    helper.root.updateMatrixWorld(true)
    // The spear tip lands cleanly on the padlock hasp, then sweeps aside to clear the door.
@@ -319,7 +320,7 @@ export function rescue(root:T.Group){
    shaft.quaternion.setFromUnitVectors(up,aim.normalize())
    shaft.updateMatrixWorld(true)
    helper.reach('R',point.set(0,-.346,0),shaft)
-  }
+  }else helper.ground(animClock)
 
   const struggle=helped?0:Math.sin(animClock*9)*.115
   // The axle sits behind the left half of the opening. Step to its right
@@ -338,6 +339,7 @@ export function rescue(root:T.Group){
    prisoner.nodes.Arm_R.rotation.z-=.78*Math.sin(pi*exit)
   }
 
+  if(drop===1)prisoner.ground(animClock)
   const age=h-strike
   if(age>=0&&age<.53)for(let j=0;j<15;j++){
    const uSpark=phase(age,0,.24+j*.02)

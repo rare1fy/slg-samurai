@@ -96,7 +96,7 @@ function build(page){
           value('label','奉行所',120,11,206,39,{...side,fontSize:24,color:paper,outline:'#342417'}),
           value('description','捕吏押送，审讯官查案，\n工匠传授手艺。',120,48,201,39,{...side,color:paper,wrap:true}),
         ],{clip:true}),
-        report('cells','牢房'),report('guards','在岗家臣'),report('released','已释放'),
+        report('cells','牢房'),report('guards','在岗差役'),report('released','已释放'),
         report('income','每八秒入账'),report('power','家臣和步兵战力'),
         box('notice',334,53,[
           value('note','释放过犯人后，可领取最多两小时的离线收入。',0,9,334,36,{

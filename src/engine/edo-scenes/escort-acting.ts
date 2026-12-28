@@ -29,9 +29,13 @@ export function bindings(man:Person){
  return rig
 }
 
+// The landing point and the seated mark share one track in wagon space.
+const deckTravel=(t:number)=>2.017*ease(7.4,8.29,t)+.132*ease(8.29,8.57,t)
+const landing=deckTravel(7.85),seat=deckTravel(8.57)
+
 // Both the opening and the later warrants play this beat in wagon space.
 // The road and the bed are the only load-bearing surfaces. Flex the legs,
-// lift the feet clear of the rear sill, then land and slide on the deck.
+// lift the feet clear of the rear sill, then step forward on the deck.
 export function boarding(van:Van){
  const handle=group(van.hatch,.142,.35,-.095)
  handle.name='后扉握柄'
@@ -48,7 +52,7 @@ export function boarding(van:Van){
   const brace=ease(6.62,7.07,t),rise=ease(7.12,7.52,t)
   const arc=ease(7.32,7.58,t)-ease(7.58,7.85,t)
   const advance=ease(5.98,6.48,t)
-  const z=-2.46-1.28*(1-advance)-.091*brace+.312*rise+2.017*ease(7.4,8.29,t)+.132*ease(8.29,8.57,t)
+  const z=-2.46-1.28*(1-advance)-.091*brace+.312*rise+deckTravel(t)
   const y=road+(deck-road)*rise+.136*arc
   const step:Transfer={z,y,yaw:0,open,ramp:0,crouch:rise,sit:ease(7.72,8.36,t),
    travel:1.28*advance,stride:Math.sin(pi*advance)}
@@ -65,17 +69,32 @@ function prisoner(body:T.Group,man:Person){
    // The warrant scene starts directly behind the door. Wait until the
    // hatch swings aside, then take two short steps on level ground.
    if(!warrant)return
-   const stride=ease(5.98,6.48,t),swing=Math.sin(stride*2*pi)
-   man.plant(.188*swing,-.188*swing,.72,0,.032,.09*Math.max(0,swing),.09*Math.max(0,-swing))
+   man.plant(.156,-.119,.72,0,.032)
+   if(t>5.42)man.ground(t)
    return
   }
-  if(t>=8.56)return
+  if(t>=8.57)return
   const n=man.nodes,brace=ease(6.53,6.96,t)-ease(7.1,7.35,t)
   const lift=ease(7.13,7.46,t),tuck=ease(7.12,7.37,t)-ease(7.55,7.85,t)
   const land=ease(7.63,7.86,t)-ease(7.86,8.5,t),settle=ease(7.76,8.52,t)
   const foot=.23*ease(7.43,7.82,t)
-  man.plant(.156*(1-lift)+foot,-.119*(1-lift)+foot,.723-.118*brace-.239*lift-.087*settle-.058*land,
-   -.062*brace,.042*(1-lift),.137*tuck,.052*tuck)
+  const hip=.723-.118*brace-.239*lift-.087*settle-.058*land+.066*ease(7.65,7.83,t)*(1-settle)
+  const lead=.12*ease(7.66,7.84,t)
+  if(t<7.85){
+   man.plant(.156*(1-lift)+foot,-.119*(1-lift)+foot+lead,hip,-.062*brace,.042*(1-lift),.137*tuck,.052*tuck)
+   if(t<=7.12)man.ground(t)
+  }else{
+   // Four short shuffles under the low cage roof. The support ankle
+   // stays ahead of the hips so a folded shin can't cut through the deck.
+   const scale=man.root.scale.z*n.Hips.parent!.scale.z
+   const distance=(deckTravel(t)-landing)/scale,length=(seat-landing)/scale
+   const step=length/4,beats=distance/step,i=Math.min(3,Math.floor(beats)),u=beats-i
+   const mark=(beat:number)=>beat<0?.23+(beat===-1?lead:0):beat>=2?length+.23:(beat+2)*step+.094
+   const support=mark(i-1)-distance
+   const move=mark(i-2)+(mark(i)-mark(i-2))*u*u*(3-2*u)-distance
+   const rise=.094*Math.sin(u*pi)
+   man.plant(i%2?support:move,i%2?move:support,hip,0,0,i%2?0:rise,i%2?rise:0)
+  }
   n.Torso.rotation.set(.22-.59*brace+.61*lift+.19*land-.37*settle,.56*brace,-.108*land)
   n.Head.rotation.x+=-.298*brace+.173*tuck+.17*land
   n.Head.rotation.y+=.91*brace
@@ -85,6 +104,7 @@ function prisoner(body:T.Group,man:Person){
 export function leadLine(body:T.Group,n:Bones,visibleUntil=7.16,offset=v(0,.16,-.235)){
  const lead=group(body)
  lead.name='牵押绳'
+ lead.visible=false
  const spans=Array.from({length:8},(_,i)=>cyl(lead,i%2?hemp:0xe7a64b,0,0,0,.032,1,.032,7))
  const a=v(),b=v(),last=v(),end=v(),up=v(0,1,0)
  return (knot:T.Object3D,t:number)=>{
@@ -110,18 +130,6 @@ function hero(body:T.Group,n:Bones){
  const knot=body.parent!.getObjectByName('押绳')!
  const bolt=body.parent!.getObjectByName('押车门闩')!
  return (t:number)=>{
-  const ride=body.userData.saddle
-  if(ride>0&&ride<1){
-   const over=Math.sin(ride*pi)
-   n.Torso.rotation.x+=.26*over
-   for(const side of ['L','R']){
-    const leg=n['Leg_'+side],shin=n['Shin_'+side]
-    leg.rotation.x+=ride*(-.84-leg.rotation.x)
-    leg.rotation.z+=ride*((side==='L'?.53:-.53)-leg.rotation.z)
-    leg.rotation.x-=over*(side==='L'?.75:.23)
-    shin.rotation.x+=ride*(1.09-shin.rotation.x)+.35*over
-   }
-  }
   const brace=ease(6.49,7.09,t)-ease(7.09,7.47,t)
   const push=ease(7.05,7.46,t)-ease(7.58,7.99,t)
   const lock=ease(8.55,8.79,t)-ease(9.03,9.26,t)

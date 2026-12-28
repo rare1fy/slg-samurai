@@ -36,19 +36,38 @@ export function headBubbles(canvas:HTMLElement,lines:Callout[],resolve:(id:numbe
  const head=new Vector3()
  const live=new Map<Callout,Slot>()
  const spoken=new WeakSet<Callout>()
- let queued:Callout|undefined
+ const started=new WeakMap<Callout,number>()
+ const queue:Callout[]=[]
+ let lastStep=''
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- function say(c:Callout){
+ const isSpeaking=(c:Callout)=>!!c.id&&spoken.has(c)&&voicePending('land',c.id)
+ function nextUpcoming(c:Callout){
+  let best:Callout|undefined
+  for(const next of lines){
+   if(next.step!==c.step||next.at<=c.at||!next.id||spoken.has(next))continue
+   if(!best||next.at<best.at)best=next
+  }
+  return best
+ }
+ function enqueue(c:Callout){
+  if(!queue.includes(c)){
+   queue.push(c)
+   queue.sort((a,b)=>a.at-b.at)
+  }
+  if(queue[0]?.id)prepareVoice('land',queue[0].id)
+ }
+ function say(c:Callout,age:number,delayed=false){
   if(!c.id||spoken.has(c))return
   if(voicePending('land')){
-   queued=c
-   prepareVoice('land',c.id)
+   enqueue(c)
    return
   }
   spoken.add(c)
-  if(queued===c)queued=undefined
+  started.set(c,delayed?age:c.at)
+  const atQueue=queue.indexOf(c)
+  if(atQueue>=0)queue.splice(atQueue,1)
   speak('land',c.id)
-  const upcoming=lines.find(next=>next.step===c.step&&next.at>c.at&&next.id&&!spoken.has(next))
+  const upcoming=queue.find(next=>next.step===c.step&&next.id&&!spoken.has(next))??nextUpcoming(c)
   if(upcoming?.id)prepareVoice('land',upcoming.id)
  }
  function start(c:Callout,w:number){
@@ -71,23 +90,41 @@ export function headBubbles(canvas:HTMLElement,lines:Callout[],resolve:(id:numbe
   svg.setAttribute('viewBox','0 0 '+width+' '+height)
   const slot={el,width,height,rim,plate}
   live.set(c,slot)
-  say(c)
   return slot
  }
  return {
   draw(camera:Camera,step:string,age:number,w:number,h:number){
-   if(queued&&!voicePending('land')){
-    const q=queued;queued=undefined
-    if(q.step===step&&age>=q.at&&age<q.at+q.span+.8)say(q)
+   if(step!==lastStep){
+    lastStep=step
+    queue.length=0
+   }
+   while(queue.length&&!voicePending('land')){
+    const q=queue.shift()!
+    if(q.step!==step||spoken.has(q))continue
+    if(age>=q.at&&age<q.at+Math.max(q.span,1.5)+2.5){
+     say(q,age,true)
+     break
+    }
+   }
+   for(const c of lines){
+    if(step!==c.step||!c.id||spoken.has(c))continue
+    if(age>=c.at&&age<c.at+c.span)say(c,age)
+   }
+   const active=(c:Callout)=>{
+    if(c.step!==step)return false
+    if(c.id&&!spoken.has(c))return false
+    const origin=started.get(c)??c.at
+    const t=age-origin
+    return t>=0&&(t<c.span||isSpeaking(c))
    }
    for(const [c,{el}] of live){
-    if(c.step===step&&age>=c.at&&age<c.at+c.span)continue
+    if(active(c))continue
     el.remove();live.delete(c)
    }
    for(const c of lines){
-    const t=age-c.at
-    if(step!==c.step||t<0||t>=c.span)continue
-    if(c.id&&!spoken.has(c))say(c)
+    if(!active(c))continue
+    const origin=started.get(c)??c.at
+    const t=age-origin
     const person=resolve(c.actor)
     if(!person)continue
     const slot=live.get(c)
@@ -106,7 +143,8 @@ export function headBubbles(canvas:HTMLElement,lines:Callout[],resolve:(id:numbe
     el.hidden=false
     const left=clamp(2.2,x+c.dx-width/2,97.8-width)
     const lift=Math.min(c.lift*.82,y-minY)
-    const alpha=ease(t/.14)*ease((c.span-t)/.19)
+    const fadeOut=isSpeaking(c)?1:ease((c.span-t)/.19)
+    const alpha=ease(t/.14)*fadeOut
     const d=reduced?0:1.15*(1-alpha)
     el.style.transform='translate('+left+'cqw,'+(y-lift+d)+'cqw) translateY(-100%)'
     const path=outline(width,height,x-left,lift-d)
@@ -119,6 +157,6 @@ export function headBubbles(canvas:HTMLElement,lines:Callout[],resolve:(id:numbe
     else if(person.mouth)person.mouth.visible=t<Math.min(c.span-.17,c.bubble.length*.23)&&Math.sin(t*24)>-.31
    }
   },
-  dispose(){live.clear();queued=undefined;layer.remove()}
+  dispose(){live.clear();queue.length=0;lastStep='';layer.remove()}
  }
 }

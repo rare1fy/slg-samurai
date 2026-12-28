@@ -25,6 +25,7 @@ import {boarding,escortActing} from './edo-scenes/escort-acting'
 import {disembark,stepDown} from './edo-scenes/disembark'
 import {ranchReturn} from './ranch-return'
 import {archer,constable} from './mounted-actions'
+import {seated} from './saddle'
 import type {Pursuit} from '../pursuit'
 import {worldStep} from './custody'
 import {axis,cityAt,cityUnit,gateZ,landmarks} from '../city-plan'
@@ -388,6 +389,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
      const gz=1.1+6.35*Math.min(1,g2*1.4),gx=.65-5.0*Math.max(0,g2-.3)
      vetA.pose(gx,gz,-pi/2*ease(.24,.48,g2),t,1,0,stepY(gz),'battle',7.8*g2)
     }
+    lordA.ground(t);elderA.ground(t);guardA.ground(t);vetA.ground(t)
     // Incendiary bomb arcs in from the west road (West Gate direction) and hits the shoulder at 1.05s.
     blast.begin()
     const inAir=age>=.52&&age<1.05
@@ -447,7 +449,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
    shot=siege(s,u,t)
   }
  }else if(id==='escort'||id==='return'){
-  const suspect=player(id==='escort'?'133-held':'166-held'),guard=player('132'),aya=player('170')
+  const suspect=player(id==='escort'?'133-held':'166-held'),guard=player('147-escort'),aya=player('170')
   const elder=id==='escort'?player('139'):undefined
   voices.push(
    [.99,139,elder?.head,'大场源藏','囚车到了。少主得送去黑壁狱。','escort_brief_0'],
@@ -506,7 +508,13 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
      suspect.bound()
     }
    }
-   shove(local)
+   // The lead and hatch depend on the final shoulder positions. The
+   // prisoner has a separate step solver in cart space during transfer.
+   if(!briefing){
+    hero.ground(t)
+    if(first)suspect.ground(t)
+    shove(local)
+   }
    // Drop back alongside the hinge before the cart stops. Leave the
    // middle of the road clear for the bound man's landing.
    const flank=moving?away-ease(.68,.96,u):0
@@ -516,7 +524,10 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
    const ay=z-.51+ayaTravel
    guard.pose(gx+.2*(1-ready),gz+.97*(1-ready),moving?pi:end?-1.55-.32*meet:-1.65,t,moving?1:ready<1||end&&meet<1?.68:0,0,groundY(gz),'idle',moving?-z:end?guardTravel:ready)
    aya.pose(-1.93+.14*(1-walkIn),ay+2.76*(1-walkIn),moving?pi:walkIn<1?-pi+.063:end?1.89*meet:1.89,t,moving||walkIn<1?1:end&&meet<1?.7:0,0,inTown?.061:.061+bridgeHeight(ay),'idle',moving?-z:end?ayaTravel:walkIn*2.76)
-   hold(end?6+3.19*ease(.35,.79,u):moving&&u>.91?5.13+.32*ease(.91,1,u):s==='warrant'?5.13+.29*ready:local)
+   if(!briefing){
+    guard.ground(t);aya.ground(t)
+    hold(end?6+3.19*ease(.35,.79,u):moving&&u>.91?5.13+.32*ease(.91,1,u):s==='warrant'?5.13+.29*ready:local)
+   }
    file.visible=!moving&&!end&&!briefing
    if(elder)elder.root.visible=briefing
    if(briefing&&elder){
@@ -524,7 +535,10 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
     if(usesCity)city.slide(1-ease(1.1,2.3,a))
     const spoken=voices.filter(o=>o[0]<=a),active=spoken[spoken.length-1]
     const station=(p:Person,x:number,z:number,angle:number,move=true)=>{
-     p.pose(x,z+(move?walk:0),angle,t,move&&walk>.001?.73:0,0,.07,'idle',2.6-walk)
+     const turn=ease(.52,.99,k)
+     const heading=move?-pi+Math.atan2(Math.sin(angle+pi),Math.cos(angle+pi))*turn:angle
+     p.pose(x,z+(move?walk:0),heading,t,move&&walk>.001?.73:0,0,.07,'idle',2.6-walk)
+     p.ground(t)
      if(active?.[2]===p.head)p.reply(a-active[0])
     }
     station(hero,-.94,4.02,-1.85);station(suspect,.31,4.62,-1.68);suspect.bound()
@@ -575,6 +589,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
     const x=van.body.position.x-1.67-.55*(ease(.05,.24,f)-ease(.8,.96,f))
     hero.pose(x,z-.218,0,t,moving?1:0,0,inTown?.064:.064+bridgeHeight(z),'idle',moving?49+z:undefined)
    }
+   hero.ground(t)
    if(leaving)shot=[-.75,1.15,z+.1,10.6,38,-14]
    else if(moving)shot=[-.15,1.4,z+1.09,19.6+12*Math.sin(pi*u),52+10*Math.sin(pi*u),211-8*f]
    else shot=[-1.05,1.35,z+3.5,14.5,34,204]
@@ -615,6 +630,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
    const step=s==='free'?ease(.43,1,u):0
    hunter.pose(.41-.17*step,.31+1.46*step,-.26,t,step>0&&step<1?.52:0,0,0,'idle',1.47*step)
    if(!step){hunter.kneel(.47);hunter.bound()}
+   hunter.ground(t)
    const cross=open?1:s==='lift'?ease(.62,1,u):0
    const x=-.94-.51*h+2.35*cross+.57*f
    hero.pose(x,1.863-.258*cross+.27*f,pi-.52*f,t,cross>0&&cross<1?1:f>0&&f<1?.65:0,0,0,'idle',2.36*cross+.63*f)
@@ -630,6 +646,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
     hero.head.rotation.x=.244
     hero.reach('L',vec(2.19,.76,.221),door)
    }
+   hero.ground(t)
    debris.begin()
    if(s==='lift')debris.dust(-1.62,.132,1.29,(u-.16)*1.12,.93)
    if(s==='free')debris.dust(.238,.093,1.727,(u-.84)*3.27,.61)
@@ -673,12 +690,14 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
    sign.visible=last&&u>=.134
    seal.position.y=.807+1.38*(1-ease(0,.139,u)+ease(.19,.34,u))
    seal.position.x=-.165-.61*ease(.205,.34,u)
-   const rise=last?ease(.21,.5,u):0,leave=last?ease(.41,1,u):0
+   const rise=last?ease(.19,.45,u):0,leave=last?ease(.46,1,u):0
    const d=leave*3.64
    const cross=ease(.12,.46,u)*Number(last)
-   guard.pose(-.35-d+1.204*cross,2.69-.03*leave,pi-.69+2.26*rise,t,leave>0&&leave<1||cross>0&&cross<1?.72:0,0,.06,'idle',d+cross*1.204)
+   const stride=last?ease(.36,.55,u):0
+   guard.pose(-.35-d+1.204*cross,2.69-.03*leave,pi-.69-.82*cross+3.08*stride,t,leave>0&&leave<1||cross>0&&cross<1?.72:0,0,.06,'idle',d+cross*1.204)
    wolf.pose(.23-d,2.09+.19*leave,pi+1.57*rise,t,leave>0&&leave<1?.72:0,0,.06,'idle',d)
    wolf.kneel(.22,1-rise);wolf.bound()
+   wolf.ground(t);guard.ground(t)
    wolf.bow((first?.57:.17)*(1-rise))
    if(first||s==='testimony'&&u>.44)guard.reply(t)
    if(s==='testimony'&&u<.43)wolf.reply(t)
@@ -763,7 +782,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
    pony.move([[0,0,0],[33,0,-217.8]],ride/6.6,pi,finish?1-ease(.09,.93,u):1)
    pony.body.position.set(finish?-u*.82:0,.065,0)
    pony.body.rotation.y=pi+brake*.96
-   hero.pose(0,-.125,0,t,0,0,.79);hero.sit()
+   hero.pose(0,0,0,t);seated(hero,true)
    hero.nodes.Torso.rotation.x+=.186
    shoot?.(brake)
    dust.begin()

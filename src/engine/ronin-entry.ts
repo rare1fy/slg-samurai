@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {footShadow,saddlePath,saddlePose} from './saddle'
 import {Person,type Role} from './people'
 import {GroundedStride} from './grounded-stride'
 import {BrushFX} from './brush-fx'
@@ -100,7 +101,7 @@ function escortHorse(root:T.Group){
    if(time-age<3.69)dust.dust(x-.2*s,.066,z-d*.53+3.12*age,age,.32,s+d*17)
   }
   breathe(time,gait,phase)
-  return {x,z,travel,bounce,gait,yaw:body.rotation.y}
+  return {body,trunk,z,gait}
  }
 }
 
@@ -158,24 +159,16 @@ export function roninEntry(root:T.Group,camera:T.PerspectiveCamera,slide?:(u:num
   const turn=e(5.3,6.03),pivot=e(6.79,7.68)
   const pull=pulse(7.78,7.98,8.79),wind=pulse(7.24,7.74,7.94)
   const ax=-.19-.38*turn-.29*e(7.81,8.05),az=9.86-march-.22*e(3.73,4.28)-.45*turn+.39*pivot
+  footShadow(araki,time>=5.32)
   if(time<5.32){
-   const rise=ease(4.17,4.66,time),vault=ease(4.48,5.26,time)
-   const descent=clamp((time-4.87)/.45)**2
-   const hips=1.39+ride.bounce+.24*rise
-   araki.pose(ride.x+1.04*vault,ride.z+.137,ride.yaw-.43*Math.sin(pi*vault),time,0,0,ground,'battle')
-   araki.sit()
+   const amount=clamp((5.32-time)/1.06)
+   araki.pose(ax,az,pi,time,0,0,ground,'battle')
+   saddlePath(araki.root,ride,amount,-1)
    const n=araki.nodes
-   araki.rig.position.y=0
-   n.Hips.position.y=T.MathUtils.lerp(hips/1.09,.732,descent)
-   n.Torso.rotation.set(.165*ride.gait+.35*Math.sin(pi*rise)+.18*vault,-.28,.31*Math.sin(pi*vault))
+   saddlePose(n,amount,-1,true,araki.root.userData.saddleYaw,araki.root.scale.x)
+   n.Torso.rotation.x+=.165*ride.gait
+   n.Torso.rotation.y-=.28*amount
    n.Head.rotation.y=-.65*Math.sin(pi*ease(2.84,4.77,time))
-   for(const side of ['L','R']){
-    const s=side==='L'?1:-1,sweep=s===1?Math.sin(pi*ease(4.28,5.24,time)):0
-    n['Leg_'+side].rotation.set(-.82+.52*vault+1.99*sweep,0,s*(.59-.46*vault)+.4*sweep,'ZXY')
-    n['Shin_'+side].rotation.set(1.08-.53*vault-.65*sweep,0,0)
-    n['Foot_'+side].rotation.set(-.26-.56*sweep,0,-s*.28*(1-vault))
-   }
-   araki.reach('L',v(.23+.19*vault,-.163,.32-.27*vault))
   }else{
    walk(araki,ax,az,pi-1.37*turn-.88*pivot+1.12*e(9.7,11.7),t<4.28||turn>0&&turn<1||pivot>0&&pivot<1?.67:0,march+turn*.59+pivot*.39,t>5.62&&t<7.41)
    const land=pulse(1.32,1.4,1.62)

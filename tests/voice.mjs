@@ -54,7 +54,7 @@ const hooks=registerHooks({resolve(path,ctx,next){
  if(ctx.parentURL?.endsWith('/judgment.ts')){
   if(path==='./judgment.css')return {url:'data:text/javascript,export{}',shortCircuit:true}
   if(path==='./hud.js')return {url:'data:text/javascript,export const pict=()=>""',shortCircuit:true}
-  if(path==='./cast-art.ts')return {url:'data:text/javascript,export const busts={}',shortCircuit:true}
+  if(path==='./cast-art.ts')return {url:'data:text/javascript,export const busts={},constableBust=""',shortCircuit:true}
  }
  return next(path,ctx)
 }})

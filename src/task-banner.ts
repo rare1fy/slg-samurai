@@ -8,7 +8,7 @@ import {wingTask} from './wings.ts'
 // Localised action phrases. Counters belong to the objective, not the current
 // waypoint, the number of items already paid, or the number of lines of dialogue.
 const opening=[
- '带弥七去奉行间','押送弥七到羁押室','雇佣1名捕吏','打扫1号牢房','关押弥七','与宗次对话',
+ '带弥七去奉行间','押送弥七到羁押室','雇佣1名捕吏','打扫1号牢房','关押弥七','与捕吏对话',
  '再雇佣1名捕吏','打扫2号牢房','关押玄次','打扫审讯间','审讯弥七','开启工坊','押送弥七到工坊',
  '审讯玄次','押送玄次到工坊','修理漏水的竹管','保卫制材所','释放2名犯人','重建制材所',
  '派遣1名工匠','收取木材','修理1号牢房','打扫3号牢房','打扫4号牢房','打扫5号牢房',

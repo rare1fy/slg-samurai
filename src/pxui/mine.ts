@@ -2,7 +2,7 @@ import {firstChapterPay,defensePay} from '../quest-payout'
 import {layoutText,parseRich} from '../vendor/pxui/text.js'
 import {resources} from '../items'
 import {acting,expression} from '../expressions'
-import {busts} from '../cast-art'
+import {busts,constableBust} from '../cast-art'
 import {trialLines,type TrialLine} from '../trial-lines'
 import {dialogue} from '../lines'
 import {defenseClock} from '../field-status'
@@ -111,7 +111,7 @@ export function bindMine(ui:any,act:(id:string)=>void,state:()=>State){
    const l=trialLines[m.line],left=l.actor===141
    show('left',left);show('right',!left)
    const mood=l.actor===170?expression('aya',m.line):undefined
-   node(left?'left':'right').set({src:mood&&acting[mood]||busts[l.actor],x:6,y:121,w:292,h:310,fit:'contain',valign:'bottom'})
+   node(left?'left':'right').set({src:m.line==='trial_retry'?constableBust:mood&&acting[mood]||busts[l.actor],x:6,y:121,w:292,h:310,fit:'contain',valign:'bottom'})
    value('by',l.who)
    node('trim').set({x:left?13:247})
    quote=dialogue(m.line,l.zh)

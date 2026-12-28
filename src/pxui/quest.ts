@@ -199,7 +199,7 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
   value('order_title',(urgent?'急报传令·':'')+b.title)
   show('order_close',!urgent)
   show('order_urgent',urgent)
-  picture('order_actor','agent-'+(b.actor||132))
+  picture('order_actor','agent-'+(b.actor||147))
   value('order_detail',b.detail)
   const result=b.title==='重燃烽火'?(l.branch==='confess'?'口供核对完毕':'已查明同伙行踪'):''
   const summary=b.kind==='second'||b.kind==='camp'?'空闲人手　'+s.artisans+' 人':

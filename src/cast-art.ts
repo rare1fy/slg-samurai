@@ -66,6 +66,9 @@ export const busts:Record<number,string>={
  176:safe(()=>new URL('../art/edo-cast/busts/176.webp',import.meta.url).href)
 }
 
+// Dedicated bust for the ordinary female second patrol/escort constable (separate from 147 and hero 132).
+export const constableBust=safe(()=>new URL('../art/edo-cast/busts/constable.webp',import.meta.url).href)
+
 export const avatars:Record<number,string>={
  130:safe(()=>new URL('../art/edo-cast/avatars/130.webp',import.meta.url).href),
  132:safe(()=>new URL('../art/edo-cast/avatars/132.webp',import.meta.url).href),

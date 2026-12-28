@@ -78,6 +78,10 @@ function inspectReel(part,builder,limits){
  const stage=builder(root,actor)
  const dt=1/60,steps=Math.floor(stage.duration*60)
  const prevPos=new Map(),prevYaw=new Map(),prevPhase=new Map(),prevClip=new Map()
+ const soles=performers.map(({body})=>['L','R'].map(s=>({
+  joint:body.getObjectByName('Foot_'+s),previous:null
+ })))
+ let contacts=0,maxSlip=0
  const maxSpeed=new Map(),maxYawRate=new Map(),maxYawAt=new Map(),maxPhaseStep=new Map()
  let prevShot=null,maxCamDistRate=0,maxCamYawRate=0
  let maxArmJump=0,maxArmAt=0,prevHeroArm=null
@@ -92,8 +96,30 @@ function inspectReel(part,builder,limits){
   }
   prevShot={distance:shot.distance,yaw:shot.yaw}
 
-  for(const p of performers){
+  for(const [index,p] of performers.entries()){
    const b=p.body,name=b.name,d=b.userData
+   // A forward clip can keep perfect phase even while the actor backs up.
+   // Track both ends of each planted sandal in world space through the
+   // grapple, the shove into the wagon and the bow at the gate.
+   const onFoot=!d.hide&&d.motion!=='ride'&&!d.saddle&&!d.passage
+   let supporting=false
+   for(const sole of soles[index]){
+    if(!onFoot){sole.previous=null;continue}
+    sole.joint.updateWorldMatrix(true,false)
+    const ends=[-.088,.162].map(z=>new T.Vector3(0,-.084,z).applyMatrix4(sole.joint.matrixWorld))
+    const y=Math.min(...ends.map(v=>v.y))-b.position.y
+    assert(y>-.0001,`${part}.${name} sole below floor at ${t}s (${y} m)`)
+    if(y>.0005){sole.previous=null;continue}
+    supporting=true
+    if(sole.previous){
+     const slip=Math.max(...ends.map((v,k)=>Math.hypot(v.x-sole.previous[k].x,v.z-sole.previous[k].z)))
+     assert(slip<.001,`${part}.${name} planted shoe slid ${slip} m at ${t}s`)
+     maxSlip=Math.max(maxSlip,slip)
+     contacts++
+    }
+    sole.previous=ends
+   }
+   if(onFoot)assert(supporting,`${part}.${name} no supporting foot at ${t}s`)
    if(d.hide){prevPos.delete(name);prevYaw.delete(name);prevPhase.delete(name);continue}
    const motion=d.motion||'idle'
    const pos=b.position.clone()
@@ -160,6 +186,7 @@ function inspectReel(part,builder,limits){
  if(limits.armJump)assert(maxArmJump<=limits.armJump,`${part} hero arm jump ${maxArmJump.toFixed(3)} rad/frame at t=${maxArmAt} > ${limits.armJump}`)
  console.log(`${part} OK`,{
   duration:stage.duration,
+  contacts,maxSlip,
   speeds:Object.fromEntries([...maxSpeed.entries()].map(([k,v])=>[k,+v.toFixed(2)])),
   yawRates:Object.fromEntries([...maxYawRate.entries()].map(([k,v])=>[k,+v.toFixed(2)])),
   camDistRate:+maxCamDistRate.toFixed(2),

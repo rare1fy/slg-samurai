@@ -457,6 +457,7 @@ function buildFaceGeometry(cfg) {
         }
         if(profile==='ine'||profile==='tatsukichi'||profile==='sohei')eyePoly=[[12,166],[19,159],[30,158],[37,164],[28,162],[20,163],[14,168]]
         if(profile==='soji')eyePoly=[[13,162],[34,158],[33,165],[18,168]]
+        if(profile==='constable')eyePoly=[[15,160.5],[33.5,156.5],[32,166],[16.5,167.5]]
         if(profile==='aya'||profile==='chiyo'||profile==='suzu')eyePoly=[[14,162],[37,155],[30,166],[16,168]]
         if(profile==='genji'||profile==='seikichi')eyePoly=[[14,163],[35,156],[33,165],[15,170]]
         if(profile==='sobei')eyePoly=[[14,163],[35,161],[34,166],[16,167]]
@@ -510,6 +511,7 @@ function buildFaceGeometry(cfg) {
       browPoly = [[9, 152.5], [38, 143], [43, 150], [11, 159.5]]
     }
     if(profile==='soji')browPoly=[[9,148],[41,140],[43,149],[13,157]]
+    if(profile==='constable')browPoly=[[10.5,150.5],[29.5,143],[40.5,146.5],[39,151],[29,148],[11.5,154.5]]
     if(profile==='genzo'||profile==='moritsuna')browPoly=[[7,152],[38,139],[45,147],[41,154],[11,162]]
     if(profile==='genji')browPoly=[[6,151],[17,151],[36,139],[45,141],[40,151],[14,162],[7,159]]
     if(profile==='yashichi'&&restrained)browPoly=[[9,142],[15,144],[39,151],[39,155],[15,151],[10,148]]

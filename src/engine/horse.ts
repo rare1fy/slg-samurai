@@ -66,9 +66,9 @@ function saddle(g:G,c:number){
   cyl(g,brass,s*.371,1.116,-.314,.078,.021,.078,12).rotation.z=pi/2
   cyl(g,c,s*.384,1.116,-.314,.058,.015,.058,12).rotation.z=pi/2
   for(let j=0;j<3;j++)oval(g,ivory,.394*s,1.116+.025*Math.cos(j*2.094),-.314+.025*Math.sin(j*2.094),.01,.021,.021)
-  box(g,leather,s*.365,1.054,-.019,.032,.477,.069,.008).rotation.x=-.158
-  torus(g,brass,s*.37,.833,.023,.087,.016).rotation.y=pi/2
-  box(g,leather,s*.368,.762,.052,.113,.046,.217,.012)
+  box(g,leather,s*.385,1.156,-.082,.032,.301,.069,.008).rotation.z=s*.18
+  torus(g,brass,s*.411,.958,-.078,.087,.016).rotation.y=pi/2
+  box(g,leather,s*.438,.876,-.066,.127,.046,.217,.012)
  }
 }
 function barrel(g:G,coat:number,cloth?:number){

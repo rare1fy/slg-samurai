@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {seated} from './saddle'
 import {Person,type Role} from './people'
 import {mount} from './edo-scenes/procession'
 import {ridingField} from '../inspection/range'
@@ -131,7 +132,7 @@ export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,ac
   return p
  }
  const lord=cast(141),old=cast(139),soji=cast(147),aya=cast(170),ronin=cast(137)
- const folks=[cast(301,'farmer',.93),cast(302,'carpenter'),cast(303,'clerk',.91),cast(304,'guard',.96)]
+ const folks=[cast(301,'farmer',.93),cast(302,'carpenter'),cast(303,'clerk',.91),cast(304,'147-patrol',.96)]
  const purse=group(root)
  puff(purse,0x953d26,0,-.16,0,.155,.146,.127)
  cyl(purse,0xbf6937,0,-.027,0,.12,.086,.046)
@@ -207,11 +208,10 @@ export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,ac
    shin.rotation.x=knee
   }
   horse.breathe(idle,gait,phase)
-  aya.pose(0,-.144,0,idle,0,0,.554,aya===calling?'talk':'idle')
-  aya.nodes.Hips.position.set(0,.765,0)
+  aya.pose(0,0,0,idle,0,0,0,aya===calling?'talk':'idle')
+  seated(aya)
   for(const id of ['L','R'] as const){
    const s=id==='L'?1:-1
-   aya.nodes['Leg_'+id].rotation.set(-.84,0,s*.56,'ZXY')
    aya.reach(id,v(s*.18,1.51,.29),horse.trunk)
   }
   aya.head.rotation.y=posting?-.17*(1-turn):-.39

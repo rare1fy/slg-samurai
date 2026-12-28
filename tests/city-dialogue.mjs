@@ -60,12 +60,12 @@ function trace(p,d,max){
 const position=a=>a.getWorldPosition(new T.Vector3())
 const head=id=>actors.get(id)?.getObjectByName('Head')
 let cues=0,checks=0
-const cast={lord:'141',elder:'139',soji:'147',veteran:'138',guard:'132'}
+const cast={lord:'141',elder:'139',soji:'147',veteran:'138',guard:'147-patrol'}
 for(const [dialogue,step,ids] of [
- ['mill',16,['132','141','155','162','171']],
+ ['mill',16,['147-patrol','141','155','162','171']],
  ['21',21,['141','139']],
  ['32',32,['141','139','147','138']],
- ['farm',32,['132','141','138','155','162','171']],
+ ['farm',32,['147-patrol','141','138','155','162','171']],
  ['34',34,['141','139','138']],
  ['37',37,['141','139','147']]
 ]){
@@ -114,7 +114,7 @@ draw('32',32,0)
 const crossing=world.southBridge(),close=new T.PerspectiveCamera(47,390/740,.1,160)
 assert.equal(crossing.root.parent,root)
 const footmarks=new Map()
-for(const id of ['141','132','147','138','139']){
+for(const id of ['141','147-patrol','147','138','139']){
  const actor=actors.get(id),foot=position(actor)
  assert.equal(actor.parent,crossing.root)
  const ground=trace(foot.clone().add(new T.Vector3(0,.12,0)),down,.25)
@@ -128,7 +128,7 @@ draw('farm',32,0)
 for(const [id,p] of footmarks)assert(position(actors.get(id)).distanceTo(p)<1e-4)
 const approach={}
 for(const [key,step,extra] of [['mill',16,'104'],['farm',32,'135']]){
- const ids=['141','132','155','162','171',extra]
+ const ids=['141','147-patrol','155','162','171',extra]
  if(step===32)ids.push('138')
  let spacing=Infinity,samples=0
  const previous=new Map()
@@ -147,7 +147,7 @@ for(const [key,step,extra] of [['mill',16,'104'],['farm',32,'135']]){
    for(const other of active)spacing=Math.min(spacing,other.distanceTo(p))
    if(last){
     const motion=p.clone().sub(last)
-    const moving=id===extra||(['141','132','138'].includes(id)?t<=2.22:t<1.06)
+    const moving=id===extra||(['141','147-patrol','138'].includes(id)?t<=2.22:t<1.06)
     if(moving&&motion.length()>.002)assert(motion.normalize().dot(actor.getWorldDirection(new T.Vector3()))>.97,key+' '+id+' running sideways')
    }
    active.push(p);previous.set(id,p);samples++

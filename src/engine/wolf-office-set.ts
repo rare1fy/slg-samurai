@@ -52,6 +52,7 @@ export function wolfOfficeSet(anchor:HTMLElement,view:StationView){
   araki.root.visible=exit<1.32
   araki.pose(x,z,.18-.59*approach-2.73*turn,time,walk?.78:0,0,.087,'idle',2.75*approach+3.76*depart)
   if(id===137)araki.reply(age)
+  araki.ground(time)
   araki.nodes.Torso.rotation.x+=.42*lean
   if(lean>0)araki.reach('R',v.set(14.04,1.09,19.78+.63*lean),stage)
   pouch.visible=deal<1.17
@@ -68,6 +69,7 @@ export function wolfOfficeSet(anchor:HTMLElement,view:StationView){
   const pivot=ease(u,7.34,8)+ease(u,0,.66)-1
   const yaw=pi*(back?1.5:.5)+pivot*pi/2
   patrol.pose(back?17.94-along:8.10+along,16.10,yaw,time,.86*Math.sin(pi*u/8),0,.057,'idle',(back?9.84:0)+along)
+  patrol.ground(time)
   inmate.pose(8.61,19.93,.51,time,0,0,.054)
   inmate.bound()
   if(line)line[2]=speakers[line[1]].head

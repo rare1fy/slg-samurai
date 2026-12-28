@@ -6,7 +6,8 @@ import {score,landScore,soundEffect,stopEffect} from './mix'
 import {fx,prepareFx} from './foley.ts'
 import {landHits,landMotion,prepareLandSound} from './land-sound.ts'
 import {siegeSeconds} from './engine/town-defense'
-import {prepareVoice,speak,stopVoice,voicePending} from './voice'
+import {prepareVoice,speak,stopVoice,voiceClock,voicePending} from './voice'
+import {beatVoiceBounds,streetCues} from './street-cues.ts'
 import {dialogue} from './lines'
 import {Pursuit,chaseLength} from './pursuit'
 import {landStage,type LandId,type LiveTown} from './engine/land-stage'
@@ -49,7 +50,23 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   ...(siegeExtra[step]??[]).map(c=>({beat,at:c.at,id:c.id}))
  ].sort((a,b)=>a.at-b.at)):[]
  let spoken=0
- if(calls[0])prepareVoice('land',calls[0].id)
+ const sceneCues=siege?[]:streetCues(scene)
+ const upcomingVoiceFor=(atIndex:number,choice='done')=>{
+  let nextIdx=atIndex+1
+  if(scene==='wolf'&&beats[nextIdx]?.[0]==='verdict')nextIdx++
+  const nextBeat=beats[nextIdx]
+  return nextBeat?beatVoiceBounds(scene,nextBeat[0],scene==='wolf'?'confess':choice,sceneCues).first:undefined
+ }
+ if(siege){
+  if(calls[0])prepareVoice('land',calls[0].id)
+ }else{
+  let startIndex=0
+  if(scene==='wolf'&&beats[0]?.[0]==='hearing'&&(evidence?.verified||evidence?.checking))startIndex=1
+  if(scene==='wolf'&&beats[startIndex]?.[0]==='inspect'&&(evidence?.verified??0)>=2)startIndex++
+  const startBeat=beats[startIndex]
+  const initialVoice=startBeat?beatVoiceBounds(scene,startBeat[0],'done',sceneCues).first??(!startBeat[2]||startBeat[2]<=4.5?upcomingVoiceFor(startIndex):undefined):undefined
+  if(initialVoice)prepareVoice('land',initialVoice)
+ }
  function sayDueLine(){
   const c=calls[spoken]
   if(!c||c.beat>index||c.beat===index&&age<c.at||voicePending('land'))return
@@ -84,7 +101,17 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
  const view=landStage(get<HTMLCanvasElement>('canvas'),scene,scene==='ranch'?chase:undefined,evidence?.town?.())
  let index=0,step='',duration=0,age=0,time=0,phase=0,result='done'
  let raf=0,last=0,done=false,checking=false,riverFlowSpoken=false
+ let voiceWasPending=false,primedNext=false,sawLastVoice=false,beatLastVoice:string|undefined,nextBeatVoice:string|undefined
  let verified=evidence?.verified??0,pieces=evidence?.marks??0
+ function primeNextVoice(){
+  if(siege)return
+  if(beatLastVoice&&voiceClock(beatLastVoice,'land'))sawLastVoice=true
+  if(primedNext||!nextBeatVoice)return
+  if(duration&&duration-age>4.5)return
+  if(beatLastVoice&&!sawLastVoice)return
+  prepareVoice('land',nextBeatVoice)
+  primedNext=true
+ }
  const good=()=>chase.nearest()!==-1&&chase.cooldown<=0
  let moving:ReturnType<typeof landMotion>='still'
  function motion(){
@@ -123,6 +150,10 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   if(scene==='wolf'&&name==='verdict'){result='confess';next();return}
   if(scene==='wolf'&&name==='inspect'){if(verified>=2)next();else inspectWolf();return}
   step=layer.dataset.step=name;duration=seconds??0;age=0
+  voiceWasPending=false;primedNext=false;sawLastVoice=false
+  const bounds=siege?{}:beatVoiceBounds(scene,step,result,sceneCues)
+  beatLastVoice=bounds.last
+  nextBeatVoice=siege?undefined:upcomingVoiceFor(index,result)
   if(step==='office')layer.querySelector('header strong')!.textContent='赤松奉行所'
   delete layer.dataset.ready
   if(scene==='ranch'&&name==='swing')get('canvas').style.opacity=''
@@ -142,10 +173,11 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   if(!siege)stopVoice('land')
   if(scene==='river'){
    if(step==='banks')speak('land','river_banks')
-   else if(step==='open'){prepareVoice('land','river_flow');riverFlowSpoken=false}
+   else if(step==='open'){prepareVoice('land','river_flow');riverFlowSpoken=false;primedNext=true}
+  }else if(!siege){
+   if(bounds.first)prepareVoice('land',bounds.first)
+   else if(nextBeatVoice&&(!duration||duration<=4.5)){prepareVoice('land',nextBeatVoice);primedNext=true}
   }
-  if(scene==='escort'&&step==='brief')prepareVoice('land','escort_brief_0')
-  if(scene==='ranch'&&step==='homeRide')prepareVoice('land','riot_1')
   if(scene==='ranch'){
    if(step==='swing'&&!chase.waiting||step==='homeRide')soundEffect('hooves',.28,200,true)
    else stopEffect('hooves')
@@ -162,6 +194,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   // and audio can then appear together on the first presented frame.
   if(step==='handoff')fx('page')
   if(siege)sayDueLine()
+  else voiceWasPending=voicePending('land')
  }
  function next(){
   if(step==='alarm')evidence?.onAlarmEnd?.()
@@ -187,6 +220,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
  function inspectWolf(){
   checking=true
   layer.hidden=true
+  if(verified===1)prepareVoice('land','cue_wolf_admit')
   const note=(mask:number)=>evidence?.note?.(mask)
   note(pieces)
   inspectWolfFile(host,verified===0?'scroll':'dust',{mask:pieces,note},()=>{
@@ -280,11 +314,17 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   }
   if(siege)sayDueLine()
   if(duration&&age>=duration){
-   if(step==='warning'&&voicePending('land','riot_1'))draw(dt)
-   else if(step==='brief'&&voicePending('land'))draw(dt)
-   else if((scene==='river'||scene==='wolf'||scene==='rescue'||scene==='cart'||scene==='ranch'&&step==='order')&&voicePending('land'))draw(dt)
-   else if(siege&&index===beats.length-1&&(spoken<calls.length||voicePending('land')))draw(dt)
-   else next()
+   if(siege){
+    if(index===beats.length-1&&(spoken<calls.length||voicePending('land')))draw(dt)
+    else next()
+    return
+   }
+   if(voicePending('land')||voiceWasPending){
+    draw(dt)
+    if(voicePending('land')){voiceWasPending=true;primeNextVoice();return}
+    voiceWasPending=false
+   }
+   next()
    return
   }
   if(step==='swing'){
@@ -293,6 +333,10 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
    if(chase.time>=chaseLength||archery&&chase.count>=10){result=String(chase.count);next();return}
   }
   draw(dt)
+  if(!siege){
+   voiceWasPending=voicePending('land')
+   primeNextVoice()
+  }
  }
  let pressed=''
  layer.onpointerdown=event=>{if(event.isPrimary)pressed=step;event.stopPropagation()}

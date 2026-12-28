@@ -68,7 +68,7 @@ import './field-actions.css'
 import './shogun.css'
 import './upgrade.css'
 import {setStructure,setAward} from './pxui/ceremony'
-import {bountyReward,defensePay,firstGift,festivalPay,supplyPack,credit} from './quest-payout'
+import {bountyReward,defensePay,firstGift,festivalPay,mineVictoryPay,openingBattlePay,supplyPack,credit} from './quest-payout'
 import {settleQuestXp,syncXpLedger} from './quest-xp'
 import {handleResearch} from './research'
 import {handleField} from './field-actions'
@@ -1024,7 +1024,7 @@ async function hearing(){
  if(!stage)return
  openCase(play,s,settle=>{
   settleQuestXp(s,demo)
-  stage.openBattle(play,{title:'铁山 · 生擒朝仓义胤',stage:3,force:forces(s),boss:true,guided:true,demo,onCancel:()=>settle(false)},settle)
+  stage.openBattle(play,{title:'铁山 · 生擒朝仓义胤',stage:3,force:forces(s),boss:true,guided:true,victoryPay:s.trial&&!s.trial.done&&s.trial.phase==='fight'?mineVictoryPay:undefined,demo,onCancel:()=>settle(false)},settle)
  },()=>{syncLand(s);save()},()=>{
   syncLand(s);lastStep=s.step
   inBattle=false;clock=performance.now()
@@ -1056,6 +1056,7 @@ function battle(index=-1){
   stage:intro?(s.step===16?1:2):battleStage(s.campaign,index),
   checkpoint:p,opponent:intro?undefined:opponents[p.label],
   roadRewards:!intro&&index<=14?roadPay(s,index):undefined,
+  victoryPay:intro?openingBattlePay(s.step+1):undefined,
   road:!intro&&index<=14,guided:intro||!!s.land?.active,boss:!!p&&(p.kind==='boss'||loss),force:forces(s),scriptedLoss:loss,demo,onCancel:restore,onRecruit:index>=5&&index<=14?()=>act('酒馆'):undefined},won=>{
    restore()
    if(intro){

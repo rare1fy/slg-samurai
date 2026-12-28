@@ -201,6 +201,23 @@ export function profileHead(p,c){
    chain(0x2b2941,3.4,[s*63,109,6],[s*56,187,34],[s*26,227,53],[0,237,55])
   }
   gem(p,0x35314a,0,237,55,7)
+ }else if(id==='constable'){
+  // Adult female ordinary constable: matching navy-and-gold conical jingasa hat and chin cord,
+  // soft parted dark framing locks clearing both eyes, and a neat low nape bun beneath the brim.
+  cap(p,m)
+  const hi=0x383242
+  tube(0x25263d,[0,41,-7],[0,106,-7],14,108,12)
+  tube(0xd8a85e,[0,102,-7],[0,110,-7],108,110,12)
+  tube(0xe8bd6b,[0,36,-7],[0,45,-7],11,15,9)
+  for(const s of sides){
+   loft(m,[98,s*26,15,18,54,4],[114,s*44,13,16,56,4],[144,s*54,9,10,44,3],[184,s*54,4,14,34,2],[204,s*50,1,20,26,1])
+   loft(hi,[102,s*18,9,30,55,3],[116,s*34,7,34,57,3],[130,s*46,3,34,49,1])
+   chain(0x2b2941,3.4,[s*61,109,6],[s*53,187,34],[s*24,227,53],[0,237,55])
+  }
+  gem(p,0x35314a,0,237,55,7)
+  tube(0x37334c,[0,158,-54],[0,162,-68],23,23,8)
+  gem(p,m,0,164,-76,34,28,28,9)
+  gem(p,hi,0,168,-84,23,19,18,8)
  }else if(id==='aya'){
   // Sleek hime-bob curving cleanly inward under chin + crisp straight bangs + delicate gold plum hairpin.
   cap(p,m)
@@ -1109,7 +1126,7 @@ const bareCrown=new Set([
 export function fitHead(g,c){
  const measures={
   kagehisa:[1.0,.94],chiyo:[.95,.87],genzo:[1.10,1.07],shigenobu:[1.04,.98],
-  soji:[1.085,1.035],genji:[1.19,1.085],yashichi:[1,.87],jinroku:[1.1,1.03],aya:[.97,.89],
+  soji:[1.085,1.035],constable:[.955,.88],genji:[1.19,1.085],yashichi:[1,.87],jinroku:[1.1,1.03],aya:[.97,.89],
   ine:[1.14,1.04],shino:[1.025,.96],heir:[1,.91],denji:[1,.92],araki:[1.045,.99],
   tatsukichi:[1.23,1.04],gonroku:[1.05,1.12],
   suzu:[.95,.88],hatsu:[.96,.89],fuji:[.94,.88],chigusa:[.96,.89],kinu:[.96,.89],
@@ -1152,7 +1169,7 @@ export function fitBody(n,c){
  // alternate weapon paths stay bit-identical in tests/enemy-identities.mjs.
  const shape={
   chiyo:[.92,.90,.90],genzo:[1.06,1.08,1.05],shigenobu:[1.03,1.04,1.04],
-  soji:[.94,.97,.94],genji:[1.13,1.18,1.19],yashichi:[.94,.91,.85],jinroku:[1.06,1.07,1.09],
+  soji:[.94,.97,.94],constable:[.93,.92,.91],genji:[1.13,1.18,1.19],yashichi:[.94,.91,.85],jinroku:[1.06,1.07,1.09],
   aya:[.93,.92,.93],ine:[1.09,1.21,1.1],shino:[1.01,.99,.99],heir:[.97,.95,.93],denji:[.96,.93,.91],araki:[1.06,1.09,1.06],
   suzu:[.91,.90,.89],hatsu:[.92,.92,.90],fuji:[.94,.93,.92],chigusa:[.92,.91,.90],kinu:[.93,.92,.91],
   kuro:[1.08,1.08,1.06],sohei:[1.06,1.10,1.04],sobei:[1.18,1.24,1.12],sohachi:[.91,.90,.90],

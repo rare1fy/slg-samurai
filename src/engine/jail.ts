@@ -344,13 +344,13 @@ export function jailSet(p:G){
    wasClean=isClean
    dirty.visible=!isClean;clean.visible=isClean
    if(isClean)clean.scale.setScalar(popScale(popAge))
-   const cleaning=targetPost(s)===key&&work&&dirty.visible
-   dirty.scale.setScalar(cleaning?Math.max(.01,1-(s.workTime/1.5)**2):1)
+   const cleaning=targetPost(s)===key&&dirty.visible?s.deposit.phase?.time??0:0
+   dirty.scale.setScalar(1-.96*T.MathUtils.smoothstep(cleaning,.08,1))
    const kick=age<1.88&&((s.step===5&&j===0)||(s.step===9&&j===1))
     // Hold only the cell the escort is leaving while the prisoner clears it.
     const departing=s.escorting&&((s.step===10&&j===0)||(s.step===13&&j===1))
    const open=targetPost(s)===key&&work||kick||autoOpen
-      ||(s.step===16&&j===0&&age<.58)
+      ||(s.step===16&&j===0&&age<1.28)
       ||departing&&Math.abs(s.pos[1]-z)<1.16
    const targetZ=(open?-1.9:0)+z
    if(kick&&age<.06)door.position.z=targetZ
@@ -361,11 +361,12 @@ export function jailSet(p:G){
   const before=baked(p,clutter,x,.086,-17)
   const table=examinationDesk(p,x)
   let wasUnlocked:boolean|null=null,popAge=1
-  return (unlocked:boolean,dt:number)=>{
+  return (unlocked:boolean,dt:number,cleaning:number)=>{
    if(wasUnlocked===false&&unlocked)popAge=0
    else popAge=Math.min(1,popAge+dt)
    wasUnlocked=unlocked
    before.visible=!unlocked;table.visible=unlocked
+   before.scale.setScalar(1-.96*T.MathUtils.smoothstep(cleaning,.08,1))
    if(unlocked)table.scale.setScalar(popScale(popAge))
   }
  })
@@ -380,7 +381,9 @@ export function jailSet(p:G){
   west.visible=!(s.land?.done.includes(59)||s.scene==='room'&&['office','dojo'].includes(s.land?.hall??''))
   shutters.forEach((wall,j)=>wall.visible=j===1||!s.land?.done.includes(44)&&!atFirstShutter(s)&&!practiceOpen(s))
   rooms.forEach((a,j)=>a(s,work,dt,age,!!autoOpenCells?.has(j)))
-  courts[0](s.step>=10,dt);courts[1](s.step>=27,dt)
+  const progress=s.deposit.phase?.time??0
+  courts[0](s.step>=10,dt,s.step===9?progress:0)
+  courts[1](s.step>=27,dt,s.step===26?progress:0)
   const target=targetPost(s)
   lights.visible=s.step>=12
   // Let a trailing prisoner clear the threshold before the bar slides back.

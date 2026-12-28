@@ -1,4 +1,5 @@
 import {buildHorse} from './horse'
+import {seated} from './saddle'
 import {bounds,wardAir} from './edo-scenes/mist'
 import * as T from 'three'
 import {pi,oak,cedar,dark,tile,ink,rust,gold,teal,stone,group,box,cyl,rng,bake,shade} from './kit'
@@ -542,11 +543,6 @@ function mount(parent:G,rider:boolean|Role,coat?:number,size=.796){
    strap.position.copy(grip).addScaledVector(dir,.5)
    strap.scale.y=dir.length()
    strap.quaternion.setFromUnitVectors(down,dir.normalize())
-   const leg=lord.nodes['Leg_'+side],shin=lord.nodes['Shin_'+side],shoe=lord.nodes['Foot_'+side]
-   leg.rotation.set(-.52,0,sign*1.34,'ZXY')
-   shoe.rotation.set(.066,0,sign*.524,'ZXY')
-   shin.quaternion.copy(leg.quaternion).invert().multiply(shoe.quaternion)
-   shoe.quaternion.invert()
   }
  }):[]
  horse.scale.setScalar(scale)
@@ -568,8 +564,8 @@ function mount(parent:G,rider:boolean|Role,coat?:number,size=.796){
   }
   dust?.end()
   if(lord){
-   lord.pose(0,-.133,0,t,0,0,.876)
-   lord.nodes.Hips.position.set(0,.588,0)
+   lord.pose(0,0,0,t)
+   seated(lord)
    lord.nodes.Torso.rotation.set(.066+.186*speed+.037*bounce,.023*Math.cos(t*2.18),.057*speed*Math.sin(cycle*2*pi))
    lord.head.rotation.x-=.127*speed+.036*bounce
    for(const hold of reins)hold(bounce)

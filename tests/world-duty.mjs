@@ -36,7 +36,7 @@ s.levels.prison=5;s.cells=11;s.guards=7;s.released=123
 s.land={members:[142,170],trained:[2,1]}
 open(s,'轮值')
 for(const [key,value] of Object.entries({
- label:'奉行所　5级',cells_val:'11 间',guards_val:'7 名',released_val:'123 人',income_val:'50 文',power_val:'+31'
+ label:'奉行所　5级',guards_key:'在岗差役',cells_val:'11 间',guards_val:'7 名',released_val:'123 人',income_val:'50 文',power_val:'+31'
 }))assert.equal(node(key).vars.v,value)
 assert.equal(rect('sheet').h,514)
 assert.equal(rect('expand').y,rect('roster').y)

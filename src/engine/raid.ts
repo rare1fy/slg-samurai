@@ -4,6 +4,7 @@ import {aperture} from '../articulation'
 import {speakFace} from '../../art/edo-cast/face.js'
 import {group} from './kit'
 import {Person,type Role} from './people'
+import {footShadow,saddlePose} from './saddle'
 import {raid as longStreet} from './edo-scenes/street'
 import {ease} from './edo-scenes/joinery'
 import type {Actor} from './edo-scenes/stage'
@@ -26,6 +27,7 @@ export function raid(root:T.Group,slide:(open:number)=>void){
    role==='captain'?'cart-leader':role==='bandit'?'162':'172'
   const body=group(parent,x,y,z,yaw)
   const man=new Person(body,id,1,extra*.277)
+  if(parent!==root)footShadow(man,false)
   body.name=role
   body.userData.actorId=id
   const hand=man.grip.R
@@ -51,16 +53,11 @@ export function raid(root:T.Group,slide:(open:number)=>void){
      n.Arm_L.rotation.x=-1.63
      n.Forearm_L.rotation.x=-.89
     }
+    man.ground(t)
     return
    }
    if(motion==='ride'){
-    n.Hips.position.y=.76
-    for(const side of ['L','R']){
-     n['Leg_'+side].rotation.set(-.85,0,side==='L'?.51:-.51)
-     n['Shin_'+side].rotation.x=1.09
-     n['Arm_'+side].rotation.x=-.67
-     n['Forearm_'+side].rotation.x=-.55
-    }
+    saddlePose(n)
     n.Torso.rotation.x=.24+.06*Math.sin(t*13)
    }
    if(role==='captain'){
@@ -85,6 +82,7 @@ export function raid(root:T.Group,slide:(open:number)=>void){
    if(parent===root){
     const crouch=ease(8.13,8.72,t)*(1-ease(9.74,10.91,t))
     if(crouch)man.plant(.19*crouch,-.19*crouch,.75-.32*crouch,-.1*crouch,.1*crouch)
+    man.ground(t)
     n.Torso.rotation.x+=.75*crouch
     n.Head.rotation.y+=.22*Math.sin(t*5)
     if(role==='elder'&&speech?.id==='street_4'){

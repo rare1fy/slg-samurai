@@ -5,7 +5,7 @@ import {build} from 'esbuild'
 import {screens} from '../tools/pxui/mine.mjs'
 const script=await build({entryPoints:['src/pxui/mine.ts'],bundle:true,format:'esm',write:false,platform:'node',
  plugins:[{name:'local-cast',setup(b){
-  b.onLoad({filter:/cast-art\.ts$/},()=>({loader:'js',contents:'export const busts=new Proxy({},{get:(_,id)=>"actor/"+id})'}))
+  b.onLoad({filter:/cast-art\.ts$/},()=>({loader:'js',contents:'export const busts=new Proxy({},{get:(_,id)=>"actor/"+id});export const constableBust="actor/constable"'}))
  }}]})
 const {bindMine}=await import('data:text/javascript;base64,'+Buffer.from(script.outputFiles[0].text).toString('base64'))
 const nodes=new Map()
@@ -46,10 +46,11 @@ for(const [page,tone,quantities,checks] of [
  assert.equal(actions.pop(),'accept')
  verifyAssets()
 }
-for(const [line,left] of [['trial_court',true],['trial_caught',false]]){
+for(const [line,left,src] of [['trial_court',true,'actor/141'],['trial_caught',false,'actor/133'],['trial_scar',false,'actor/147'],['trial_retry',false,'actor/constable']]){
  const model={page:'dialog',line,letters:2}
  assert.deepEqual(mine.open(model),['mine_dialog'])
  assert.equal(hud('left').visible,left)
+ assert.equal(hud(left?'left':'right').src,src)
  assert.equal(hud('trim').x,left?13:247)
  assert.equal(hud('quote').vars.v.length,2)
  mine.update({...model,letters:4,next:true})

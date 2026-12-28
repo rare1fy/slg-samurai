@@ -3,7 +3,7 @@
 // Full-width spaces separate surname and given name within Japanese fields.
 const csv=`
 141 赤松景久 奉行 m28 knot 333454 769a8d b63d2f stern scar swords fit 赤松　景久 あかまつ　かげひさ
-132 清水千代 捕吏 f24 tail 306178 343651 b83038 stern none jitte slim 清水　千代 しみず　ちよ 千代
+132 清水千代 枪士 f24 tail 306178 343651 b83038 stern none jitte slim 清水　千代 しみず　ちよ 千代
 139 大场源藏 老牢番 m63 elder 6e5b43 d5b994 c7b591 stern moustache keys stout 大場　源蔵 おおば　げんぞう 源藏
 149 松井弥七 木匠 m26 curls b45e32 384869 f1b43f warm freckles hammer fit 松井　弥七 まつい　やしち 弥七
 135 穗积稻 庄头 f32 kerchief 636b39 e8cfac eab54d warm mole rice fit 穂積　稲 ほづみ　いね 阿稻
@@ -12,7 +12,7 @@ const csv=`
 145 松井弥七 收押 m26 curls c8b6a0 997f69 7d7166 wary freckles prison fit 松井　弥七 まつい　やしち 弥七
 138 黑濑重信 武师 m39 long 39333d 231f2d 9f3340 stern patch swords fit 黒瀬　重信 くろせ　しげのぶ
 140 风间铃 幕府特使 f26 braid 384662 424d3c a2b6bf calm none scarf slim 風間　鈴 かざま　すず
-147 藤村宗次 同心 m24 hat 303755 50587a d4a154 calm none cord fit 藤村　宗次 ふじむら　そうじ 宗次
+147 捕吏 捕吏 m24 hat 303755 50587a d4a154 calm none cord fit 同心 どうしん
 144 米仓初 米铺女店主 f23 flower c35c4c f1d2aa e8ad9e warm none apron slim 米倉　初 よねくら　はつ
 126 堀田弥五郎 博徒头目 m41 bald 7b352b 3c2433 d7ab76 fierce beard axe giant 堀田　弥五郎 ほった　やごろう
 127 林仁吉 木场打手 m32 band 485578 b8aa90 f6e9d6 wary stubble rope slim 林　仁吉 はやし　にきち
@@ -217,9 +217,24 @@ const fugitives=supporting('escape',`
 24 band slim fierce scar 673930 e1a67b 98402c 642f27 prison
 49 bald fit stern moustache 45322c c2784a 73342a ad8055 patch
 `)
+// Ordinary Akamatsu precinct constables sharing the non-hero doshin silhouette (147)
+// with subtle uniform dye adjustments per post and zero personal/hero identities.
+// The second patrol/escort constable (147-patrol / 147-escort) is an adult female in the
+// matching jingasa hat and doshin uniform to match her voiced lines without reusing hero 132.
+const stationOfficers=[
+ ['147-patrol','捕吏','巡街捕吏','f',26,'slim','constable','stern',0x25212c,0xe8a882,0x1e2c44,0x3b4d68,0xd9c27a,261],
+ ['147-escort','捕吏','押解捕吏','f',26,'slim','constable','stern',0x25212c,0xe4a27d,0x3f332c,0x5e4e44,0xc99650,262],
+ ['147-jailer','牢头','牢头','m',36,'fit','soji','stern',0x352c31,0xcf8960,0x263830,0x455a4f,0xd4a45a,263],
+ ['147-bailiff','看守','看守','m',33,'fit','soji','calm',0x28232d,0xd39169,0x3d3b4b,0x615e73,0xc8cdd4,264],
+ ['147-release','押送捕吏','押送捕吏','m',26,'fit','soji','calm',0x332729,0xdc9971,0x475468,0x738196,0xdfd0a8,265]
+].map(([id,name,job,sex,age,build,profile,temper,hair,skin,main,inside,accent,seed])=>({
+ id,portrait:'',name,fullName:name,nameJa:'同心',kana:'どうしん',job,sex,age,
+ style:'hat',build,temper,mark:'none',prop:'cord',profile,
+ hair,skin,main,inside,accent,eyes:0x493027,seed
+}))
 // Anonymous band captain on the tail cart. He has no recruitment portrait.
 const cartLeader={id:'cart-leader',name:'赤鬼众',fullName:'赤鬼众',portrait:'',nameJa:'赤鬼衆',
  kana:'あかおにしゅう',job:'赤鬼众',sex:'m',age:41,style:'helm',build:'stout',temper:'fierce',
  mark:'beard',prop:'cord',hair:0x361e22,skin:0xbf724e,main:0x933123,accent:0xd1a45b,
  inside:0x342936,eyes:0x4b291e,seed:256}
-export const roster=new Map([...list,...changes,...officers,...fugitives,cartLeader].map(c=>[c.id,c]))
+export const roster=new Map([...list,...changes,...officers,...fugitives,...stationOfficers,cartLeader].map(c=>[c.id,c]))

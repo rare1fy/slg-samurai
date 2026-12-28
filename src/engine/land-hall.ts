@@ -15,7 +15,7 @@ import {dojoStage} from './dojo'
 import {atFirstShutter,stationOrigin,stationFrame} from '../station-floor'
 import {galleryPatrol} from './prison-idle'
 
-type Progress=Pick<LandState,'done'|'counts'|'opened'|'annexCells'>
+type Progress=Pick<LandState,'done'|'counts'|'opened'|'annexCells'|'cellPad'>
 type Stage=(p:Progress,t:number,s:State)=>void
 
 const {ink,ivory:cream,charcoal:dark,oak,cedar,teal,brass,iron,indigo,red}=f
@@ -207,10 +207,13 @@ function detention(root:Group,west:boolean):Stage{
  let previous=0
  return (p,t,s)=>{
   const open=enabled(p,start),n=units(p,start+1,3)
+  const cleaning=s.scene==='room'&&current(s)?.id===start+1?s.deposit.phase?.time??0:0
   const step=Math.max(.01,Math.min(.15,t-previous))*3.2
   previous=t
   rooms.forEach((room,i)=>{
    const unlocked=open&&(west&&p.annexCells?p.annexCells.includes(i):i<n)
+   const active=west?(p.cellPad??n)===i:i===n
+   room.clutter.scale.y=1-.94*ease(.08,1,active?cleaning:0)
    const target=unlocked?1:0
    room.slide=room.slide<0?target:room.slide+Math.sign(target-room.slide)*Math.min(Math.abs(target-room.slide),step)
    room.gate.position.x=cells[i]-room.slide*.92
@@ -301,6 +304,7 @@ function office(root:Group):Stage{
    const seated=age>=2.54&&(!queue||crowd<.13)
    const walk=leave>0&&leave<1||age>.14&&age<2.54
    petitioner.pose(x,depth,yaw,t,walk?.78:0,0,officeGround(depth),'idle',6.88-depth+x+leave*16)
+   if(walk)petitioner.ground(t)
    if(seated){
     petitioner.sit()
     if(interview&&s.line!==1)petitioner.reply(s.lineTime)
@@ -333,6 +337,7 @@ function office(root:Group):Stage{
     clerk.root.visible=true
     const remaining=2.24*Math.max(0,1-age/1.05)
     clerk.pose(0,-.908-remaining,0,t,remaining>0?.77:0,0,.1,'idle',2.24-remaining)
+    clerk.ground(t)
    }
    return age
   })
@@ -347,6 +352,7 @@ function office(root:Group):Stage{
    citizen.pose(x,depth,pi-pi/2*ease(.74,1,approach),t,walking?.76:0,0,officeGround(depth),'idle',10.04+1.49*i-depth)
    if(approach===1){citizen.sit();citizen.reply(t+citizen.phase)}
    else if(!walking)citizen.restless()
+   citizen.ground(t)
   })
  }
 }
@@ -585,6 +591,7 @@ function clinicQueue(root:Group){
     clinicWalk(a,toStreet,elapsed,t,0)
     a.bow(.68*Math.sin(pi*ease(0,.39,elapsed)))
    }
+   a.ground(t)
   })
  }
 }
@@ -627,6 +634,7 @@ function clinicDoctor(root:Group){
   let action:Care='idle',wrap=0
   if(age>=11.4){
    clinicWalk(physician,idle,age-11.4,t,pi)
+   physician.ground(t)
    pestle.visible=age>=13.26
    if(pestle.visible){
     const grind=t*5.6,press=.5+.5*Math.sin(grind)
@@ -647,6 +655,7 @@ function clinicDoctor(root:Group){
     action=round<carry+1.08?'carry':'wrap'
    }
    wrap=Math.max(0,(round-carry-1.08)/1.92)
+   physician.ground(t)
   }
   dressWound(physician,action,action==='take'?(round-arrive)/(carry-arrive):wrap)
   return wrap
@@ -742,6 +751,7 @@ function clinic(root:Group):Stage{
     hunter.head.rotation.set(cured?-.04:.21,.6,.04)
     hunter.reach('L',medicineHand.set(.35,.872,.288),hunter.root)
    }
+   hunter.ground(t)
   }
   divider.visible=true
   beds.forEach(bed=>{

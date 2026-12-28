@@ -10,6 +10,7 @@ import {cart, mount, path, readShot, walk, watchPrisoner, type Key} from './proc
 import {disembark} from './disembark'
 import {boarding} from './escort-acting'
 import {worldStep} from '../custody'
+import {saddlePath} from '../saddle'
 import type {Actor, Builder, Shot, Stage, Vec} from './stage'
 
 // The two streets share trades and construction details, but have independent
@@ -802,27 +803,14 @@ export function returningParty(root:G,actor:Actor,slide:(u:number)=>void,life=(_
   cage.hatch.rotation.y=1.82*(ease(40.59,41.01,t)-ease(43.61,44.01,t))
   horse.body.position.y+=.65*clamp((-horse.body.position.z-1.01)/1.89)
   haze(t,road,(1-ease(15.81,16.71,t))*(1-ease(.015,.25,cage.body.position.y)))
-  walk(hero,toGate,t,.084,t<41?2.231:pi)
+  walk(hero,toGate,Math.max(t,17.51),.084,t<41?2.231:pi)
   walk(elder,clerk,t,.084,-1.032)
   elder.position.y=floor(elder.position.z)
-  if(t<16.41){
-   receiver.position.copy(horse.body.position)
-   receiver.position.y+=.55+horse.trunk.position.y
-   receiver.rotation.y=horse.body.rotation.y;receiver.userData.motion='ride'
-  }else{
-   const drop=ease(16.41,16.99,t)
-   walk(receiver,receiving,t,.084,cage.body.rotation.y+1.705)
-   receiver.position.y=floor(receiver.position.z)+.496*(1-drop)+.22*sin(pi*drop)
-   if(t<16.99)receiver.rotation.y=horse.body.rotation.y*(1-drop)+1.03*drop
-  }
-  if(t<16.89){
-   hero.position.copy(rider.body.position);hero.position.y+=.55+rider.trunk.position.y
-   hero.rotation.y=rider.body.rotation.y;hero.userData.motion='ride'
-  }else{
-   const drop=ease(16.89,17.51,t)
-   hero.position.y=floor(hero.position.z)+.49*(1-drop)+.27*sin(pi*drop)
-   if(t<17.51)hero.rotation.y=rider.body.rotation.y+2.56*drop
-  }
+  walk(receiver,receiving,Math.max(t,16.99),.084,cage.body.rotation.y+1.705)
+  receiver.position.y=floor(receiver.position.z)
+  saddlePath(receiver,horse,(16.99-t)/.58,-1)
+  hero.position.y=floor(hero.position.z)
+  saddlePath(hero,rider,(17.51-t)/.62,1)
   prisoner.userData.passage=t<=43.03?step.step:undefined
   if(t<=43.03){
    prisoner.position.set(step.x,step.y,step.z)

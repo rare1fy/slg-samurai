@@ -33,6 +33,8 @@ const files=await build({
   export {Person} from './src/engine/people'
   export {escort} from './src/engine/edo-scenes/postroad'
   export {arrival} from './src/engine/edo-scenes/street'
+  export {boarding,escortActing} from './src/engine/edo-scenes/escort-acting'
+  export {disembark,stepDown} from './src/engine/edo-scenes/disembark'
   export {landStage} from './src/engine/land-stage'
   export {wolfOfficeSet} from './src/engine/wolf-office-set'
   export {playDojoBriefing} from './src/dojo-briefing'
@@ -159,6 +161,54 @@ console.log('Cart clearance in metres', {lowest,highest,overhang})
 assert(Number.isFinite(highest)&&highest<2.517,'head through roof')
 assert(overhang<.79,'body through side rails')
 assert(lowest>-.004,'foot through ramp')
+
+// Forced boarding and jumping down do not use the ramp. Check the actual
+// shoes (heel and toe) through the turn, shove, crouched steps and landing.
+const {boarding,escortActing,disembark,stepDown}=api.exports
+let worstSlip=0
+for(const role of ['149-held','133-held','166-held'])for(const enter of [true,false]){
+ const root=new T.Group(),a=new Person(root,role)
+ const van={body:new T.Group(),hatch:new T.Group(),ramp:new T.Group()}
+ const board=boarding(van),strain=escortActing.prisoner(a.root,a)
+ const soles=['L','R'].map(side=>{
+  const shoe=a.nodes['Foot_'+side],p=shoe.geometry.attributes.position,points=[]
+  for(let i=0;i<p.count;i++)if(p.getY(i)<-.08399)points.push(new T.Vector3().fromBufferAttribute(p,i))
+  points.sort((a,b)=>a.z-b.z)
+  return {shoe,ends:[points[0],points.at(-1)],previous:null,steps:0}
+ })
+ const v=new T.Vector3()
+ for(let j=0;j<=165;j++){
+  const u=j/165,t=5.43+3.75*u,frame=enter?board(t):disembark(van,u)
+  a.pose(frame.x,frame.z,frame.yaw,t,0,0,frame.y,'hurt')
+  a.passage(frame.step)
+  if(enter)strain(t)
+  else stepDown(a,u)
+  root.updateMatrixWorld()
+  const grounded=enter?t<=7.12||t>=7.85:u<=.52||u>=.697
+  for(const name of ['Foot_L','Foot_R','Shin_L','Shin_R']){
+   const mesh=a.nodes[name],p=mesh.geometry.attributes.position
+   for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld)
+    if(v.z>=-lip)assert(v.y>=deck-.004,role+' '+name+' through floor at '+u)
+   }
+  }
+  let support=0
+  for(const f of soles){
+   const ends=f.ends.map(p=>p.clone().applyMatrix4(f.shoe.matrixWorld))
+   if(grounded&&Math.min(...ends.map(p=>p.y))<frame.y+.0005){
+    if(f.previous)for(const [i,p] of ends.entries()){
+     worstSlip=Math.max(worstSlip,Math.hypot(p.x-f.previous[i].x,p.z-f.previous[i].z))
+    }else f.steps++
+    support++
+    f.previous=ends
+   }else f.previous=null
+  }
+  if(grounded)assert(support>0,role+' lost support at '+u)
+ }
+ assert(soles.every(f=>f.steps>=3),'missing steps '+role)
+}
+assert(worstSlip<.001,'cart shoe slid '+worstSlip+' m')
+console.log('Worst planted shoe slip in both transfers (m)',worstSlip)
 
 for(const [factory,a,b] of [[escort,4.5,19.5],[arrival,15,47.63]]){
  const root=new T.Group()
@@ -315,7 +365,7 @@ assert(first.includes('147')&&!first.includes('132'))
 assert(people(4,1,true).includes('149-held'))
 assert(people(4,2,true).includes('145'))
 assert(people(5).includes('147'))
-assert(people(7).includes('132'))
+assert(people(7).includes('147-patrol')&&!people(7).includes('132'))
 assert.equal(people(29).filter(id=>id==='147').length,1)
 // Exercise the handoff itself, after the follower trail reaches the holding pen.
 const lord=room.getObjectByName('Actor_141').parent,held=room.getObjectByName('Actor_149-held').parent

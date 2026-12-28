@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {saddlePath,saddlePose} from './engine/saddle'
 import {drawWarm,releaseWarm} from './engine/warm-render'
 import {mobile,sizeScene,frameGate,adjustScene} from './engine/frame-budget'
 import type {State} from './game'
@@ -459,15 +460,13 @@ function ride(layer:HTMLElement,race:boolean,finish:Finish,display:FairDisplay){
    }
   }
   horse.breathe(now/1000,race?stride:.29*march,strideAngle/(2*pi))
-  rider.pose(-.792*off,-.11-.67*off,.17*off,now/1000,0,0,.597-.61*off,off?'hurt':'battle')
-  rider.rig.rotation.x=-1.32*off
-  rider.nodes.Torso.rotation.x=.182+.059*stride-.094*pull-.064*tension
-  rider.nodes.Torso.rotation.z=.053*sway+.21*tension
+  rider.pose(-.97,-.78,.17,now/1000,0,0,.015,off?'hurt':'battle')
+  saddlePath(rider.root,horse,1-off,-1)
+  saddlePose(rider.nodes,1-off,-1,false,rider.root.userData.saddleYaw,rider.root.scale.x)
+  rider.rig.rotation.x=-1.32*T.MathUtils.smoothstep(off,.65,1)
+  rider.nodes.Torso.rotation.x+=.182+.059*stride-.094*pull-.064*tension
+  rider.nodes.Torso.rotation.z+=.053*sway+.21*tension
   rider.nodes.Head.rotation.x-=.041*sway-.063*pull
-  for(const side of ['L','R']){
-   rider.nodes['Leg_'+side].rotation.set(-.98,0,(side==='L'?1:-1)*.58)
-   rider.nodes['Shin_'+side].rotation.x=1.16
-  }
   for(const hold of hands)hold(pull+.47*tension,off)
   dust(x,z,now/1000,.55*stride+.063*Math.abs(sway))
   drawWarm(renderer,scene,cam,'outdoor',race?18:Math.hypot(4.86-1.32,9.7))

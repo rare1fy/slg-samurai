@@ -55,6 +55,17 @@ for(const player of [posts.bench.gate,posts.exit.gate,[1,-10],[1,8.86],[-3,9.65]
  assert(distance(waiting.at,posts.exit.gate)<2.5)
  assert.deepEqual(s,unchanged)
 }
+// Crossing the aisle at the moment both actors pass must not switch
+// their clearance from one side of the player to the other in one frame.
+let previous
+for(let i=0;i<540;i++){
+ const t=i/60
+ s.pos=[Math.max(-1,Math.min(1,.54+(t-5.49)*3.2)),0]
+ releaseEscort(s,officer,waiting,t,t)
+ const current=[officer.at,waiting.at]
+ if(previous)for(const [j,p] of current.entries())assert(distance(previous[j],p)<.135,'escort jumped across aisle at '+t)
+ previous=current
+}
 s.pos=[...posts.exit.gate]
 assert(contribute(s,'exit',1.5,()=>{}))
 assert(finishPost(s,'exit'))

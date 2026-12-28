@@ -148,7 +148,7 @@ export function blackwall(root:T.Group){
  const redLight=box(root,0xff4129,-.24,2.22,scanZ+.34,.4,.14,.09)
  const greenLight=box(root,0x32f095,.24,2.22,scanZ+.34,.4,.14,.09)
  const glow=new T.PointLight(0x5ffff4,4,2.1);root.add(glow)
- const hero=new Person(root,'141'),aya=new Person(root,'170'),guard=new Person(root,'132')
+ const hero=new Person(root,'141'),aya=new Person(root,'170'),guard=new Person(root,'147-escort')
  const warden=new Person(root,'150'),envoy=new Person(root,'140')
  hero.head.name='lord';warden.head.name='warden';envoy.head.name='envoy'
  const custody=[new Person(root,'133-held'),new Person(root,'166-held')]

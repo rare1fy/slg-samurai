@@ -3,8 +3,9 @@ import {pi,ink,gold,cedar,group,bake,cyl,shade,torus} from './kit'
 import {createCharacter} from '../../art/edo-cast/character.js'
 import {pose as sample,durations,stride,smooth} from '../../art/kagehisa-block/motion/motion.js'
 import {surface,type Transfer} from './custody'
+import {GroundedStride} from './grounded-stride.ts'
 
-export type Role='lord'|'guard'|'inmate'|'bandit'|'clerk'|'farmer'|'elder'|'carpenter'|'genji'|'gang'|'archer'|'ronin'|'boss'|`${number}`|`${number}-cell`|`${number}-held`|`${number}-work`|'171-wood'|'cart-leader'|`watch-${number}`|`escape-${number}`
+export type Role='lord'|'guard'|'inmate'|'bandit'|'clerk'|'farmer'|'elder'|'carpenter'|'genji'|'gang'|'archer'|'ronin'|'boss'|`${number}`|`${number}-cell`|`${number}-held`|`${number}-work`|'171-wood'|'147-patrol'|'147-escort'|'147-jailer'|'147-bailiff'|'147-release'|'cart-leader'|`watch-${number}`|`escape-${number}`
 type Side='L'|'R'
 type Mood='idle'|'talk'|'soft'|'battle'|'hurt'|'angry'
 type Bones=Record<string,T.Object3D>
@@ -41,6 +42,8 @@ export class Person {
  private time=0
  private seed:number
  private ties?:T.Group[]
+ private strideSolver?:GroundedStride
+ private footing:'walk'|'plant'|'special'='special'
  constructor(parent:T.Group,readonly role:Role,size=1,readonly phase=0,carrySpear=false){
   const model=createCharacter(role)
   this.seed=phase+model.cfg.seed*.785
@@ -67,7 +70,7 @@ export class Person {
    children:[n.Torso,n.Leg_R,n.Arm_R,n.Leg_L,n.Arm_L]}
   this.grip={R:group(n.Hand_R),L:group(n.Hand_L)}
   this.grip.R.position.copy(palm.R);this.grip.L.position.copy(palm.L)
-  if(carrySpear||role==='guard'||role==='147'||role==='152'||role.startsWith('watch-'))this.spear=yari(this.grip.L)
+  if(carrySpear||role==='guard'||role==='147'||role==='147-patrol'||role==='147-escort'||role==='147-jailer'||role==='152'||role.startsWith('watch-'))this.spear=yari(this.grip.L)
   shade(this.root,0,0,1.52,1.14,.048,.68)
  }
 
@@ -114,6 +117,7 @@ export class Person {
  // Foot and hip targets in unscaled model coordinates. Lower the pelvis
  // when a long stance would otherwise pull the supporting foot off the floor.
  plant(leftZ:number,rightZ:number,hipsY:number,shiftZ=0,spread=0,leftLift=0,rightLift=0){
+  this.footing='plant'
   const n=this.nodes,len=.684,sole=.084
   const limit=(z:number,lift:number)=>sole+lift+Math.sqrt(Math.max(0,len*len-(z-shiftZ)**2-spread**2))
   const y=Math.min(hipsY,limit(leftZ,leftLift),limit(rightZ,rightLift))
@@ -129,7 +133,20 @@ export class Person {
   }
  }
 
+ // Solve once after the director has chosen the final pose and heading.
+ // A scene may pose the same actor several times during a handoff.
+ ground(time:number,reset=false){
+  if(!this.root.visible||this.footing==='special'){
+   this.strideSolver?.reset()
+   return
+  }
+  const feet=this.strideSolver??=new GroundedStride(this)
+  if(reset)feet.reset()
+  feet.update(time,this.footing==='plant')
+ }
+
  pose(x:number,z:number,yaw:number,time:number,walk=0,work=0,y=0,mood:Mood='idle',travel?:number){
+  this.footing='walk'
   this.root.position.set(x,y,z)
   this.root.rotation.y=yaw
   this.rig.position.set(0,0,0)
@@ -201,7 +218,7 @@ export class Person {
   n.Torso.rotation.x+=accent*.072
   n.Torso.rotation.y+=.09*Math.sin(seconds*2.81)
   if(this.ties?.[0].visible)return
-  const open=this.role==='lord'||this.role==='guard'?1:.68
+  const open=this.role==='lord'||this.role==='guard'||this.role==='147-patrol'?1:.68
   n.Arm_R.rotation.x=-.21-.59*accent*open-.12*voice
   n.Arm_R.rotation.z=-.21-.24*accent
   n.Forearm_R.rotation.x=-.731-.39*accent-.19*Math.cos(seconds*4)
@@ -223,6 +240,7 @@ export class Person {
   if(tired>.86)this.face('soft',t)
  }
  kneel(depth:number,amount=1){
+  if(amount>0)this.footing='special'
   const n=this.nodes
   n.Hips.position.lerp(v(0,.279,0),amount)
   for(const side of ['L','R'] as const){
@@ -243,6 +261,7 @@ export class Person {
  // Asymmetric one-knee restraint pin: left knee drops to the mud, right foot
  // braces forward, wrists pulled together in front of lower chest for tying.
  pinKneel(struggle:number,amount=1,gather=0){
+  if(amount>0)this.footing='special'
   const n=this.nodes
   n.Hips.position.lerp(v(0,.415,.04),amount)
   const set=(part:string,side:Side,ax:number,ay=0,az=0)=>{
@@ -316,6 +335,7 @@ export class Person {
  // Keep the shoe soles on the inclined plank. The two legs are solved
  // independently, with one foot supporting the body while the other swings.
  passage(step:Transfer){
+  this.footing='special'
   const n=this.nodes,dir=Math.cos(step.yaw)
   const feet=(['L','R'] as const).map((side,i)=>{
    const phase=(step.travel/.76+.5*i)%1
@@ -345,6 +365,7 @@ export class Person {
   const n=this.nodes,tuck=smooth(0,.102,seconds)-smooth(.23,.43,seconds)
   const snap=smooth(.084,.169,seconds)-smooth(.196,.33,seconds)
   this.plant(0,0,.742-.046*tuck,-.032*snap,.036)
+  this.footing='special'
   n.Leg_L.rotation.x-=1.01*tuck+.44*snap
   n.Shin_L.rotation.x=n.Shin_L.rotation.x*(1-snap)+.69*tuck*(1-snap)
   n.Foot_L.rotation.x=.26*tuck-.31*snap
@@ -358,6 +379,7 @@ export class Person {
   if(depth>0)this.face('soft',this.time)
  }
  sit(){
+  this.footing='special'
   this.rig.position.y=.5-this.nodes.Hips.position.y
   for(const side of ['L','R']){
    const s=side==='L'?1:-1

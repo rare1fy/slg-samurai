@@ -12,6 +12,8 @@ const length=route.slice(1).reduce((sum,p,i)=>sum+distance(p,route[i]),0)
 const gap=distance(route[0],route[1])
 const at=(d:number)=>along(route,Math.min(1,d/length))
 const unit=(x:number)=>Math.max(0,Math.min(1,x))
+const ease=(x:number)=>unit(x)**2*(3-2*unit(x))
+const detours=new WeakMap<Person,{time:number,dx:number,dz:number}>()
 
 function giveWay([x,z]:Point,[px,pz]:Point):Point{
  // Pass on the other side of the aisle, then round the corner into the hall.
@@ -35,10 +37,23 @@ export function releaseEscort(s:State,escort:Person,prisoner:Person,t:number,aft
  const walk=Math.min(length-gap,Math.max(0,elapsed-.55)*3.65)
  const moving=walk>0&&walk<length-gap
  function lead(a:Person,d:number){
-  const p=at(d),before=at(d-.3),after=at(d+.3)
+  // Turn into the actual sidestep rather than dragging the shoes sideways
+  // while looking along the original straight aisle.
+  const p=at(d),before=giveWay(at(d-.36),s.pos),after=giveWay(at(d+.36),s.pos)
   let yaw=Math.atan2(after[0]-before[0],after[1]-before[1])
-  if(!walk&&a===escort)yaw=-Math.PI/2
-  const [x,z]=giveWay(p,s.pos)
+  if(!walk&&a===escort)yaw=-Math.PI/2+(yaw+Math.PI/2)*ease((elapsed-.06)/.49)
+  const desired=giveWay(p,s.pos)
+  let dx=desired[0]-p[0],dz=desired[1]-p[1]
+  // The player can cross the lane centre while the two men are alongside.
+  // Limit the sidestep independently from forward travel, even if the
+  // preferred side changes by the full width of the aisle in a single tick.
+  const last=detours.get(a),dt=last?elapsed-last.time:0
+  if(last&&dt>=0&&dt<.2&&moving){
+   const k=unit(dt*4/Math.max(.00001,Math.hypot(dx-last.dx,dz-last.dz)))
+   dx=last.dx+(dx-last.dx)*k;dz=last.dz+(dz-last.dz)*k
+  }
+  detours.set(a,{time:elapsed,dx,dz})
+  const [x,z]=floor(p[0]+dx,p[1]+dz)
   a.root.visible=true
   a.pose(x,z,yaw,t,moving?1:0,0,.06,'idle',walk)
  }
@@ -46,9 +61,9 @@ export function releaseEscort(s:State,escort:Person,prisoner:Person,t:number,aft
  prisoner.root.visible=working
  if(!working)return
  if(elapsed<.55){
-  const u=elapsed/.55
-  prisoner.pose(-1.404+.644*u,seat,Math.PI/2,t,0,0,.034+.026*u)
-  prisoner.plant(.31-.23*u,-.21+.13*u,.569+.164*u,0,.018)
+  const rise=ease(elapsed/.42),step=ease((elapsed-.14)/.41)
+  prisoner.pose(-1.404+.644*step,seat,Math.PI/2,t,step>0?.62:0,0,.034+.026*rise,'idle',.644*step)
+  prisoner.plant(.31-.23*step,.29-.37*step,.569+.164*rise,0,.018)
  }else lead(prisoner,walk)
  prisoner.bound()
 }

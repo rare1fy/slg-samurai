@@ -19,6 +19,7 @@ export interface Challenge {
  levelCap?:number
  opponent?:Role
  roadRewards?:import('./road-pay.ts').RoadPay
+ victoryPay?:import('../game.ts').Cost
  demo?:boolean
  onCancel?:()=>void
  onRecruit?:()=>void

@@ -71,7 +71,7 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
  // Avoid preloading the entire inventory, cast and late-game screens.
  if(web)ui.prepareImages(['hand','b-portrait','b-lord','b-energy','b-bolt','b-stock',
   'b-icon-food','b-icon-wood','b-icon-iron','b-power','b-icon-sword','b-jade','b-icon-gem',
-  'b-ivory','seal-ivory','b-dot'].map(name=>'assets/'+name+'.webp'))
+  'b-ivory','seal-ivory','b-dot','b-icon-quest','agent-139'].map(name=>'assets/'+name+'.webp'))
  let prize=false,notice='',noticeUntil=0
  function notify(message:string){
   const now=performance.now()
@@ -204,7 +204,7 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
   if(battle||chapter)return
   if(review){render();return}
   if(harvest.holding&&h.state().dialogue&&!active){
-   present(home(h.state(),h.demo(),true))
+   present(home(h.state(),h.demo(),true,true))
    render()
    return
   }

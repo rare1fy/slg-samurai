@@ -10,6 +10,7 @@ import {roadShot,looseAt,hitAt,crashAt,splashAt} from './chase-shot'
 import {mount,cart,trail,watchPrisoner,type Key} from './procession'
 import {walkSmooth,lerpAngle,smoothHeading} from './opening-motion'
 import {worldStep} from '../custody'
+import {saddlePath} from '../saddle'
 import {boarding} from './escort-acting'
 import type {Builder} from './stage'
 
@@ -167,11 +168,11 @@ const banditKeys:Key[]=[
 const run:Key[]=[
  [0,-7.8,2.3],[1.15,-7.8,2.3],[2.82,-.4,-.65],[3.08,.22,-.93],[3.35,.58,-1.11],
  [7.50,.58,-1.11],[8.45,1.35,-.05],[9.40,2.05,.95],
- [9.90,2.78,1.78],[10.35,3.15,2.25]
+ [9.72,2.54,1.42]
 ]
 // Smooth dismount (18.45..19.00) and athletic close-in (2.8 m/s) onto east (+X) side of bandit.
 const arrest:Key[]=[
- [18.45,33.52,-44.18],[19.00,34.40,-44.50],[20.05,36.35,-46.85],
+ [19.00,34.40,-44.50],[20.05,36.35,-46.85],
  [20.50,36.18,-47.46],[21.00,36.20,-47.64],[21.35,36.12,-47.76],
  [23.25,36.12,-47.76],[24.00,36.24,-47.72]
 ]
@@ -282,22 +283,19 @@ export const chase:Builder=(root,actor)=>{
   horse.move(horseKeys,t,t<11.0?1.728:-3.012)
   if(t>=10.35&&t<18.45)horse.body.rotation.y=smoothHeading(horseKeys,t,-3.012,.45)
   if(t<10.35){
-   const lift=ease(9.90,10.35,t)
-   walkSmooth(hero,run,t,.082+.511*lift+.367*Math.sin(pi*lift),1.68,{startFacing:1.25,turnWindow:.45})
+   walkSmooth(hero,run,Math.min(9.72,t),.082,1.68,{startFacing:1.25,turnWindow:.45})
    hero.userData.brake=ease(2.85,3.10,t)*(1-ease(3.14,3.45,t))
    hero.userData.hide=t<1.15
    // Face Hatsu while asking & listening to rice_path, turning smoothly to the horse after t=7.30s.
    watchPrisoner(hero,keeper,ease(2.80,3.30,t)-ease(7.25,8.05,t))
-   if(t>=9.90)hero.rotation.y=lerpAngle(hero.rotation.y,horse.body.rotation.y,lift)
+   saddlePath(hero,horse,(t-9.72)/.63,1)
   }else if(t<18.45){
    hero.userData.hide=false;hero.userData.brake=0
-   hero.position.copy(horse.body.position);hero.position.y+=.55+horse.trunk.position.y
-   hero.rotation.y=horse.body.rotation.y;hero.userData.motion='ride';hero.userData.clock=undefined
+   saddlePath(hero,horse,1,1)
   }else{
    hero.userData.hide=false;hero.userData.brake=0
-   const drop=ease(18.45,19.00,t)
-   walkSmooth(hero,arrest,t,.094+.47*(1-drop)+.326*Math.sin(pi*drop)+.119*ease(19.20,19.55,t),-1.82,{startFacing:horse.body.rotation.y})
-   if(drop<1)hero.rotation.y=lerpAngle(horse.body.rotation.y,hero.rotation.y,drop)
+   walkSmooth(hero,arrest,Math.max(t,19),.094+.119*ease(19.20,19.55,t),-1.82,{startFacing:horse.body.rotation.y})
+   saddlePath(hero,horse,(19-t)/.55,-1)
    watchPrisoner(hero,thief,ease(19.10,19.65,t))
   }
   dust(horse.body.position.x,horse.body.position.z,t,t>=10.35&&t<18.40?.82:0)
@@ -336,12 +334,12 @@ export const escort:Builder=(root,actor)=>{
   [5.15,...rear(1.57,-3.13)],[5.55,...rear(.91,-3.41)],[5.98,...rear(.29,-3.15)],[6.48,...rear(0,-2.46)]
  ]
  const officer:Key[]=[
-  [1.32,2.85,2.25],[1.78,2.95,2.92],[3.20,...rear(2.2,2.11)],
+  [1.78,2.95,3.12],[3.20,...rear(2.2,2.11)],
   [5.24,...rear(2.09,-2.08)],[5.82,...rear(1.66,-3.23)],[6.26,...rear(.79,-3.57)],
   [6.64,...rear(.136,-3.25)],[7.1,...rear(.087,-3.26)],[7.45,...rear(.017,-2.69)],
   [7.68,...rear(.012,-2.41)],[8.31,...rear(1.26,-2.48)],[8.76,...rear(1.16,-2.16)],
-  [9.22,...rear(1.16,-2.16)],[9.90,...rear(2.15,-1.85)],[12.60,2.81,4.85],[14.15,1.29,2.28],
-  [14.70,1.29,2.28],[15.85,2.75,2.70],[16.55,2.85,2.25]
+  [9.22,...rear(1.16,-2.16)],[9.90,...rear(2.15,-1.85)],[12.60,2.81,4.85],[14.15,1.29,2.93],
+  [14.70,1.29,2.93],[15.55,2.78,2.95],[15.85,2.83,3.12]
  ]
  const frame=(t:number)=>{
   van.move(vanKeys,t,-2.849)
@@ -349,12 +347,7 @@ export const escort:Builder=(root,actor)=>{
   dray.move(vanKeys,t,-2.849)
   dray.body.position.set(van.body.position.x+Math.sin(van.body.rotation.y)*3.1,.04,van.body.position.z+Math.cos(van.body.rotation.y)*3.1)
   horse.move(rideKeys,t,-1.47)
-  if(t<1.32||t>=16.55){
-   hero.position.copy(horse.body.position);hero.position.y+=.55+horse.trunk.position.y
-   hero.rotation.y=horse.body.rotation.y;hero.userData.motion='ride';hero.userData.clock=undefined
-  }else{
-   walkSmooth(hero,officer,t,.066+.51*(1-ease(1.32,1.78,t)+ease(15.85,16.55,t)),-2.74,{turnWindow:.62})
-  }
+  walkSmooth(hero,officer,T.MathUtils.clamp(t,1.78,15.85),.066,-2.74,{turnWindow:.62})
   suspect.userData.passage=t>=6.48?step.step:undefined
   if(t<6.48){
    walkSmooth(suspect,approach,t,.066,-2.849,{turnWindow:.36})
@@ -363,12 +356,8 @@ export const escort:Builder=(root,actor)=>{
    suspect.position.set(step.x,step.y,step.z)
    suspect.rotation.y=step.yaw;suspect.userData.motion='idle';suspect.userData.travel=undefined
   }
-  watchPrisoner(hero,suspect,ease(1.32,1.78,t)-ease(8.78,9.01,t))
-  const ride=1-ease(1.32,1.78,t)+ease(15.85,16.55,t)
-  hero.userData.saddle=ride
-  if(ride>0&&ride<1){
-   hero.rotation.y=lerpAngle(hero.rotation.y,horse.body.rotation.y,ride)
-  }
+  watchPrisoner(hero,suspect,ease(1.32,2.02,t)-ease(8.78,9.01,t))
+  saddlePath(hero,horse,Math.max((1.78-t)/.46,(t-15.85)/.70),1)
   keeper.rotation.y=Math.atan2(hero.position.x-keeper.position.x,hero.position.z-keeper.position.z)
   const shot=lens.shot(t)
   shot.at[1]=.9+.31*(ease(6.53,7.49,t)-ease(8.82,9.66,t))

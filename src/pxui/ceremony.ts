@@ -93,7 +93,7 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
     value('mission', caption + '　' + time.toFixed(1) + ' 秒')
     value('prizes', won ? '奖励' : scripted ? '战况' : '变强')
     if (won) {
-      const drops=report.roadRewards ? roadPrizeItems(result, report.roadRewards, inventory) : battlePrizeItems(result, face, inventory)
+      const drops=report.roadRewards ? roadPrizeItems(result, report.roadRewards, inventory) : battlePrizeItems(result, face, inventory, report.victoryPay)
       prizes(drops)
       // Swapping the content must never move the tab that is under the finger.
       const bodyHeight=Math.max(drops.length>5?192:94,Math.min(6,allies.length)*46+2)

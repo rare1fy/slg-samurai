@@ -56,7 +56,7 @@ export function commendationPanel(kind:CommendationKind,mode:'claim'|'use',pict:
 }
 
 export function interphonePanel(b:Beat,cursor:number,pict:Pict){
- const actor=b.actor&&faces[b.actor]?faces[b.actor]:faces[132]
+ const actor=b.actor&&faces[b.actor]?faces[b.actor]:faces[147]
  return header(pict,'sword','急报传令 · '+b.title,false)+
   '<div class="sp-view"><div class="sp-interphone">'+
   '<div class="sp-interphone-top"><span class="sp-interphone-tag">紧急军情</span><strong>赤松奉行所急传</strong></div>'+

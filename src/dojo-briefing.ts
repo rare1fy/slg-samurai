@@ -16,7 +16,7 @@ function assemble(prison:T.Group){
  const root=group(prison,0,0,gateZ)
  root.name='南门点卯'
  const lord=new Person(root,'141',1.07),elder=new Person(root,'139',1,.31)
- const waiting=new Person(root,'131-cell',.94,.83),turnkey=new Person(root,'152',.97,1.3)
+ const waiting=new Person(root,'131-cell',.94,.83),turnkey=new Person(root,'147-jailer',.97,1.3)
  const squad=muster(root)
  return {root,lord,elder,waiting,turnkey,squad}
 }

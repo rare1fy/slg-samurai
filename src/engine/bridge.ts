@@ -24,7 +24,7 @@ export function bridge(city:T.Group){
  root.scale.setScalar(cityUnit)
  const elder=new Person(root,'elder',.94)
  const lord=new Person(root,'lord',1.05),courier=new Person(root,'124',.9)
- const soji=new Person(root,'147',.94),chiyo=new Person(root,'guard',.93)
+ const soji=new Person(root,'147',.94),patrol=new Person(root,'147-patrol',.93)
  const veteran=new Person(root,'138',1.05)
  const scuff=new BrushFX(root,384)
  const left=new T.Vector3(),right=new T.Vector3()
@@ -70,7 +70,7 @@ export function bridge(city:T.Group){
    veteran.reach('L',left.set(.345+.27*parry,.02+.15*parry,.2+.32*parry))
   }
   veteran.bow(.43*(ease(t,9.58,10.02)-ease(t,10.21,10.81)))
-  for(const [actor,side] of [[soji,-1],[chiyo,1]] as const){
+  for(const [actor,side] of [[soji,-1],[patrol,1]] as const){
    const x=side*(1.21-.46*step+.25*recoil+.66*arrived)
    const z=.99-.34*step-.36*thrust+.43*recoil+.34*arrived
    actor.pose(x,z,pi+side*(.58-.46*arrived)+side*2.27*arrived,clock,
@@ -85,6 +85,8 @@ export function bridge(city:T.Group){
     actor.reach('R',right.set(0,-.447,0),actor.spear)
    }
   }
+  lord.ground(clock);elder.ground(clock);courier.ground(clock)
+  veteran.ground(clock);soji.ground(clock);patrol.ground(clock)
   scuff.begin()
   scuff.dust(0,height(-.9),-.9,t-3.1,.52)
   scuff.dust(-.75,height(.59),.59,t-6.36,.56,3)
