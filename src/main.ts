@@ -13,7 +13,7 @@ import {soundEffect,mixGame} from './mix'
 import {fx} from './foley'
 import {breakGround,construction,payAtPad,postWork,roomWork,transfer,wingWork,wingDone} from './work-sounds'
 import {cashDesk,needsCash,takeCash,inWard,wardAdmission} from './station'
-import {toStation,fromStation,walkStation,stationFrame,practiceOpen,insidePractice} from './station-floor'
+import {mainGate,toStation,fromStation,walkStation,stationFrame,practiceOpen,insidePractice} from './station-floor'
 import {showCashPickup} from './cash-pickup'
 import {guidedSite,festivalEntry,towerDeparture,directedOffice} from './landRoute'
 import {envoyReplyAt,secondRow,current,prisonTarget,onPlot,openStory,syncLand,mainQuestCount,landAct,landSceneEnd,landRoom,mayMarch,type Beat} from './land'
@@ -44,7 +44,7 @@ import {startWantedClock,startDefenseClock} from './field-status'
 import {startFirstChapter,firstChapterNotice} from './first-chapter'
 import {showWantedBoard,showExploration,showWolfBoard,wolfBoardStep} from './bounty-intro'
 import {dojoEntry,dojoChangeAge,dojoChangeTime} from './dojo'
-import {officeEntry,officeStart,recordSeat,hirePad} from './report-office'
+import {officeStart,recordSeat,hirePad} from './report-office'
 import {playDojoBriefing} from './dojo-briefing'
 import {startCampIncome,showCampIncome,scheduleArchive,finishArchive,collectArchive} from './camp-income'
 import {playHorseFair} from './horse-fair'
@@ -284,10 +284,14 @@ function scene(kind:Scene){
  }
  const prev=s.scene
  if(prev!==kind&&s.land){
-  // Record a deliberate detour to town independently of automatic handoffs.
-  if(kind==='city'&&(prev==='room'&&s.land.hall!=='blackwall'||prev==='prison')&&current(s)?.kind==='hall'){
+  // Record a deliberate detour to town or into the station independently of automatic handoffs.
+  const b=current(s)
+  if(kind==='city'&&(prev==='room'&&s.land.hall!=='blackwall'||prev==='prison')&&b?.kind==='hall'){
    s.land.townVisit=s.land.cursor
   }else if(kind==='prison'||kind==='room')delete s.land.townVisit
+  if(kind==='prison'&&prev==='city'&&b&&!b.hall&&b.kind!=='post'){
+   s.land.stationVisit=s.land.cursor
+  }else if(kind!=='prison')delete s.land.stationVisit
  }
  if(prev!==kind){
   fx(kind==='city'||kind==='world'?'map':'uiOpen')
@@ -308,6 +312,7 @@ function scene(kind:Scene){
   // The first farm hire enters from town along the lobby centre line.
   // Restoring a position inside the hall must not replay this arrival.
   if(s.step===34&&!s.progress)s.pos=[...posts.lobby.gate]
+  else if(free(s)&&current(s)?.kind!=='post')s.pos=[...mainGate]
   if(s.step===17)cue('release')
   if(s.step===21&&!s.seen.includes('21'))cue('21') // legacy save at the entry
  }
@@ -524,19 +529,26 @@ function landFocus(b:Beat){
     save();return
    }
    if(onPlot(s)){
-    if(!resumed||!s.land!.annexMap)s.wingPos=b.hall==='east'?[12.41,-10.86]:[19.54,-10.86]
-    s.land!.annexMap=true;s.pos=[...s.wingPos]
+    if(!resumed||!s.land!.annexMap)s.wingPos=b.hall==='east'&&b.id===44?[2.54,20.04]:[...mainGate]
+    s.land!.annexMap=true
    }else if(b.hall==='blackwall'){
     if(!resumed)s.wingPos=[0,b.transfer==='scan'?15:b.transfer==='gate'?5.4:b.transfer==='cell'?.8:-12.8]
     s.escorting=b.transfer!=='warden'
    }else if(b.hall==='dojo'){if(!resumed)s.wingPos=[...dojoEntry]}
-   else if(b.hall==='office'&&b.id>=59&&b.id<=62){s.wingPos=[...officeEntry];s.land!.officeRows=true}
-   else if(b.id===103){s.wingPos=[-1.13,4.68];s.land!.clinicAt=s.clock}
-   else s.wingPos=b.id===102?[-3.1,3.55]:[0,4.7]
+   else if(b.hall==='office'&&b.id>=59&&b.id<=62){
+    if(!resumed)s.wingPos=fromStation(mainGate,'office')
+    s.land!.officeRows=true
+   }else if(b.transfer==='report'){if(!resumed)s.wingPos=[0,4.7]}
+   else if(b.id===103){if(!resumed){s.wingPos=[-1.13,4.68];s.land!.clinicAt=s.clock}}
+   else if(!resumed)s.wingPos=fromStation(mainGate,stationFrame(s))
    if(within){
     s.wingPos=fromStation(previous,stationFrame(s))
     s.pos=[...previous]
-   }else transition()
+   }else{
+    if(b.hall!=='blackwall')s.pos=toStation(s.wingPos,stationFrame(s))
+    transition()
+   }
+   save()
    if(b.id===44&&!s.seen.includes('plot44'))cue('east')
   }
   return
@@ -621,17 +633,24 @@ function landGuide(b:Beat,fromBoard=false){
   complete(landSceneEnd(s,'rescue','saved'));save();return
  }
  if(b.kind==='scene'){
-  stopInput();close();inBattle=true;px.notify('');save()
   const id=b.scene!
+  const fromOffice=id==='heir'&&s.scene==='room'&&s.land?.hall==='office'
+  if(fromOffice)view.cityAim(buildings[6].at,.96)
+  stopInput();close();inBattle=true;px.notify('');save()
+  const town=['heir','escort','return','receipt','receiptWolf'].includes(id)?()=>view.cityForOpening(s):undefined
   openLandScene(play,id,(result,rioterIds)=>{
    if(current(s)!==b)return
-   inBattle=false;clock=performance.now()
+   inBattle=false;redrawScene=true;clock=performance.now()
    if(id==='heir'){markDefense(false);markDefense(true)}
    const message=landSceneEnd(s,id,result,rioterIds)
    if(id==='wolf'&&message){s.land!.wolfOffice=true;save();officeAfterWolf();return}
    if(s.escorting)transition()
    complete(message);save()
-  },{chase:id==='ranch'?px.chaseDisplay:undefined,paid:s.land!.defensePaid,display:px.mineDisplay,panel:s.land!.defensePanel,chapter:panel=>{
+  },{town,onAlarmEnd:fromOffice&&!s.land!.defended?()=>{
+   // Commit the move when the street alarm has actually finished.
+   if(current(s)!==b)return
+   s.scene='city';save()
+  }:undefined,chase:id==='ranch'?px.chaseDisplay:undefined,paid:s.land!.defensePaid,display:px.mineDisplay,panel:s.land!.defensePanel,chapter:panel=>{
    if(current(s)!==b||id!=='escort')return
    const l=s.land!
    if(panel==='receipt'&&!l.defensePaid){credit(s,defensePay);l.defensePaid=true;fx('collect')}
@@ -723,6 +742,9 @@ function presentLand(dt:number){
  if(s.scene==='city'&&s.land?.townVisit===cursor&&b.kind==='hall'&&b.hall!=='blackwall'){
   presented=pending=cursor;delay=0;return
  }
+ if(s.scene==='prison'&&s.land?.stationVisit===cursor&&!b.hall&&b.kind!=='post'){
+  presented=pending=cursor;delay=0;return
+ }
  // A victory is saved before the cart rolls in. Older saves still have
  // the pre-battle 'gifts' marker here. Resume the cart, never the reward.
  // Exiting court or cancelling a battle does not enter the repair phase.
@@ -755,7 +777,8 @@ function presentLand(dt:number){
   save();show('奉书-用');return
  }
  if(pending!==cursor){
-  pending=cursor;delay=festivalEntry(b)?0:b.scene==='heir'&&s.land?.hall==='office'&&s.scene==='room'?2.14:b.delay??(['letter','bounty','flag','summon'].includes(b.kind)?.58:0);charge=0;pausedPost=false
+  const officeSettle=b.scene==='heir'&&s.land?.hall==='office'&&s.scene==='room'&&s.clock-(s.land.clerkAt?.[1]??-Infinity)<1.2
+  pending=cursor;delay=festivalEntry(b)?0:officeSettle?1.15:b.delay??(['letter','bounty','flag','summon'].includes(b.kind)?.58:0);charge=0;pausedPost=false
   if(wolfBoardStep(b))view.cityAim(s.campaign.party,.85)
   else if(directedOffice(b)&&s.scene==='city')aimTown()
   else if(b.scene==='rescue')view.cityAim(lots.prison.at,.96)
@@ -1849,9 +1872,9 @@ function frame(now:number){
   if(!arrivalDelay&&s.step===38){hearing();if(inBattle){requestAnimationFrame(frame);return}}
  }
  presentLand(dt)
- // A resumed hearing has just bound the real station to the shared renderer.
- // Keep the saved overworld off that lens until the player leaves the desk.
- const atWolfDesk=inBattle&&s.land?.wolfOffice
+ // A resumed hearing or borrowed town cutscene owns the shared scene graph.
+ // Keep the saved overworld off that lens until the stage restores it.
+ const atWolfDesk=inBattle&&(!!s.land?.wolfOffice||view.root.city.parent!==view.scene)
  if(!inBattle&&!s.dialogue&&!page&&!transitionLeft&&s.scene==='room')updateRoom(dt)
  if(!inBattle&&!s.dialogue&&!s.incident&&!page&&!transitionLeft&&s.scene==='prison')updatePlayer(dt)
  else if(!inBattle&&!s.dialogue&&!page&&!transitionLeft&&s.scene==='wing')updateWing(dt)

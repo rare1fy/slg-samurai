@@ -71,7 +71,8 @@ export function headBubbles(canvas:HTMLElement,lines:Callout[],resolve:(id:numbe
     // Offset in camera space. A bow or stagger turns the character's
     // local up vector toward the ground, but the tip stays above the hair.
     person.head.getWorldPosition(head).applyMatrix4(camera.matrixWorldInverse)
-    head.y+=.49
+    const e=person.head.matrixWorld.elements
+    head.y+=.49*Math.hypot(e[4],e[5],e[6])
     head.applyMatrix4(camera.projectionMatrix)
     const x=(1+head.x)*50,y=(1-head.y)*50*h/w
     if(!person.root.visible||head.z>1||head.z< -1||x<0||x>100||y<minY+2||y>100*h/w){

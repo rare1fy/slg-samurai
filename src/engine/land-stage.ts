@@ -27,8 +27,10 @@ import {ranchReturn} from './ranch-return'
 import {archer,constable} from './mounted-actions'
 import type {Pursuit} from '../pursuit'
 import {worldStep} from './custody'
+import {axis,cityAt,cityUnit,gateZ,landmarks} from '../city-plan'
 
 export type LandId='heir'|'escort'|'rescue'|'wolf'|'return'|'ranch'|'cart'|'receipt'|'receiptWolf'|'river'
+export type LiveTown={root:T.Group,slide:(open:number)=>void,draw:(t:number)=>void}
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 
 function table(root:T.Group,x:number,z:number,sealed=true){
@@ -187,21 +189,43 @@ export function capturedRioters(run:Pursuit,mob:readonly Pick<Person,'role'>[]){
   .sort((a,b)=>a.fall-b.fall).map(({role})=>Number(role.slice('escape-'.length)))
 }
 
-export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
+export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,city?:LiveTown){
  const renderer=new T.WebGLRenderer({canvas,antialias:!mobile})
  renderer.setPixelRatio(Math.min(devicePixelRatio,id==='heir'?1.5:1.75))
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  const root=new T.Group(),scene=new T.Scene(),camera=new T.PerspectiveCamera(37.85,1,.08,169)
  const inside=id==='wolf',dusk=id==='heir'||id==='return'||id==='rescue'
+ const route=id==='escort'||id==='return'||id.startsWith('receipt')
+ const usesCity=!!city&&(id==='heir'||route)
+ const cityParent=usesCity?city.root.parent:null,cityVisible=usesCity?city.root.visible:false
+ const routeEnv=route&&usesCity?new T.Group():undefined
+ const outbreakRoot=id==='heir'&&usesCity?new T.Group():undefined
  scene.background=new T.Color(dusk?0xbd9e8d:0xc3cfd0)
  scene.fog=new T.Fog(scene.background,14,52)
  const {sun:key,sky}=daylight(scene,1024)
  if(dusk){key.color.setHex(0xffd0a0);sky.intensity=1.24}
- key.position.set(dusk?8:-7,12,6)
+ const sunDir=vec(dusk?8:-7,12,6)
+ key.position.copy(sunDir)
  Object.assign(key.shadow.camera,{left:-11,right:11,bottom:-11,top:11,near:.2,far:55})
  key.shadow.bias=-.00019;key.shadow.normalBias=.019;key.shadow.camera.updateProjectionMatrix()
  scene.add(root)
- if(id!=='river'&&id!=='ranch')setting(root,id)
+ if(usesCity){
+  scene.add(city.root)
+  city.root.visible=true
+ }
+ if(routeEnv){
+  scene.add(routeEnv)
+  escortRoute(routeEnv)
+ }else if(id!=='river'&&id!=='ranch'&&!(id==='heir'&&usesCity)){
+  setting(root,id)
+ }
+ if(outbreakRoot){
+  const [px,pz]=cityAt(axis,gateZ)
+  outbreakRoot.position.set(px,0,pz)
+  outbreakRoot.scale.setScalar(cityUnit)
+  outbreakRoot.visible=false
+  scene.add(outbreakRoot)
+ }
  const speakers:Person[]=[]
  let count=0
  const player=(role:Role)=>{
@@ -211,17 +235,59 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
   return p
  }
  const hero=player('141')
- const route=id==='escort'||id==='return'||id.startsWith('receipt')
  if(route)scene.fog=new T.Fog(0xd0b794,30,98)
- const trail=route?escortTrail(root,id.startsWith('receipt')?1:-1):undefined
- if((route||id==='ranch')&&!key.target.parent)scene.add(key.target)
- const voices:Speech[]=[],travel:Speech[]=[],marks:SoundMark[]=[]
+ const trail=route?escortTrail(routeEnv??root,id.startsWith('receipt')?1:-1):undefined
+ if((route||id==='ranch'||usesCity)&&!key.target.parent)scene.add(key.target)
+ const voices:Speech[]=[],travel:Speech[]=[],marks:SoundMark[]=[],alarmMarks:SoundMark[]=[]
  const sfxMarks=soundMarks(renderer)
  const panels=id==='heir'?battlePanels(canvas):undefined
  const tell=id==='escort'?portraitSpeech(canvas):undefined
  let frame:Frame,captured:(()=>number[])|undefined
- const at=vec(),eye=vec(),focus=vec()
+ const at=vec(),eye=vec(),focus=vec(),atLocal=vec(),eyeLocal=vec()
  let shot:Shot=[0,.7,0,11,28,9]
+ let mode:'city'|'route'|'alarm'=id==='heir'&&usesCity?'city':'route'
+ let activeSpace:T.Object3D=root
+ const [westGateX,westGateZ]=landmarks[600]
+ const [siegeAnchorX,siegeAnchorZ]=cityAt(westGateX+8.3,westGateZ)
+ const [precinctAnchorX,precinctAnchorZ]=cityAt(axis,gateZ+(id.startsWith('receipt')?11.2:17.2))
+ function setBackdrop(next:'city'|'route'|'alarm'){
+  mode=next
+  if(id==='heir'&&usesCity){
+   city.root.visible=true
+   if(next==='alarm'){
+    root.visible=false
+    if(outbreakRoot)outbreakRoot.visible=true
+    activeSpace=outbreakRoot??root
+   }else{
+    root.visible=true
+    if(outbreakRoot)outbreakRoot.visible=false
+    root.position.set(siegeAnchorX,0,siegeAnchorZ)
+    root.rotation.y=pi/2
+    root.scale.setScalar(cityUnit)
+    activeSpace=root
+   }
+   return
+  }
+  if(route&&usesCity){
+   if(next==='city'){
+    city.root.visible=true
+    if(routeEnv)routeEnv.visible=false
+    root.position.set(precinctAnchorX,0,precinctAnchorZ)
+    root.rotation.y=pi
+    root.scale.setScalar(cityUnit)
+   }else{
+    city.root.visible=false
+    if(routeEnv)routeEnv.visible=true
+    root.position.set(0,0,0)
+    root.rotation.y=0
+    root.scale.setScalar(1)
+   }
+   activeSpace=root
+   return
+  }
+  activeSpace=root
+ }
+ if(id==='heir'&&usesCity)setBackdrop('city')
  const fx:ReturnType<typeof fire>[]=[]
  const blaze=(x:number,z:number,y=0)=>{
   const flame=fire(root,x,z,y);fx.push(flame);return flame.body
@@ -235,10 +301,12 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    pony.body.translateZ(3.1)
    if(route){
     const z=van.body.position.z
-    key.position.z=6+z
-    key.target.position.z=z
-    van.body.position.y+=bridgeHeight(z)
-    pony.body.position.y+=bridgeHeight(pony.body.position.z)
+    if(mode==='route'){
+     key.position.z=6+z
+     key.target.position.z=z
+     van.body.position.y+=bridgeHeight(z)
+     pony.body.position.y+=bridgeHeight(pony.body.position.z)
+    }
    }
   }
   return {van,pony,drive}
@@ -249,7 +317,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
   frame=(s,u,t)=>{shot=flow(s,u,t)}
  }else if(id==='heir'){
   scene.background=new T.Color(0x243553)
-  scene.fog=new T.Fog(scene.background,30,59)
+  scene.fog=new T.Fog(scene.background,30,usesCity?78:59)
   sky.intensity=.63;key.intensity=1.79;key.color.setHex(0xa7c2ff)
   const siege=townDefense(root,hero,player,focus,blaze,fightSound)
   marks.push(
@@ -267,7 +335,107 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    {at:30.52,word:'锵!',point:speakers[0].head,dx:-8,dy:-5,angle:-31,size:9.71},
    {at:32.52,word:'咚!',point:speakers[1].head,dx:9,dy:-6,angle:-24,size:8.04}
   )
-  frame=(s,u,t)=>{shot=siege(s,u,t)}
+  // Crisis-source visual prelude on the real Akamatsu Precinct (lots.prison.at):
+  // stepping out the door -> firebomb blast on the road shoulder -> rally west toward West Gate.
+  let alarmFrame:((u:number,t:number)=>Shot)|undefined
+  if(outbreakRoot){
+   const castAlarm=(role:Role,phase:number)=>{
+    const p=new Person(outbreakRoot,role,1,phase)
+    p.root.traverse(o=>{if(o instanceof T.Mesh&&!o.material.transparent)o.castShadow=true})
+    return p
+   }
+   const lordA=castAlarm('141',0),elderA=castAlarm('139',.4),guardA=castAlarm('132',.8),vetA=castAlarm('138',1.2)
+   const blast=new BrushFX(outbreakRoot,1200)
+   const bomb=new T.Mesh(new T.DodecahedronGeometry(.26),new T.MeshLambertMaterial({color:0x30292e}))
+   outbreakRoot.add(bomb)
+   const flashLight=new T.PointLight(0xff8e34,0,12)
+   flashLight.position.set(-1.9,1.2,9.1);outbreakRoot.add(flashLight)
+   alarmMarks.push({at:1.05,word:'轰!',point:vec(-1.9,1.5,9.1),dx:4,dy:-14,angle:-22,size:12.2,span:.84})
+   const stepY=(z:number)=>.086+.95*Math.max(0,Math.min(1,(3.82-z)/2.29))
+   alarmFrame=(u,t)=>{
+    const age=u*3.4
+    city!.slide(ease(0,.42,age)*(1-ease(2.7,3.3,age)))
+    const out=ease(.05,.92,age),rush=ease(1.98,3.35,age),flinch=ease(1.05,1.24,age)*(1-ease(1.58,1.88,age))
+    const lookWest=ease(1.12,1.48,age)
+    // Hero and Genzo step out of the real precinct gate onto the road shoulder, then rally west clear of the planter.
+    const hz=1.2+4.5*out+1.55*rush,hx=-.65-6.6*rush
+    const hy=stepY(hz)
+    lordA.pose(hx,hz,-pi/2*lookWest,t,out>0&&out<1?.68:rush>0?1:0,0,hy,'battle',4.5*out+6.8*rush)
+    if(flinch>0){lordA.nodes.Torso.rotation.x+=.34*flinch;lordA.nodes.Head.rotation.y-=.35*flinch}
+    const rally=ease(1.75,2.08,age)*(1-ease(2.35,2.75,age))
+    if(rally>0){lordA.nodes.Arm_R.rotation.x-=1.45*rally;lordA.nodes.Forearm_R.rotation.x-=.35*rally}
+    const ez=1.0+4.05*out,ex=.75-.35*lookWest
+    elderA.pose(ex,ez,-pi/2*lookWest,t,out>0&&out<1?.62:0,0,stepY(ez),'hurt',4.05*out)
+    if(flinch>0){elderA.nodes.Torso.rotation.x+=.38*flinch;elderA.nodes.Arm_L.rotation.x-=1.1*flinch}
+    // Guards rush out from the precinct behind the magistrate to join the defence.
+    const g1=ease(1.65,3.3,age),g2=ease(1.82,3.35,age)
+    guardA.root.visible=g1>0;vetA.root.visible=g2>0
+    if(g1>0){
+     const gz=1.1+5.85*Math.min(1,g1*1.4),gx=-.35-5.8*Math.max(0,g1-.28)
+     guardA.pose(gx,gz,-pi/2*ease(.22,.45,g1),t,1,0,stepY(gz),'battle',8.4*g1)
+    }
+    if(g2>0){
+     const gz=1.1+6.35*Math.min(1,g2*1.4),gx=.65-5.0*Math.max(0,g2-.3)
+     vetA.pose(gx,gz,-pi/2*ease(.24,.48,g2),t,1,0,stepY(gz),'battle',7.8*g2)
+    }
+    // Incendiary bomb arcs in from the west road (West Gate direction) and hits the shoulder at 1.05s.
+    blast.begin()
+    const inAir=age>=.52&&age<1.05
+    bomb.visible=inAir
+    if(inAir){
+     const f=(age-.52)/.53
+     const bx=-13.8+11.9*f,bz=8.6+.5*f,by=2.2*(1-f)+.18*f+3.4*f*(1-f)
+     bomb.position.set(bx,by,bz)
+     for(let j=0;j<8;j++){
+      const a=j/8,g=Math.max(0,f-a*.18)
+      const sx=-13.8+11.9*g,sz=8.6+.5*g,sy=2.2*(1-g)+.18*g+3.4*g*(1-g)
+      blast.wash(sx,sy,sz,.24*(1-a)+.1,.2*(1-a)+.08,0x4a3d42,.55*(1-a),j+t)
+      blast.stroke(sx,sy,sz,-.3,.14,0,.09*(1-a),0xffe98e,0xef6124,1-a)
+     }
+    }
+    const ba=age-1.05
+    if(ba>=0){
+     const grow=Math.min(1,ba/.42)
+     flashLight.intensity=ba<.7?18*(1-ba/.7):3.8+.7*Math.sin(t*11)
+     blast.wash(-1.9,.09,9.1,1.9,1.4,0x2c2226,.72,1,0,.22)
+     if(ba<.55){
+      const sp=Math.sqrt(ba/.55)
+      for(let j=0;j<3;j++)blast.arc(-1.9,.14,9.1,.3+2.8*(1-(1-grow)**3),.34*(1-grow),j*2.1,1.8,0xffe09c,1-grow)
+      for(let j=0;j<16;j++){
+       const ang=j*2.4,l=sp*(1.6+j%4*.45),dx=Math.cos(ang),dz=Math.sin(ang)
+       blast.stroke(-1.9+l*dx,.2+sp*(1-sp)*(2.4+j%5),9.1+l*dz,dx*(1-sp),.45*(1-sp),dz*(1-sp),.14*(1-sp),0xffef97,0xec561c,1-sp*sp)
+      }
+      blast.dust(-1.9,.16,9.1,ba,2.4,2)
+     }
+     for(const j of [-1,1,0])flame(blast,-1.9+.65*j,.1,9.1+.25*(j?-.7:1),t,j?.8:1.3,j+3,false)
+     for(let j=0;j<10;j++){
+      const p=(ba*.45+j*.618)%1
+      if(ba<p*2.1)continue
+      blast.wash(-1.9-2.2*p*p+.6*Math.cos(j*5+p*3),1.4+5.1*p,9.1+.5*Math.sin(j*7+p*2),(.5+1.1*p)*1.2,.5+1.1*p,0x493b40,.7*(1-p*p),j+p*3,.92,.14)
+     }
+    }else flashLight.intensity=0
+    blast.end()
+    const shake=ba>=0&&ba<.38?Math.sin(ba*56)*.22*(1-ba/.38):0
+    const sweep=ease(1.9,3.35,age)
+    return [
+     -.6+shake-8.5*sweep,
+     1.25+.35*sweep+shake*.3,
+     5.8+.8*out+1.4*sweep,
+     16.4+4.6*sweep,
+     34+6*sweep,
+     -22-36*sweep
+    ]
+   }
+  }
+  frame=(s,u,t)=>{
+   if(s==='alarm'&&alarmFrame){
+    setBackdrop('alarm')
+    shot=alarmFrame(u,t)
+    return
+   }
+   if(usesCity)setBackdrop('city')
+   shot=siege(s,u,t)
+  }
  }else if(id==='escort'||id==='return'){
   const suspect=player(id==='escort'?'133-held':'166-held'),guard=player('132'),aya=player('170')
   const elder=id==='escort'?player('139'):undefined
@@ -290,10 +458,12 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
   const road=outbound
   frame=(s,u,t)=>{
    const briefing=s==='brief'||s==='claim',first=s==='warrant'||briefing,moving=s==='inbound',end=s==='arrive'
+   const inTown=usesCity&&(!moving&&!end||moving&&u<.21)
+   if(usesCity)setBackdrop(inTown?'city':'route')
    const boarded=first?0:s==='board'?u:1
    const f=moving?u:end?1:0
    drive(road,f*10)
-   trail!(ease(.04,.25,f)-ease(.76,.96,f))
+   trail!(inTown?0:ease(.04,.25,f)-ease(.76,.96,f))
    const z=van.body.position.z
    const local=5.42+3.83*boarded
    const step=end?disembark(van,u):board(local)
@@ -311,8 +481,9 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    const [hx,hz]=rear(1.41-1.32*close+1.07*clear+.39*away-.39*meet,
     -3.47-1.05*close+1.28*ease(5.98,6.48,local)+.8*lift+.23*clear+.06*away-2.02*meet)
    const facing=Math.atan2(step.x-hx,step.z-hz)
+   const groundY=(gz:number)=>inTown?.066:.066+bridgeHeight(gz)
    hero.pose(T.MathUtils.lerp(-.94,hx,ready),T.MathUtils.lerp(4.02,hz,ready),first?-1.82:end?3.14-1.62*meet:away?pi:facing,
-    t,moving?1:local>5.42&&local<6.58||clear>0&&clear<1||meet>0&&meet<1?.7:0,0,.066+bridgeHeight(hz),'idle',moving?-z:end?2.06*meet:undefined)
+    t,moving?1:local>5.42&&local<6.58||clear>0&&clear<1||meet>0&&meet<1?.7:0,0,groundY(hz),'idle',moving?-z:end?2.06*meet:undefined)
    if(first){
     hero.head.rotation.x=.253*ready
     hero.nodes.Torso.rotation.x=.32*ready
@@ -330,13 +501,14 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    const walkIn=s==='warrant'&&elder?ease(0,.97,u):1
    const guardTravel=1.29*meet,ayaTravel=2.68*meet
    const ay=z-.51+ayaTravel
-   guard.pose(gx+.2*(1-ready),gz+.97*(1-ready),moving?pi:end?-1.55-.32*meet:-1.65,t,moving?1:ready<1||end&&meet<1?.68:0,0,.066+bridgeHeight(gz),'idle',moving?-z:end?guardTravel:ready)
-   aya.pose(-1.93+.14*(1-walkIn),ay+2.76*(1-walkIn),moving?pi:walkIn<1?-pi+.063:end?1.89*meet:1.89,t,moving||walkIn<1?1:end&&meet<1?.7:0,0,.061+bridgeHeight(ay),'idle',moving?-z:end?ayaTravel:walkIn*2.76)
+   guard.pose(gx+.2*(1-ready),gz+.97*(1-ready),moving?pi:end?-1.55-.32*meet:-1.65,t,moving?1:ready<1||end&&meet<1?.68:0,0,groundY(gz),'idle',moving?-z:end?guardTravel:ready)
+   aya.pose(-1.93+.14*(1-walkIn),ay+2.76*(1-walkIn),moving?pi:walkIn<1?-pi+.063:end?1.89*meet:1.89,t,moving||walkIn<1?1:end&&meet<1?.7:0,0,inTown?.061:.061+bridgeHeight(ay),'idle',moving?-z:end?ayaTravel:walkIn*2.76)
    hold(end?6+3.19*ease(.35,.79,u):moving&&u>.91?5.13+.32*ease(.91,1,u):s==='warrant'?5.13+.29*ready:local)
    file.visible=!moving&&!end&&!briefing
    if(elder)elder.root.visible=briefing
    if(briefing&&elder){
     const a=s==='claim'?17:u*16.68,k=ease(0,1.46,a),walk=2.6*(1-k)
+    if(usesCity)city.slide(1-ease(1.1,2.3,a))
     const spoken=voices.filter(o=>o[0]<=a),active=spoken[spoken.length-1]
     const station=(p:Person,x:number,z:number,angle:number,move=true)=>{
      p.pose(x,z+(move?walk:0),angle,t,move&&walk>.001?.73:0,0,.07,'idle',2.6-walk)
@@ -345,9 +517,11 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     station(hero,-.94,4.02,-1.85);station(suspect,.31,4.62,-1.68);suspect.bound()
     station(guard,1.51,3.1,-1.65);station(aya,-1.79,2.36,-.58)
     station(elder,-2.57,3.62,1.31,false)
-    shot=[-.3,1.11,4.83,20.2-1.9*k,51,19+4*k]
+    // Frame from the wagon side looking toward the real Akamatsu Precinct gate & Keep.
+    shot=usesCity?[-.25,1.45,5.1,19.4-1.6*k,36,158-4*k]:[-.3,1.11,4.83,20.2-1.9*k,51,19+4*k]
     return
    }
+   if(usesCity)city.slide(0)
    if(moving&&id==='escort'){
     const at=u*16.05
     if(at>=3.25&&at<10.66)(at<7.1?aya:hero).reply(at-(at<7.1?3.25:7.1))
@@ -365,35 +539,33 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
   }
  }else if(id==='receipt'||id==='receiptWolf'){
   const {van,pony,drive}=caravan(true)
-  const envoy=player(id==='receipt'?'123':'124')
   const road=homebound
-  const desk=table(root,-2.92,1.77)
   frame=(s,u,t)=>{
-   const moving=s==='ride',leaving=s==='dispatch',greeting=s==='greet'||s==='office'
+   const moving=s==='ride',leaving=s==='dispatch',enteringOffice=s==='office'
    const f=leaving?0:moving?u:1
+   const inTown=usesCity&&(enteringOffice||moving&&u>=.76)
+   if(usesCity)setBackdrop(inTown?'city':'route')
    drive(road,7.5*f,0)
-   trail!(ease(.04,.25,f)-ease(.76,.96,f))
+   trail!(inTown?0:ease(.04,.25,f)-ease(.76,.96,f))
    const z=van.body.position.z
-   const approach=greeting?ease(.09,.89,u):s==='handoff'?1:0
-   const x=van.body.position.x-1.67-approach*.34-.55*(ease(.05,.24,f)-ease(.8,.96,f))
-   hero.pose(x,z-.218+.94*approach,-.274*approach,t,moving?1:greeting&&approach>0&&approach<1?.68:0,0,.064+bridgeHeight(z),'idle',moving?49+z:greeting?approach:undefined)
-   envoy.pose(-3.33,.876,.44,t)
-   if(greeting)envoy.bow(Math.sin(approach*pi))
-   if(s==='handoff'){
-    const seal=ease(.02,.58,u)-ease(.73,1,u)
-    hero.nodes.Torso.rotation.x=.24+.19*seal
-    hero.head.rotation.x=.18+.082*seal
-    hero.reach('R',vec(-2.728,1.16-.28*seal,1.491),root)
-    hero.reach('L',vec(-2.271,1,1.421),root)
-    envoy.nodes.Torso.rotation.x=.276
-    envoy.head.rotation.x=.12
-    envoy.reach('L',vec(-3.084,.876,1.512),root)
+   const stepIn=enteringOffice?ease(.05,.96,u):0
+   if(usesCity)city.slide(enteringOffice?ease(.08,.55,u):0)
+   if(enteringOffice){
+    // Walk clear of the wagon's flank onto the real Precinct apron toward the open gate.
+    const startX=van.body.position.x-1.78
+    const curve=ease(.42,1,stepIn)
+    const hx=T.MathUtils.lerp(startX,-.45,curve)
+    const hz=T.MathUtils.lerp(z-.15,z+4.45,stepIn)
+    const yaw=Math.atan2(-.45-startX,2.75)*ease(.38,.82,stepIn)
+    hero.pose(hx,hz,yaw,t,stepIn>0&&stepIn<1?.72:0,0,.064,'idle',4.75*stepIn)
+   }else{
+    const x=van.body.position.x-1.67-.55*(ease(.05,.24,f)-ease(.8,.96,f))
+    hero.pose(x,z-.218,0,t,moving?1:0,0,inTown?.064:.064+bridgeHeight(z),'idle',moving?49+z:undefined)
    }
    if(leaving)shot=[-.75,1.15,z+.1,10.6,38,-14]
    else if(moving)shot=[-.15,1.4,z+1.09,19.6+12*Math.sin(pi*u),52+10*Math.sin(pi*u),211-8*f]
-   else shot=[-2.56,1.08,1.39,10.4,31,-12]
-   if(leaving)focus.copy(pony.body.position).y=1.12
-   else focus.copy(desk.position).y=.94
+   else shot=[-1.05,1.35,z+3.5,14.5,34,204]
+   focus.copy(pony.body.position).y=1.12
   }
  }else if(id==='rescue'){
   const hunter=player('153')
@@ -625,14 +797,14 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    focus.set(-.11,1,1.08)
   }
  }
- const roof=route?root.getObjectByName('route-gate'):undefined
+ const roof=route?(routeEnv??root).getObjectByName('route-gate'):undefined
  const bubbles=id==='heir'?siegeBubbles(canvas,speakers):headBubbles(canvas,streetCues(id),i=>{
   const p=speakers[i]
   // Ranch dialogue uses the actor's timed reply, never a hurt/idle override.
   return id==='ranch'&&p?{root:p.root,head:p.head}:p
  },16)
  const crowd=canvas.parentElement&&(id==='escort'||id==='return')?roadside(root,canvas,id):undefined
- let w=0,h=0
+ let w=0,h=0,lastMode='',lastStep=''
  const aim=vec(),position=vec(),pt=vec()
  return {
   captured,
@@ -650,46 +822,84 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    crowd?.pose(u*10,step==='inbound'&&u<.2)
    fx.forEach(f=>f.update(time))
    const [x,y,z,r,pitch,yaw]=shot
-   if(roof)roof.visible=z>-2.4||z< -17.3
+   if(roof)roof.visible=id.startsWith('receipt')?z<-15:z>-2.4||z<-17.3
+   const onCity=usesCity&&mode!=='route'
+   const k=onCity?cityUnit:1
+   if(onCity)city.draw(time)
+   if(mode!==lastMode){
+    camera.near=.08*k;camera.far=(onCity?420:169)*k;camera.updateProjectionMatrix()
+    const box=onCity?18*k:11
+    Object.assign(key.shadow.camera,{left:-box,right:box,bottom:-box,top:box,near:.2*k,far:(onCity?90:55)*k})
+    key.shadow.normalBias=.019*k;key.shadow.camera.updateProjectionMatrix()
+    if(scene.fog instanceof T.Fog){
+     if(id==='heir'){scene.fog.near=30*k;scene.fog.far=(onCity?96:59)*k}
+     else if(route){scene.fog.near=(onCity?45:30)*k;scene.fog.far=(onCity?165:98)*k}
+    }
+   }
    if(id==='ranch'){
     if(scene.fog instanceof T.Fog)scene.fog.near=step==='swing'||step==='caught'?14:24
     key.target.position.z=z
     key.position.z=6+z
    }
+   activeSpace.updateMatrixWorld(true)
    const a=pitch*pi/180,d=yaw*pi/180
-   at.set(x,y,z)
-   eye.set(Math.sin(d)*Math.cos(a),Math.sin(a),Math.cos(d)*Math.cos(a)).multiplyScalar(r).add(at)
-   const f=time===0||!position.lengthSq()||id==='ranch'&&step==='swing'&&age===0?1:1-Math.exp(-dt*9)
+   atLocal.set(x,y,z)
+   eyeLocal.set(Math.sin(d)*Math.cos(a),Math.sin(a),Math.cos(d)*Math.cos(a)).multiplyScalar(r).add(atLocal)
+   if(activeSpace===root&&!onCity){
+    at.copy(atLocal);eye.copy(eyeLocal)
+   }else{
+    activeSpace.localToWorld(at.copy(atLocal))
+    activeSpace.localToWorld(eye.copy(eyeLocal))
+   }
+   const cut=mode!==lastMode||step!==lastStep&&(step==='warrant'||step==='order'||lastStep==='alarm')||time===0||!position.lengthSq()||id==='ranch'&&step==='swing'&&age===0
+   lastMode=mode;lastStep=step
+   const f=cut?1:1-Math.exp(-dt*9)
    aim.lerp(at,f);position.lerp(eye,f)
    camera.position.copy(position);camera.lookAt(aim)
+   if(onCity){
+    key.target.position.copy(aim)
+    key.position.copy(aim).addScaledVector(sunDir,k*1.6)
+   }
    liveWeather(root,inside?'interior':'frontier',time)
+   if(routeEnv&&routeEnv.visible)liveWeather(routeEnv,'frontier',time)
    if(bubbles){
     camera.updateMatrixWorld()
     const at=id==='heir'?siegeSeconds(step,u):age
-    panels?.(at)
+    panels?.(step==='alarm'?-10:at)
     tell?.(camera,age,step==='brief'?voices:step==='inbound'&&age<10.66?travel:[])
-    bubbles.draw(camera,id==='heir'&&at>=20.04&&at<28.35?'':step==='sentence'?choice:step,age,w,h)
+    bubbles.draw(camera,step==='alarm'?'':id==='heir'&&at>=20.04&&at<28.35?'':step==='sentence'?choice:step,age,w,h)
    }
    drawWarm(renderer,scene,camera,id==='heir'?'night':dusk?'dusk':inside?'indoor':'outdoor',position.distanceTo(aim))
-   const activeMarks=id==='heir'||step==='board'||step==='depart'||id==='wolf'&&step==='sentence'||id==='ranch'&&step==='signal'||id==='cart'&&step==='reveal'?marks:
+   const activeMarks=step==='alarm'?alarmMarks:
+    id==='heir'||step==='board'||step==='depart'||id==='wolf'&&step==='sentence'||id==='ranch'&&step==='signal'||id==='cart'&&step==='reveal'?marks:
     id==='rescue'&&step==='lift'?marks.slice(0,1):id==='rescue'&&step==='free'?marks.slice(1,2):[]
-   sfxMarks.draw(camera,activeMarks,id==='heir'?siegeSeconds(step,u):step==='depart'?2.43+age:age)
+   const markClock=step==='alarm'?age:id==='heir'?siegeSeconds(step,u):step==='depart'?2.43+age:age
+   sfxMarks.draw(camera,activeMarks,markClock,activeSpace)
    crowd?.project(camera)
    if(!target.hidden){
-    pt.copy(focus).project(camera)
+    activeSpace.localToWorld(pt.copy(focus)).project(camera)
     target.style.left=((1+pt.x)*50)+'%'
     target.style.top=((1-pt.y)*50)+'%'
    }
   },
   dispose(){
+   if(usesCity){
+    city.slide(0)
+    city.root.visible=cityVisible
+    cityParent?.add(city.root)
+   }
    sfxMarks.dispose();crowd?.dispose();bubbles?.dispose()
-   root.traverse(o=>{
-    if(o instanceof T.InstancedMesh)o.dispose()
-    if(o instanceof T.Mesh&&o.name==='FaceSticker'){
-     o.geometry.dispose();o.material.map.dispose();o.material.dispose()
-    }
-   })
-   root.clear();scene.clear();key.shadow.dispose()
+   const clean=(g?:T.Group)=>{
+    g?.traverse(o=>{
+     if(o instanceof T.InstancedMesh)o.dispose()
+     if(o instanceof T.Mesh&&o.name==='FaceSticker'){
+      o.geometry.dispose();o.material.map.dispose();o.material.dispose()
+     }
+    })
+    g?.clear()
+   }
+   clean(root);clean(routeEnv);clean(outbreakRoot)
+   scene.clear();key.shadow.dispose()
    releaseWarm(renderer);renderer.dispose();renderer.forceContextLoss()
   }
  }

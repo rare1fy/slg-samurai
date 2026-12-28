@@ -23,7 +23,9 @@ for(const [key,,duration=0] of stories.heir.slice(1) as [string,string,number?][
 }
 const gongTime=clock.get('pursuit')![0]
 export function siegeSeconds(step:string,u:number){
- const [start,d]=clock.get(step)!
+ const span=clock.get(step)
+ if(!span)return -gongTime-3.4*(1-u)
+ const [start,d]=span
  return start+d*u-gongTime
 }
 
@@ -92,13 +94,15 @@ type Cast=Fighter[]
 
 // Resolve both grips on the same shaft. The contact is reconstructed from
 // the two live actor transforms, so a block and its spark share a position.
-function grips(f:Fighter,palm:T.Vector3,axis:T.Vector3,lock:number,point:T.Vector3,two:boolean){
+function grips(stage:T.Group,f:Fighter,palm:T.Vector3,axis:T.Vector3,lock:number,point:T.Vector3,two:boolean){
  const a=f.a,grip=a.grip.R
  a.reach('R',palm,a.root)
  grip.getWorldPosition(hand)
  a.root.worldToLocal(hand)
  if(lock>0){
-  target.copy(point)
+  // The impact is authored in street space, even when the street is
+  // placed, rotated and scaled at the west gate of the live town.
+  stage.localToWorld(target.copy(point))
   a.root.worldToLocal(target).sub(hand).normalize()
   axis.lerp(target,lock)
  }
@@ -116,7 +120,7 @@ const hitPoint=(strike:Blow,cast:Cast,p:T.Vector3)=>{
  p.y=strike.block?1.31:strike.heavy?1.08:1.22
  return p
 }
-function style(f:Fighter,time:number,seconds:number,cast:Cast,paint:BrushFX){
+function style(stage:T.Group,f:Fighter,time:number,seconds:number,cast:Cast,paint:BrushFX){
  const {a,tool,id,speed,drop}=f,n=a.nodes
  const b=f.exchanges.find(b=>seconds>=b.at-.442&&seconds<b.at+.51)
  const attack=b?.from===id,guard=b?.to===id&&b.block
@@ -231,11 +235,11 @@ function style(f:Fighter,time:number,seconds:number,cast:Cast,paint:BrushFX){
   direction.set(-.04,.87-.92*hit,.52+.47*hit)
  }
  const contactWeight=guard?cover:drive
- grips(f,face,direction,contactWeight,contact,tool!=='torch'&&!file&&cheer<.01&&dash<.86&&id!==1&&(id!==0||seconds>.67))
+ grips(stage,f,face,direction,contactWeight,contact,tool!=='torch'&&!file&&cheer<.01&&dash<.86&&id!==1&&(id!==0||seconds>.67))
  if(tool==='torch')return
  const tipLength=tool==='katana'?1.118:tool==='hoe'?1.31:1.72
  f.mid.copy(f.tipPrev)
- a.grip.R.localToWorld(f.tip.set(0,tipLength,0))
+ stage.worldToLocal(a.grip.R.localToWorld(f.tip.set(0,tipLength,0)))
  const trail=attack&&age>-.148&&age<.208
  if(trail&&f.trail&&f.mid.distanceToSquared(f.tip)<4.4){
   const p=f.tip,q=f.mid
@@ -337,7 +341,7 @@ function arakiSupport(root:T.Group){
   rider.grip.R.quaternion.multiply(rotation.setFromUnitVectors(up,axis))
   trunk.updateMatrixWorld(true)
   const activeTrail=strike!==undefined&&age>-.13&&age<.19
-  rider.grip.R.localToWorld(bladeTip.set(0,1.12,0))
+  root.worldToLocal(rider.grip.R.localToWorld(bladeTip.set(0,1.12,0)))
   if(activeTrail&&hadTrail&&!cut&&bladePrev.distanceToSquared(bladeTip)<4.8){
    paint.stroke(bladeTip.x,bladeTip.y,bladeTip.z,bladePrev.x-bladeTip.x,bladePrev.y-bladeTip.y,bladePrev.z-bladeTip.z,.078,0xfff8df,0xffcf77,.86)
   }
@@ -378,8 +382,11 @@ export function townDefense(root:T.Group,hero:Person,make:(role:Role)=>Person,fo
  striker.ball(beam,0,.46,0,.21,.23,.21)
  const mallet=striker.flush(hero.grip.R,'锣槌')
  for(const side of sides)blaze(side*5.8,-3.2,.68)
+ // Point-light distances and inverse-square falloff use world units, even
+ // when the flame and the actors have been scaled down to fit the town.
+ const unit=root.scale.x
  const lamps=sides.map(side=>{
-  const light=new T.PointLight(0xff9130,0,5.5)
+  const light=new T.PointLight(0xff9130,0,5.5*unit)
   root.add(light);light.position.set(2.4*side,2.7,4)
   return light
  })
@@ -401,6 +408,14 @@ export function townDefense(root:T.Group,hero:Person,make:(role:Role)=>Person,fo
   // position from the preceding frame or borrows another runner's speed.
   for(const f of cast){
    const {id,a}=f,p=locate(id,s)
+   if(s<-2.35&&(id===1||id>=4&&id<=8)){
+    // During the first moments of 'order', raiders surge IN through the
+    // real West Gate archway rather than appearing frozen inside the street.
+    const rush=smooth(-3.6,-2.35,s)
+    const gateStart=id===1?-9.6:-8.8-(id%3)*.65
+    p.z=mix(gateStart,p.z,rush)
+    p.x*=mix(.48,1,rush)
+   }
    const appearing=!a.root.visible
    a.root.visible=p.visible
    if(!p.visible)continue
@@ -438,14 +453,14 @@ export function townDefense(root:T.Group,hero:Person,make:(role:Role)=>Person,fo
   for(const f of cast){
    const a=f.a
    if(!a.root.visible)continue
-   style(f,time,s,cast,paint)
+   style(root,f,time,s,cast,paint)
    if(f.tool==='torch'){
-    const {x,y,z}=a.grip.R.localToWorld(target.set(0,1.39,0))
+    const {x,y,z}=root.worldToLocal(a.grip.R.localToWorld(target.set(0,1.39,0)))
     fire(paint,x,y,z,time,.7,f.id*.23,false)
     const lamp=f.id===16?lamps[0]:f.id===21?lamps[1]:undefined
     if(lamp){
      lamp.position.set(x,y+.34,z)
-     lamp.intensity=18+1.7*Math.sin(9*time+f.id)
+     lamp.intensity=(18+1.7*Math.sin(9*time+f.id))*unit*unit
     }
    }
   }
@@ -471,7 +486,7 @@ export function townDefense(root:T.Group,hero:Person,make:(role:Role)=>Person,fo
    if(crossed(shot.at-.45))sound('bow',.32)
    if(crossed(shot.at))sound('arrowHit',.39)
    if(crossed(shot.at+.24)&&victim.root.position.x**2>8)sound('fall',.38)
-   source.a.grip.L.getWorldPosition(arrowStart)
+   root.worldToLocal(source.a.grip.L.getWorldPosition(arrowStart))
    arrowEnd.copy(victim.root.position);arrowEnd.y=1.19
    if(age<0){
     const u=1+age/.46

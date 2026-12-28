@@ -241,6 +241,7 @@ function indoor(root:T.Group,talking:(head:T.Object3D)=>void,inmateHeads?:Map<st
   const reachGoal=new T.Vector3()
   lord.root.visible=true
   lord.pose(...pt,yaw,t,+moving,0,.051,'idle',lordTravel)
+  if(onPlot(s)&&s.dialogue==='east'&&pt[1]>12)lord.root.rotation.y=heading(pt,[7.2,20.04])
   if(working&&!moving){
    if(target==='staff'||target==='claim'||target==='exit')lord.bow(.25+.26*Math.sin(pi*unit(job/1.38)))
    else if(target==='court'||target==='court2'||target==='shop'||target==='intake'||target==='fetch')lord.reply(job)
@@ -1380,12 +1381,15 @@ export class View{
   // At both hires the officer is on the near side of the player.
   // Frame both above the portrait until the exchange changes speaker.
   if(prison&&(s.dialogue==='3'||s.dialogue==='7')&&s.line<2)indoor[1]=25.57
-  // Frame the working holding pen until the two speakers finish. The
-  // wall is at the other end of the building, so cut back without flying
-  // through the intervening rooms when control returns to the player.
+  // Frame the working holding pen until the two speakers finish. Fresh
+  // lobby entry frames the magistrate beside the pen and eases back locally;
+  // legacy mid-hall saves still cut cleanly back to the far wall.
   const pen=onPlot(s)&&s.dialogue==='east'
   const leavePen=onPlot(s)&&this.focus[1]>12&&s.pos[1]<-8
-  if(pen){indoor[0]=6.82;indoor[1]=20.04}
+  if(pen){
+   indoor[0]=s.pos[1]>12?4.9:6.82
+   indoor[1]=s.pos[1]>12?20.65:20.04
+  }
   const inCell=atKeep?T.MathUtils.smoothstep(-s.wingPos[1],9,11.1):0
   const goal:Point=chapter?[...chapter.at]:attached?[...s.wingPos]:atKeep?[s.wingPos[0]*(.42+.58*inCell)+.32*inCell,s.wingPos[1]+(s.workTime&&(s.land?.prisonStop==='warden'||current(s)?.transfer==='warden')?.92:-.88)]:prison?aim??court??indoor:city?shot?.at??field?.at??direction??this.cityGoal:
    kind==='room'?[beat?beat.look[0]*.6:s.wingPos[0]*.61,0]:[0,-.631]
@@ -1420,15 +1424,24 @@ export class View{
    if(s.dialogue==='dojoOpen'||s.dialogue==='coach')goal[1]=z+.86
   }
   if(report){goal[0]=0;goal[1]=4.1}
-  if(intake&&Math.abs(s.wingPos[0])<7&&s.wingPos[1]>-4.8&&s.wingPos[1]<8.1){
-   goal[0]=.69*s.wingPos[0]+.59;goal[1]=s.wingPos[1]-.52
-   // On standing up, keep the south desk and the hiring price in
-   // the same shot. The player still has to walk around the furniture.
-   if(current(s)?.id===61)goal[0]=Math.min(goal[0],.43*s.wingPos[0]+.17)
-   if(s.dialogue==='witness'){goal[0]=.76;goal[1]=3.04}
-   if(s.dialogue==='petition'){
-    goal[0]=s.line<3?tableX:2.47
-    goal[1]=s.line<3?4.42:5.72
+  if(intake){
+   const [x,z]=s.wingPos
+   const inRoom=s.dialogue==='witness'||s.dialogue==='petition'?1:
+    (1-T.MathUtils.smoothstep(Math.abs(x),5.2,7.8))*
+    T.MathUtils.smoothstep(z,-5.4,-4.0)*
+    (1-T.MathUtils.smoothstep(z,7.2,8.8))
+   if(inRoom>0){
+    let gx=.69*x+.59,gz=z-.52
+    // On standing up, keep the south desk and the hiring price in
+    // the same shot. The player still has to walk around the furniture.
+    if(current(s)?.id===61)gx=Math.min(gx,.43*x+.17)
+    if(s.dialogue==='witness'){gx=.76;gz=3.04}
+    if(s.dialogue==='petition'){
+     gx=s.line<3?tableX:2.47
+     gz=s.line<3?4.42:5.72
+    }
+    goal[0]+=(gx-goal[0])*inRoom
+    goal[1]+=(gz-goal[1])*inRoom
    }
   }
   if(attached){

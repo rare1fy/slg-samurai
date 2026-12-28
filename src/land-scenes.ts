@@ -9,7 +9,7 @@ import {siegeSeconds} from './engine/town-defense'
 import {prepareVoice,speak,stopVoice,voicePending} from './voice'
 import {dialogue} from './lines'
 import {Pursuit,chaseLength} from './pursuit'
-import {landStage,type LandId} from './engine/land-stage'
+import {landStage,type LandId,type LiveTown} from './engine/land-stage'
 import {inspectWolfFile} from './inspection'
 import './land-scenes.css'
 
@@ -20,7 +20,7 @@ import {siegeLines} from './siege-lines.ts'
 const beatSounds:Partial<Record<string,Parameters<typeof fx>[0]>>={
  halt:'alert',arrest:'assist',caught:'cloth',miss:'uiDeny',signal:'alert'
 }
-type Evidence={archery?:boolean,chase?:ChaseDisplay,paid?:boolean,display?:MineDisplay,panel?:'claim'|'receipt',chapter?:(panel?:'claim'|'receipt')=>void,verified:number,checking?:boolean,marks?:number,note?:(mask:number)=>void,record:(verified:number)=>void,siege?:'rally'|'victory'}
+type Evidence={archery?:boolean,chase?:ChaseDisplay,paid?:boolean,display?:MineDisplay,panel?:'claim'|'receipt',chapter?:(panel?:'claim'|'receipt')=>void,verified:number,checking?:boolean,marks?:number,note?:(mask:number)=>void,record:(verified:number)=>void,siege?:'rally'|'victory',town?:()=>LiveTown,onAlarmEnd?:()=>void}
 export function openLandScene(host:HTMLElement,id:string,finish:(result:string,rioterIds?:number[])=>void,evidence?:Evidence):void{
  if(!Object.hasOwnProperty.call(stories,id))throw new Error('未知地块演出 '+id)
  const scene=id as LandId
@@ -34,9 +34,10 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
  // and the item receipt must be acknowledged before the party moves.
  const chapter:Beat[]=[...sequence.slice(0,2),['receipt','点击屏幕继续'],...sequence.slice(2)]
  const resumeAt=evidence?.paid?(evidence.panel==='receipt'?2:3):evidence?.panel==='claim'?1:0
- const beats=archery?sequence.slice(sequence.findIndex(b=>b[0]==='swing')):display?chapter.slice(resumeAt):phaseOfSiege==='rally'?sequence.slice(0,split):phaseOfSiege==='victory'?sequence.slice(split):sequence
- const take=(name:string,decision='')=>takeName(scene,name,decision)
  const siege=scene==='heir'
+ const siegeLead:Beat[]=siege&&evidence?.onAlarmEnd&&!phaseOfSiege?[['alarm','',3.4],...sequence]:sequence
+ const beats=archery?sequence.slice(sequence.findIndex(b=>b[0]==='swing')):display?chapter.slice(resumeAt):phaseOfSiege==='rally'?sequence.slice(0,split):phaseOfSiege==='victory'?sequence.slice(split):siegeLead
+ const take=(name:string,decision='')=>takeName(scene,name,decision)
  // A comic portrait can replace the head label, and a shout can cross a cut.
  // The camera continues in real time while the previous recording finishes.
  const calls=siege?beats.flatMap(([step],beat)=>siegeLines.filter(c=>c.step===step).map(c=>({beat,at:c.at,id:c.id}))):[]
@@ -73,7 +74,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
  const chase=new Pursuit(archery)
  const chaseDisplay=scene==='ranch'?evidence?.chase:undefined
  let paused=false
- const view=landStage(get<HTMLCanvasElement>('canvas'),scene,scene==='ranch'?chase:undefined)
+ const view=landStage(get<HTMLCanvasElement>('canvas'),scene,scene==='ranch'?chase:undefined,evidence?.town?.())
  let index=0,step='',duration=0,age=0,time=0,phase=0,result='done'
  let raf=0,last=0,done=false,checking=false
  let verified=evidence?.verified??0,pieces=evidence?.marks??0
@@ -152,6 +153,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   if(siege)sayDueLine()
  }
  function next(){
+  if(step==='alarm')evidence?.onAlarmEnd?.()
   if(++index<beats.length){enter(beats[index]);return}
   done=true;cancelAnimationFrame(raf)
   window.removeEventListener('keydown',keys,true)
@@ -241,6 +243,10 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   last=now;age+=dt;time+=dt
   motion()
   landHits(step,before,age,fx)
+  if(step==='alarm'){
+   if(before<1.05&&age>=1.05){fx('impact',.62);fx('iron',.44)}
+   if(before<1.85&&age>=1.85)fx('alert',.54)
+  }
   if(step==='flow'&&age>.45&&age<4.5)fx('water',.28)
   if(step==='handoff'&&age-dt<1.48&&age>=1.48)fx('stampHeavy')
   if(step==='board'&&before<2.25&&age>=2.25)soundEffect('latch',.45)

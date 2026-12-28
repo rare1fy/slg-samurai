@@ -19,6 +19,7 @@ const marks:Record<string,readonly Cue[]>={
 // The siege renderer already sounds individual attacks. Give it time to
 // decode the next group before their first contact on a streamed build.
 const preload:Record<string,readonly FxName[]>={
+ alarm:['impact','iron','alert'],
  order:['iron','skillRush'],pursuit:['spear','slash','armorHit','block','impact','crit','bow','arrowHit'],
  halt:['alert'],rice:['fall','katana'],arrest:['assist'],counter:['slash','spear','block','impact','katana','crit'],
  flow:['water']
@@ -35,6 +36,7 @@ export function landHits(step:string,before:number,age:number,play:(name:FxName,
 export function landMotion(step:string,t:number,defense?:number){
  const wagon=step==='inbound'||step==='ride'||step==='escape'
  const inRange=(a:number,b:number)=>t>=a&&t<b
+ if(step==='alarm')return inRange(.15,.92)||inRange(1.98,3.35)?'foot':'still'
  if(defense!==undefined){
   t=defense
   if(inRange(13.6,18.4)||inRange(22.55,24.18)||inRange(25.85,27.85))return 'rider'

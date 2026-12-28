@@ -405,13 +405,29 @@ export function markers(s,view,charge,namesVisible=0){
      const elapsed=began==null?Infinity:s.clock-began-guestTravel[0]
      if(elapsed>=0)out+=gauge(0,Math.min(1,elapsed/interviewSeconds))
     }
-    if(b.id===60)return out+pin(...p(b.at,.13),'令','',110,110,b.title)+effectsLayer(s,view)
+    if(b.id===60){
+     const [x,y]=p(b.at,.13)
+     if(x<85||x>739||y<topY+292||y>botY-348){
+      const edge=Math.min(181,46+b.title.length*13)
+      const left=limit(x,edge,824-edge),top=limit(y,topY+322,botY-380)
+      return out+pin(left,top,'令',targetRibbon(b.title,x-left,y-top),2*edge,98,b.title)+effectsLayer(s,view)
+     }
+     return out+pin(x,y,'令','',110,110,b.title)+effectsLayer(s,view)
+    }
    }else if(b.hall==='blackwall'&&!charge){
     const stop=s.land.prisonStop||b.transfer
     const bend=stop==='cell'&&s.wingPos[1]>-11.18
     out+=dotted(bend?[s.wingPos,[0,-12.8],b.at]:[s.wingPos,b.at],p)
    }
-   if(b.hall==='clinic'&&[65,103,356].includes(b.id))return out+clinicHints(s,p,charge)+effectsLayer(s,view)
+   if(b.hall==='clinic'&&[65,103,356].includes(b.id)){
+    const [x,y]=p(b.at,.13)
+    if(x<85||x>739||y<topY+292||y>botY-348){
+     const edge=Math.min(181,46+b.title.length*13)
+     const left=limit(x,edge,824-edge),top=limit(y,topY+322,botY-380)
+     out+=pin(left,top,'令',targetRibbon(b.title,x-left,y-top),2*edge,98,b.title)
+    }
+    return out+clinicHints(s,p,charge)+effectsLayer(s,view)
+   }
    if(b.hall==='clinic'&&b.id===66)out+=clinicHints(s,p,charge)
    if(b.id===94){
     for(const cell of availableCells(s)){

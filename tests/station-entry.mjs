@@ -109,6 +109,12 @@ try{
   const entrance=await save('wall')
   assert.equal(wall.lens,'perspective')
   const target=prior?[8.64,-10.86]:[15.95,-10.86]
+  if(!prior&&wall.pos[1]>12){
+   // The first expansion now starts at the occupied front pen.
+   await drag([0,16.12])
+   await drag([0,2])
+   await drag([0,-10.86])
+  }
   await drag(target)
   await shot('144',115)
   await ready('[data-quest="45"]')

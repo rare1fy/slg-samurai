@@ -1,7 +1,7 @@
 import type {Point} from './design.ts'
 import type {State} from './game.ts'
 import {floor,slidePlayer,slideHall} from './path.ts'
-import {story} from './design.ts'
+import {posts,story} from './design.ts'
 import {wingTask} from './wings.ts'
 import {current} from './landRoute.ts'
 import {dojoOpen,walkDojo} from './dojo.ts'
@@ -10,6 +10,7 @@ import {tableX,recordSeat} from './report-office.ts'
 
 // Room saves, actors, payment pads and effects keep their original coordinates.
 // Only the walkable floor and its camera use the station's world coordinates.
+export const mainGate:Point=[...posts.gate.gate]
 const practice:Point=[18.95,-14.86]
 export const practiceOpen=(s:State)=>!s.land&&s.step>=story.length
 export const insidePractice=(p:Point)=>p[0]>9.39&&p[1]<-8.76

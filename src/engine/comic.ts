@@ -15,7 +15,8 @@ export function speakingDots(canvas:HTMLElement){
   if(!head||!role){el.hidden=true;return}
   for(let o:Object3D|null=head;o;o=o.parent)if(!o.visible){el.hidden=true;return}
   head.getWorldPosition(pos).applyMatrix4(cam.matrixWorldInverse)
-  pos.y+=.49
+  const e=head.matrixWorld.elements
+  pos.y+=.49*Math.hypot(e[4],e[5],e[6])
   pos.applyMatrix4(cam.projectionMatrix)
   const x=(1+pos.x)*50,y=(1-pos.y)*50
   el.hidden=pos.z>1||pos.z< -1||x<5||x>95||y<5||y>78
