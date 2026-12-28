@@ -1549,9 +1549,9 @@ export class View{
   const speaking=(chief||grant||report)&&s.workTime>0&&!s.land?.commendationClaim
   const clinic=current(s)?.actor===133
   this.prisonSpeech(cam,s.workTime,!speaking?[]:report?[
-   [0,139,this.root.prison.getObjectByName('office-elder'),'大场源藏',clinic?'大人，伤员还在等大夫！':'大人，牢里又闹起来了。'],
+   [0,139,this.root.prison.getObjectByName('office-elder'),'大场源藏',clinic?'大人，伤员还在等大夫！':'大人，牢里又闹起来了。',clinic?'report_clinic_0':'report_dojo_0'],
    [2.55,141,this.warden?.head,'赤松景久',clinic?'老中奉书到了，准建疗伤所。':'江户已准我们开设道场。'],
-   [5.01,139,this.root.prison.getObjectByName('office-elder'),'大场源藏',clinic?'我这就去请大夫！':'明早就叫捕吏来操练！']
+   [5.01,139,this.root.prison.getObjectByName('office-elder'),'大场源藏',clinic?'我这就去请大夫！':'明早就叫捕吏来操练！',clinic?'report_clinic_2':'report_dojo_2']
   ]:chief?[
    [0,141,this.keep.getObjectByName('lord'),'赤松景久','奉命押解重犯。'],
    [2.01,150,this.keep.getObjectByName('warden'),'典狱长','北门开了。送去右手边的专牢。']

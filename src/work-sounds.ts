@@ -1,4 +1,5 @@
-import {fx,type FxName} from './foley.ts'
+import {fx,preparePayment,type FxName} from './foley.ts'
+import {contribute,materials,padMotion,type Deposit,type Material,type Tariff} from './deposit.ts'
 import {dojoHits,dojoDrillTime} from './dojo.ts'
 import type {Lot,Post} from './design.ts'
 import type {State} from './game.ts'
@@ -8,6 +9,28 @@ const material={coin:'coins',food:'grain',wood:'plank',iron:'iron'} as const
 export function transfer(item:keyof typeof material,incoming=false){
  if(incoming)fx(item==='coin'?'collect':material[item],.31)
  else fx(material[item],item==='food'?.13:.17,155)
+}
+
+// The visual stream can emit several particles at once or keep flying when
+// a partial payment runs out. Sound follows actual whole-unit debits only.
+const paymentGain={coin:.31,food:.205,wood:.26,iron:.29}
+const warmed=new WeakSet<Deposit>()
+export function payAtPad(s:State,post:string,dt:number,cost:Tariff,flight:(item:Material,age:number)=>void,finish:FxName=cost.food?'recruit':'buildDone'){
+ let spent:Material|undefined,amount=0
+ const done=contribute(s,post,dt,(item,n)=>{spent=item;amount=n},cost,flight)
+ const pad=s.scene==='wing'?s.wingDeposit!:s.deposit
+ if(pad.dwell<=dt||!warmed.has(pad)){
+  const names:FxName[]=materials(cost).filter(k=>pad.paid[k]<cost[k]!).map(k=>material[k])
+  if(preparePayment([...names,finish]))warmed.add(pad)
+ }
+ // Leave space for the next material or the caller's completion cue.
+ // A short final installment still gets its first stroke.
+ if(spent&&pad.phase){
+  const a=pad.phase.initial,left=cost[spent]!-pad.paid[spent]
+  const remaining=padMotion.duration*left/(a.coin+a.food+a.wood+a.iron)
+  if(left+amount===a[spent]||remaining>=.11)fx(material[spent],paymentGain[spent],185)
+ }
+ return done
 }
 
 // Markers use actual progress. Walking away, pausing or switching scenes

@@ -272,11 +272,11 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
   const suspect=player(id==='escort'?'133-held':'166-held'),guard=player('132'),aya=player('170')
   const elder=id==='escort'?player('139'):undefined
   voices.push(
-   [.99,139,elder?.head,'大场源藏','囚车到了。少主得送去黑壁狱。'],
+   [.99,139,elder?.head,'大场源藏','囚车到了。少主得送去黑壁狱。','escort_brief_0'],
    [3.83,141,hero.head,'赤松景久','我亲自押送。绫，随我来。'],
    [6.61,170,aya.head,'关口绫','是！前路交给我。'],
    [8.88,141,hero.head,'赤松景久','源藏，镇子交给你了。'],
-   [11.41,139,elder?.head,'大场源藏','放心，街坊们都在。'],
+   [11.41,139,elder?.head,'大场源藏','放心，街坊们都在。','escort_brief_4'],
    [13.76,133,suspect.head,'朝仓义胤','你们等着，我还会回来！']
   )
   travel.push([3.25,170,aya.head,'关口绫','那条河边，我小时候常去钓鱼。'],[7.1,141,hero.head,'赤松景久','等收回这片地，咱们再去。'])

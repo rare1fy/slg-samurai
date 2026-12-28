@@ -236,8 +236,8 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
   value('tip','大场源藏：「'+tip+'」')
   node('wanted_book').set({label:b?'任务目录':'前往当前追捕'})
   tap('wanted_book',b?'任务簿':'令')
-  value('wanted_action',b?b.action||(b.kind==='reward'?'盖印领赏':'领命出阵'):'领地功绩')
-  tap('wanted_action',b?'办妥-'+s.land!.cursor:'评星')
+  value('wanted_action',b?b.action||(b.kind==='reward'?'盖印领赏':'领命出阵'):s.land?'奉行所轮值':'领地功绩')
+  tap('wanted_action',b?'办妥-'+s.land!.cursor:s.land?'轮值':'评星')
  }
  return (s:State,id:string,demo:boolean):string[]|undefined=>{
   if(id.startsWith('p-')){

@@ -15,6 +15,7 @@ const hooks=registerHooks({
   if(/\.(css|webp|png|mp3|ogg|wav)/.test(url))return {source:'export default ""',format:'module',shortCircuit:true}
   if(!url.endsWith('.ts'))return next(url,ctx)
   let source=readFileSync(new URL(url),'utf8')
+  if(url.endsWith('/src/engine/prison-idle.ts'))source+='\nexport {walkPath,pace}'
   if(url.endsWith('/src/view.ts'))source+='\nexport {indoor}'
   return {source:stripTypeScriptTypes(source,{mode:'transform'}),format:'module',shortCircuit:true}
  }
@@ -24,6 +25,7 @@ globalThis.document={createElement:()=>({getContext:()=>canvas})}
 const {indoor}=await import('../src/view.ts')
 const {landHall}=await import('../src/engine/land-hall.ts')
 const {Person}=await import('../src/engine/people.ts')
+const {walkPath,pace}=await import('../src/engine/prison-idle.ts')
 const {openStory,beats,current}=await import('../src/land.ts')
 hooks.deregister()
 
@@ -109,7 +111,16 @@ for(const {walk,tied} of aisles){
 s.scene='prison'
 const returned=frame(s,.1)
 assert.deepEqual(watches(returned),guardPosts)
-assert.equal(role(returned,'lobby-visitor-1-1'),'116')
+// The connected office owns the queue even when the camera is in the lobby.
+visit(s,s.clock)
+for(const [i,id] of ['130','108','136','135','149'].entries()){
+ const guest=hall.getObjectByName('office-visitor-'+(i+1))
+ assert.ok(guest)
+ let actor=guest
+ while(actor&&!cast.has(actor))actor=actor.parent
+ assert.equal(cast.get(actor)?.role,id)
+ assert.ok(actor.visible)
+}
 assert(!returned.has('114'))
 
 const pair=['watch-2','watch-3']
@@ -139,9 +150,11 @@ for(let i=0;i<5*30;i++){
  for(const guest of ['watch-4','watch-5'])gateGap=Math.min(gateGap,gap(people,'watch-3',guest))
 }
 assert(gateGap>1,'departing patient crossed the queue at the clinic gate')
+const waitingAt=frame(hire).get('watch-5').root.position.clone()
 const care=checkpoint('clinic-flow/final/town',69,'clinic',16.36)
 care.scene='room'
 care.clock=care.land.clinicAt
+assert.ok(waitingAt.distanceTo(frame(care).get('watch-5').root.position)<.01,'queue jumped when physician arrived')
 const treated=[]
 for(let i=0;i<525;i++){
  const people=frame(care,1/30)
@@ -159,5 +172,35 @@ hunt.land.done=hunt.land.done.filter(id=>id!==67&&id!==68)
 const legacy=frame(hunt)
 assert.deepEqual(watches(legacy),['watch-6','watch-7'])
 assert.equal(role(legacy,'clinic-hunter'),'153')
+// Reproduce the fetch gate with the player standing just outside it. The
+// animation must follow the actual detour even when the floor width changes.
+const lane=[[6.11,17.73],[6.11,16.5],[5.45,12.38]]
+for(const hz of [30,60,120]){
+ const actor={root:{},pose(x,z,yaw,t,gait,work,y,mood,travel){this.sample={x,z,yaw,travel}}}
+ let distance=0,maxStep=0
+ for(let i=0;i<=hz*2.4;i++){
+  const prev=actor.sample
+  walkPath(actor,lane,i/(hz*2.4),i/hz,[6.11,16.5],.06,2.4)
+  const {x,z,travel}=actor.sample
+  if(prev){
+   const step=Math.hypot(x-prev.x,z-prev.z)
+   maxStep=Math.max(maxStep,step)
+   distance+=step
+   assert.ok(step<=4.3/hz,'sideways jump at the gate')
+  }
+  assert.ok(Math.abs(travel-distance)<1e-6,'stride must include sidestep')
+ }
+ assert.ok(distance>5.41,'missing bypass')
+ assert.deepEqual([actor.sample.x,actor.sample.z],lane.at(-1))
+ for(let i=0;i<=hz*8;i++){
+  const prev=actor.sample
+  pace(actor,i/hz)
+  if(i){
+   assert.ok(Math.abs(actor.sample.yaw-prev.yaw)<8/hz,'instant about-face')
+   assert.ok(actor.sample.travel>=prev.travel,'reset at the rail')
+  }
+ }
+ console.log('Gate crossing',hz,'Hz, max displacement',maxStep.toFixed(4),'path',distance.toFixed(3))
+}
 console.log('Annex, report, clinic and hunter verified across',frames,'frames',process.argv[2]?'with checkpoints':'with projected states',
  'minimum escort and clinic gate gaps',escortGap.toFixed(3),gateGap.toFixed(3))

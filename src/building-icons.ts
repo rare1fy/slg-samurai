@@ -13,10 +13,16 @@ export function wheelIcon(key:string){
 export function badgeImage(id:CityArt,x:number,y:number,w:number,h=w){
  return '<use href="#site-img-'+id+'" x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'"/>'
 }
+const plateScale=1.5,plateOffset=1
+// b-mine-marker.webp is 204 × 216. Its painted rim is centred at (102, 98).
+// xMidYMid meet scales the long side into a square and retains the bottom tip.
+export function badgeDialY(size:number){
+ return plateOffset+(98-216/2)*plateScale*size/216
+}
 export function badgePlate(size=108,ready=false,y=0){
  // The mine marker has a soft halo beyond the double gold ring. Keep
  // that padding outside the visual diameter and preserve the short tip.
- return ready?badgeImage('ready',0,y,size):badgeImage('plate',0,y+1,1.5*size)
+ return ready?badgeImage('ready',0,y,size):badgeImage('plate',0,y+plateOffset,plateScale*size)
 }
 function bubble(state:string,body:string){
  return '<g class="build-harvest" data-site-state="'+state+'" pointer-events="none">'+body+'</g>'

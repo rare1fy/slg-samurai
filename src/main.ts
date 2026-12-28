@@ -11,7 +11,7 @@ import {loadGameFonts} from './pxui/typography'
 import {examine,exercises,type Inspection} from './inspection'
 import {soundEffect,mixGame} from './mix'
 import {fx} from './foley'
-import {breakGround,construction,postWork,roomWork,transfer,wingWork,wingDone} from './work-sounds'
+import {breakGround,construction,payAtPad,postWork,roomWork,transfer,wingWork,wingDone} from './work-sounds'
 import {cashDesk,needsCash,takeCash,inWard,wardAdmission} from './station'
 import {toStation,fromStation,walkStation,stationFrame,practiceOpen,insidePractice} from './station-floor'
 import {showCashPickup} from './cash-pickup'
@@ -20,7 +20,7 @@ import {envoyReplyAt,secondRow,current,prisonTarget,onPlot,openStory,syncLand,ma
 import './entry.css'
 import './story.css'
 import {scenes} from './story'
-import {voiceClock} from './voice.ts'
+import {prepareVoice,voiceClock,voicePending} from './voice.ts'
 import {paint,nextLine,watchDialogue,prepareHandoff} from './dialog'
 import {slidePlayer} from './path'
 import {officePose,seatedAt,backAt} from './office'
@@ -52,7 +52,7 @@ import {roadHouse} from './road-house'
 import {playWolfOffice} from './wolf-office'
 import {horseCampAt,districtAt,campGate,battleStage} from './campaign'
 import {autoSlot,battleSlot,validRoster,readManual,saveManual,replaceProgress} from './saves'
-import {materials,tariff,contribute,leavePad,courtTime,workDuration,waiting,effects,effect,stepEffects,fraction} from './deposit'
+import {materials,tariff,leavePad,courtTime,workDuration,waiting,effects,effect,stepEffects,fraction} from './deposit'
 import {migrateShot,resetShot,updateShot,shotFocus,holdsTarget} from './timeline'
 import {newCampaign,arrive,develop,confirmDistrictBuild,guidedDistrictTime,production,buildings,nextPoint,zones,points,reveal,moveParty,resolvePoint,isChestOpen} from './campaign'
 import {rescueAt} from './engine/rescue'
@@ -285,7 +285,7 @@ function scene(kind:Scene){
  const prev=s.scene
  if(prev!==kind&&s.land){
   // Record a deliberate detour to town independently of automatic handoffs.
-  if(kind==='city'&&prev==='room'&&s.land.hall!=='blackwall'&&current(s)?.kind==='hall'){
+  if(kind==='city'&&(prev==='room'&&s.land.hall!=='blackwall'||prev==='prison')&&current(s)?.kind==='hall'){
    s.land.townVisit=s.land.cursor
   }else if(kind==='prison'||kind==='room')delete s.land.townVisit
  }
@@ -310,7 +310,6 @@ function scene(kind:Scene){
   if(s.step===34&&!s.progress)s.pos=[...posts.lobby.gate]
   if(s.step===17)cue('release')
   if(s.step===21&&!s.seen.includes('21'))cue('21') // legacy save at the entry
-  save()
  }
  if(kind==='wing'){
   if(prev==='prison')s.wingPos=fromStation(s.pos,'practice')
@@ -318,6 +317,7 @@ function scene(kind:Scene){
   s.pos=toStation(s.wingPos,'practice')
   if(insidePractice(s.pos))wingEvent()
  }
+ if(prev!==kind)save()
 }
 // These lines now play over the siege. Keep their story receipts for old
 // saves and the journal, but never open a second dialogue over the city.
@@ -834,6 +834,7 @@ function updateRoom(dt:number){
  const treating=(b.id===65||b.id===356)&&s.land!.bandage
  const locked=(treating||b.id===60||b.id===113&&!!s.land?.weights)&&(s.workTime>0||distance(p,at)<.89)
  if(locked&&treating&&touch)stopInput()
+ if(b.transfer==='report'&&!s.workTime)prepareVoice('land',b.actor===133?'report_clinic_0':'report_dojo_0')
  if(locked||b.transfer==='warden'||b.transfer==='report'){
   const d=distance(p,at)
   if(d>.01){const f=Math.min(1,dt*3.6/d);p[0]+=(at[0]-p[0])*f;p[1]+=(at[1]-p[1])*f;return}
@@ -858,7 +859,7 @@ function updateRoom(dt:number){
   if(b.id===94)s.land!.cellPad=secondRow.indexOf(target as Beat)
   // Pay into the selected bay on the far side of the aisle.
   const destination:Point=b.id===94||b.id===95?[at[0]+3.11,at[1]]:at
-  const done=contribute(s,'hall'+s.land!.cursor,dt,()=>{},b.cost,(m,age)=>{effect(s,p,destination,m,'',age);transfer(m)})
+  const done=payAtPad(s,'hall'+s.land!.cursor,dt,b.cost,(m,age)=>effect(s,p,destination,m,'',age))
   charge=fraction(s.deposit,b.cost)
   if(b.id===94&&!charge)delete s.land!.cellPad
   if(!done){
@@ -880,6 +881,9 @@ function updateRoom(dt:number){
   else if(b.hall!=='blackwall')roomWork(b.hall,before,charge,b.id===113&&!s.land?.weights)
   else if(before===0)fx(stop?stop==='warden'?'page':'bolt':b.transfer==='scan'?'alert':b.transfer==='warden'?'page':'bolt')
   if(charge<1)return
+  if(b.transfer==='report'&&voicePending('land',b.actor===133?'report_clinic_2':'report_dojo_2')){
+   s.workTime=duration;charge=1;return
+  }
  }
  settleRoom(b,at)
 }
@@ -900,7 +904,7 @@ function settleRoom(b:Beat,at:Point){
   if(b.transfer==='gate')s.wingPos=[0,1.86]
   charge=0
   if(b.hall!=='clinic'&&b.actor!==166&&b.id!==113)effect(s,at,at,'stamp','成')
-  if(b.cost)fx(b.id===102||b.cost.wood||b.cost.iron?'buildDone':'recruit')
+  if(b.cost)fx(b.cost.food?'recruit':'buildDone')
   else fx(b.hall==='clinic'?'heal':'seal')
   complete(msg)
  }
@@ -1305,10 +1309,20 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   else fx('uiDeny')
   return
  }
+ // Follow the active cell expansion only from duty. A legacy construction
+ // order still has a real timer and a separate completion marker in town.
+ if(id==='l-prison'&&previous==='轮值'&&s.order?.lot!=='prison'&&b?.kind==='hall'&&(b.hall==='east'||b.hall==='west')){
+  guide();return
+ }
  if(id.startsWith('l-')||id.startsWith('b-')){
   if(homeHandoff(s)||collecting(s)||task(s).action==='defend'){aimTown();return}
   if(s.scene!=='city')scene('city')
   if(s.dialogue||s.scene!=='city')return
+  if(id==='l-prison'&&s.order?.lot==='prison'){
+   view.cityAim(lots.prison.at,1.06)
+   if(s.order.left>0)show(id)
+   return
+  }
   if(!previous||previous==='建造'||previous==='营造-生产'||previous==='同盟'||previous==='建造队列'||previous==='队列抽屉'||pendingDistrict(id)||s.order?.left===0&&id==='l-'+s.order.lot){selectBuilding(id);return}
   const at=id.startsWith('b-')?districtAt(s,+value):lots[value as Lot].at
   view.cityAim(at,id.startsWith('b-')?.95:1.06)
@@ -1519,7 +1533,7 @@ function updatePlayer(dt:number){
  const at=posts[p].gate
  if(cost){
   if(x||z){leavePad(s.deposit,.16);charge=0;return}
-  const done=contribute(s,p,dt,()=>{},cost,(k,age)=>{effect(s,pos,at,k,'',age);transfer(k)})
+  const done=payAtPad(s,p,dt,cost,(k,age)=>effect(s,pos,at,k,'',age))
   charge=fraction(s.deposit,cost)
   if(!done){
    if(s.deposit.short&&!s.deposit.warned&&s.clock>shortAt){s.deposit.warned=true;
@@ -1595,7 +1609,7 @@ function updateWing(dt:number){
  if(pausedPost)return
  const before=charge
  if(priced){
-  const done=contribute(s,'wing-'+q.wing+'-'+s.wings.phase+'-'+q.done,dt,()=>{},q.cost,(k,age)=>{effect(s,p,q.at,k,'',age);transfer(k)})
+  const done=payAtPad(s,'wing-'+q.wing+'-'+s.wings.phase+'-'+q.done,dt,q.cost,(k,age)=>effect(s,p,q.at,k,'',age),q.kind==='promote'?'seal':undefined)
   const d=s.wingDeposit!
   charge=fraction(d,q.cost)
   if(!done){

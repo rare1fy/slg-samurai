@@ -205,8 +205,8 @@
 #battle .bt-exchange img{position:absolute;left:0;bottom:20%;height:35%;width:60%;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 1cqw 1cqw #160b0a66)}
 #battle .bt-exchange[data-side=right] img{left:auto;right:0}
 #battle .farm-exchange[data-side=right][data-speaker="138"] img{scale:-1 1}
-#battle .bt-exchange span{position:absolute;display:block;left:0;right:0;bottom:6%;padding:7cqw 6cqw 11cqw;text-align:left;background:linear-gradient(115deg,#132a39fa,#293746fa);border-block:.45cqw double #cbab6a}
-#battle .bt-exchange strong{position:absolute;left:6cqw;bottom:calc(6% + 20cqw);background:#883021;color:#ffecbf;border:.26cqw solid #d8b672;padding:1cqw 4cqw;z-index:1}
+#battle .bt-exchange span{position:absolute;display:block;left:0;right:0;bottom:6%;z-index:1;padding:7cqw 6cqw 11cqw;text-align:left;background:linear-gradient(115deg,#132a39fa,#293746fa);border-block:.45cqw double #cbab6a}
+#battle .bt-exchange strong{position:absolute;left:6cqw;bottom:calc(6% + 20cqw);background:#883021;color:#ffecbf;border:.26cqw solid #d8b672;padding:1cqw 4cqw;z-index:2}
 #battle .bt-exchange[data-side=right] strong{left:auto;right:6cqw}
 #battle .bt-exchange span:after{content:"▼";font-size:2.7cqw;position:absolute;bottom:3cqw;right:6cqw;color:#ebd39d}
 :is(#battle,.bt-wolf-talk) .bt-speaking{position:absolute;transform:translate(-50%,calc(-100% - 1.2cqw));width:9cqw;height:5.8cqw;
@@ -229,9 +229,9 @@
 #battle[data-field=wolf] .bt-card.bt-relief{background:linear-gradient(#ffb742,#94491a);border:.46cqw solid #ffb336;box-shadow:0 0 1.8cqw #ffa328}
 #battle[data-field=wolf] .bt-card.bt-relief small{color:#ffeaba}
 #battle[data-field=wolf] .bt-card.bt-relief img,.score-line img.bt-araki{background:#d68532;object-position:center top}
-@keyframes bt-speak{0%{opacity:1}92%{opacity:0}}
-@keyframes bt-speak-two{0%,92%{opacity:0}30%{opacity:1}}
-@keyframes bt-speak-three{0%,92%{opacity:0}60%{opacity:1}}
+@keyframes bt-speak{0%,100%{opacity:1}}
+@keyframes bt-speak-two{0%,33%{opacity:0}34%,100%{opacity:1}}
+@keyframes bt-speak-three{0%,66%{opacity:0}67%,100%{opacity:1}}
 
 /* The hostage's cry follows the projected head during the push-in. */
 #battle .bt-cry{position:absolute;width:19cqw;aspect-ratio:2/1;transform:translate(-50%,-98%);
@@ -245,7 +245,7 @@
 #battle:is([data-field=sake],[data-field=hunter])[data-phase=fighting] .bt-top{background:none;box-shadow:none;border:0}
 #battle:is([data-field=sake],[data-field=hunter]) .bt-time{margin-inline:auto;border-radius:1.6cqw;background:#1d1514bf;padding:1cqw 3cqw}
 #battle:is([data-field=sake],[data-field=hunter])[data-phase=formation] .bt-time{margin-inline:0;background:none;padding:0}
-#battle .sake-exchange img{width:59%;height:40%;bottom:calc(6% + 29cqw);object-position:bottom left}
+#battle .sake-exchange img{width:59%;height:40%;bottom:calc(6% + 26.2cqw);object-position:bottom left}
 #battle .sake-exchange[data-side=right] img{object-position:bottom right}
 #battle .sake-exchange[data-side=right][data-speaker="153"] img{scale:-1 1;object-position:bottom left}
 #battle .sake-exchange[data-side=left]:is([data-speaker="170"],[data-speaker="137"],[data-speaker="130"]) img{scale:-1 1;object-position:bottom right}

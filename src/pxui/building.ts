@@ -537,7 +537,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   show('dispatch_scene',dispatch)
   if(dispatch){
    picture('dispatch_icon',art)
-   picture('dispatch_back',detailed?'view-farm':panorama(art))
+   picture('dispatch_back',panorama(art))
    value('dispatch_name',name)
    value('dispatch_site',name.split('　')[0])
    value('dispatch_count',(posts?.length??0)+' / 4')

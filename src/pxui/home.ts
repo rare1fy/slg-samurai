@@ -198,6 +198,7 @@ export function bindHome(ui:any,act:(id:string)=>void){
     screens.push('home_hall')
     value('hall_name',halls[s.land.hall])
    }
+   if(room&&s.land?.hall==='blackwall')return screens
    if(rescue&&beat?.id!==106)return screens
    if(room&&s.land?.hall==='dojo'&&([112,113].includes(beat?.id??0)||beat?.id===117&&!s.seen.includes('advance')))return screens
    show('return_hint',(current(s)?.id===98||current(s)?.id===106||current(s)?.id===117))
@@ -264,7 +265,8 @@ export function bindHome(ui:any,act:(id:string)=>void){
   if(s.scene==='prison'){
    screens.push('home_prison')
    show('chest_dot',hasIncome(s))
-   show('star_dot',starReady(s))
+   show('star',!s.land)
+   show('star_dot',!s.land&&starReady(s))
   }else{
    screens.push('home_field')
    const fields=fieldStatus(s)

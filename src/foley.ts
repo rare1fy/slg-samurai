@@ -102,6 +102,21 @@ function decode(context:AudioContext,key:string){
  pending.set(key,request)
  return request
 }
+// A pad has a short stand-still period before the first debit. On mobile,
+// fetching a cold effect at debit time can exceed the stale-hit cutoff.
+export function preparePayment(names:readonly FxName[]){
+ if(!enabled||typeof document==='undefined'||document.hidden)return false
+ if(!ctx&&navigator.userActivation?.hasBeenActive!==false)unlock()
+ if(!ctx)return false
+ for(const name of names){
+  for(const suffix of cues[name].length===3?['','2']:['']){
+   const key='fx/'+name+suffix
+   if(!bank[key]||buffers.has(key)||pending.has(key))continue
+   Promise.resolve(decode(ctx,key)).catch(()=>{})
+  }
+ }
+ return true
+}
 export function fx(name:FxName,gain:number=cues[name][0],cooldownMs:number=cues[name][1]){
  if(!enabled||typeof document==='undefined'||document.hidden)return
  if(!ctx){

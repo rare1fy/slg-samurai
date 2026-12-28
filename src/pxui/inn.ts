@@ -7,6 +7,8 @@ export type InnDisplay=(m:InnModel|null,send?:(id:string)=>void)=>void
 export function bindInn(ui:any,send:(id:string)=>void){
  const node=(id:string)=>ui.node('inn_'+id)
  const detail=(id:string)=>ui.node('b_detail_cast_'+id)
+ const hasBack=(id:string)=>node('reverse').data.children.some((d:{id:string})=>d.id===id)
+ const hasBackTitle=hasBack('b_cast_card_title'),hasFlipCaption=hasBack('b_cast_flip_caption')
  const show=(id:string,visible:boolean)=>node(id).visible=visible
  const val=(id:string,v:string|number)=>node(id).set({vars:{v}})
  const tap=(id:string,action:string,active=true,dim=true)=>{
@@ -73,6 +75,8 @@ export function bindInn(ui:any,send:(id:string)=>void){
   show('exit_hint',signed||page==='return')
   show('turn',sealed||signed)
   show('turn_hint',sealed&&!m.turn)
+  if(hasBackTitle)ui.node('b_cast_card_title').visible=sealed
+  if(hasFlipCaption)ui.node('b_cast_flip_caption').visible=sealed&&!m.turn
   tap('turn','flip',sealed&&!m.turn,false)
   show('rise_banner',signed)
   val('rise','战力　'+m.power+(m.delta?'　↑ '+m.delta:''))
@@ -105,6 +109,8 @@ export function bindInn(ui:any,send:(id:string)=>void){
    show('reverse',t<.5);show('front',t>=.5)
    show('card_name',k>.75)
    detail('card_quality').visible=k>.75
+   if(hasBackTitle)ui.node('b_cast_card_title').visible=t<.5&&k>.75
+   if(hasFlipCaption)ui.node('b_cast_flip_caption').visible=page==='back'&&!turn
    if(page==='signed'){
     const t=Math.min(1,(now-started)/490)
     const rise=node('rise_banner')

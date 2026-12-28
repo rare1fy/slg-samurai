@@ -111,7 +111,7 @@ function activities(s:State){
   (visible(s).events?entry('祭典','lantern','丰收祭',festivalText(s),festivalPay):'')+
   (s.owned.length<unlocks?entry(s.march?'编队':'搜索','horse','周边据点',s.march?'行军至'+sites[s.march.site].name+'　'+clock(s.march.left):'占领 '+garrisonText(s),victoryPay):'')+
   (!s.land?.active?entry('prison','clinic','奉行所巡查','本轮 '+patrolText(s),{jade:3}):'')+
-  (w?entry('wing','hero',wingNames[w.wing],w.title):'')+
+  (w&&!s.land?entry('wing','hero',wingNames[w.wing],w.title):'')+
   '</ul></div>'
 }
 

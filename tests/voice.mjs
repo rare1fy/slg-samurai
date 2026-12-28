@@ -6,7 +6,6 @@ import {fileURLToPath} from 'node:url'
 import original from '../voice/recording/script.json' with {type:'json'}
 import pickups from '../voice/recording/playback.json' with {type:'json'}
 import captions from '../src/plain-zh.json' with {type:'json'}
-import {beats} from '../src/land.ts'
 const script=[...pickups,...original]
 const changed=new Set(pickups.map(p=>p.id))
 
@@ -42,12 +41,9 @@ globalThis.Audio=class {
  load(){}
 }
 const {bank}=await import('../src/audio-bank.ts')
-// The old coach_0 recording request refers to taking one plate. No take was
-// delivered for this exchange. Never fabricate a player for that stale key.
-const silent=new Map([
- ['sendRiders_0',beats.find(b=>b.id===111).detail],
- ['dojoOpen_0',captions.coach_0],['dojoOpen_1',captions.coach_1],['coach_0',captions.coach_2]
-])
+// The lord's untranslated reply still has no take. The elder's three
+// handoffs now have pickups matching the revised training script.
+const silent=new Map([['dojoOpen_1',captions.coach_1]])
 for(const {id} of script){
  if(silent.has(id))continue
  bank['akamatsu/ja/'+id]='data:audio/ogg;base64,AA=='

@@ -1,6 +1,6 @@
 import {g,path,rect,circle} from '../art/preview/icons.mjs'
 import {at,num,txt} from '../art/preview/woodcut.mjs'
-import {badgeImage,badgePlate} from './building-icons.ts'
+import {badgeDialY,badgeImage,badgePlate} from './building-icons.ts'
 import {buildings} from './campaign.ts'
 import {currentJob,researchStatus} from './research.ts'
 import type {State} from './game.ts'
@@ -95,7 +95,12 @@ export function taskDial(kind:string,ratio:number|null,ready=false,scale=1){
  const pct=ratio===null?0:Math.round(100*Math.min(1,Math.max(0,ratio)))
  const ring=pct?'<circle r="26" fill="none" pathLength="100" stroke="'+(ready?'#de6e20':'#469052')+
   '" stroke-width="4" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="'+pct+' 100"/>':''
- return g('class="task-dial" transform="scale('+scale+')"',badgePlate(61)+ring+taskArt(kind,41))
+ // Keep the tip anchored. Centre both the stroke and symbol on the painted rim.
+ // Square seals and the long blade need clearance from the stroke at the corners.
+ const size=61,icon=tasks[kind as keyof typeof tasks]
+ const width=kind in seals?35:icon==='blade'?37:icon==='build'?39:41
+ return g('class="task-dial" transform="scale('+scale+')"',badgePlate(size)+
+  at(0,badgeDialY(size),ring+taskArt(kind,width)))
 }
 // Sheriff Wars style 360-degree radial ring overhead progress badge (Filled Radial360)
 export function workMarker(name:string,ratio:number,kind='work'){

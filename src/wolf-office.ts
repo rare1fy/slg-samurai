@@ -4,6 +4,7 @@ import type {Speech} from './engine/panels-film'
 import type {LandState} from './land'
 import {busts} from './cast-art'
 import {fx} from './foley'
+import {stopVoice,voicePending,prepareVoice} from './voice'
 import './land-scenes.css'
 import './wolf-office.css'
 
@@ -60,7 +61,7 @@ export function playWolfOffice(play:HTMLElement,view:StationView,onDone:()=>void
  function close(){
   if(closed)return
   closed=true;control.abort();cancelAnimationFrame(raf)
-  office.dispose();layer.remove()
+  stopVoice('land');office.dispose();layer.remove()
  }
  function set(next:Phase){
   phase=next;age=0;line=undefined
@@ -73,11 +74,12 @@ export function playWolfOffice(play:HTMLElement,view:StationView,onDone:()=>void
   if(phase!=='entry'&&phase!=='star')record?.(shown?{phase:'home',line:0}:{phase,line:index})
   if(phase==='offer'||phase==='order'){
    const [id,name,text]=(phase==='offer'?offer:order)[index]
-   line=[now,id,undefined,name,text]
+   line=[now,id,undefined,name,text,id===139?'wolf_'+phase+'_'+index:undefined]
+   if(phase==='offer'&&index===3)prepareVoice('land','wolf_offer_4')
    fx('page')
   }
   if(phase==='card'){fx('recruit');el('keep').focus({preventScroll:true})}
-  if(phase==='star')fx('cloth')
+  if(phase==='star'){fx('cloth');if(!shown)prepareVoice('land','wolf_order_0')}
   if(phase==='home')home.focus({preventScroll:true})
  }
  function next(){
@@ -117,7 +119,7 @@ export function playWolfOffice(play:HTMLElement,view:StationView,onDone:()=>void
    arrival=Math.min(1,age/1.29)
    entry.style.opacity=String(Math.max(0,Math.min(1,1-(age-.86)/.42)))
    if(age>1.29)next()
-  }else if(line&&age>1.62+line[4].length/15)next()
+  }else if(line&&age>1.62+line[4].length/15&&(!line[5]||!voicePending('land',line[5])))next()
   if(index>=2&&phase==='offer'||paid>0)paid+=dt
   if(phase==='card'||phase==='star'||exit>0)exit+=dt
   if(phase==='star')fly()

@@ -1,10 +1,12 @@
+import {dialogue} from './lines.ts'
 import type {Callout} from './engine/siege-bubbles'
 import type {FxName} from './foley'
 export const titles={entry:'浪人荒木甚内',pay:'收押之后',post:'招贤榜',range:'马上试射',join:'招募关口绫'}
 export type Part=keyof typeof titles
 export const calls:Callout[]=[]
 function line(step:Part,actor:number,at:number,span:number,bubble:string,dx=0,lift=6){
- calls.push({step,actor,at,span,bubble,dx,lift,speaker:actor===171?'thug':''})
+ const id=actor===139?'join_'+step:undefined
+ calls.push({step,actor,at,span,id,bubble:id?dialogue(id,bubble):bubble,dx,lift,speaker:actor===171?'thug':''})
 }
 line('entry',130,.48,1.39,'是荒木甚内！')
 line('entry',144,2.12,1.4,'快让道！')

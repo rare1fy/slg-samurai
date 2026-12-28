@@ -115,6 +115,8 @@ export function bindMisc(ui:any,act:(id:string)=>void,preview:(p:Prize)=>void,in
   const items=resources(income(s))
   for(let i=0;i<4;i++)prize('afk_item_'+i,items[i])
   const ready=hasIncome(s)
+  node('afk_see').visible=!s.land
+  node('afk_claim').set({x:s.land?116:218})
   tap('afk_claim','indoor-claim',ready)
   text('afk_claim_label',ready?'领取':'暂无收益')
   return ['misc_afk']
@@ -133,8 +135,8 @@ export function bindMisc(ui:any,act:(id:string)=>void,preview:(p:Prize)=>void,in
    const items=resources(tours[k].income)
    for(let j=0;j<3;j++)prize('rank_item_'+i+'_'+j,items[j])
   })
-  tap('rank_go',starReady(s)?'indoor-stars':total<4?'wing':'关')
-  text('rank_go_label',starReady(s)?'领取奖励':total<4?'前往分馆':'已满星')
+  tap('rank_go',starReady(s)?'indoor-stars':!s.land&&total<4?'wing':'关')
+  text('rank_go_label',starReady(s)?'领取奖励':!s.land&&total<4?'前往分馆':'返回')
   return ['misc_rating']
  }
  function panel(s:State,id:string,model:string,opening:boolean){

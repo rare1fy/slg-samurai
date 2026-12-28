@@ -7,8 +7,8 @@ import type {Callout} from './engine/siege-bubbles'
 // current camera beat is showing its speaker. Never hold a shot for narration.
 export function streetCues(id:LandId){
  const lines:Callout[]=[]
- function call(step:string,actor:number,at:number,span:number,bubble:string,dx=0,lift=6){
-  lines.push({step,actor,at,span,bubble,dx,lift})
+ function call(step:string,actor:number,at:number,span:number,bubble:string,dx=0,lift=6,id?:string){
+  lines.push({step,actor,at,span,bubble,dx,lift,id})
  }
  if(id==='escort'||id==='return'){
   call('board',0,.14,1.34,'押上车！')
@@ -32,7 +32,7 @@ export function streetCues(id:LandId){
   call('track',0,.25,2.33,'跟住他的同伙！')
  }else if(id==='ranch'){
   const line=(i:number)=>dialogue('riot_'+i,districtScenes.riot.lines[i][1])
-  call('warning',5,.08,3.32,line(1),7,4)
+  call('warning',5,.08,3.32,line(1),7,4,'riot_1')
   call('signal',1,1.55,1.6,'拦住他们！')
   call('order',0,.04,2.6,line(2),-8,5)
   call('prepare',0,2.51,1.21,'追！')

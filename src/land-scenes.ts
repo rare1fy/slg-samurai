@@ -115,6 +115,8 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   seal.textContent=step==='sentence'?'判':step==='miss'?'失':step==='caught'?'得':'记'
   const id=take(step,result)
   if(!siege)stopVoice('land')
+  if(scene==='escort'&&step==='brief')prepareVoice('land','escort_brief_0')
+  if(scene==='ranch'&&step==='homeRide')prepareVoice('land','riot_1')
   if(['inbound','ride','escape'].includes(step))soundEffect('wheels',.36)
   else stopEffect('wheels')
   if(step==='board')fx('bolt')
@@ -244,7 +246,8 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   }
   if(siege)sayDueLine()
   if(duration&&age>=duration){
-   if(siege&&index===beats.length-1&&(spoken<calls.length||voicePending('land')))draw(dt)
+   if(step==='warning'&&voicePending('land','riot_1'))draw(dt)
+   else if(siege&&index===beats.length-1&&(spoken<calls.length||voicePending('land')))draw(dt)
    else next()
    return
   }

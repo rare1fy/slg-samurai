@@ -501,11 +501,22 @@ const toSeat:Key[]=[[0,queueX,firstStop],[.57,-3.61,3.82],[.94,-4.62,3.36],[1.38
 const incoming:Key[]=[[0,entryX,4.78],...toSeat.slice(1)]
 // Cross to the centre of the steps before meeting the next arrival at the gate.
 const toStreet:Key[]=[[0,stoolX,stoolZ],[.33,-5.18,2.68],[1,-5.14,4.85],[1.8,-2.5,5.16],[2.16,-1.63,6.32],[2.53,-.33,7.48],[2.83,-.1,8.42],[5.78,.27,18.84]]
-function clinicWalk(a:Person,keys:Key[],age:number,t:number,facing:number,hurt=false){
+function clinicTravel(keys:Key[],age:number){
+ let d=0
+ for(let i=1;i<keys.length;i++){
+  const [a,x,z]=keys[i-1],[b,u,v]=keys[i]
+  if(age<=a)break
+  d+=Math.hypot(u-x,v-z)*Math.min(1,(age-a)/Math.max(1e-4,b-a))
+ }
+ return d
+}
+function clinicWalk(a:Person,keys:Key[],age:number,t:number,facing:number,hurt=false,travelOffset=0){
  const [x,z]=path(keys,age,false),[nx,nz]=path(keys,age+.124,false)
- const moving=Math.hypot(nx-x,nz-z)>.001
+ const moving=age>=0&&age<keys[keys.length-1][0]
  const yaw=moving?Math.atan2(nx-x,nz-z):facing
- a.pose(x,z,yaw,t,moving?1:0,0,.057-.21*ease(6.28,7.13,z),hurt?'hurt':'idle')
+ // Keep the stride length fixed through bends and the last step of each trip.
+ const walk=moving?(keys===toStreet?1:.76):0
+ a.pose(x,z,yaw,t,walk,0,.057-.21*ease(6.28,7.13,z),hurt?'hurt':'idle',travelOffset+clinicTravel(keys,age))
  if(hurt){
   a.nodes.Torso.rotation.x+=.18
   a.reach('R',medicineHand.set(.105,.096,.231))
@@ -540,19 +551,23 @@ function clinicQueue(root:Group){
    if(!open&&i<2||open&&i===first+1&&first!==1){
     // Only the original pair waits outside before construction. The next
     // pair arrives after both have been treated.
-    const z=!open?(i?secondStop:firstStop):fresh?4.78+6.6*(1-ease(1.24,3.64,elapsed)):firstStop+(secondStop-firstStop)*(1-ease(.24,1.48,elapsed))
-    const moving=open&&(fresh?elapsed>1.24&&elapsed<3.64:elapsed>.24&&elapsed<1.48)
+    const startZ=fresh?4.78+6.6:secondStop
+    // Line up at the same mark before and after the physician takes over.
+    const advance=fresh?ease(1.24,3.96,elapsed):ease(.24,1.48,elapsed)
+    const z=!open?(i?secondStop:firstStop):startZ+(firstStop-startZ)*advance
+    const moving=open&&advance>0&&advance<1
     a.root.visible=true
-    a.pose(queueX,z,open?pi+.27:-1.96,t,moving?.5:0,0,.057-.21*ease(6.28,7.13,z),'hurt')
+    a.pose(queueX,z,open?pi+.27:-1.96,t,moving?.76:0,0,.057-.21*ease(6.28,7.13,z),'hurt',Math.abs(startZ-z))
     if(!moving)a.restless()
    }else if(open&&i===first){
     a.root.visible=true
+    const approachStart=4.78+2.4*2.16
     if(arrival<0){
      const z=4.78-2.4*arrival
      const x=fresh?queueX+(entryX-queueX)*ease(1.19,1.81,elapsed):queueX
-     a.pose(x,z,pi,t,1,0,.057-.21*ease(6.28,7.13,z),'hurt')
+     a.pose(x,z,pi,t,.76,0,.057-.21*ease(6.28,7.13,z),'hurt',Math.hypot(x-queueX,approachStart-z))
     }else if(arrival<1.38){
-     clinicWalk(a,fresh?incoming:toSeat,arrival,t,0,true)
+     clinicWalk(a,fresh?incoming:toSeat,arrival,t,0,true,fresh?Math.hypot(entryX-queueX,2.4*2.16):0)
      if(arrival>1.07)a.root.rotation.y=-pi*(1-ease(1.07,1.38,arrival))
     }else{
      a.head.name='clinic-patient'

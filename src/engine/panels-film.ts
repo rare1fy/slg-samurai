@@ -1,3 +1,5 @@
+import {prepareVoice,speak,stopVoice,voiceClock,voicePending} from '../voice.ts'
+import {dialogue} from '../lines.ts'
 import {fitSpeech} from '../speech-fit.ts'
 import {busts} from '../cast-art'
 import type {Camera, Object3D} from 'three'
@@ -33,19 +35,38 @@ export function battlePanels(canvas:HTMLCanvasElement){
  }
 }
 
-export type Speech=[at:number,id:number,actor:Object3D|undefined,title:string,words:string]
+export type Speech=[at:number,id:number,actor:Object3D|undefined,title:string,words:string,take?:string]
 export function portraitSpeech(canvas:HTMLElement){
  const el=document.createElement('div'),dots=speakingDots(canvas)
  el.className='film-speech';el.hidden=true
  el.innerHTML='<img alt=""><div><strong></strong><p></p></div>'
  const art=el.querySelector('img')!,name=el.querySelector('strong')!,copy=el.querySelector('p')!
  canvas.after(el)
+ let previous:string|undefined
  return (cam:Camera,time:number,lines:Speech[])=>{
   let line:Speech|undefined
   for(const o of lines)if(time>=o[0])line=o
+  // Keep the current speaker visible through the last syllable on a cold
+  // connection. Movement and the camera keep their own, unscaled clocks.
+  if(line&&!line[5]&&previous&&voicePending('land',previous)){
+   line=lines.find(o=>o[5]===previous)??line
+  }
   el.hidden=!line
+  // Reports rebuild these tuples every frame. Follow the visible cue, not
+  // array identity, and never stop another panel's voice on disposal.
+  const take=line?.[5]
+  if(take!==previous){
+   if(take){
+    speak('land',take)
+    const upcoming=lines.find(o=>o[0]>line![0]&&o[5])
+    if(upcoming?.[5])prepareVoice('land',upcoming[5])
+   }
+   else if(previous&&voiceClock(previous,'land'))stopVoice('land')
+   previous=take
+  }
   if(!line){dots(cam);return}
-  const [at,id,actor,title,words]=line,t=time-at
+  const [at,id,actor,title,source]=line,t=time-at
+  const words=take?dialogue(take,source):source
   if(el.dataset.actor!==String(id)){
    art.src=busts[id];el.dataset.actor=String(id)
    name.textContent=title

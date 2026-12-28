@@ -213,7 +213,7 @@ export function hud(s,demo,resourcesOnly=false){
  if(s.scene==='wing')return shift(dyTop,top)+shift(dyBot,quest(s)+corner(false,'city','主城','city'))
  if(s.scene==='room'&&(current(s)||s.land?.hall==='clinic')){
   top+=at(412,192,wash(-166,-29,332,58)+mon(-121,0,35)+txt(0,0,halls[s.land.hall],32,white,'middle','print')+mon(121,0,35))
-  return shift(dyTop,top)+shift(dyBot,wardAdmission(s)?'':quest(s)+corner(false,'city','主城','city'))
+  return shift(dyTop,top)+shift(dyBot,wardAdmission(s)?'':quest(s)+(s.land.hall==='blackwall'?'':corner(false,'city','主城','city')))
  }
  if(demo)top+=at(506,81,rect(-46,-16,92,32,'#192937bd','none',0,6)+type(0,0,'演示',21))
  if(gates.bottom){
@@ -230,7 +230,7 @@ export function hud(s,demo,resourcesOnly=false){
   if(prison){
    top+=quick('轮值','quest',252)
    bot+=quick('挂机收益','chest',1069,hasIncome(s))+quick('令','goto',1161)
-   bot+=right('star','评星',956,starReady(s))
+   if(!s.land)bot+=right('star','评星',956,starReady(s))
   }else{
    const fields=fieldStatus(s)
    const list=[['每日必做','daily',pending(s)>0||drills(s).some(q=>q.ready)],['马车贸易','trade',fields.trade],['秘密行动','secret',fields.secret]]

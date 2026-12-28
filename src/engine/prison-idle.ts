@@ -78,14 +78,47 @@ function avoidAlong(path:Point[],u:number,player:Point,minGap=1.24):Point{
  return out
 }
 
-function walkPath(a:Person,path:Point[],f:number,t:number,player:Point,y=.06){
- const u=unit(f)
- const pos=avoidAlong(path,u,player,1.24)
- const prev=avoidAlong(path,Math.max(0,u-.03),player,1.24)
- const next=avoidAlong(path,Math.min(1,u+.03),player,1.24)
- const yaw=distance(prev,next)>1e-4?heading(prev,next):0
+// A gate can change the walkable width within one frame. Limit the change
+// in sidestep, keep both authored marks and measure the resulting footsteps.
+type WalkSample={t:number,raw:Point,pos:Point,travel:number,yaw:number}
+const walking=new WeakMap<Person,WalkSample>()
+function walkPath(a:Person,path:Point[],f:number,t:number,player:Point,y:number,duration:number){
+ const u=unit(f),len=pathLen(path),raw=along(path,u)
+ const prev=along(path,Math.max(0,u-.03)),next=along(path,Math.min(1,u+.03))
+ const last=walking.get(a),dt=last?t-last.t:0
+ const continuous=last&&dt>=0&&dt<.2&&distance(last.raw,raw)<.01+dt*12
+ const pos=avoidAlong(path,u,player)
+ let dx=pos[0]-raw[0],dz=pos[1]-raw[1]
+ if(continuous){
+  const x=last.pos[0]-last.raw[0],z=last.pos[1]-last.raw[1]
+  const budget=distance(last.raw,raw)*.88
+  const k=unit(budget/Math.max(.00001,Math.hypot(dx-x,dz-z)))
+  dx=x+(dx-x)*k;dz=z+(dz-z)*k
+ }
+ const fade=unit(Math.min(u,1-u)*len*.88/Math.max(.00001,Math.hypot(dx,dz)))
+ pos[0]=raw[0]+dx*fade;pos[1]=raw[1]+dz*fade
+ const moved=continuous?distance(last.pos,pos):0
+ const travel=continuous?last.travel+moved:len*u
+ let yaw=heading(prev,next)
+ if(continuous){
+  const turn=(moved>.0001?heading(last.pos,pos):yaw)-last.yaw
+  yaw=last.yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-12*dt))
+ }
+ walking.set(a,{t,raw,pos,travel,yaw})
+ const gait=len/duration<=2.7?.76:1
  a.root.visible=true
- a.pose(pos[0],pos[1],yaw,t,f>=0&&u<1?1:0,0,y,'idle',pathLen(path)*u)
+ a.pose(pos[0],pos[1],yaw,t,f>=0&&u<1?gait:0,0,y,'idle',travel)
+}
+
+function pace(a:Person,t:number){
+ const leg=Math.floor(t/4),age=t-leg*4,back=leg%2
+ // Two steps to turn at the rail. Keep the foot cycle across the reversal.
+ const u=unit(age/3.4),turn=unit((age-3.4)/.6)
+ const x=2.04,z=.43,k=back?1-u:u
+ const angle=Math.atan2(x,z)-pi*(back+(back?-1:1)*turn*turn*(3-2*turn))
+ a.root.visible=true
+ a.pose(6.62+k*x,21.15+k*z,angle,t,.76,0,.099,'idle',
+  (leg+u)*Math.hypot(x,z)+(leg+turn)*.52)
 }
 
 function standAt(a:Person,x:number,z:number,yaw:number,t:number,y=.08){
@@ -246,9 +279,16 @@ function galleryShift(root:T.Group,second=false){
    if(first)guardZ=target
    const dz=target-guardZ,move=Math.min(Math.abs(dz),dt*4.95)
    guardZ+=Math.sign(dz)*move
-   walked+=move
-   const x=gallery+side*.86
-   const yaw=move>.003?dz>0?0:pi:face?heading([x,guardZ],face):-side*pi/2
+   const lane=gallery+side*.86,clearance=1.17
+   // Approach the examiner on the free side of the player. Fade the
+   // sidestep along the aisle, including when the officer stops at the desk.
+   const near=unit(1-Math.abs(s.pos[1]-guardZ)/2.8)
+   const dxPlayer=lane-s.pos[0],overlap=Math.max(0,clearance-Math.abs(dxPlayer))
+   const xGoal=lane+(Math.sign(dxPlayer)||-side)*Math.min(1,overlap)*near*near*(3-2*near)
+   const old=first?xGoal:patrol.root.position.x
+   const dx=Math.max(-dt*2.7,Math.min(dt*2.7,xGoal-old)),x=old+dx
+   walked+=Math.hypot(dx,move)
+   const yaw=move>.003?Math.atan2(dx,Math.sign(dz)*move):face?heading([x,guardZ],face):-side*pi/2
    const prev=patrol.root.rotation.y,turn=yaw-prev
    const facing=first?yaw:prev+Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*14))
    patrol.root.visible=true
@@ -271,14 +311,14 @@ function galleryShift(root:T.Group,second=false){
    const u=(arrival-(count-1-j)*1.12)/(pathLen(line)/3.62)
    if(j>=count||u<0){a.root.visible=false;continue}
    if(u<1){
-    walkPath(a,line,u,t,s.pos,.1)
+    walkPath(a,line,u,t,s.pos,.1,pathLen(line)/3.62)
     a.bound()
     if(j===count-1)escort(a,a.root.position.z,line[0][1],z)
    }else if(hearing&&j===active&&phase<13.2){
     const path:Point[]=[spot,door,[gallery,seat[1]],seat]
     if(phase<3.4||phase>=9.8){
      const returning=phase>=9.8
-     walkPath(a,returning?path.reverse():path,returning?(phase-9.8)/3.4:phase/3.4,t,s.pos,.1)
+     walkPath(a,returning?path.reverse():path,returning?(phase-9.8)/3.4:phase/3.4,t,s.pos,.1,3.4)
      a.bound()
      escort(a,a.root.position.z,returning?seat[1]:z,returning?z:seat[1])
     }else{
@@ -408,9 +448,7 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
   if(hasGuard3){
    if(!waiting.length)waiting.push(new Person(root,'126-held',.92,1.4),new Person(root,'102-held',.92,3.2))
    const [pacing,bars]=waiting
-   const u=(t%8)/4
-   const pacingPath:Point[]=[[6.62,21.15],[8.66,21.58]]
-   walkPath(pacing,u>=1?pacingPath.reverse():pacingPath,u%1,t,s.pos,.099)
+   pace(pacing,t)
    standAt(bars,5.61,21.6,-pi/2,t,.094)
    bars.nodes.Torso.rotation.x+=.16+.07*Math.sin(t*2)
    bars.head.rotation.y=.48*Math.sin(t*1.4)
@@ -455,21 +493,21 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
      const desk:Point=[playerBusyWithRecord?3.25:4.16,12.15],change:Point=[5.45,12.38]
      const door:Point=[side*1.15,cz-.86],stop:Point=[side*.24,cz]
      if(phase<2.6){
-      walkPath(jailer,[jailerStart,[1.28,11.82],[4.58,15.33],fetchPad],phase/2.6,t,s.pos)
+      walkPath(jailer,[jailerStart,[1.28,11.82],[4.58,15.33],fetchPad],phase/2.6,t,s.pos,.06,2.6)
       autoFetch=phase>2
       standAt(inmate,...holding,-2.92,t)
       inmate.restless()
      }else if(phase<3.8){
       autoFetch=true
       standAt(jailer,...fetchPad,heading(fetchPad,holding),t)
-      walkPath(inmate,[holding,sill],(phase-2.6)/1.2,t,s.pos)
+      walkPath(inmate,[holding,sill],(phase-2.6)/1.2,t,s.pos,.06,1.2)
       inmate.bound()
       cast.ropeJailer(jailer,inmate)
      }else if(phase<6.2){
       const u=(phase-3.8)/2.4
       autoFetch=u<.21
-      walkPath(jailer,[fetchPad,[5.16,14.44],desk],u,t,s.pos)
-      walkPath(inmate,[sill,fetchPad,change],u,t,s.pos)
+      walkPath(jailer,[fetchPad,[5.16,14.44],desk],u,t,s.pos,.06,2.4)
+      walkPath(inmate,[sill,fetchPad,change],u,t,s.pos,.06,2.4)
       inmate.bound()
       cast.ropeJailer(jailer,inmate)
      }else if(phase<7.9){
@@ -483,8 +521,8 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
       if(sub>=.75)pulses.push({kind:'exchange',x:change[0],z:change[1],age:sub-.75})
      }else if(phase<11.8){
       const u=(phase-7.9)/3.9
-      walkPath(jailer,[desk,[.42,12.08],[.42,cz],door],u,t,s.pos)
-      walkPath(inmate,[change,[.42,12.41],[.42,cz],stop],u,t,s.pos)
+      walkPath(jailer,[desk,[.42,12.08],[.42,cz],door],u,t,s.pos,.06,3.9)
+      walkPath(inmate,[change,[.42,12.41],[.42,cz],stop],u,t,s.pos,.06,3.9)
       inmate.bound()
       cast.ropeJailer(jailer,inmate)
       if(u>.83)autoOpenCells.add(targetCell)
@@ -493,12 +531,12 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
       const end=residentSpot(targetCell,t+13.5-phase,inmate)
       standAt(jailer,...door,side*1.24,t)
       jailer.reach('R',reachGoal.set(side*1.82,1.15,cz-.72),root)
-      walkPath(inmate,[stop,[side*2.77,cz],end],(phase-11.8)/1.7,t,s.pos)
+      walkPath(inmate,[stop,[side*2.77,cz],end],(phase-11.8)/1.7,t,s.pos,.06,1.7)
       inmate.bound()
      }else{
       if(phase-dt<13.5||newlyLoaded)occupiedCells.add(targetCell)
       jailerStart=[.42,8.2]
-      walkPath(jailer,[door,[.42,cz],jailerStart],(phase-13.5)/2.5,t,s.pos)
+      walkPath(jailer,[door,[.42,cz],jailerStart],(phase-13.5)/2.5,t,s.pos,.06,2.5)
       if(phase>=16)targetCell=-1
      }
     }
@@ -546,14 +584,14 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
      const door:Point=[side*1.13,sz-.87],sill:Point=[side*2.79,sz],aisle:Point=[-.46,sz]
      const hearing=hearings[courtIdx],{post,chair}=hearing
      if(phase<3){
-      walkPath(guard3,[courtStart,[-.46,courtStart[1]],aisle,door],phase/3,t,s.pos)
+      walkPath(guard3,[courtStart,[-.46,courtStart[1]],aisle,door],phase/3,t,s.pos,.06,3)
       if(phase>2.37)autoOpenCells.add(srcCell)
      }else if(phase<4.4){
       occupiedCells.delete(srcCell)
       autoOpenCells.add(srcCell)
       const from=residentSpot(srcCell,t+3-phase,courtInmate)
       standAt(guard3,...door,side*1.19,t)
-      walkPath(courtInmate,[from,sill,aisle],(phase-3)/1.4,t,s.pos)
+      walkPath(courtInmate,[from,sill,aisle],(phase-3)/1.4,t,s.pos,.06,1.4)
       courtInmate.bound()
       cast.ropeCourt(guard3,courtInmate)
      }else if(phase<8.2){
@@ -577,7 +615,7 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
       if(pair.inmate.position[1]>-13.35||pair.guard.traveled)cast.ropeCourt(guard3,courtInmate)
      }else{
       courtStart=[-.46,-11.32]
-      walkPath(guard3,[workshop,[-.46,-18.5],courtStart],(phase-17.8)/2.2,t,s.pos)
+      walkPath(guard3,[workshop,[-.46,-18.5],courtStart],(phase-17.8)/2.2,t,s.pos,.06,2.2)
       if(phase>=20)srcCell=-1
      }
     }
@@ -601,7 +639,7 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
      clerk.bow(.5*Math.sin(pi*unit(rec.age/.8)))
     }else{
      // Walk briskly to judge's seat inside courtroom
-     walkPath(clerk,[[rec.x,rec.z],[courtX-1.035,-17.02]],(rec.age-.85)/.95,t,s.pos)
+     walkPath(clerk,[[rec.x,rec.z],[courtX-1.035,-17.02]],(rec.age-.85)/.95,t,s.pos,.06,.95)
     }
    }else{
     // Seated actively at courtroom desk: interrogating if prisoner present, else reviewing case files
@@ -641,9 +679,9 @@ export function createPrisonIdle(root:T.Group,cast:IdleCast){
     }
    }else{
     const back=(phase-9.22)/6.4
-    if(back<1)walkPath(clerk,fromRelease,back,t,s.pos)
+    if(back<1)walkPath(clerk,fromRelease,back,t,s.pos,.06,6.4)
     else standAt(clerk,...bench,-pi/2,t)
-    if(phase<13.86)walkPath(freed,[window,[-2.6,17.2],[-.9,22.5],[-.9,30.8]],(phase-9.22)/4.64,t,s.pos)
+    if(phase<13.86)walkPath(freed,[window,[-2.6,17.2],[-.9,22.5],[-.9,30.8]],(phase-9.22)/4.64,t,s.pos,.06,4.64)
    }
   }
 
