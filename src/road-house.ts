@@ -89,7 +89,7 @@ function menu(r:Roster,o:Challenge,team:number[],id:number,persist:()=>boolean,d
   if(k==='next'||k==='prev')id=team[(team.indexOf(id)+team.length+(k==='next'?1:-1))%team.length]
   else if(/^t[012]$/.test(k))tab=Number(k[1])
   else if(!house)return
-  else if(k==='inn'&&house.inn)draw=true
+  else if(k==='inn'&&house.inn){draw=true;card=!!road.invitation&&!road.invitation.seen}
   else if(k==='team'){id=-1;draw=card=false}
   else if(k==='draw'&&draw){
    const {pub}=house.roster

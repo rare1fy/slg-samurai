@@ -214,7 +214,8 @@ function screen(g:G,x:number,z:number,w:number,h:number,yaw=0,key=false){
  for(let j=0;j<=n;j++)b(p,j%2?charcoal:cedar,w*(j/n-.5),h/2,0,.083,h,.091)
  for(const y of [.165,h*.55,h-.042]){
   b(p,charcoal,0,y,0,w+.082,.11,.145)
-  b(p,chestnut,0,y+.063,0,w+.082,.028,.144)
+  // Seat the trim on the rail. Overlapping sides used to be only .0005 apart.
+  b(p,chestnut,0,y+.055+.014,0,w+.082,.028,.132)
  }
  for(const s of [-1,1]){
   b(p,iron,s*w*.5,h*.5,0,.097,h+.051,.162)

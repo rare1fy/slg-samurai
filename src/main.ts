@@ -1034,7 +1034,7 @@ function battle(index=-1){
     if(msg)note(s,msg)
     if(won&&p.label==='4-3'){
      px.notify('');cue('surrender')
-    }else if(loss)cue('ambush')
+    }else if(loss||won&&p.label==='3-0')cue('ambush')
     else if(s.campaign.cleared!==prior){
      const b=buildings.find(b=>b.area===p.area)
      if(p.area>2){if(b)view.cityAim(b.at,.95);cue('b'+p.label)}

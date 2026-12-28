@@ -124,7 +124,8 @@ export function prepareFx(names:readonly FxName[]){
 export const preparePayment=prepareFx
 
 // Schedule the fade on the audio thread so shader compilation and scene
-// loading cannot freeze a transition. Trim handles read-only mobile volumes.
+// loading cannot freeze a transition. Trim sets the level on every platform,
+// including those with read-only media element volume.
 // Use the effects context for its gesture handling, not the effects bus.
 export function musicOutput(element:HTMLAudioElement){
  unlock()

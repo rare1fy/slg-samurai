@@ -138,6 +138,7 @@
 .film-speech[data-actor="141"] strong{right:auto;left:6%}
 .film-speech p{margin:0;font:700 4.4cqw/1.52 var(--script);color:#211813;text-shadow:none;text-align:left}
 
-#land-scene[data-step=swing] header,#land-scene[data-scene=ranch][data-step=caught] header{display:none}
+#land-scene[data-step=swing] header,#land-scene[data-scene=ranch][data-step=caught] header,
+#play #land-scene[data-archery=true]:is([data-step=swing],[data-step=caught]) header{display:none}
 #land-scene[data-scene=ranch]{background:#090808}
 #land-scene[data-scene=ranch] .siege-bubble{max-width:52cqw;text-wrap:balance}

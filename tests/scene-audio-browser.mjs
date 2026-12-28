@@ -44,11 +44,12 @@ async function run(name){
  await page.addInitScript(({game,roster,sid,bid})=>{
   localStorage.setItem(sid,JSON.stringify({...game,saved:Date.now()}))
   localStorage.setItem(bid,JSON.stringify(roster))
-  const tracks=new Set(),log=[],gains=new WeakMap(),ramps=new WeakMap()
+  const tracks=new Set(),log=[],gains=new WeakMap(),trims=new WeakMap(),ramps=new WeakMap()
   // Observe actual Web Audio gain as well as volume on the media element.
   const connect=AudioNode.prototype.connect,ramp=AudioParam.prototype.linearRampToValueAtTime
   AudioNode.prototype.connect=function(target,...args){
    if(this.mediaElement)gains.set(this.mediaElement,target)
+   if(this instanceof GainNode&&target instanceof GainNode)trims.set(this,target)
    return connect.call(this,target,...args)
   }
   const cancel=AudioParam.prototype.cancelScheduledValues
@@ -60,7 +61,10 @@ async function run(name){
    if(value===0||value===1)ramps.set(this,[...(ramps.get(this)??[]),at])
    return ramp.call(this,value,at)
   }
-  const level=a=>a.volume*(gains.get(a)?.gain.value??1)
+  const level=a=>{
+   const fade=gains.get(a)
+   return a.volume*(fade?.gain.value??1)*(trims.get(fade)?.gain.value??1)
+  }
   const expires=a=>{
    const node=gains.get(a)
    if(!node)return null
@@ -77,7 +81,7 @@ async function run(name){
     key=state
     log.push({t:Math.round(performance.now()),scene,event,list,levels:active.map(a=>+level(a).toFixed(4)),remaining:active.map(expires),length:active.map(a=>+a.duration.toFixed(2))})
    }
-   return {scene,list}
+   return {scene,list,levels:active.map(level)}
   }
   const play=HTMLMediaElement.prototype.play
   HTMLMediaElement.prototype.play=function(...args){
@@ -95,8 +99,11 @@ async function run(name){
   // A cold stream may still have the outgoing music under it. Require
   // the intended loop to settle alone within a bounded time.
   await page.waitForFunction(id=>{
-   const music=window.audioQA.sample().list.filter(k=>/^(?:S0[123]|0[1-9])$/.test(k))
-   return music.length===1&&music[0]===id
+   const {list,levels}=window.audioQA.sample()
+   const music=list.filter(k=>/^(?:S0[123]|0[1-9])$/.test(k))
+   const expected={'01':.085,'04':.068,'05':.079,'06':.082,'07':.079,S01:.092,S02:.084,S03:.082}
+   const level=levels[list.indexOf(id)]
+   return music.length===1&&music[0]===id&&level>expected[id]*.95&&level<expected[id]*1.01
   },id,{timeout:8000})
   const {scene,list}=await page.evaluate(step=>window.audioQA.sample('@'+step),step)
   const music=list.filter(k=>/^(?:S0[123]|0[1-9])$/.test(k))
@@ -171,7 +178,7 @@ async function run(name){
   let since,deadline
   for(const row of log){
    const music=row.list.flatMap((id,i)=>/^(?:S0[123]|0[1-9])$/.test(id)?[row.levels[i]]:[])
-   if(music.length>2||music.reduce((n,g)=>n+g,0)>.093)findings.push([name,'unbounded mix',row])
+   if(music.length>2||music.reduce((n,g)=>n+g,0)>.1002)findings.push([name,'unbounded mix',row])
    if(music.length===2){
     since??=row.t
     const remaining=row.list.flatMap((id,i)=>/^(?:S0[123]|0[1-9])$/.test(id)?[row.remaining[i]]:[])

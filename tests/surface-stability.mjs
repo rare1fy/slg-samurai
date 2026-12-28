@@ -11,7 +11,7 @@ import {interiorKit as f} from './src/engine/edo-scenes/interior'
 import {drawWarm,releaseWarm} from './src/engine/warm-render'
 import {daylight} from './src/engine/edo-scenes/daylight'
 
-window.measure=()=>{
+window.measure=mobile=>{
  const width=512,height=312,span=10,pitch=55*Math.PI/180
  const r=new T.WebGLRenderer(),gl=r.getContext()
  r.setSize(width,height,false)
@@ -73,8 +73,43 @@ window.measure=()=>{
   return {rms:Math.sqrt(squares/count),jumps}
  }
  const wood=floor(false),stone=floor(true)
+ // Compile the shadow-enabled material variant from the first frame,
+ // as in the game, independently of the unshadowed baseline above.
+ releaseWarm(r)
+ // Keep the view still and slide the shadow frustum independently. This
+ // isolates light-space crawling from the camera's subpixel movement.
+ const bars=group(scene)
+ f.boards(bars,0,0,16,14,.026,true)
+ f.screen(bars,0,-.65,6.35,2.008)
+ f.screen(bars,-3,1.4,4,2.008,Math.PI/2)
+ const screen=bake(bars)
+ cam.position.set(0,24*Math.sin(pitch),24*Math.cos(pitch))
+ cam.lookAt(0,0,0)
+ r.shadowMap.enabled=true
+ r.shadowMap.type=T.PCFSoftShadowMap
+ sun.shadow.mapSize.set(mobile?768:2048,mobile?768:2048)
+ Object.assign(sun.shadow.camera,{left:-20,right:20,bottom:-23,top:23,near:.2,far:56})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.shadow.bias=-.00022;sun.shadow.normalBias=.029
+ function cast(t){
+  const aim=sun.target.position.set(t*.095,0,-t*.16).clone()
+  const pos=sun.position.set(-11,18,8.1).add(aim).clone()
+  const pixels=read()
+  if(!sun.target.position.equals(aim)||!sun.position.equals(pos))throw Error('light transform leaked')
+  return pixels
+ }
+ screen.castShadow=false
+ const unlit=cast(0)
+ screen.castShadow=true
+ const first=cast(0)
+ let shaded=0,jumps=0
+ for(let k=1;k<first.length;k+=4)if(unlit[k]-first[k]>20)shaded++
+ for(const t of [.25,.5,.75,1,3.5,-2]){
+  const a=cast(t)
+  for(let k=1;k<first.length;k+=4)if(Math.abs(a[k]-first[k])>18)jumps++
+ }
  releaseWarm(r);r.dispose();r.forceContextLoss()
- return {outside,rim,wood,stone}
+ return {outside,rim,wood,stone,shaded,jumps}
 }
 `}})
 const b=await chromium.launch({channel:'chrome',args:['--enable-gpu','--enable-unsafe-swiftshader','--mute-audio']})
@@ -85,11 +120,13 @@ try{
   p.on('pageerror',e=>errors.push(e.message))
   p.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,240))})
   await p.addScriptTag({content:bundle.outputFiles[0].text})
-  const m=await p.evaluate(()=>window.measure())
+  const m=await p.evaluate(mobile=>window.measure(mobile),mobile)
   console.log(mobile?'Phone':'Desktop',JSON.stringify(m))
   assert.deepEqual(errors,[])
   assert.ok(m.outside<5,'Occlusion leaked beyond the outline')
   assert.ok(m.rim>24,'The light outline disappeared')
+  assert.ok(m.shaded>500,'Cell shadows disappeared')
+  assert.ok(m.jumps<10,'Static cell shadows crawl when the light follows the camera')
   for(const floor of [m.wood,m.stone]){
    assert.ok(floor.rms<3&&floor.jumps<10,'Floor shimmers while moving')
   }

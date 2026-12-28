@@ -1,14 +1,15 @@
 import {musicOutput} from './foley.ts'
 
-// Match the measured levels of the shipped loops. Workshop Dawn is the
-// loudest by over 4 dB relative to Pursuit. Keep it below the action sounds.
+// Match the nine full loops at about -37 LUFS. The two close-up chase
+// cues sit lower; 03 also plays during travel outside the opening.
 const levels:Record<string,number>={
- '01':.052,'02':.057,'03':.066,'04':.042,'05':.049,'06':.056,'07':.052,'08':.052,'09':.047,
+ '01':.085,'02':.091,'03':.1,'04':.068,'05':.079,'06':.082,'07':.079,'08':.081,'09':.076,
  S01:.092,S02:.084,S03:.082
 }
+const chaseLevels:Record<string,number>={'02':.031,'03':.036}
 type Track={
  id:string,el:HTMLAudioElement,once:boolean,gain:number,
- readonlyVolume?:boolean,ready:boolean,attempt:number,started:boolean,output?:ReturnType<typeof musicOutput>
+ ready:boolean,attempt:number,started:boolean,output?:ReturnType<typeof musicOutput>
 }
 const smooth=(v:number)=>v*v*(3-2*v)
 
@@ -17,6 +18,7 @@ const smooth=(v:number)=>v*v*(3-2*v)
 export function musicDeck(clip:(id:string)=>string,release:(el:HTMLAudioElement)=>void){
  let current:Track|undefined,previous:Track|undefined
  let goal='',phrase='',offset=0,blend=0,duck=1,spoken=false,paused=false,blocked=false
+ let mix=levels
  let last=0,failed=''
  // The browser renders the full curve even if the next animation frame
  // is delayed. Use the same normalized position for reversals and fallback.
@@ -56,9 +58,10 @@ export function musicDeck(clip:(id:string)=>string,release:(el:HTMLAudioElement)
    :Math.max(0,Math.min(1,ramp.from+(now-ramp.start)*rate))
  }
  function level(t:Track,amount:number){
-  const v=t.gain*duck*(t.output?1:amount)
-  if(t.output&&t.readonlyVolume)t.output.trim.value=v
-  else if(t.el.volume!==v)t.el.volume=v
+  const v=t.gain*duck
+  if(t.output){
+   if(t.output.trim.value!==Math.fround(v))t.output.trim.value=v
+  }else if(t.el.volume!==v*amount)t.el.volume=v*amount
  }
  function dispose(t?:Track){
   if(!t)return
@@ -103,14 +106,15 @@ export function musicDeck(clip:(id:string)=>string,release:(el:HTMLAudioElement)
   const url=clip(id)
   if(!url){if(phrase)phrase='';else failed=id;return}
   const el=new Audio()
-  const t:Track={id,el,once:!!phrase,gain:levels[id]??.05,ready:false,started:false,attempt:0}
+  const t:Track={id,el,once:!!phrase,gain:mix[id]??levels[id]??.05,ready:false,started:false,attempt:0}
   el.dataset.track=id
   el.loop=!t.once
   el.volume=0
-  t.readonlyVolume=el.volume!==0
   try{t.output=musicOutput(el)}catch{}
-  if(t.output)level(t,0)
-  else if(t.readonlyVolume){
+  if(t.output){
+   level(t,0)
+   el.volume=1
+  }else if(el.volume!==0){
    if(phrase)phrase='';else failed=id
    if(url.startsWith('blob:'))URL.revokeObjectURL(url)
    return
@@ -161,8 +165,12 @@ export function musicDeck(clip:(id:string)=>string,release:(el:HTMLAudioElement)
   if(previous||!next||current&&blend<1)return
   begin(next)
  }
- function score(id:string){
-  if(goal===id)return
+ function score(id:string,chase=false){
+  const profile=chase?chaseLevels:levels
+  if(goal===id&&profile===mix)return
+  mix=profile
+  // An in-flight crossfade can reverse without recreating either player.
+  for(const t of [current,previous])if(t&&t.id===id)t.gain=mix[id]??levels[id]??.05
   goal=id
   failed=''
   offset=0
@@ -183,7 +191,7 @@ export function musicDeck(clip:(id:string)=>string,release:(el:HTMLAudioElement)
  function frame(now:number){
   const dt=Math.min(.08,Math.max(0,(now-last)*.001))
   last=now
-  const target=spoken?.31:1
+  const target=spoken?.46:1
   duck+=(target-duck)*(1-Math.exp(-dt/(spoken?.065:.42)))
   if(paused)return
   const t=current

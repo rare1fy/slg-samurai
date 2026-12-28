@@ -133,17 +133,9 @@ void main(){
   }
   c=mix(c,sum/total,smoothstep(.015,.235,cir));
  }
- float level=log2(scale);
- vec3 soft=textureLod(frame,pos,4.35+level).rgb;
- vec3 halo=textureLod(frame,pos,6.12+level).rgb;
- c*=exp(-ao*2.97*(1.-cir*.63));
- c+=look.bloom*(max(vec3(.0),soft-.34)*.21+max(vec3(.0),halo-.3)*.125);
- c=mix(c,look.air,look.haze*aerial);
- vec3 rgb=gammaRGB(1.21*c/(1.+.38*c));
- rgb=mix(vec3(luma(rgb)),rgb,1.17);
- rgb=(rgb-.42)*1.092+.42;
- rgb*=1.-.215*dot(pos-.5,pos-.5);
-
+ #if COMPACT
+  vec3 edgeColour=vec3(0.);
+ #endif
  // Draw most of the stroke outside the actor to preserve bright rims.
  float silhouette=0.,bodyLine=0.,corner=0.,crease=0.;
  float inFocus=1.-smoothstep(.035,.41,cir);
@@ -183,9 +175,32 @@ void main(){
    bodyLine=max(bodyLine,adj*smoothstep(.005,.026,abs(dz))*inkSide);
    if(adj>0.)crease=max(crease,adj*smoothstep(.11,.4,luma(gammaRGB(a.rgb))-y0));
    float wall=(1.-max(leafAt(a.a),leaf))*(1.-max(actor,onSubject));
+   #if COMPACT
+    // For thin rails on single-sampled phones, reuse only adjacent scenery.
+    // Keep actors, smooth highlights and the floor texture out of the filter.
+    if(look.station){
+     vec3 delta=a.rgb-c;
+     float contrast=smoothstep(.015,.085,abs(luma(delta)));
+     edgeColour+=delta*wall*contrast;
+    }
+   #endif
    corner=max(corner,inkSide*edgeFocus*smoothstep(.011,.053,abs(dz))*wall);
   }
  }
+ #if COMPACT
+  c+=edgeColour*(.14*inFocus);
+ #endif
+ float level=log2(scale);
+ vec3 soft=textureLod(frame,pos,4.35+level).rgb;
+ vec3 halo=textureLod(frame,pos,6.12+level).rgb;
+ c*=exp(-ao*2.97*(1.-cir*.63));
+ c+=look.bloom*(max(vec3(.0),soft-.34)*.21+max(vec3(.0),halo-.3)*.125);
+ c=mix(c,look.air,look.haze*aerial);
+ vec3 rgb=gammaRGB(1.21*c/(1.+.38*c));
+ rgb=mix(vec3(luma(rgb)),rgb,1.17);
+ rgb=(rgb-.42)*1.092+.42;
+ rgb*=1.-.215*dot(pos-.5,pos-.5);
+
  float inner=max(bodyLine*.42,crease*.14);
  float scenery=corner*.52*inFocus*(1.-.56*aerial);
  float strength=max(silhouette*.68,max(inner,scenery));

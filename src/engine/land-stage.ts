@@ -607,6 +607,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    for(const s of sides)b.box(ink,s*.371,1.17-.116*i,.014,.176,.096,.256,0,s*.31)
   }
   b.flush(dummy,'空甲')
+  marks.push({at:1.79,word:'哐!',point:dummy,dx:-12,dy:8,angle:-22,size:8.6,span:.65})
   const road:Key[]=[[0,.26,-1.46],[2.65,.31,-8.12],[4.2,.32,-12.6]]
   frame=(s,u,t)=>{
    const gone=s==='inspect'||s==='reveal',run=s==='escape'
@@ -670,7 +671,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     bubbles.draw(camera,id==='heir'&&at>=20.04&&at<28.35?'':step==='sentence'?choice:step,age,w,h)
    }
    drawWarm(renderer,scene,camera,id==='heir'?'night':dusk?'dusk':inside?'indoor':'outdoor',position.distanceTo(aim))
-   const activeMarks=id==='heir'||step==='board'||step==='depart'||id==='wolf'&&step==='sentence'||id==='ranch'&&step==='signal'?marks:
+   const activeMarks=id==='heir'||step==='board'||step==='depart'||id==='wolf'&&step==='sentence'||id==='ranch'&&step==='signal'||id==='cart'&&step==='reveal'?marks:
     id==='rescue'&&step==='lift'?marks.slice(0,1):id==='rescue'&&step==='free'?marks.slice(1,2):[]
    sfxMarks.draw(camera,activeMarks,id==='heir'?siegeSeconds(step,u):step==='depart'?2.43+age:age)
    crowd?.project(camera)

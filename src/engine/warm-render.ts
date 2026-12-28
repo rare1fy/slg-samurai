@@ -26,6 +26,9 @@ class WarmPass {
  private lit={value:0}
  private dimensions=new T.Vector2()
  private savedLight=new T.Vector3()
+ private savedTarget=new T.Vector3()
+ private shadowRight=new T.Vector3()
+ private shadowUp=new T.Vector3()
  private savedFog=new T.Color()
  private focus=new T.Vector3()
  private meshes:T.Mesh[]=[]
@@ -122,6 +125,19 @@ class WarmPass {
   }
  }
 
+ // Keep the station's narrow bars on the same shadow texels as the camera
+ // tracks the player. The two axes cover different world-space distances.
+ private alignShadow(sun:T.DirectionalLight,dir:T.Vector3){
+  const {camera,mapSize}=sun.shadow,target=sun.target.position
+  const right=this.shadowRight.crossVectors(camera.up,dir).normalize()
+  const up=this.shadowUp.crossVectors(dir,right)
+  const dx=(camera.right-camera.left)/(camera.zoom*mapSize.x)
+  const dy=(camera.top-camera.bottom)/(camera.zoom*mapSize.y)
+  const x=right.dot(target),y=up.dot(target)
+  target.addScaledVector(right,Math.round(x/dx)*dx-x)
+        .addScaledVector(up,Math.round(y/dy)*dy-y)
+ }
+
  private dress(node:T.Object3D,parentActor=false){
   if(!node.visible)return
   const actor=parentActor||node.userData.castActor||node.userData.noCut||cast.has(node.name)
@@ -170,7 +186,11 @@ class WarmPass {
   dir.set(0,1,0)
   if(sun){
    this.savedLight.copy(sun.position)
-   if(look.direction)sun.position.copy(sun.target.position).addScaledVector(look.direction,this.savedLight.distanceTo(sun.target.position))
+   this.savedTarget.copy(sun.target.position)
+   if(look.direction){
+    if(look.station&&r.shadowMap.enabled)this.alignShadow(sun,look.direction)
+    sun.position.copy(sun.target.position).addScaledVector(look.direction,this.savedLight.distanceTo(this.savedTarget))
+   }
    dir.subVectors(sun.position,sun.target.position).normalize()
   }
   if(look.fog&&fog){
@@ -209,7 +229,10 @@ class WarmPass {
    r.info.autoReset=autoReset
    for(let i=0;i<this.meshes.length;i++)this.meshes[i].material=this.originals[i]
    this.meshes.length=this.originals.length=0
-   if(sun)sun.position.copy(this.savedLight)
+   if(sun){
+    sun.position.copy(this.savedLight)
+    sun.target.position.copy(this.savedTarget)
+   }
    if(look.fog&&fog){fog.color.copy(this.savedFog);scene.background=background}
   }
  }

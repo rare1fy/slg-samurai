@@ -52,6 +52,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
  score(landScore(scene))
  const layer=document.createElement('section')
  layer.id='land-scene';layer.dataset.scene=id;layer.tabIndex=-1
+ if(archery)layer.dataset.archery='true'
  layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',title)
  layer.innerHTML=`<canvas aria-hidden="true"></canvas>
   <header><b>录</b><strong>${title}</strong></header>
@@ -224,6 +225,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   e.stopPropagation()
   if(e.repeat||checking)return
   if(e.key==='Escape'&&duration){e.preventDefault();next()}
+  else if(e.key==='Escape'&&archery&&step==='swing'){e.preventDefault();act('pause')}
   if((e.key===' '||e.key==='Enter')&&step==='swing'){e.preventDefault();release()}
  }
  function resume(){last=0}

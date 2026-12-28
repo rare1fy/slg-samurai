@@ -151,7 +151,8 @@ export function mixGame(s:State){
  if(open){
   const t=Number(open.time||0)
   const part=open.stage==='arrival'?'arrival':open.stage==='escort'?'escort':'chase'
-  score(part==='chase'?(t<=mountAt?'02':'03'):part==='escort'?'01':'08')
+  if(part==='chase')score(t<=mountAt?'02':'03',true)
+  else score(part==='escort'?'01':'08')
   opening.frame(part,t,!!open.wait)
   return
  }

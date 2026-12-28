@@ -21,6 +21,8 @@ import type {Actor,Builder,Cast,Shot} from './engine/edo-scenes/stage'
 import {box,cyl,group,shade} from './engine/kit'
 import {ease} from './engine/edo-scenes/joinery'
 import {prepareVoice,speak,stopVoice,voicePending,voiceClock} from './voice'
+import {aperture} from './articulation'
+import {speakFace} from '../art/edo-cast/face.js'
 import {dialogue} from './lines'
 import {pursuit,farewell,gateTalk,type OpeningLine} from './prologue-lines'
 import {busts} from './cast-art.ts'
@@ -48,7 +50,9 @@ function company(part:Part){
   const id=role==='elder'&&(part==='chase'||part==='escort')?'144':ids[performers.filter(p=>p.body.name===role).length%ids.length]
   body.name=role;body.position.set(x,y,z);body.rotation.y=yaw
   if(role==='prisoner'||role==='bandit'){
-   const man=new Person(body,role==='prisoner'?'149-held':'149')
+   // Use the same worried face and civilian clothes through the cut to
+   // escort. The carpenter mesh has a permanent grin and a hammer.
+   const man=new Person(body,'149-held')
    suspect=man
    const act=part==='escort'?escortActing.prisoner(body,man):undefined
    const knots=act?undefined:bindings(man)
@@ -81,6 +85,10 @@ function company(part:Part){
     wristWraps.forEach((w,idx)=>{w.visible=!detained&&bindP>(idx+.18)/3})
     const banditMood=speaker===role?'angry':detained||d.fall||d.pin?'hurt':'battle'
     man.pose(0,0,0,speaker===role?ambient:t,d.motion==='run'?1:d.motion==='walk'?.62:0,0,0,banditMood,d.travel)
+    if(role==='bandit'&&speaker===role){
+     const opening=aperture('rice_caught',voiceClock('rice_caught','opening'))
+     speakFace(man.head,'angry',ambient,opening??Math.max(0,Math.sin(17*ambient))*.65)
+    }
     if(d.passage)man.passage(d.passage)
     else if(detained)man.bound()
     if(d.descent!==undefined)stepDown(man,d.descent)
