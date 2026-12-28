@@ -21,7 +21,19 @@ export default function earlyLoading(){
    // while waiting for the full-size art. Offline keeps its streamed preview.
    const preview=data('src/loading-preview.webp')
    const full='data:image/webp;base64,'+read('src/loading-bg.webp','base64')
-   const preload=mobile?`<link rel="preload" as="image" fetchpriority="high" href="${full}" onerror="document.documentElement.classList.add('entry-cover-failed')">`:''
+   // Preload the first-second chase footsteps and opening foley right after the
+   // cover so Web Audio fetch(url) hits the browser preload cache on cold start
+   // with matching CORS same-origin credentials instead of issuing a second request.
+   const openingAudio=[
+    ['src/audio/walk.mp3','audio/mpeg'],
+    ['src/audio/fx/cloth.ogg','audio/ogg'],
+    ['src/audio/fx/plank.ogg','audio/ogg'],
+    ['src/audio/fx/grain.ogg','audio/ogg'],
+   ]
+   const audioPreload=mobile?openingAudio.map(([file,mime])=>
+    `<link rel="preload" as="fetch" crossorigin="anonymous" href="data:${mime};base64,${read(file,'base64')}">`
+   ).join(''):''
+   const preload=mobile?`<link rel="preload" as="image" fetchpriority="high" href="${full}" onerror="document.documentElement.classList.add('entry-cover-failed')">${audioPreload}`:''
    const firstCover=mobile?'.entry-cover-failed #loading .ld-art{background-image:var(--entry-cover,none),'+preview+'}':'#loading{--entry-cover:'+preview+'}'
    const shell=style('entry-shell',viewport[0]+read('src/entry.css')+
     '[hidden]{display:none!important}'+firstCover)
