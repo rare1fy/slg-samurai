@@ -312,7 +312,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     -3.47-1.05*close+1.28*ease(5.98,6.48,local)+.8*lift+.23*clear+.06*away-2.02*meet)
    const facing=Math.atan2(step.x-hx,step.z-hz)
    hero.pose(T.MathUtils.lerp(-.94,hx,ready),T.MathUtils.lerp(4.02,hz,ready),first?-1.82:end?3.14-1.62*meet:away?pi:facing,
-    t,moving?1:local>5.42&&local<6.58||clear>0&&clear<1||meet>0&&meet<1?.7:0,0,.066+bridgeHeight(hz),'idle',moving?-z:undefined)
+    t,moving?1:local>5.42&&local<6.58||clear>0&&clear<1||meet>0&&meet<1?.7:0,0,.066+bridgeHeight(hz),'idle',moving?-z:end?2.06*meet:undefined)
    if(first){
     hero.head.rotation.x=.253*ready
     hero.nodes.Torso.rotation.x=.32*ready
@@ -376,7 +376,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    const z=van.body.position.z
    const approach=greeting?ease(.09,.89,u):s==='handoff'?1:0
    const x=van.body.position.x-1.67-approach*.34-.55*(ease(.05,.24,f)-ease(.8,.96,f))
-   hero.pose(x,z-.218+.94*approach,-.274*approach,t,moving||greeting&&approach<1?1:0,0,.064+bridgeHeight(z),'idle',moving?49+z:undefined)
+   hero.pose(x,z-.218+.94*approach,-.274*approach,t,moving?1:greeting&&approach>0&&approach<1?.68:0,0,.064+bridgeHeight(z),'idle',moving?49+z:greeting?approach:undefined)
    envoy.pose(-3.33,.876,.44,t)
    if(greeting)envoy.bow(Math.sin(approach*pi))
    if(s==='handoff'){
@@ -414,6 +414,10 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
   b.flush(root,'火场')
   const flames=[blaze(-1.37,.72,1.76),blaze(1.38,.74,1.45)]
   const debris=new BrushFX(root,256)
+  marks.push(
+   {at:.16,word:'嘎!',point:timber,dx:8,dy:-12,angle:-22,size:8.0,span:.62},
+   {at:.08,word:'咔哒!',point:door,dx:9,dy:-11,angle:-24,size:7.8,span:.64}
+  )
   frame=(s,u,t)=>{
    const intro=s==='fire',open=s==='shackle'||s==='free',f=s==='free'?ease(0,.55,u):0
    const h=open?1:s==='lift'?ease(.13,.72,u):0
@@ -424,11 +428,11 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     1.024+1.71*Math.sin(angle)-.984*Math.cos(angle),1.16)
    door.rotation.y=-1.94*f
    const step=s==='free'?ease(.43,1,u):0
-   hunter.pose(.41-.17*step,.31+1.46*step,-.26,t,step>0&&step<1?.52:0)
+   hunter.pose(.41-.17*step,.31+1.46*step,-.26,t,step>0&&step<1?.52:0,0,0,'idle',1.47*step)
    if(!step){hunter.kneel(.47);hunter.bound()}
    const cross=open?1:s==='lift'?ease(.62,1,u):0
    const x=-.94-.51*h+2.35*cross+.57*f
-   hero.pose(x,1.863-.258*cross+.27*f,pi-.52*f,t,cross>0&&cross<1?1:0)
+   hero.pose(x,1.863-.258*cross+.27*f,pi-.52*f,t,cross>0&&cross<1?1:f>0&&f<1?.65:0,0,0,'idle',2.36*cross+.63*f)
    if(!open&&cross<.13){
     const heave=Math.sin(pi*h)
     hero.plant(.129,-.156,.557+.17*h,.061,.061)
@@ -472,6 +476,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
   const rest=group(root,.32,.879,-.022,pi-.41)
   handModel(rest);rest.scale.set(-.54,.54,.54)
   const shoulder=new T.Vector3(-.205,.159,-.017)
+  marks.push({at:.395,word:'咚!',point:sign,dx:-10,dy:-12,angle:-24,size:9.2,span:.74})
   hero.root.visible=false
   frame=(s,u,t)=>{
    const first=s==='hearing',last=s==='sentence'
@@ -482,8 +487,8 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    const rise=last?ease(.21,.5,u):0,leave=last?ease(.41,1,u):0
    const d=leave*3.64
    const cross=ease(.12,.46,u)*Number(last)
-   guard.pose(-.35-d+1.204*cross,2.69-.03*leave,pi-.69+2.26*rise,t,leave>0&&leave<1||cross>0&&cross<1?1:0,0,.06,'idle',d+cross*1.204)
-   wolf.pose(.23-d,2.09+.19*leave,pi+1.57*rise,t,leave>0&&leave<1?1:0,0,.06,'idle',d)
+   guard.pose(-.35-d+1.204*cross,2.69-.03*leave,pi-.69+2.26*rise,t,leave>0&&leave<1||cross>0&&cross<1?.72:0,0,.06,'idle',d+cross*1.204)
+   wolf.pose(.23-d,2.09+.19*leave,pi+1.57*rise,t,leave>0&&leave<1?.72:0,0,.06,'idle',d)
    wolf.kneel(.22,1-rise);wolf.bound()
    wolf.bow((first?.57:.17)*(1-rise))
    if(first||s==='testimony'&&u>.44)guard.reply(t)
@@ -660,7 +665,9 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     bubbles.draw(camera,id==='heir'&&at>=20.04&&at<28.35?'':step==='sentence'?choice:step,age,w,h)
    }
    drawWarm(renderer,scene,camera,id==='heir'?'night':dusk?'dusk':inside?'indoor':'outdoor',position.distanceTo(aim))
-   sfxMarks.draw(camera,id==='heir'||step==='board'||step==='depart'?marks:[],id==='heir'?siegeSeconds(step,u):step==='depart'?2.43+age:age)
+   const activeMarks=id==='heir'||step==='board'||step==='depart'||id==='wolf'&&step==='sentence'?marks:
+    id==='rescue'&&step==='lift'?marks.slice(0,1):id==='rescue'&&step==='free'?marks.slice(1,2):[]
+   sfxMarks.draw(camera,activeMarks,id==='heir'?siegeSeconds(step,u):step==='depart'?2.43+age:age)
    crowd?.project(camera)
    if(!target.hidden){
     pt.copy(focus).project(camera)

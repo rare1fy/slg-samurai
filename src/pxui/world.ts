@@ -227,7 +227,7 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
 
   return (s: State, id: string, _demo: boolean): string[] | undefined => {
     if (id === '轮值' || id === '家臣') return duty(s)
-    if (id === '烽火' || id === '瞭望' && !free(s)) return archive(s)
+    if (id === '烽火' || id === '瞭望' && (!free(s) || !!s.land?.active)) return archive(s)
     if (id === '编队' || id.startsWith('exp-')) return teamList(s)
     if (id === '搜索' || id === '攻城' || id.startsWith('找寻-')) return search(s, id.split('-')[1])
     if (id === 'zone' || /^pt-\d+$/.test(id)) return checkpoint(s, id)

@@ -2,6 +2,7 @@ import {Carpenter} from './joinery'
 import {wall as parapet} from './landscape'
 import {Group, MathUtils, Vector3, CanvasTexture, BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial, SRGBColorSpace} from 'three'
 import {box, cyl, group, bake, rng} from '../kit'
+import {floorPanels} from './floor-panels'
 import type {Builder, Shot, Actor} from './stage'
 
 type P=[number,number]
@@ -122,29 +123,36 @@ function crest(p:G,x:number,y:number,z:number,size:number,c=gold,bg=blue){
 function boards(p:G,x:number,z:number,w:number,d:number,top=.03,light=false){
  const g=group(p,x,top,z),rand=rng(Math.round(103*x+701*z))
  const planks=light?[0xb18b69,0xb99a76,0xb18e6b,0xc0a07f]:[0x86624b,0x8e6851,0xa07558,0x916f58]
- b(g,cedar,0,-.162,0,w,.215,d)
+ const floor=floorPanels(light?0x927456:0x694932)
+ b(g,cedar,0,-.14,0,w,.26,d)
  const rows=Math.ceil(d/.44),step=d/rows
  for(let j=0;j<rows;j++){
   const z0=-d/2+step*(j+.5)
   let left=-w/2
   while(left<w/2-.06){
    const right=Math.min(w/2,left+(left===-w/2?1.2+rand()*3.4:3.9+rand()*2.2))
-   const width=right-left-.012,cx=(left+right)/2
-   b(g,planks[Math.floor(rand()*4)],cx,-.035,z0,width,.07,step-.014)
-   if(width>1.1){
-    b(g,light?0x977960:0x795842,cx+(rand()-.5)*width*.4,.0008,z0+(rand()-.5)*.27,width*(.18+.35*rand()),.002,.014)
-   }
+   const width=right-left,cx=(left+right)/2
+   const color=planks[Math.floor(rand()*4)]
+   // Preserve the original seeded board layout, including short end pieces.
+   const grain=width-.012>1.1?{
+    x:cx+(rand()-.5)*width*.4,z:z0+(rand()-.5)*Math.max(0,Math.min(.27,step-.126)),
+    length:width*(.18+.35*rand())
+   }:undefined
+   floor.panel(cx,z0,width,step,color,grain)
    left=right
   }
  }
+ floor.install(g)
  for(const s of [-1,1])b(g,cedar,0,.004,s*(d/2-.061),w,.009,.121)
 }
 function stoneFloor(p:G,x:number,z:number,w:number,d:number,top=.02){
  const n=Math.ceil(w/1.02),m=Math.ceil(d/.82)
- b(p,iron,x,top-.148,z,w,.21,d)
+ const floor=floorPanels(0x6a6f76)
+ b(p,iron,x,top-.131,z,w,.242,d)
  for(let j=0;j<m;j++)for(let i=0;i<n;i++)
-  b(p,[0x8b9298,0xa5a3a1,0x9f9d99,0x93989c,0x9a9fa0][(i*3+j*7+i*j)%5],
-   x+(i-(n-1)/2)*w/n,top-.037,z+(j-(m-1)/2)*d/m,w/n-.022,.074,d/m-.019)
+  floor.panel((i-(n-1)/2)*w/n,(j-(m-1)/2)*d/m,w/n,d/m,
+   [0x8b9298,0xa5a3a1,0x9f9d99,0x93989c,0x9a9fa0][(i*3+j*7+i*j)%5])
+ floor.install(p,x,top,z)
 }
 function rug(p:G,x:number,z:number,w:number,d:number,base:number,c:number,border=brass,seal=false){
  const g=group(p,x,base,z)

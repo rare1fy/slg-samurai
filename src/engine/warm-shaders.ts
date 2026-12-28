@@ -103,8 +103,19 @@ void main(){
   float t=float(j)+.5;
   vec2 dir=vec2(cos(2.39996*t),sin(2.39996*t));
   float r=t/float(TAPS);
-  float dz=(z-zAt(pos+dir*step1*(1.36+21.*r)))/localSpan;
-  ao+=smoothstep(.003+.025*r,.014+.037*r,dz)*(1.-smoothstep(.044,.127,dz));
+  vec2 q=pos+dir*step1*(1.36+21.*r);
+  float dz=(z-zAt(q))/localSpan;
+  float occ=smoothstep(.003+.025*r,.014+.037*r,dz)*(1.-smoothstep(.044,.127,dz));
+  // Sparse depth taps otherwise stamp copies of a moving character onto
+  // the background. Keep the shadow map and the actual foot contact shadow.
+  if(occ>0.&&actor<.5){
+   // Depth is nearest-filtered. Read the tag of that exact texel so a
+   // bilinear blend with the floor cannot leave dots along the silhouette.
+   ivec2 pixel=ivec2(clamp(q*dims,vec2(0.),dims-1.));
+   float tag=texelFetch(frame,pixel,0).a;
+   occ*=smoothstep(.46,.92,tag);
+  }
+  ao+=occ;
  }
  ao=min(ao/float(TAPS),.65);
  if(cir>.035){
@@ -150,7 +161,7 @@ void main(){
   float neighbourZ=zAt(pt);
   float subject=actorAt(neighbour.a);
   float d=(neighbourZ-z)/localSpan;
-  float stroke=abs(subject-actor)*(1.-.42*actor)*smoothstep(.001,.014,abs(d));
+  float stroke=abs(subject-actor)*(1.-.70*actor)*smoothstep(.001,.014,abs(d));
   silhouette=max(silhouette,stroke);
   if(inFocus>0.){
    #if COMPACT
@@ -174,9 +185,9 @@ void main(){
    corner=max(corner,inkSide*edgeFocus*smoothstep(.011,.053,abs(dz))*wall);
   }
  }
- float inner=max(bodyLine*.52,crease*.165);
+ float inner=max(bodyLine*.42,crease*.14);
  float scenery=corner*.52*inFocus*(1.-.56*aerial);
- float strength=max(silhouette*.763,max(inner,scenery));
+ float strength=max(silhouette*.68,max(inner,scenery));
  vec3 pigment=vec3(.106,.052,.077)+min(rgb,vec3(.74))*vec3(.107,.071,.072);
  rgb=mix(rgb,min(rgb,pigment),strength);
  rgb+=(hash(floor(pos*dims))-.5)*.015;

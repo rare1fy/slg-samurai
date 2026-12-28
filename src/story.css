@@ -48,11 +48,9 @@
  transform:scaleX(var(--facing)) scale(var(--expression));transform-origin:50% 100%;
  transition:transform .33s ease-out;animation:portrait-enter .18s ease-out
 }
-/* These drawings look right at rest. Their dialogue rail sits on the right,
-   including both the working and detained versions of Genji and Yahichi. */
-.story-card:is([data-speaker="guard"],[data-speaker="elder"],[data-speaker="carpenter"],[data-speaker="soji"],
- [data-speaker="gang"],[data-speaker="heir"],[data-speaker="farmer"],[data-speaker="shino"],
- [data-speaker="hunter"],[data-speaker="thug"],[data-speaker="veteran"]){--facing:-1}
+/* All right-side portraits face right in source art except aya (170),
+   ronin (137), and spokesman (130). Flip them inward toward the reader. */
+#story:not(.left) .story-card:not([data-speaker="aya"],[data-speaker="ronin"],[data-speaker="spokesman"]){--facing:-1}
 #story[data-tone="urgent"] .story-card{--expression:1.025}
 #story[data-tone="question"] .story-card{--expression:1.012}
 .story-card.talking img{animation:portrait-enter .18s ease-out,portrait-breath 1.85s ease-in-out infinite}

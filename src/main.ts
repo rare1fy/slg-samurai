@@ -602,7 +602,6 @@ function landGuide(b:Beat,fromBoard=false){
   if(wolfBoardStep(b)==='poster'){view.cityAim(s.campaign.party,.85);return}
   wolfBoard();return
  }
- const insideRow=onPlot(s)&&s.land?.hall===b.hall
  if(!b.scene||!['heir','escort','receipt','receiptWolf'].includes(b.scene))landFocus(b)
  if(b.kind==='case'){hearing();return}
  if(b.kind==='letter'&&((b.actor===170&&!b.id)||b.before==='pasture'||b.before==='roadblock'||(b.id===64||b.id===108)&&b.hall==='office')){
@@ -611,9 +610,10 @@ function landGuide(b:Beat,fromBoard=false){
  if(b.kind==='post'){indicate();return}
  if(b.kind==='hall'){
   pausedPost=false
-  if(insideRow&&onPlot(s)){
-   const at=needsCash(s,b)?cashDesk:prisonTarget(s,b).at
-   if(at&&distance(s.wingPos,at)>1.2)view.showPlot(s,at)
+  if(s.scene==='room'&&s.land?.hall===b.hall){
+   const target=prisonTarget(s,b).at
+   const at=needsCash(s,b)?cashDesk:target&&toStation(target,stationFrame(s))
+   if(at)view.showObjective(s,at)
   }
   return
  }
@@ -913,6 +913,9 @@ function indicate(){
  const post=objective()
  if(!post)return
  pausedPost=false
+ // The post's gate is the actual interaction pad. The patrolman in the
+ // lobby is approached at his position instead of the visitor's marker.
+ if(s.scene==='prison')view.showObjective(s,post==='lobby'&&current(s)?.id!==58?posts.lobby.at:posts[post].gate)
  if(s.step===1)toast('按住拖动，沿白点走到羁押室')
 }
 function guide(){
@@ -931,7 +934,7 @@ function guide(){
   const w=wingTask(s.wings)
   if(!w){scene('city');return}
   if(w.site){scene('world');show('s-'+w.site);return}
-  pausedPost=false;return
+  pausedPost=false;view.showObjective(s,toStation(w.at,'practice'));return
  }
  if(free(s)&&s.scene==='city'){focusCampaign();return}
  if(free(s)&&s.scene==='prison'){indicate();return}
@@ -1150,13 +1153,13 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   }
   return
  }
- if(id==='烽火侦察'&&s.land?.done.includes(108)&&s.levels.castle<6){
+ if((id==='烽火侦察'||id==='瞭望')&&s.land?.active&&s.land.done.includes(108)&&s.levels.castle<6){
   stopInput();close();inBattle=true;save()
   showBeaconDesk(play,()=>{inBattle=false;clock=performance.now();stopInput()},true)
   return
  }
- if(id==='烽火侦察'&&current(s)?.title==='重燃烽火'){
-  const cursor=s.land!.cursor
+ if((id==='烽火侦察'||id==='瞭望')&&s.land?.active&&current(s)?.title==='重燃烽火'){
+  const cursor=s.land.cursor
   stopInput();close();inBattle=true;save()
   showBeaconDesk(play,confirmed=>{
    inBattle=false;clock=performance.now()

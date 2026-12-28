@@ -556,7 +556,7 @@ export function districts(root:G){
    b.age+=dt
    if(b.age>=1.18)bursts.splice(k,1)
   }
-  if(c.opened>=2)fire(signals,-2,4.03,47,t,.575,1.2)
+  if((c.levels[22]||0)>0)fire(signals,-2,4.03,47,t,.575,1.2)
   if(s.land?.seals.includes(2)||stage?.flag?.area===2||c.opened>=3)west??=horseCamp(root,mount)
   speaker=west?.(s,t,signals,stage,who)??speaker
   pasture.visible=c.opened>=8

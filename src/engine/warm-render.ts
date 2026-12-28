@@ -158,7 +158,7 @@ class WarmPass {
   u.n.value=cam.near;u.f.value=cam.far;u.ortho.value=+ortho
   u.focusZ.value=z;u.span.value=span
   u.sharp.value=(city||inside) ? .5 : .34
-  u.radius.value=1.94*(1-.213*(city?1:battle?T.MathUtils.smoothstep(span,5,11):0))
+  u.radius.value=1.52*(1-.16*(city?1:battle?T.MathUtils.smoothstep(span,5,11):0))
   u.aperture.value=mode==='inspection'?0:city?9.8:inside?4.25:8.5
   this.lit.value=0
   if(inside)this.focus.set(0,0,-z).applyMatrix4(cam.matrixWorld)

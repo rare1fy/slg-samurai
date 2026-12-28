@@ -43,6 +43,7 @@ import {BrushFX,popScale} from './engine/brush-fx'
 import {capacity} from './game'
 import {envoyReplyAt,onPlot} from './land'
 import {stationOrigin,toStation,fromStation,stationFrame,practiceOpen} from './station-floor'
+import {questPan} from './quest-camera'
 import {blackwall} from './engine/blackwall'
 import {officeGround,recordSeat,tableX} from './report-office'
 import {buildings} from './campaign'
@@ -1138,9 +1139,11 @@ export class View{
  projected=new T.Vector3();ndc=new T.Vector2()
  raidBg=new T.Color(0xbcc5c8);raidFog=new T.Fog(0xbcc5c8,85,210)
  cityAim(p:Point,zoom=1){this.cityGoal=[...p];this.zoom=zoom}
- private plotLook?:{cursor:number,from:Point,to:Point,elapsed:number}
- showPlot(s:State,at:Point){
-  this.plotLook={cursor:s.land!.cursor,from:[...s.wingPos],to:[...at],elapsed:0}
+ private preview?:ReturnType<typeof questPan>
+ showObjective(s:State,at:Point){
+  // A scene change already has its own cut. Never pan across map spaces.
+  if(this.kind===(s.land?.hall==='blackwall'&&s.scene==='room'?'room':'prison'))
+   this.preview=questPan(s,this.focus,at)
  }
  readonly encounter=new EncounterStage()
  private lastCityClock=0
@@ -1366,16 +1369,6 @@ export class View{
    indoor[0]+=(across?.54:-.18)*aisle
    indoor[1]+=(Math.max(-25.25,s.pos[1]-(across?.32:.14))-s.pos[1])*aisle
   }
-  const peek=this.plotLook
-  if(peek){
-   if(!onPlot(s)||s.dialogue||peek.cursor!==s.land?.cursor||distance(s.wingPos,peek.from)>.04||peek.elapsed>=2.13)this.plotLook=undefined
-   else{
-    peek.elapsed+=dt
-    const k=T.MathUtils.smoothstep(peek.elapsed,0,.48)*(1-T.MathUtils.smoothstep(peek.elapsed,1.52,2.13))
-    indoor[0]+=(peek.to[0]-indoor[0])*k
-    indoor[1]+=(peek.to[1]-indoor[1])*k
-   }
-  }
   if(prison&&current(s)?.id===58&&Math.abs(s.pos[0])<4){indoor[0]=.56*s.pos[0];indoor[1]=s.pos[1]+.24}
   if(prison&&!attached&&(targetPost(s)==='claim'||s.dialogue==='sendRiders')){
    const w=(1-T.MathUtils.smoothstep(Math.abs(s.pos[0]-posts.claim.gate[0]),4.7,6.2))*
@@ -1445,7 +1438,15 @@ export class View{
   const tracking=!!field&&(this.encounter.crossing||!!s.campaign.moving)
   const backToEscort=prison&&s.step===31&&!s.dialogue&&this.focus[1]>7&&s.pos[1]<-10
   const rate=chapter||aim&&!s.office||shot||pen||leavePen||backToEscort?1:field&&k<1?1-Math.exp(-dt*(tracking?12:this.encounter.selected!==null?7.5:5.6)):k
-  this.focus[0]+=(goal[0]-this.focus[0])*rate;this.focus[1]+=(goal[1]-this.focus[1])*rate
+  // Sample after the normal shot and room offsets. The pan already has an
+  // easing curve, so a second follow filter would never reach the marker.
+  const preview=chapter?undefined:this.preview?.(s,dt,goal)
+  if(preview){
+   this.focus[0]=preview[0];this.focus[1]=preview[1]
+  }else{
+   this.preview=undefined
+   this.focus[0]+=(goal[0]-this.focus[0])*rate;this.focus[1]+=(goal[1]-this.focus[1])*rate
+  }
   const cam=prison?this.perspective:this.camera,w=this.width/2,h=w*stage.h/W
   if(!prison)Object.assign(cam,{left:-w,right:w,top:h,bottom:-h})
   const r=prison?(23.8+2.8*aisle)-12.61*zoom:65,y=prison?1-.14*zoom:city?.5:0,yaw=city?-pi/4:0
@@ -1510,7 +1511,7 @@ export class View{
   }else this.scene.fog=null
   liveWeather(this.root[this.kind],outdoor?'frontier':'interior',t,city)
   const followingHire=s.dialogue==='28'&&!s.line&&s.lineTime<3.1
-  const focusPoint=followingHire?this.jailerAt:prison&&!court&&!aim?s.pos:kind==='wing'||kind==='room'?s.wingPos:this.focus
+  const focusPoint=preview??(followingHire?this.jailerAt:prison&&!court&&!aim?s.pos:kind==='wing'||kind==='room'?s.wingPos:this.focus)
   // The office lintel crosses the belt rather than the face at this mark.
   // Probe the lower torso as well as the heads of both actors in the doorway.
   const atDoor=prison&&s.step===1&&Math.abs(s.pos[0]-posts.office.gate[0])<1.05

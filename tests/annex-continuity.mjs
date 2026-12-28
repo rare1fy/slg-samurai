@@ -40,8 +40,9 @@ const main=ts.createSourceFile('main.ts',readFileSync(new URL('../src/main.ts',i
 const names=['save','load','scene','landFocus','landGuide','presentLand','collectFees','walkInterior','roomStick','updateRoom','settleRoom','complete']
 const code=names.map(name=>main.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text===name).getText(main)).join('\n')
 const noop=()=>{},key=autoSlot(false)
-const view={root:{room:{},city:{},prison:{}},showPlot:(_,at)=>view.look=[...at],cityAim:noop,encounter:{enteringTower:()=>false}}
+const view={root:{room:{},city:{},prison:{}},showObjective:(_,at)=>view.look=[...at],cityAim:noop,encounter:{enteringTower:()=>false}}
 const deps={...land,...game,...station,...floor,...deposit,distance,lots,directedOffice,festivalEntry,towerDeparture,migrateShot,newCampaign,view,
+ payAtPad:(state,post,dt,cost,flight)=>deposit.contribute(state,post,dt,noop,cost,flight),
  clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),slot:()=>key,fx:noop,transfer:noop,showCashPickup:noop,
  transition:noop,aimTown:noop,close:noop,wolfBoardStep:()=>false,toast:message=>assert.match(message,/放行桌/)}
 const init=new Function(...Object.keys(deps),stripTypeScriptTypes(code)+`

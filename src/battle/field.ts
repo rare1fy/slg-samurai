@@ -17,7 +17,8 @@ import {BattleMotion,displayPoint} from './motion'
 import {ironRoad} from './iron-pass'
 import {rescueScene,type RescueTarget} from './sake-yard'
 import {buildSite,type BattleSite} from './sites'
-import {arakiId,wolfRoad} from './wolf-relief'
+import {arakiId,breakLine,takeWolf,wolfRoad} from './wolf-relief'
+import {soundMarks,type SoundMark} from '../engine/comic'
 import {blackSteed} from './black-steed'
 import {warCart} from './war-cart'
 import {dropStaff} from './wolf-disarm'
@@ -184,6 +185,12 @@ export class Field {
  private rescue?:ReturnType<typeof rescueScene>
  private horse?:ReturnType<typeof blackSteed>
  private disarm?:ReturnType<typeof dropStaff>
+ private lettering?:ReturnType<typeof soundMarks>
+ private wolfDrop=new T.Vector3(1.5,1.2,-5.6)
+ private wolfMarks:SoundMark[]=[
+  {at:breakLine-.06,word:'斩!',point:new T.Vector3(-.32,1.85,-1.1),dx:-7,dy:-12,angle:-26,size:9.2,span:.62},
+  {at:takeWolf,word:'锵!',point:this.wolfDrop,dx:10,dy:-11,angle:-18,size:8.2,span:.58}
+ ]
  private cart?:ReturnType<typeof warCart>
  private driver?:Unit
  private ridingLine=false
@@ -351,6 +358,7 @@ export class Field {
   if(this.landing)this.landing.visible=false
   this.cart?.dispose();this.cart=undefined;this.driver=undefined
   this.horse?.dispose();this.horse=undefined;this.ridingLine=false;this.disarm=undefined
+  this.lettering?.clear()
   this.rigs.clear();this.actors.clear()
   this.motion.reset()
   this.effects.reset()
@@ -426,6 +434,7 @@ export class Field {
     this.horse.draw(rig.body,time,t,tail,this.ridingLine)
    }else if(u.role==='166'&&!u.hp&&wolfRoad(sim.options)){
     const captive=rig.actor
+    this.wolfDrop.set(rig.body.x,1.35,rig.body.z)
     this.disarm??=dropStaff(this.actors,rig.weapon)
     this.disarm(tail)
     captive.pose(rig.body.x,rig.body.z,0,t,0,0,.053,'hurt')
@@ -489,8 +498,14 @@ export class Field {
   liveWeather(this.yard,'frontier',t)
   if(mobile)adjustScene(this.r,performance.now())
   drawWarm(this.r,this.scene,this.camera,'battle')
+  if(this.wolf){
+   const sfx=this.lettering??=soundMarks(this.r)
+   if(preview||this.ridingLine)sfx.clear()
+   else sfx.draw(this.camera,this.wolfMarks,time,this.actors)
+  }
  }
  destroy(){
+  this.lettering?.dispose()
   this.terrain?.dispose()
   this.cart?.dispose()
   this.horse?.dispose()
