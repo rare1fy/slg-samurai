@@ -21,7 +21,7 @@ hooks.deregister()
 const s=Object.assign(start(),{scene:'city',step:story.length,dialogue:''})
 const c=s.campaign
 s.levels.castle=3
-for(const [style,act,label] of [['camp','酒馆','酒馆'],['radar','雷达','烽火'],['institute','tech-list','研习']]){
+for(const [style,act,label] of [['camp','酒馆','酒馆'],['radar','瞭望','烽火'],['institute','tech-list','研习']]){
  const i=buildings.findIndex(b=>b.style===style)
  assert.ok(i>=0)
  const id='b-'+i

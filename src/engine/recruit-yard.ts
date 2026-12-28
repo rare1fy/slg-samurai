@@ -15,8 +15,9 @@ const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
 const ink=0x282329
 type Take='pay'|'post'|'join'
 
-function street(root:T.Group){
+function street(root:T.Group,live:boolean){
  const b=new Carpenter(82)
+ if(!live){
  b.box(0xbda47f,0,-.12,0,40,.22,44)
  for(let i=-4;i<=4;i++){
   b.at(i*5,0,-6.6,0,()=>b.house(4.94,4,3.6+(i%2)*.48,i%2?3:0,i%2?red:blue,true))
@@ -31,6 +32,7 @@ function street(root:T.Group){
   b.fence([s*2.18,0,-1.26],[s*8.9,0,-1.26],6)
   b.tub(s*2.55,0,-.68)
   b.at(s*6.8,0,3.4,-s*pi/2,()=>b.house(9,4,4,3,red,true))
+ }
  }
  for(let i=0;i<8;i++)b.box(i%2?0x82503a:0x86553e,0,.53+i*.206,-.24,2.69,.199,.139)
  for(const s of [-1,1]){
@@ -117,10 +119,10 @@ function chamber(root:T.Group){
 export function recruitAnchor({head,root}:Person){return {head,root}}
 
 type Speech=Pick<ReturnType<typeof trialSpeech>,'actor'|'id'|'elapsed'|'speaking'>
-export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,actors:Map<number,Person>,calls:Callout[]=[]){
- if(take==='post')street(root)
+export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,actors:Map<number,Person>,calls:Callout[]=[],live=false){
+ if(take==='post')street(root,live)
  else if(take==='join')ridingField(root,true)
- else chamber(root)
+ else if(!live)chamber(root)
  const bill=bulletin(root)
  const walkers=new Map<Person,GroundedStride>()
  function cast(id:number,role:Role=String(id) as Role,scale=1){
@@ -171,9 +173,9 @@ export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,ac
    // The knot changes owner only when the two hands meet.
    const pass=e(1.66,2.24),grip=e(1.77,2.24),lift=pulse(2.36,2.88,3.2,3.65),leave=e(3.52,5.72)
    pose(old,-.55,1.56,1.47-2.64*e(4.37,5.12),0,.18*pulse(1.6,2.21,2.5,3.15))
-   pose(ronin,.57+5.2*leave,1.56+2.9*leave,-1.49+2.61*e(3.08,3.83),leave>0&&leave<1?1:0,.16*pulse(1.7,2.32,2.48,2.89),.2*lift)
-   pose(lord,-1.51,.51,.99-.16*e(4.2,5),0,0,-.12*e(4.45,5.23))
-   pose(soji,1.62,.37,-.86,0,0,-.4*e(3.54,4.44))
+   pose(ronin,.57+(live?-.61:5.2)*leave,1.56+(live?4.39:2.9)*leave,-1.49+(live?1.36:2.61)*e(3.08,3.83),leave>0&&leave<1?1:0,.16*pulse(1.7,2.32,2.48,2.89),.2*lift)
+   pose(lord,live?-1.38:-1.51,.51,.99-.16*e(4.2,5),0,0,-.12*e(4.45,5.23))
+   pose(soji,live?1.33:1.62,.67,-.86,0,0,-.4*e(3.54,4.44))
    const knot=v(.008,1.14,1.87)
    old.reach('R',v(-.43,.87,1.98).lerp(knot,pass-e(2.42,3.01)),root)
    ronin.reach('L',v(.39,.86,1.97).lerp(knot,grip),root)
@@ -181,7 +183,8 @@ export function recruitYard(root:T.Group,camera:T.PerspectiveCamera,take:Take,ac
    purse.position.copy(t<2.26?hand(old,'R'):hand(ronin,'L'))
    purse.rotation.z=.31*Math.sin(t*12)*lift+.54*Math.sin(t*16)*Math.sin(pi*leave)
    lord.reach('L',v(.31,.73+.5*e(6.58,7.12),.13+.42*e(6.58,7.12)),lord.root)
-   shot(-.15,6.92,8.79,-.28,1,.98)
+   if(live)shot(-.07,8.52,7.19,-.03,.83,1.27)
+   else shot(-.15,6.92,8.79,-.28,1,.98)
    return
   }
   const trot=posting?e(1.43,3.63):0,turn=posting?e(7.35,8.64):0,depart=posting?e(8.08,10.03):0

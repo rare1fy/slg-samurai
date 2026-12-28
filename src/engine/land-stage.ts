@@ -216,7 +216,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
  const trail=route?escortTrail(root,id.startsWith('receipt')?1:-1):undefined
  if((route||id==='ranch')&&!key.target.parent)scene.add(key.target)
  const voices:Speech[]=[],travel:Speech[]=[],marks:SoundMark[]=[]
- const sfxMarks=soundMarks(canvas)
+ const sfxMarks=soundMarks(renderer)
  const panels=id==='heir'?battlePanels(canvas):undefined
  const tell=id==='escort'?portraitSpeech(canvas):undefined
  let frame:Frame,captured:(()=>number[])|undefined
@@ -258,6 +258,12 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
    {at:3.57,word:'锵!',point:speakers[2].head,dx:-9,dy:-4,angle:-33,size:8.88},
    {at:11.86,word:'砰!',point:speakers[7].head,dx:-6,dy:12,angle:-24,size:9.2},
    {at:12.54,word:'砰!',point:speakers[8].head,dx:5,dy:13,angle:-36,size:9.7},
+   {at:14.95,word:'锵!',point:speakers[6].head,dx:7,dy:-6,angle:-26,size:8.2},
+   {at:18.21,word:'砰!',point:speakers[7].head,dx:-6,dy:9,angle:-22,size:8.8},
+   {at:20.32,word:'铿!',point:speakers[4].head,dx:-7,dy:9,angle:-29,size:8.0},
+   {at:23.09,word:'砰!',point:speakers[8].head,dx:6,dy:-6,angle:-32,size:9.0},
+   {at:25.68,word:'锵!',point:speakers[5].head,dx:-8,dy:-6,angle:-25,size:8.6},
+   {at:26.81,word:'砰!',point:speakers[4].head,dx:6,dy:-7,angle:-28,size:9.2},
    {at:30.52,word:'锵!',point:speakers[0].head,dx:-8,dy:-5,angle:-31,size:9.71},
    {at:32.52,word:'咚!',point:speakers[1].head,dx:9,dy:-6,angle:-24,size:8.04}
   )
@@ -383,7 +389,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     envoy.head.rotation.x=.12
     envoy.reach('L',vec(-3.084,.876,1.512),root)
    }
-   if(leaving)shot=[.05,1.4,z+.45,12.6,32,34]
+   if(leaving)shot=[-.75,1.15,z+.1,10.6,38,-14]
    else if(moving)shot=[-.15,1.4,z+1.09,19.6+12*Math.sin(pi*u),52+10*Math.sin(pi*u),211-8*f]
    else shot=[-2.56,1.08,1.39,10.4,31,-12]
    if(leaving)focus.copy(pony.body.position).y=1.12
@@ -650,11 +656,11 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     camera.updateMatrixWorld()
     const at=id==='heir'?siegeSeconds(step,u):age
     panels?.(at)
-    sfxMarks.draw(camera,id==='heir'||step==='board'||step==='depart'?marks:[],step==='depart'?2.43+age:at)
     tell?.(camera,age,step==='brief'?voices:step==='inbound'&&age<10.66?travel:[])
     bubbles.draw(camera,id==='heir'&&at>=20.04&&at<28.35?'':step==='sentence'?choice:step,age,w,h)
    }
    drawWarm(renderer,scene,camera,id==='heir'?'night':dusk?'dusk':inside?'indoor':'outdoor',position.distanceTo(aim))
+   sfxMarks.draw(camera,id==='heir'||step==='board'||step==='depart'?marks:[],id==='heir'?siegeSeconds(step,u):step==='depart'?2.43+age:age)
    crowd?.project(camera)
    if(!target.hidden){
     pt.copy(focus).project(camera)

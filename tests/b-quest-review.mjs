@@ -53,10 +53,10 @@ const source=`
   s.land.done=[];s.land.counts={}
   const bind=bindQuest(ui,()=>{},()=>{})
   window.scene=({name,id})=>{
-   if(id==='嘉奖令-领')s.land.commendationClaim='heir'
-   if(id==='嘉奖令-用'){
+   if(id==='奉书-领')s.land.commendationClaim=name==='second'?'wolf':'heir'
+   if(id==='奉书-用'){
     s.land.commendationClaim=undefined
-    s.land.commendationUse='heir'
+    s.land.commendationUse=name==='dojo'?'wolf':'heir'
    }
    if(id==='奉行令')s.land.cursor=beats.findIndex(b=>b.title===(name==='urgent'?'奉行所急报':'铁山复工'))
    const intake=start()
@@ -86,8 +86,9 @@ try{
  await p.evaluate(input=>window.make(input),{layout,assets})
  for(const [name,id,screen] of [
   ['opening','任务簿','book'],['book','任务簿','book'],['contents','任务簿-目录','book'],
-  ['wanted','悬赏','wanted'],['letter','奉行令','order'],['urgent','奉行令','order'],
-  ['post','p-intake','post'],['merit','嘉奖令-领','merit'],['use','嘉奖令-用','merit']
+  ['wanted','缉捕','wanted'],['letter','奉行令','order'],['urgent','奉行令','order'],
+  ['post','p-intake','post'],['merit','奉书-领','merit'],['use','奉书-用','merit'],
+  ['second','奉书-领','merit'],['dojo','奉书-用','merit']
  ]){
   assert.equal(await p.evaluate(input=>window.scene(input),{id,name}),'quest_'+screen)
   await p.waitForTimeout(360)

@@ -3,6 +3,7 @@ import {cast,residents,scenes} from './story'
 import {resetShot} from './timeline.ts'
 import {subtitleLanguage} from './lines.ts'
 import {prepareVoice,speak,stopVoice,voiceClock,voicePending} from './voice.ts'
+import {preparePortrait} from './engine/portraits.ts'
 import type {State} from './game'
 
 const element=(id:string)=>document.getElementById(id)!
@@ -30,6 +31,13 @@ function reveal(){
  show(chars.length)
 }
 
+function prepareLine(scene:string,index:number,step:number,audible=true){
+ const line=scenes[scene]?.lines[index]
+ if(!line)return
+ preparePortrait(line[0],scene,index,step)
+ if(audible&&!(line[0] in residents))prepareVoice('story',scene+'_'+index)
+}
+
 // Warm one first take during movement, payment or a modal confirmation.
 // Subsequent lines use the current speaker's playback time for lookahead.
 export function prepareHandoff(s:State){
@@ -38,21 +46,20 @@ export function prepareHandoff(s:State){
   return
  }
  if(s.dialogue){
-  const line=scenes[s.dialogue]?.lines[s.line]
-  if(line&&!(line[0] in residents))prepareVoice('story',s.dialogue+'_'+s.line)
+  prepareLine(s.dialogue,s.line,s.step)
   return
  }
  if(s.step>=38)return
- if(s.step===0){prepareVoice('story','1_0');return}
+ if(s.step===0){prepareLine('1',0,1);return}
  if(s.step===1){prepareVoice('incident','street_0');return}
- if(s.step===31){prepareVoice('story','shortage_0');return}
+ if(s.step===31){prepareLine('shortage',0,s.step);return}
  if(s.bridgeEntry==='progress'){prepareVoice('incident','bridge_0');return}
- if(s.step===17&&s.scene==='city'){prepareVoice('story','release_0');return}
+ if(s.step===17&&s.scene==='city'){prepareLine('release',0,s.step);return}
  const next=s.step===17&&s.leg<2?s.progress===0?'first':'workers':
    s.step===18&&!s.seen.includes('rebuild')?'rebuild':
    s.step===16&&!s.seen.includes('mill')?'mill':
    s.step===32&&!s.seen.includes('farm')?'farm':String(s.step+1)
- if(scenes[next]&&!s.seen.includes(next))prepareVoice('story',next+'_0')
+ if(scenes[next]&&!s.seen.includes(next))prepareLine(next,0,Number(next)||s.step)
 }
 
 export function nextLine(s:State,skip=false){
@@ -82,7 +89,7 @@ export function paint(s:State,dt:number,visible=true,audible=true){
  const scene=scenes[s.dialogue]
  if(!scene||!visible){
   if(!layer.hidden||key)stopVoice('story')
-  if(scene&&!(scene.lines[s.line][0] in residents))prepareVoice('story',s.dialogue+'_'+s.line)
+  if(scene)prepareLine(s.dialogue,s.line,s.step)
   layer.hidden=true
   if(!scene)key=''
   press=null
@@ -113,8 +120,7 @@ export function paint(s:State,dt:number,visible=true,audible=true){
   key=layer.dataset.cue=id
   layer.hidden=false
   if(audible&&!(scene.lines[s.line][0] in residents))speak('story',id)
-  const next=s.dialogue==='riot'?undefined:scene.lines[s.line+1]
-  if(audible&&next&&!(next[0] in residents))prepareVoice('story',s.dialogue+'_'+(s.line+1))
+  if(s.dialogue!=='riot')prepareLine(s.dialogue,s.line+1,s.step,audible)
  }
  if(document.hidden)return false
  if(shown<chars.length){

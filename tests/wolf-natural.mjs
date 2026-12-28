@@ -126,7 +126,7 @@ async function battle(){
  await shot('895-report',735)
  await page.touchscreen.tap(15,56)
  await bt.waitFor({state:'detached'})
- await visible(marker('黑狼悬赏'))
+ await visible(marker('源十郎缉捕'))
  await shot('896-flag',1510)
  await save('board')
 }
@@ -140,8 +140,8 @@ async function pressBoard(id){
  log('tap pxui',id)
  await tapPx(page,id)
 }
-// Sample rendered shot marks without changing the board timer. The hit group
-// stays up after the final impact, so count its visible children separately.
+// Sample each step of the red seal without changing the board timer. The seal
+// stays up after the last character, so count its visible children separately.
 async function watchHits(){
  return page.evaluateHandle(()=>{
   const frames=[]
@@ -167,9 +167,9 @@ async function watchHits(){
 async function board(){
  let hits
  if(start.kind==='battle'||start.kind==='letter'){
-  await visible(marker('黑狼悬赏'))
+  await visible(marker('源十郎缉捕'))
   if(start.kind==='letter')await shot('896-flag',950)
-  await tap(marker('黑狼悬赏'))
+  await tap(marker('源十郎缉捕'))
   await boardPhase('poster')
   await shot('897-wall',1270)
   hits=await watchHits()
@@ -184,7 +184,7 @@ async function board(){
   if(hits){
    const frames=await hits.jsonValue()
    await hits.dispose()
-   log('impact frames ms',JSON.stringify(frames))
+   log('seal frames ms',JSON.stringify(frames))
    assert.deepEqual(frames.filter(f=>f.marks&&!f.claim).map(f=>f.marks),[1,2,3])
    assert.equal(frames.at(-1).claim,true)
   }
@@ -362,7 +362,7 @@ async function prison(){
   await merit(page)
   await shot('979-reload',850)
  }
- await tapPx(page,'嘉奖-收')
+ await tapPx(page,'奉书-收')
  await filmUntil(v=>v.quest==='109',26000)
  await shot('982-return',1600)
  const b=await save('flag')

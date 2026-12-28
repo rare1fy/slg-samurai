@@ -11,7 +11,7 @@ import {busts} from '../src/cast-art.ts'
 const entry=`
 import {examine,exercises} from './src/inspection'
 const play=document.querySelector('main')
-const groups={入所:['wash'],赤松厅:['writ','aya','report','marks','cuffs','range'],黑狼案:['wolf','prints']}
+const groups={入所:['wash'],赤松厅:['writ','aya','report','marks','cuffs','range'],源十郎案:['wolf','prints']}
 for(const [name,ids] of Object.entries(groups)){
  const list=document.createElement('div')
  list.innerHTML='<h2>'+name+'</h2>'

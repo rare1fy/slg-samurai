@@ -1,8 +1,8 @@
 #wolf-office{
  position:absolute;inset:0;overflow:hidden;z-index:54;isolation:isolate;outline:none;
- background:#0b0b0b;color:#fff4d5;font:700 4.2cqw/1.4 var(--reading);touch-action:manipulation
+ background:transparent;color:#fff4d5;font:700 4.2cqw/1.4 var(--reading);touch-action:manipulation
 }
-#wolf-office canvas{cursor:pointer}
+#wolf-office .wo-scene{position:absolute;inset:0;cursor:pointer}
 #wolf-office [hidden]{display:none!important}
 #wolf-office button{
  position:absolute;display:grid;place-items:center;border:0;box-shadow:none;background:none;

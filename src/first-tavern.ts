@@ -52,7 +52,7 @@ export function tavernOrder(s:State,demo:boolean,action:string,now=Date.now()){
  let book:Book|undefined
  if(action==='next'&&!step&&b?.kind==='reward'&&b.index===1&&!l.rewards.includes(1)){
   landAct(next,l.cursor)
-  if(!l.rewards.includes(1))return '请先完成宿场街的悬赏。'
+  if(!l.rewards.includes(1))return '请先平定宿场街，回所复命。'
   l.firstTavern='host'
  }else if(action==='dispatch'&&!step&&b?.kind==='assign'&&b.index===inn){
   // The returned landlord is among the townsfolk freed in the last battle.

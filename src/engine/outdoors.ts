@@ -6,7 +6,7 @@ import {keys,lots,sites,route,home,distance} from '../design'
 import type {Point,Lot,Site} from '../design'
 import {Carpenter,pi,sides,beam,ink,wood,cedar,red,blue,pine,gold,paper} from './edo-scenes/joinery'
 import {keep,gate,meadow,avenue,cross,river} from './edo-scenes/landscape'
-import {paddy,mill,waterWheel,streets} from './edo-scenes/town'
+import {paddy,mill,damagedMill,waterWheel,streets} from './edo-scenes/town'
 import {district,shed} from './edo-scenes/trades'
 import {inn,storehouse,freight,ruin} from './edo-scenes/street'
 import {scaffold} from './edo-scenes/siege'
@@ -57,7 +57,7 @@ export function plot(p:Group,k:Exclude<Lot,'prison'>,level:number,banner=0){
    b.fence([s*2.22,0,-1.84],[s*2.22,0,1.84],3,.61)
    for(let j=0;j<4;j++)b.box(j%2?cedar:wood,.97*s,.13+j*.16,.28,1.36,.151,2.12)
   }
-  if(k==='mill')b.at(.18,0,-.41,0,()=>ruin(b,8.2),cityUnit)
+  if(k==='mill')b.at(0,0,-.41,0,()=>damagedMill(b),cityUnit)
   b.at(0,0,0,0,()=>scaffold(b,0,0,-3.4,8.36,3.21,0,false),.49)
   unit(p,b,name+' · 待建')
   return

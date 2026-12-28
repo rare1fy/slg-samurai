@@ -913,7 +913,8 @@ export function grounds(root:G,eastOnly=false){
  if(eastOnly){
   // The playable room looks over just the east courtyard of the same set.
   // Keep the foliage entirely beyond the walls and out of the escort path.
-  c.box(0x555745,17,-.378,13,16,.16,28)
+  c.box(0x555745,17,-.378,17.5,16,.16,37)
+  garden(16.8,28.28,9.7,5.75,28)
   garden(16.6,8.25,8.35,10.4,34)
   garden(21.8,18,2.74,9,10)
   c.flush(root,'东庭')
@@ -1170,7 +1171,7 @@ function stocks(g:G,x:number,z:number,yaw=0){
 function nameplates(root:G){
  const signs:[string,number,number,number,number,number][]=[
   ['奉行所',2.27,3.048,26.284,2.537,.733],
-  ['通缉',-.267,1.991,17.86,1.47,.503],
+  ['缉捕',-.267,1.991,17.86,1.47,.503],
   ['放免',-.708,2.152,11.521,1.461,.641],
   ['画押',4.441,2.184,11.53,1.638,.646],
   ['改衣',6.46,2.025,11.529,1.651,.608],
@@ -1193,7 +1194,7 @@ function nameplates(root:G){
   const f=group(g,x,y,z);f.rotation.x=-.946
   b(f,charcoal,0,0,0,w,h,.128)
   b(f,brass,0,0,.067,w-.062,h-.061,.024)
-  b(f,label==='通缉'?0x75372e:indigo,0,0,.088,w-.117,h-.117,.036)
+  b(f,label==='缉捕'?0x75372e:indigo,0,0,.088,w-.117,h-.117,.036)
   for(const s of [-1,1])plate(f,brass,s*(w/2-.127),0,.114,.033)
   if(!ctx)return
   const line=i*144

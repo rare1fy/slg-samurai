@@ -71,7 +71,7 @@ const avatar=dialog('avatar','赤松奉行所',[
   img('portrait',16,16,74,74,'hero-face-0'),
   val('mode',104,16,240,23,'主线进度　38 / 179',muted,left),
   val('quest',104,41,249,48,'审理黑田佐助案',ink,{...left,wrap:true}),
-  val('detail',17,90,336,45,'核对悬赏画像和铅弹，审理黑田佐助一案。',ink,{...left,wrap:true})
+  val('detail',17,90,336,45,'核对人相书和铅弹，审理黑田佐助一案。',ink,{...left,wrap:true})
  ]),
  stat('opened','已开放街区','10 / 11',28),
  stat('jail','牢房 · 审讯间','3 · 2',28),

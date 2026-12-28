@@ -9,7 +9,8 @@ import type {cart} from './procession'
 // gravity once the trailing sole is clear, and absorb the landing at the knees.
 const push=.52,land=.697
 export function disembark(van:ReturnType<typeof cart>,progress:number){
- const u=clamp(progress),turn=ease(.01,.19,u)
+ // Turn while unfolding the knees. Finish facing the hatch before approaching the lip.
+ const u=clamp(progress),turn=ease(.005,.28,u)
  const shuffle=ease(.16,.49,u),drop=clamp((u-push)/(land-push))
  const z=-.09-(lip-.17-.09)*shuffle-.91*drop-(wait-lip-.74)*ease(land,.99,u)
  const y=deck-(deck-road)*drop*drop

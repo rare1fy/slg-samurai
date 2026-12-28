@@ -157,7 +157,7 @@ const map=group('map',20,94,372,372,[
  ...pins.flatMap(road),...pins.map(pin),pin('home',4)
 ],{fill:'#103f4b'})
 const radar=screen([
- ...head('radar','雷达 · 烽火楼',true,ink),
+ ...head('radar','瞭望 · 烽火楼',true,ink),
  val('radar_level',19,49,197,40,2,gold,{text:'烽火楼 Lv.{v}',...left}),
  val('radar_held',215,49,175,40,'0 / 4',gold,{text:'占领 {v}',align:'right'}),map,
  group('radar_target',0,478,412,83,[
@@ -174,7 +174,7 @@ const radar=screen([
  badge('radar_count',244,575),foot('radar','搜索据点')
 ])
 const locked=screen([
- ...head('locked','雷达 · 烽火楼'),
+ ...head('locked','瞭望 · 烽火楼'),
  art('locked_scene',0,49,412,312,'hero-veranda',{fit:'stretch'}),
  art('tower',117,101,178,215,'radar'),
  txt('locked_title',14,394,384,41,'烽火楼尚未启用',ink,big),

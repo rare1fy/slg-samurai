@@ -21,7 +21,7 @@ await p.addInitScript(()=>{
    ms+=i===0?1:100
    const list=[...frames.values()];frames.clear();list.forEach(fn=>fn(ms))
   }
-  return [layer.dataset.step,...Array.from(layer.querySelectorAll('.comic-sound:not([hidden]),.gate-comic:not([hidden]),.film-speech:not([hidden]),.actor-talking:not([hidden]),.siege-bubble:not([hidden])')).map(el=>el.textContent||el.dataset.speaker)]
+  return [layer.dataset.step,layer.querySelector('canvas')?.dataset.impacts,...Array.from(layer.querySelectorAll('.gate-comic:not([hidden]),.film-speech:not([hidden]),.actor-talking:not([hidden]),.siege-bubble:not([hidden])')).map(el=>el.textContent||el.dataset.speaker)]
  }
 })
 async function open(file,hash=''){
@@ -43,7 +43,7 @@ try{
  await check('street',2,3)
  await check('rider',2.7,1,'荒木到了')
  await check('first',2.45,1,'荒木甚内')
- await check('reply',1.1,1,'鬼头玄蕃')
+ await check('reply',1.1,1,'鬼头内膳')
  await check('enemy',1.1,0,'左翼')
  await check('retreat',.96,1,'快撤')
  await open('赤松保卫战','escort')

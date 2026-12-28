@@ -11940,7 +11940,7 @@
                       "y": 36,
                       "w": 53,
                       "h": 16,
-                      "text": "悬赏",
+                      "text": "缉捕",
                       "fontSize": 12,
                       "color": "#fffaf0",
                       "align": "center",
@@ -11948,7 +11948,7 @@
                       "outline": "#101b28"
                     }
                   ],
-                  "act": "悬赏"
+                  "act": "缉捕"
                 },
                 {
                   "id": "home_siege",
@@ -13458,7 +13458,7 @@
                   "visible": false
                 }
               ],
-              "act": "雷达",
+              "act": "瞭望",
               "visible": true
             },
             {
@@ -39108,7 +39108,7 @@
                   "y": 326,
                   "w": 356,
                   "h": 46,
-                  "text": "水獭落网，银川通水。赤松和银川的乡亲从此守望相助。",
+                  "text": "宗兵卫落网，银川通水。赤松和银川的乡亲从此守望相助。",
                   "fontSize": 12,
                   "color": "#37291f",
                   "align": "center",
@@ -47930,7 +47930,7 @@
               "y": 0,
               "w": 214,
               "h": 62,
-              "text": "雷达 · 烽火楼",
+              "text": "瞭望 · 烽火楼",
               "color": "#fff1d4",
               "fontSize": 24,
               "align": "center",
@@ -49194,7 +49194,7 @@
               "y": 0,
               "w": 214,
               "h": 62,
-              "text": "雷达 · 烽火楼",
+              "text": "瞭望 · 烽火楼",
               "color": "#fff1d4",
               "fontSize": 24,
               "align": "center",
@@ -56881,7 +56881,7 @@
                   "fontSize": 12,
                   "align": "center",
                   "valign": "center",
-                  "mock": { "v": "核对悬赏画像和铅弹，审理黑田佐助一案。" },
+                  "mock": { "v": "核对人相书和铅弹，审理黑田佐助一案。" },
                   "wrap": true,
                   "displaySize": 13
                 }
@@ -58053,7 +58053,7 @@
                       "y": 81,
                       "w": 111,
                       "h": 28,
-                      "text": "悬赏卷",
+                      "text": "{v}",
                       "color": "#fff1d3",
                       "fontSize": 12,
                       "align": "center",
@@ -58068,7 +58068,7 @@
                       "w": 111,
                       "h": 111,
                       "label": "",
-                      "mock": { "v": "悬赏卷" },
+                      "mock": { "v": "人相书" },
                       "fontSize": 12,
                       "color": "#fff1d3",
                       "displaySize": 14
@@ -58291,7 +58291,7 @@
                       "y": 81,
                       "w": 111,
                       "h": 28,
-                      "text": "核对悬赏令",
+                      "text": "{v}",
                       "color": "#fff1d3",
                       "fontSize": 12,
                       "align": "center",
@@ -58306,7 +58306,7 @@
                       "w": 111,
                       "h": 111,
                       "label": "",
-                      "mock": { "v": "核对悬赏令" },
+                      "mock": { "v": "核对人相书" },
                       "fontSize": 12,
                       "color": "#fff1d3",
                       "displaySize": 14
@@ -58633,7 +58633,7 @@
                       "y": 81,
                       "w": 111,
                       "h": 28,
-                      "text": "比对庄门指纹",
+                      "text": "{v}",
                       "color": "#fff1d3",
                       "fontSize": 12,
                       "align": "center",
@@ -58648,7 +58648,7 @@
                       "w": 111,
                       "h": 111,
                       "label": "",
-                      "mock": { "v": "比对庄门指纹" },
+                      "mock": { "v": "比对庄门指印" },
                       "fontSize": 12,
                       "color": "#fff1d3",
                       "displaySize": 14
@@ -61847,7 +61847,7 @@
                   "y": 0,
                   "w": 312,
                   "h": 62,
-                  "text": "赤鬼六恶·悬赏榜",
+                  "text": "赤鬼众人相书",
                   "fontSize": 24,
                   "color": "#fff3d6",
                   "align": "center",
@@ -61903,7 +61903,7 @@
               "color": "#31251c",
               "align": "left",
               "valign": "center",
-              "mock": { "v": "幕府甲级通缉榜（刀疤佐助：待审）" }
+              "mock": { "v": "奉行所案簿（黑田佐助：待审）" }
             },
             {
               "id": "quest_caught",
@@ -61917,7 +61917,7 @@
               "color": "#a33720",
               "align": "right",
               "valign": "center",
-              "mock": { "v": "已伏法 0 / 6" }
+              "mock": { "v": "已平定 0 / 6" }
             },
             {
               "id": "quest_notice",
@@ -61931,7 +61931,7 @@
               "color": "#795a3d",
               "align": "left",
               "valign": "center",
-              "mock": { "v": "接下悬赏。" },
+              "mock": { "v": "领命出阵。" },
               "wrap": true,
               "visible": false
             },
@@ -61984,11 +61984,13 @@
                       "y": 5,
                       "w": 119,
                       "h": 28,
-                      "text": "黑狼",
+                      "text": "{v}",
                       "fontSize": 24,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "砦主" },
+                      "displaySize": 20
                     },
                     {
                       "id": "quest_wanted_0_art",
@@ -62051,7 +62053,7 @@
                       "color": "#fff3d6",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "伏法" },
+                      "mock": { "v": "归案" },
                       "frame": "b_seal",
                       "visible": false
                     },
@@ -62062,11 +62064,13 @@
                       "y": 123,
                       "w": 115,
                       "h": 24,
-                      "text": "水野源太",
+                      "text": "{v}",
                       "fontSize": 12,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "望月源十郎" },
+                      "displaySize": 16
                     },
                     {
                       "id": "quest_wanted_0_place",
@@ -62080,7 +62084,7 @@
                       "color": "#795a3d",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "盘踞：烽火楼" }
+                      "mock": { "v": "据点 · 烽火楼" }
                     },
                     {
                       "id": "quest_wanted_0_status",
@@ -62094,7 +62098,7 @@
                       "color": "#a33720",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "追缉中" }
+                      "mock": { "v": "行踪待查" }
                     }
                   ]
                 },
@@ -62123,11 +62127,13 @@
                       "y": 5,
                       "w": 119,
                       "h": 28,
-                      "text": "蛮牛",
+                      "text": "{v}",
                       "fontSize": 24,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "博徒头目" },
+                      "displaySize": 20
                     },
                     {
                       "id": "quest_wanted_1_art",
@@ -62190,7 +62196,7 @@
                       "color": "#fff3d6",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "伏法" },
+                      "mock": { "v": "归案" },
                       "frame": "b_seal",
                       "visible": false
                     },
@@ -62201,11 +62207,13 @@
                       "y": 123,
                       "w": 115,
                       "h": 24,
-                      "text": "杉山熊藏",
+                      "text": "{v}",
                       "fontSize": 12,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "堀田弥五郎" },
+                      "displaySize": 16
                     },
                     {
                       "id": "quest_wanted_1_place",
@@ -62219,7 +62227,7 @@
                       "color": "#795a3d",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "盘踞：烽火楼" }
+                      "mock": { "v": "据点 · 河畔工地" }
                     },
                     {
                       "id": "quest_wanted_1_status",
@@ -62233,7 +62241,7 @@
                       "color": "#a33720",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "追缉中" }
+                      "mock": { "v": "行踪待查" }
                     }
                   ]
                 },
@@ -62262,11 +62270,13 @@
                       "y": 5,
                       "w": 119,
                       "h": 28,
-                      "text": "水獭",
+                      "text": "{v}",
                       "fontSize": 24,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "川船问屋" },
+                      "displaySize": 20
                     },
                     {
                       "id": "quest_wanted_2_art",
@@ -62329,7 +62339,7 @@
                       "color": "#fff3d6",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "伏法" },
+                      "mock": { "v": "归案" },
                       "frame": "b_seal",
                       "visible": false
                     },
@@ -62340,11 +62350,13 @@
                       "y": 123,
                       "w": 115,
                       "h": 24,
-                      "text": "谷口右京",
+                      "text": "{v}",
                       "fontSize": 12,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "川合宗兵卫" },
+                      "displaySize": 16
                     },
                     {
                       "id": "quest_wanted_2_place",
@@ -62358,7 +62370,7 @@
                       "color": "#795a3d",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "盘踞：烽火楼" }
+                      "mock": { "v": "据点 · 银川问屋" }
                     },
                     {
                       "id": "quest_wanted_2_status",
@@ -62372,7 +62384,7 @@
                       "color": "#a33720",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "追缉中" }
+                      "mock": { "v": "行踪待查" }
                     }
                   ]
                 },
@@ -62401,11 +62413,13 @@
                       "y": 5,
                       "w": 119,
                       "h": 28,
-                      "text": "赤焰",
+                      "text": "{v}",
                       "fontSize": 24,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "纵火贼" },
+                      "displaySize": 20
                     },
                     {
                       "id": "quest_wanted_3_art",
@@ -62468,7 +62482,7 @@
                       "color": "#fff3d6",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "伏法" },
+                      "mock": { "v": "击溃" },
                       "frame": "b_seal",
                       "visible": false
                     },
@@ -62479,11 +62493,13 @@
                       "y": 123,
                       "w": 115,
                       "h": 24,
-                      "text": "赤坂传次",
+                      "text": "{v}",
                       "fontSize": 12,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "伊吹藤次" },
+                      "displaySize": 16
                     },
                     {
                       "id": "quest_wanted_3_place",
@@ -62497,7 +62513,7 @@
                       "color": "#795a3d",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "盘踞：烽火楼" }
+                      "mock": { "v": "据点 · 山砦火场" }
                     },
                     {
                       "id": "quest_wanted_3_status",
@@ -62511,7 +62527,7 @@
                       "color": "#a33720",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "追缉中" }
+                      "mock": { "v": "行踪待查" }
                     }
                   ]
                 },
@@ -62540,11 +62556,13 @@
                       "y": 5,
                       "w": 119,
                       "h": 28,
-                      "text": "伏弓",
+                      "text": "{v}",
                       "fontSize": 24,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "弓组头" },
+                      "displaySize": 20
                     },
                     {
                       "id": "quest_wanted_4_art",
@@ -62607,7 +62625,7 @@
                       "color": "#fff3d6",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "伏法" },
+                      "mock": { "v": "击溃" },
                       "frame": "b_seal",
                       "visible": false
                     },
@@ -62618,11 +62636,13 @@
                       "y": 123,
                       "w": 115,
                       "h": 24,
-                      "text": "弓削绿",
+                      "text": "{v}",
                       "fontSize": 12,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "筒井枫" },
+                      "displaySize": 16
                     },
                     {
                       "id": "quest_wanted_4_place",
@@ -62636,7 +62656,7 @@
                       "color": "#795a3d",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "盘踞：烽火楼" }
+                      "mock": { "v": "据点 · 刀锻冶坊" }
                     },
                     {
                       "id": "quest_wanted_4_status",
@@ -62650,7 +62670,7 @@
                       "color": "#a33720",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "追缉中" }
+                      "mock": { "v": "行踪待查" }
                     }
                   ]
                 },
@@ -62679,11 +62699,13 @@
                       "y": 5,
                       "w": 119,
                       "h": 28,
-                      "text": "鬼将",
+                      "text": "{v}",
                       "fontSize": 24,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "赤鬼副将" },
+                      "displaySize": 20
                     },
                     {
                       "id": "quest_wanted_5_art",
@@ -62746,7 +62768,7 @@
                       "color": "#fff3d6",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "伏法" },
+                      "mock": { "v": "击溃" },
                       "frame": "b_seal",
                       "visible": false
                     },
@@ -62757,11 +62779,13 @@
                       "y": 123,
                       "w": 115,
                       "h": 24,
-                      "text": "鬼头玄蕃",
+                      "text": "{v}",
                       "fontSize": 12,
                       "color": "#31251c",
                       "align": "center",
-                      "valign": "center"
+                      "valign": "center",
+                      "mock": { "v": "鬼头内膳" },
+                      "displaySize": 16
                     },
                     {
                       "id": "quest_wanted_5_place",
@@ -62775,7 +62799,7 @@
                       "color": "#795a3d",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "盘踞：烽火楼" }
+                      "mock": { "v": "据点 · 赤松西门" }
                     },
                     {
                       "id": "quest_wanted_5_status",
@@ -62789,7 +62813,7 @@
                       "color": "#a33720",
                       "align": "center",
                       "valign": "center",
-                      "mock": { "v": "追缉中" }
+                      "mock": { "v": "行踪待查" }
                     }
                   ]
                 },
@@ -62800,7 +62824,7 @@
                   "y": 408,
                   "w": 176,
                   "h": 26,
-                  "text": "清剿总赏格",
+                  "text": "讨捕进度",
                   "fontSize": 12,
                   "color": "#31251c",
                   "align": "left",
@@ -62827,8 +62851,8 @@
                   "y": 438,
                   "w": 378,
                   "h": 7,
-                  "value": 28,
-                  "max": 100,
+                  "value": 0,
+                  "max": 6,
                   "showValue": false,
                   "bg": "#544338",
                   "fill": "#af3923",
@@ -62855,7 +62879,7 @@
                       "color": "#31251c",
                       "align": "left",
                       "valign": "center",
-                      "mock": { "v": "大场源藏：「幕府悬赏连破大案，全城百姓都在看着奉行所！」" },
+                      "mock": { "v": "大场源藏：「看清人相书上的姓名和去处。先查宿场街，再上烽火楼。」" },
                       "wrap": true,
                       "scale": 1.22,
                       "pivot": [0, 0]
@@ -64557,86 +64581,119 @@
               "id": "quest_issuer",
               "type": "text",
               "x": 0,
-              "y": 92,
+              "y": 91,
               "w": 360,
-              "h": 29,
-              "text": "幕 府 御 赐",
+              "h": 27,
+              "text": "江 户 幕 府",
               "fontSize": 12,
               "color": "#6d471f",
               "align": "center",
-              "valign": "center"
+              "valign": "center",
+              "displaySize": 15
             },
             {
               "id": "quest_merit_title",
               "type": "text",
               "x": 0,
-              "y": 123,
+              "y": 115,
               "w": 360,
-              "h": 64,
-              "text": "嘉奖令",
+              "h": 60,
+              "text": "老中奉书",
               "fontSize": 48,
-              "color": "#9a2c19",
+              "color": "#8f2418",
               "align": "center",
-              "valign": "center"
+              "valign": "center",
+              "displaySize": 45
             },
             {
               "id": "quest_recipient",
               "type": "text",
               "x": 0,
-              "y": 204,
+              "y": 179,
               "w": 360,
-              "h": 35,
-              "text": "赤松奉行　景久",
+              "h": 32,
+              "text": "赤松奉行　赤松景久",
               "fontSize": 12,
               "color": "#31251c",
               "align": "center",
-              "valign": "center"
+              "valign": "center",
+              "displaySize": 17
             },
             {
               "id": "quest_deed",
               "type": "text",
               "x": 0,
-              "y": 241,
+              "y": 218,
               "w": 360,
-              "h": 38,
+              "h": 28,
+              "text": "{v}",
+              "fontSize": 12,
+              "color": "#795a3d",
+              "align": "center",
+              "valign": "center",
+              "mock": { "v": "生擒朝仓义胤，守城有功" },
+              "displaySize": 16
+            },
+            {
+              "id": "quest_permission",
+              "type": "text",
+              "x": 0,
+              "y": 251,
+              "w": 360,
+              "h": 36,
               "text": "{v}",
               "fontSize": 24,
               "color": "#31251c",
               "align": "center",
               "valign": "center",
-              "mock": { "v": "平定赤鬼众" }
+              "mock": { "v": "准设疗伤所，救治伤员" },
+              "displaySize": 20
+            },
+            {
+              "id": "quest_signed",
+              "type": "text",
+              "x": 74,
+              "y": 300,
+              "w": 166,
+              "h": 28,
+              "text": "老 中 联 署",
+              "fontSize": 12,
+              "color": "#6d471f",
+              "align": "center",
+              "valign": "center",
+              "displaySize": 15
             },
             {
               "id": "quest_seal_edge",
               "type": "group",
-              "x": 264,
-              "y": 315,
-              "w": 46,
+              "x": 243,
+              "y": 292,
+              "w": 42,
               "h": 46,
               "fill": "#a33720"
             },
             {
               "id": "quest_seal_paper",
               "type": "group",
-              "x": 266,
-              "y": 317,
-              "w": 42,
+              "x": 245,
+              "y": 294,
+              "w": 38,
               "h": 42,
               "fill": "#fff5de"
             },
             {
               "id": "quest_seal",
               "type": "text",
-              "x": 268,
-              "y": 318,
+              "x": 245,
+              "y": 294,
               "w": 38,
-              "h": 40,
-              "text": "奉行\n之印",
+              "h": 42,
+              "text": "御用",
               "fontSize": 12,
               "color": "#a33720",
               "align": "center",
               "valign": "center",
-              "scale": 1.3
+              "displaySize": 16
             }
           ],
           "ax": "center",
@@ -64657,7 +64714,7 @@
               "y": 496,
               "w": 360,
               "h": 52,
-              "text": "轻 触 收 下",
+              "text": "轻 触 接 领",
               "fontSize": 12,
               "color": "#fff3d6",
               "align": "center",
@@ -64675,7 +64732,7 @@
           "y": 238,
           "w": 232,
           "h": 61,
-          "label": "使用嘉奖令",
+          "label": "奉命兴建",
           "sub": "开设{v}",
           "mock": { "v": "疗伤所" },
           "fontSize": 24,
@@ -68586,7 +68643,7 @@
                   "w": 222,
                   "h": 34,
                   "text": "{v}",
-                  "mock": { "v": "烽火在线" },
+                  "mock": { "v": "烽火已燃" },
                   "fontSize": 24,
                   "color": "#fff1d4",
                   "valign": "center",
@@ -68668,7 +68725,7 @@
                   "w": 157,
                   "h": 25,
                   "text": "{v}",
-                  "mock": { "v": "「刀疤」黑田佐助" },
+                  "mock": { "v": "黑田佐助" },
                   "fontSize": 12,
                   "color": "#37291f",
                   "valign": "center",
@@ -68744,7 +68801,7 @@
                   "w": 157,
                   "h": 25,
                   "text": "{v}",
-                  "mock": { "v": "少主 · 朝仓义胤" },
+                  "mock": { "v": "朝仓义胤" },
                   "fontSize": 12,
                   "color": "#37291f",
                   "valign": "center",
@@ -68820,7 +68877,7 @@
                   "w": 157,
                   "h": 25,
                   "text": "{v}",
-                  "mock": { "v": "「黑狼」水野源太" },
+                  "mock": { "v": "望月源十郎" },
                   "fontSize": 12,
                   "color": "#37291f",
                   "valign": "center",
@@ -68896,7 +68953,7 @@
                   "w": 157,
                   "h": 25,
                   "text": "{v}",
-                  "mock": { "v": "「蛮牛」杉山熊藏" },
+                  "mock": { "v": "堀田弥五郎" },
                   "fontSize": 12,
                   "color": "#37291f",
                   "valign": "center",
@@ -68972,7 +69029,7 @@
                   "w": 157,
                   "h": 25,
                   "text": "{v}",
-                  "mock": { "v": "「水獭」谷口右京" },
+                  "mock": { "v": "川合宗兵卫" },
                   "fontSize": 12,
                   "color": "#37291f",
                   "valign": "center",
@@ -69022,7 +69079,7 @@
                   "w": 162,
                   "h": 48,
                   "label": "{v}",
-                  "mock": { "v": "赤鬼六恶悬赏榜" },
+                  "mock": { "v": "赤鬼众人相书" },
                   "frame": "b_pine",
                   "fontSize": 12,
                   "color": "#fff1d4",
@@ -69664,7 +69721,7 @@
                   "w": 230,
                   "h": 33,
                   "text": "{v}",
-                  "mock": { "v": "审问刀疤" },
+                  "mock": { "v": "审问佐助" },
                   "fontSize": 24,
                   "color": "#362216",
                   "outline": "",
@@ -78889,7 +78946,7 @@
               "mock": { "v": "23:59:18" }
             }
           ],
-          "act": "通缉榜"
+          "act": "人相书"
         }
       ]
     },
@@ -81762,7 +81819,7 @@
               "y": 18,
               "w": 172,
               "h": 62,
-              "text": "通缉令",
+              "text": "人相书",
               "fontSize": 48,
               "color": "#381e16",
               "align": "center",
@@ -81833,7 +81890,7 @@
                           "y": 2,
                           "w": 36,
                           "h": 63,
-                          "text": "黑\n狼",
+                          "text": "砦\n主",
                           "fontSize": 24,
                           "color": "#ffe9be",
                           "align": "center",
@@ -81856,7 +81913,7 @@
               "y": 324,
               "w": 312,
               "h": 52,
-              "text": "水野源太",
+              "text": "望月源十郎",
               "fontSize": 36,
               "color": "#381e16",
               "align": "center",
@@ -81889,11 +81946,12 @@
               "y": 372,
               "w": 98,
               "h": 32,
-              "text": "★★★",
+              "text": "烽火楼",
               "fontSize": 24,
               "color": "#381e16",
               "align": "center",
-              "valign": "center"
+              "valign": "center",
+              "displaySize": 18
             },
             {
               "id": "inn_warrant_warning",
@@ -81902,7 +81960,7 @@
               "y": 402,
               "w": 314,
               "h": 36,
-              "text": "赤鬼众头领　生擒重赏",
+              "text": "见此人者，速报奉行所",
               "fontSize": 24,
               "color": "#381e16",
               "align": "center",
@@ -82069,7 +82127,7 @@
                   "w": 348,
                   "h": 56,
                   "text": "{v}",
-                  "mock": { "v": "赤鬼六恶悬赏榜" },
+                  "mock": { "v": "赤鬼众人相书" },
                   "align": "center",
                   "valign": "center",
                   "fontSize": 24,
@@ -82169,12 +82227,12 @@
                     {
                       "id": "warrant_card0_pin",
                       "type": "group",
-                      "x": 57,
-                      "y": -4,
-                      "w": 10,
-                      "h": 10,
+                      "x": 44,
+                      "y": 2,
+                      "w": 36,
+                      "h": 3,
                       "children": [],
-                      "frame": "badge"
+                      "fill": "#a93320"
                     },
                     {
                       "id": "warrant_card0_title",
@@ -82184,11 +82242,12 @@
                       "w": 120,
                       "h": 33,
                       "text": "{v}",
-                      "mock": { "v": "黑狼" },
+                      "mock": { "v": "砦主" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 24,
-                      "color": "#282420"
+                      "color": "#282420",
+                      "displaySize": 21
                     },
                     {
                       "id": "warrant_card0_art",
@@ -82212,7 +82271,7 @@
                           "id": "warrant_card0_face",
                           "type": "image",
                           "x": -1,
-                          "y": -4,
+                          "y": 2,
                           "w": 124,
                           "h": 125,
                           "src": "assets/agent-166.webp",
@@ -82229,7 +82288,7 @@
                       "w": 120,
                       "h": 24,
                       "text": "{v}",
-                      "mock": { "v": "水野源太" },
+                      "mock": { "v": "望月源十郎" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
@@ -82239,35 +82298,62 @@
                       "displaySize": 15
                     },
                     {
-                      "id": "warrant_card0_stars",
+                      "id": "warrant_card0_place",
                       "type": "text",
                       "x": 2,
-                      "y": 168,
+                      "y": 169,
                       "w": 120,
-                      "h": 21,
+                      "h": 20,
                       "text": "{v}",
-                      "mock": { "v": "★ ★ ★" },
+                      "mock": { "v": "烽火楼" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
-                      "color": "#a93320"
+                      "color": "#a93320",
+                      "displaySize": 13
                     },
                     {
                       "id": "warrant_card0_stamp",
-                      "type": "text",
-                      "x": 64,
-                      "y": 114,
-                      "w": 57,
-                      "h": 31,
-                      "text": "{v}",
-                      "mock": { "v": "击溃" },
-                      "align": "center",
-                      "valign": "center",
-                      "fontSize": 12,
-                      "color": "#fff3d6",
+                      "type": "group",
+                      "x": 82,
+                      "y": 80,
+                      "w": 34,
+                      "h": 62,
+                      "children": [
+                        {
+                          "id": "warrant_card0_top_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 5,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "归" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        },
+                        {
+                          "id": "warrant_card0_bottom_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 31,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "案" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        }
+                      ],
                       "frame": "b_seal",
                       "visible": false,
-                      "displaySize": 17
+                      "color": "#fff3d6"
                     }
                   ],
                   "frame": "b_paper"
@@ -82283,12 +82369,12 @@
                     {
                       "id": "warrant_card1_pin",
                       "type": "group",
-                      "x": 57,
-                      "y": -4,
-                      "w": 10,
-                      "h": 10,
+                      "x": 44,
+                      "y": 2,
+                      "w": 36,
+                      "h": 3,
                       "children": [],
-                      "frame": "badge"
+                      "fill": "#a93320"
                     },
                     {
                       "id": "warrant_card1_title",
@@ -82298,11 +82384,12 @@
                       "w": 120,
                       "h": 33,
                       "text": "{v}",
-                      "mock": { "v": "黑狼" },
+                      "mock": { "v": "博徒头目" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 24,
-                      "color": "#282420"
+                      "color": "#282420",
+                      "displaySize": 21
                     },
                     {
                       "id": "warrant_card1_art",
@@ -82326,7 +82413,7 @@
                           "id": "warrant_card1_face",
                           "type": "image",
                           "x": -1,
-                          "y": -4,
+                          "y": 2,
                           "w": 124,
                           "h": 125,
                           "src": "assets/agent-126.webp",
@@ -82343,7 +82430,7 @@
                       "w": 120,
                       "h": 24,
                       "text": "{v}",
-                      "mock": { "v": "水野源太" },
+                      "mock": { "v": "堀田弥五郎" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
@@ -82353,35 +82440,62 @@
                       "displaySize": 15
                     },
                     {
-                      "id": "warrant_card1_stars",
+                      "id": "warrant_card1_place",
                       "type": "text",
                       "x": 2,
-                      "y": 168,
+                      "y": 169,
                       "w": 120,
-                      "h": 21,
+                      "h": 20,
                       "text": "{v}",
-                      "mock": { "v": "★ ★ ★" },
+                      "mock": { "v": "河畔工地" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
-                      "color": "#a93320"
+                      "color": "#a93320",
+                      "displaySize": 13
                     },
                     {
                       "id": "warrant_card1_stamp",
-                      "type": "text",
-                      "x": 64,
-                      "y": 114,
-                      "w": 57,
-                      "h": 31,
-                      "text": "{v}",
-                      "mock": { "v": "击溃" },
-                      "align": "center",
-                      "valign": "center",
-                      "fontSize": 12,
-                      "color": "#fff3d6",
+                      "type": "group",
+                      "x": 82,
+                      "y": 80,
+                      "w": 34,
+                      "h": 62,
+                      "children": [
+                        {
+                          "id": "warrant_card1_top_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 5,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "归" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        },
+                        {
+                          "id": "warrant_card1_bottom_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 31,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "案" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        }
+                      ],
                       "frame": "b_seal",
                       "visible": false,
-                      "displaySize": 17
+                      "color": "#fff3d6"
                     }
                   ],
                   "frame": "b_paper"
@@ -82397,12 +82511,12 @@
                     {
                       "id": "warrant_card2_pin",
                       "type": "group",
-                      "x": 57,
-                      "y": -4,
-                      "w": 10,
-                      "h": 10,
+                      "x": 44,
+                      "y": 2,
+                      "w": 36,
+                      "h": 3,
                       "children": [],
-                      "frame": "badge"
+                      "fill": "#a93320"
                     },
                     {
                       "id": "warrant_card2_title",
@@ -82412,11 +82526,12 @@
                       "w": 120,
                       "h": 33,
                       "text": "{v}",
-                      "mock": { "v": "黑狼" },
+                      "mock": { "v": "川船问屋" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 24,
-                      "color": "#282420"
+                      "color": "#282420",
+                      "displaySize": 21
                     },
                     {
                       "id": "warrant_card2_art",
@@ -82440,7 +82555,7 @@
                           "id": "warrant_card2_face",
                           "type": "image",
                           "x": -1,
-                          "y": -4,
+                          "y": 2,
                           "w": 124,
                           "h": 125,
                           "src": "assets/agent-156.webp",
@@ -82457,7 +82572,7 @@
                       "w": 120,
                       "h": 24,
                       "text": "{v}",
-                      "mock": { "v": "水野源太" },
+                      "mock": { "v": "川合宗兵卫" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
@@ -82467,35 +82582,62 @@
                       "displaySize": 15
                     },
                     {
-                      "id": "warrant_card2_stars",
+                      "id": "warrant_card2_place",
                       "type": "text",
                       "x": 2,
-                      "y": 168,
+                      "y": 169,
                       "w": 120,
-                      "h": 21,
+                      "h": 20,
                       "text": "{v}",
-                      "mock": { "v": "★ ★ ★" },
+                      "mock": { "v": "银川问屋" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
-                      "color": "#a93320"
+                      "color": "#a93320",
+                      "displaySize": 13
                     },
                     {
                       "id": "warrant_card2_stamp",
-                      "type": "text",
-                      "x": 64,
-                      "y": 114,
-                      "w": 57,
-                      "h": 31,
-                      "text": "{v}",
-                      "mock": { "v": "击溃" },
-                      "align": "center",
-                      "valign": "center",
-                      "fontSize": 12,
-                      "color": "#fff3d6",
+                      "type": "group",
+                      "x": 82,
+                      "y": 80,
+                      "w": 34,
+                      "h": 62,
+                      "children": [
+                        {
+                          "id": "warrant_card2_top_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 5,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "归" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        },
+                        {
+                          "id": "warrant_card2_bottom_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 31,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "案" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        }
+                      ],
                       "frame": "b_seal",
                       "visible": false,
-                      "displaySize": 17
+                      "color": "#fff3d6"
                     }
                   ],
                   "frame": "b_paper"
@@ -82511,12 +82653,12 @@
                     {
                       "id": "warrant_card3_pin",
                       "type": "group",
-                      "x": 57,
-                      "y": -4,
-                      "w": 10,
-                      "h": 10,
+                      "x": 44,
+                      "y": 2,
+                      "w": 36,
+                      "h": 3,
                       "children": [],
-                      "frame": "badge"
+                      "fill": "#a93320"
                     },
                     {
                       "id": "warrant_card3_title",
@@ -82526,11 +82668,12 @@
                       "w": 120,
                       "h": 33,
                       "text": "{v}",
-                      "mock": { "v": "黑狼" },
+                      "mock": { "v": "纵火贼" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 24,
-                      "color": "#282420"
+                      "color": "#282420",
+                      "displaySize": 21
                     },
                     {
                       "id": "warrant_card3_art",
@@ -82554,7 +82697,7 @@
                           "id": "warrant_card3_face",
                           "type": "image",
                           "x": -1,
-                          "y": -4,
+                          "y": 2,
                           "w": 124,
                           "h": 125,
                           "src": "assets/agent-172.webp",
@@ -82571,7 +82714,7 @@
                       "w": 120,
                       "h": 24,
                       "text": "{v}",
-                      "mock": { "v": "水野源太" },
+                      "mock": { "v": "伊吹藤次" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
@@ -82581,35 +82724,62 @@
                       "displaySize": 15
                     },
                     {
-                      "id": "warrant_card3_stars",
+                      "id": "warrant_card3_place",
                       "type": "text",
                       "x": 2,
-                      "y": 168,
+                      "y": 169,
                       "w": 120,
-                      "h": 21,
+                      "h": 20,
                       "text": "{v}",
-                      "mock": { "v": "★ ★ ★" },
+                      "mock": { "v": "山砦火场" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
-                      "color": "#a93320"
+                      "color": "#a93320",
+                      "displaySize": 13
                     },
                     {
                       "id": "warrant_card3_stamp",
-                      "type": "text",
-                      "x": 64,
-                      "y": 114,
-                      "w": 57,
-                      "h": 31,
-                      "text": "{v}",
-                      "mock": { "v": "击溃" },
-                      "align": "center",
-                      "valign": "center",
-                      "fontSize": 12,
-                      "color": "#fff3d6",
+                      "type": "group",
+                      "x": 82,
+                      "y": 80,
+                      "w": 34,
+                      "h": 62,
+                      "children": [
+                        {
+                          "id": "warrant_card3_top_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 5,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "击" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        },
+                        {
+                          "id": "warrant_card3_bottom_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 31,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "溃" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        }
+                      ],
                       "frame": "b_seal",
                       "visible": false,
-                      "displaySize": 17
+                      "color": "#fff3d6"
                     }
                   ],
                   "frame": "b_paper"
@@ -82625,12 +82795,12 @@
                     {
                       "id": "warrant_card4_pin",
                       "type": "group",
-                      "x": 57,
-                      "y": -4,
-                      "w": 10,
-                      "h": 10,
+                      "x": 44,
+                      "y": 2,
+                      "w": 36,
+                      "h": 3,
                       "children": [],
-                      "frame": "badge"
+                      "fill": "#a93320"
                     },
                     {
                       "id": "warrant_card4_title",
@@ -82640,11 +82810,12 @@
                       "w": 120,
                       "h": 33,
                       "text": "{v}",
-                      "mock": { "v": "黑狼" },
+                      "mock": { "v": "弓组头" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 24,
-                      "color": "#282420"
+                      "color": "#282420",
+                      "displaySize": 21
                     },
                     {
                       "id": "warrant_card4_art",
@@ -82668,7 +82839,7 @@
                           "id": "warrant_card4_face",
                           "type": "image",
                           "x": -1,
-                          "y": -4,
+                          "y": 2,
                           "w": 124,
                           "h": 125,
                           "src": "assets/agent-174.webp",
@@ -82685,7 +82856,7 @@
                       "w": 120,
                       "h": 24,
                       "text": "{v}",
-                      "mock": { "v": "水野源太" },
+                      "mock": { "v": "筒井枫" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
@@ -82695,35 +82866,62 @@
                       "displaySize": 15
                     },
                     {
-                      "id": "warrant_card4_stars",
+                      "id": "warrant_card4_place",
                       "type": "text",
                       "x": 2,
-                      "y": 168,
+                      "y": 169,
                       "w": 120,
-                      "h": 21,
+                      "h": 20,
                       "text": "{v}",
-                      "mock": { "v": "★ ★ ★" },
+                      "mock": { "v": "刀锻冶坊" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
-                      "color": "#a93320"
+                      "color": "#a93320",
+                      "displaySize": 13
                     },
                     {
                       "id": "warrant_card4_stamp",
-                      "type": "text",
-                      "x": 64,
-                      "y": 114,
-                      "w": 57,
-                      "h": 31,
-                      "text": "{v}",
-                      "mock": { "v": "击溃" },
-                      "align": "center",
-                      "valign": "center",
-                      "fontSize": 12,
-                      "color": "#fff3d6",
+                      "type": "group",
+                      "x": 82,
+                      "y": 80,
+                      "w": 34,
+                      "h": 62,
+                      "children": [
+                        {
+                          "id": "warrant_card4_top_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 5,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "击" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        },
+                        {
+                          "id": "warrant_card4_bottom_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 31,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "溃" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        }
+                      ],
                       "frame": "b_seal",
                       "visible": false,
-                      "displaySize": 17
+                      "color": "#fff3d6"
                     }
                   ],
                   "frame": "b_paper"
@@ -82739,12 +82937,12 @@
                     {
                       "id": "warrant_card5_pin",
                       "type": "group",
-                      "x": 57,
-                      "y": -4,
-                      "w": 10,
-                      "h": 10,
+                      "x": 44,
+                      "y": 2,
+                      "w": 36,
+                      "h": 3,
                       "children": [],
-                      "frame": "badge"
+                      "fill": "#a93320"
                     },
                     {
                       "id": "warrant_card5_title",
@@ -82754,11 +82952,12 @@
                       "w": 120,
                       "h": 33,
                       "text": "{v}",
-                      "mock": { "v": "黑狼" },
+                      "mock": { "v": "赤鬼副将" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 24,
-                      "color": "#282420"
+                      "color": "#282420",
+                      "displaySize": 21
                     },
                     {
                       "id": "warrant_card5_art",
@@ -82782,7 +82981,7 @@
                           "id": "warrant_card5_face",
                           "type": "image",
                           "x": -1,
-                          "y": -4,
+                          "y": 2,
                           "w": 124,
                           "h": 125,
                           "src": "assets/agent-176.webp",
@@ -82799,7 +82998,7 @@
                       "w": 120,
                       "h": 24,
                       "text": "{v}",
-                      "mock": { "v": "水野源太" },
+                      "mock": { "v": "鬼头内膳" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
@@ -82809,35 +83008,62 @@
                       "displaySize": 15
                     },
                     {
-                      "id": "warrant_card5_stars",
+                      "id": "warrant_card5_place",
                       "type": "text",
                       "x": 2,
-                      "y": 168,
+                      "y": 169,
                       "w": 120,
-                      "h": 21,
+                      "h": 20,
                       "text": "{v}",
-                      "mock": { "v": "★ ★ ★" },
+                      "mock": { "v": "赤松西门" },
                       "align": "center",
                       "valign": "center",
                       "fontSize": 12,
-                      "color": "#a93320"
+                      "color": "#a93320",
+                      "displaySize": 13
                     },
                     {
                       "id": "warrant_card5_stamp",
-                      "type": "text",
-                      "x": 64,
-                      "y": 114,
-                      "w": 57,
-                      "h": 31,
-                      "text": "{v}",
-                      "mock": { "v": "击溃" },
-                      "align": "center",
-                      "valign": "center",
-                      "fontSize": 12,
-                      "color": "#fff3d6",
+                      "type": "group",
+                      "x": 82,
+                      "y": 80,
+                      "w": 34,
+                      "h": 62,
+                      "children": [
+                        {
+                          "id": "warrant_card5_top_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 5,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "击" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        },
+                        {
+                          "id": "warrant_card5_bottom_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 31,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "溃" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
+                        }
+                      ],
                       "frame": "b_seal",
                       "visible": false,
-                      "displaySize": 17
+                      "color": "#fff3d6"
                     }
                   ],
                   "frame": "b_paper"
@@ -82853,101 +83079,62 @@
                     {
                       "id": "warrant_hit0",
                       "type": "group",
-                      "x": 32,
-                      "y": 79,
-                      "w": 18,
-                      "h": 18,
-                      "children": [
-                        {
-                          "id": "warrant_hole0",
-                          "type": "group",
-                          "x": 3,
-                          "y": 3,
-                          "w": 12,
-                          "h": 12,
-                          "children": [],
-                          "frame": "disc_red",
-                          "visible": false
-                        },
-                        {
-                          "id": "b_detail_cast_hole0",
-                          "type": "image",
-                          "x": -3,
-                          "y": -3,
-                          "w": 24,
-                          "h": 24,
-                          "src": "assets/crest.webp",
-                          "fit": "stretch",
-                          "tint": "#301c10"
-                        }
-                      ],
-                      "frame": ""
+                      "x": 82,
+                      "y": 80,
+                      "w": 34,
+                      "h": 62,
+                      "children": [],
+                      "frame": "b_seal"
                     },
                     {
                       "id": "warrant_hit1",
                       "type": "group",
-                      "x": 85,
-                      "y": 67,
-                      "w": 18,
-                      "h": 18,
+                      "x": 82,
+                      "y": 85,
+                      "w": 34,
+                      "h": 26,
                       "children": [
                         {
-                          "id": "warrant_hole1",
-                          "type": "group",
-                          "x": 3,
-                          "y": 3,
-                          "w": 12,
-                          "h": 12,
-                          "children": [],
-                          "frame": "disc_red",
-                          "visible": false
-                        },
-                        {
-                          "id": "b_detail_cast_hole1",
-                          "type": "image",
-                          "x": -3,
-                          "y": -3,
-                          "w": 24,
-                          "h": 24,
-                          "src": "assets/crest.webp",
-                          "fit": "stretch",
-                          "tint": "#301c10"
+                          "id": "warrant_first_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 0,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "归" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
                         }
-                      ],
-                      "frame": ""
+                      ]
                     },
                     {
                       "id": "warrant_hit2",
                       "type": "group",
-                      "x": 55,
-                      "y": 104,
-                      "w": 18,
-                      "h": 18,
+                      "x": 82,
+                      "y": 111,
+                      "w": 34,
+                      "h": 26,
                       "children": [
                         {
-                          "id": "warrant_hole2",
-                          "type": "group",
-                          "x": 3,
-                          "y": 3,
-                          "w": 12,
-                          "h": 12,
-                          "children": [],
-                          "frame": "disc_red",
-                          "visible": false
-                        },
-                        {
-                          "id": "b_detail_cast_hole2",
-                          "type": "image",
-                          "x": -3,
-                          "y": -3,
-                          "w": 24,
-                          "h": 24,
-                          "src": "assets/crest.webp",
-                          "fit": "stretch",
-                          "tint": "#301c10"
+                          "id": "warrant_last_stamp",
+                          "type": "text",
+                          "x": 0,
+                          "y": 0,
+                          "w": 34,
+                          "h": 26,
+                          "text": "{v}",
+                          "mock": { "v": "案" },
+                          "align": "center",
+                          "valign": "center",
+                          "fontSize": 24,
+                          "color": "#f9efd9",
+                          "displaySize": 21
                         }
-                      ],
-                      "frame": ""
+                      ]
                     }
                   ],
                   "visible": false
@@ -83000,7 +83187,7 @@
           "w": 190,
           "h": 49,
           "frame": "b_red",
-          "label": "揭榜出城",
+          "label": "领命出城",
           "act": "accept",
           "fontSize": 24,
           "color": "#fff3d6",
@@ -83016,7 +83203,7 @@
           "w": 190,
           "h": 49,
           "frame": "b_pine",
-          "label": "领取赏金",
+          "label": "论功领赏",
           "act": "claim",
           "fontSize": 24,
           "color": "#fff3d6",
@@ -83032,7 +83219,7 @@
           "w": 190,
           "h": 49,
           "frame": "b_red",
-          "label": "立即审讯",
+          "label": "开堂问讯",
           "act": "trial",
           "fontSize": 24,
           "color": "#fff3d6",

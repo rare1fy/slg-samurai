@@ -8,6 +8,8 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "build:mobile": "tsc --noEmit && vite build --mode mobile",
+    "build:online": "tsc --noEmit && vite build --mode mobile --outDir dist/online && node tools/web-release.mjs",
+    "test:online": "node tests/harvest-flight.mjs && node tests/mobile-first-paint.mjs dist/online && node tests/deferred-entry.mjs dist/online && node tests/mobile-package.mjs dist/online && node tests/startup-profile.mjs dist/online online",
     "preview:mobile": "vite preview --outDir dist/mobile --host 127.0.0.1",
     "test:mobile": "node tests/frame-budget.mjs && npm run build:mobile && node tests/mobile-package.mjs",
     "perf:mobile": "node tests/mobile-performance.mjs dist/mobile",

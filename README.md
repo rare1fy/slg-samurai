@@ -59,6 +59,8 @@
 | `npm run dev` | 本地启动开发版 |
 | `npm run build` | 类型检查并打包为单个 HTML |
 | `npm run build:mobile` | [手机网页分包](docs/mobile-performance.md)，输出到 `dist/mobile/`，支持子目录托管 |
+| `npm run build:online` | [正式站分包](docs/mobile-performance.md)，输出到 `dist/online/`，包含预压缩文件 |
+| `npm run test:online` | 检查已构建的正式站分包、首屏、字体延迟和新旧存档启动耗时 |
 | `npm run preview:mobile` | 在本机通过 HTTP 预览已构建的手机网页包 |
 | `npm run test:mobile` | 检查帧率与分辨率策略，重新打包并验证资源、序章、跳过和静置唤醒 |
 | `npm run perf:mobile` | 测量已构建手机包的加载量和画面提交间隔，结果在 `.local/mobile-qa/` |

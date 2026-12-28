@@ -25,8 +25,8 @@ const actions:Record<number,string>={
  113:'训练2名捕吏',117:'升级天守阁至5级'
 }
 const sceneActions:Record<string,string>={
- heir:'赤松保卫战',escort:'押送朝仓义胤',rescue:'营救山冈甚六',wolf:'二审黑狼',
- return:'押送水野源太',ranch:'骑马追缉逃犯',cart:'追赶蛮牛的车',receipt:'接回囚车',receiptWolf:'接回囚车'
+ heir:'赤松保卫战',escort:'押送朝仓义胤',rescue:'营救山冈甚六',wolf:'二审源十郎',
+ return:'押送望月源十郎',ranch:'骑马追缉逃犯',cart:'追赶弥五郎的车',receipt:'接回囚车',receiptWolf:'接回囚车'
 }
 const counted=new Set([2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,45,46,47,48,57,65,66,67,68,96,97,113])
 type Item={text:string,mode:'task'|'claim'|'short'|'done'|'timer',action:string,goal:string}
@@ -42,7 +42,7 @@ export function taskBanner(s:State,now=performance.now()):Item|null{
    const n=({80:1,81:2,82:3,83:4,100:6,101:7,104:8,105:9,106:10,118:12} as Record<number,number>)[id]
    title=n?'探索第 '+n+' 关':'攻克'+b.title.split(' ').slice(-1)[0]
   }
-  if(b.kind==='bounty')title='接取'+b.title.replace(/^悬赏\s*·\s*/,'')+'悬赏'
+  if(b.kind==='bounty')title='领命前往'+b.title.replace(/^讨捕状\s*·\s*/,'')
   if(!b.id&&b.kind==='letter'&&b.action)title=b.action
   if(!b.id&&b.kind==='scene')title=sceneActions[b.scene||'']||b.title
   if(b.kind==='flag')title='开放第'+b.index+'片街区'
@@ -50,7 +50,7 @@ export function taskBanner(s:State,now=performance.now()):Item|null{
   if(id===67||id===68)title=b.title
  }
  if(!b&&!wing&&s.step>=story.length){
-  if(title==='刀疤落网')title='审理黑田佐助案'
+  if(title==='佐助落网')title='审理黑田佐助案'
   title=title.replace('追击 · ','追击')
  }
  const countedHere=wing?d.progress.includes('/'):counted.has(id)

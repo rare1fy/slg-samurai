@@ -1,3 +1,4 @@
+import {fortChief} from '../../src/edo-records.ts'
 // The returned landlord and the first invitation are single-use story steps.
 const cream='#fff9e8',gold='#ffdf83',ink='#182e41',paper='#f4e7cc'
 const large={fontSize:24},light={...large,outline:'#132037'},left={align:'left'}
@@ -148,22 +149,22 @@ const warrant=screen('warrant',
  group('sheet',0,0,354,457,[
   art('parchment','inn-paper',0,0,354,457,{fit:'stretch',tint:'#ffdfbd'}),
   label('warrant_town','赤松',27,32,52,35,brown,large),
-  label('warrant_title','通缉令',91,18,172,62,brown,{fontSize:48}),
+  label('warrant_title','人相书',91,18,172,62,brown,{fontSize:48}),
   label('warrant_seal','奉行',276,32,52,35,brown,large),
   group('warrant_line',25,84,304,2,[],{fill:brown}),
   group('warrant_ink',47,100,260,222,[
    group('warrant_portrait',2,2,256,218,[
     art('warrant_face','agent-166',-22,6,295,274,{tint:'#ffe2c8'}),
     group('warrant_red',202,135,36,67,[
-     label('warrant_alias','黑\n狼',0,2,36,63,'#ffe9be',large)
+     label('warrant_alias',[...fortChief.role].join('\n'),0,2,36,63,'#ffe9be',large)
     ],{fill:'#9a2e18'})
    ],{fill:'#e6bf92',clip:true})
   ],{fill:brown}),
-  label('warrant_name','水野源太',21,324,312,52,brown,{fontSize:36}),
+  label('warrant_name',fortChief.name,21,324,312,52,brown,{fontSize:36}),
   group('warrant_left',52,388,73,2,[],{fill:brown}),
   group('warrant_right',229,388,73,2,[],{fill:brown}),
-  label('warrant_stars','★★★',128,372,98,32,brown,large),
-  label('warrant_warning','赤鬼众头领　生擒重赏',20,402,314,36,brown,large)
+  label('warrant_stars',fortChief.place,128,372,98,32,brown,{...large,displaySize:18}),
+  label('warrant_warning','见此人者，速报奉行所',20,402,314,36,brown,large)
  ],center)
 )
 export const screens={inn_reward:reward,inn_owner:owner,inn_staff:staff,inn_table:table,inn_join:join,inn_hunter:hunter,inn_warrant:warrant}

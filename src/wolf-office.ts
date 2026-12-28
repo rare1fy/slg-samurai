@@ -1,3 +1,4 @@
+import type {StationView} from './engine/station-shot'
 import {wolfOfficeSet} from './engine/wolf-office-set'
 import type {Speech} from './engine/panels-film'
 import type {LandState} from './land'
@@ -9,27 +10,27 @@ import './wolf-office.css'
 type Beat=[number,string,string]
 type Phase='entry'|'offer'|'card'|'star'|'order'|'home'
 const offer:Beat[]=[
- [141,'赤松景久','甚内，黑狼的赏钱在这里。剩下几个恶首，你可愿和我们一道去拿？'],
+ [141,'赤松景久','甚内，奉行所想请你当差。肯带我们过山吗？'],
  [137,'荒木甚内','巡山费马。我的黑马一天能吃掉半斗豆子，谁来出这笔钱？'],
- [141,'赤松景久','捉到人，赏钱照给。沿路驿站的草料，记在我账上。'],
+ [141,'赤松景久','按月支给俸米。沿路驿站的草料，记在我账上。'],
  [137,'荒木甚内','那我可得牵着它多跑几趟。'],
- [139,'大场源藏','这买卖咱们划算。光是他认得的山道，就够省下半个月的脚程。'],
- [137,'荒木甚内','画像给我留一份。等你定好出发的日子，就去驿站找我。']
+ [139,'大场源藏','有他领路，翻过这座山能省下半个月。'],
+ [137,'荒木甚内','人相书给我一份。明早，驿站见。']
 ]
 const order:Beat[]=[
- [139,'大场源藏','昨夜烽火台上还是赤鬼旗。今天黑狼就关进咱们隔壁了。'],
- [141,'赤松景久','山道还没清干净。先回城调齐人马，尽快把水野押往黑壁狱。']
+ [139,'大场源藏','昨夜烽火台还挂着赤鬼旗。今天砦主就成了阶下囚。'],
+ [141,'赤松景久','先调齐人马，押源十郎去黑壁狱。']
 ]
 
 function recommendation(){
  return `<div class="wo-recommend" hidden>
   <div class="wo-card">
    <div class="wo-gold"></div><img class="wo-hero" alt="荒木甚内" src="${busts[137]}">
-   <div class="wo-quote">“带上悬赏令，驿站见。”</div>
+   <div class="wo-quote">“带上人相书，驿站见。”</div>
    <button class="wo-dismiss" aria-label="关闭推荐">×</button>
    <div class="wo-name"><em>UR</em>荒木甚内</div>
    <div class="wo-profile">
-    <strong>赏金浪人　·　骑将</strong>
+    <strong>浪人　·　骑将</strong>
     <div class="wo-skill"><i></i><div>破阵<p>策马冲破铁壁阵，直取敌将。</p></div></div>
    </div>
    <button class="wo-keep">收起名帖</button>
@@ -38,18 +39,18 @@ function recommendation(){
 }
 
 type Visit=NonNullable<LandState['wolfVisit']>
-export function playWolfOffice(play:HTMLElement,onDone:()=>void,resume?:Visit,record?:(visit:Visit)=>void){
+export function playWolfOffice(play:HTMLElement,view:StationView,onDone:()=>void,resume?:Visit,record?:(visit:Visit)=>void){
  const layer=document.createElement('div')
  layer.id='wolf-office';layer.tabIndex=-1
- layer.setAttribute('role','dialog');layer.setAttribute('aria-label','奉行所 · 赏金浪人')
- layer.innerHTML=`<canvas aria-label="赤松奉行间"></canvas>
-  <div class="wo-intro">黑狼收押后</div>
+ layer.setAttribute('role','dialog');layer.setAttribute('aria-label','奉行所 · 浪人')
+ layer.innerHTML=`<div class="wo-scene" aria-label="赤松奉行间"></div>
+  <div class="wo-intro">源十郎收押后</div>
   ${recommendation()}
   <div class="wo-flight" hidden><i></i>${'<span></span>'.repeat(14)}</div>
   <button class="wo-token" aria-label="查看荒木甚内名帖" hidden><img src="${busts[137]}" alt="">荒木甚内</button>
   <button class="wo-home" hidden>回城</button>`
  play.append(layer);layer.focus({preventScroll:true})
- const office=wolfOfficeSet(layer.querySelector('canvas')!)
+ const office=wolfOfficeSet(layer.querySelector<HTMLElement>('.wo-scene')!,view)
  const el=(s:string)=>layer.querySelector<HTMLElement>('.wo-'+s)!
  const entry=el('intro'),card=el('recommend'),star=el('flight'),badge=el('token'),home=el('home')
  const particles=Array.from(star.children) as HTMLElement[]

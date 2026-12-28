@@ -16,18 +16,19 @@ export default function earlyLoading(){
    if(!html.includes('<!-- entry-shell -->'))return
    const viewport=read('src/game.css').split('/* end of shared entry viewport */')
    if(viewport.length!==2)throw Error('Missing shared loader viewport')
-   // The first packet carries the same scene at 144px. The full-size cover
-   // and subset fonts follow the visible DOM, before any application code.
-   // On mobile the full cover is a separate request. Keep the inline preview
-   // painted below it even if that request is slow or fails.
+   // The web build preloads the real cover before the app and stylesheet.
+   // Only use the tiny inline image on a failed request, never blow it up
+   // while waiting for the full-size art. Offline keeps its streamed preview.
    const preview=data('src/loading-preview.webp')
-   const firstCover=mobile?'--entry-preview:'+preview+';--entry-cover:var(--entry-preview)':'--entry-cover:'+preview
+   const full='data:image/webp;base64,'+read('src/loading-bg.webp','base64')
+   const preload=mobile?`<link rel="preload" as="image" fetchpriority="high" href="${full}" onerror="document.documentElement.classList.add('entry-cover-failed')">`:''
+   const firstCover=mobile?'.entry-cover-failed #loading .ld-art{background-image:var(--entry-cover,none),'+preview+'}':'#loading{--entry-cover:'+preview+'}'
    const shell=style('entry-shell',viewport[0]+read('src/entry.css')+
-    '[hidden]{display:none!important}#loading{'+firstCover+'}')
+    '[hidden]{display:none!important}'+firstCover)
    const fonts=style('entry-fonts',`
     @font-face{font-family:EntryKai;src:${data('src/fonts/entry-kai.woff','font/woff')} format('woff');font-weight:600;font-display:swap}
     @font-face{font-family:EntryReading;src:${data('src/fonts/entry-reading.woff','font/woff')} format('woff');font-weight:500;font-display:swap}
-    #loading[data-waiting]{--script:EntryKai,KaiTi,STKaiti,serif;--reading:EntryReading,"Microsoft YaHei",sans-serif}
+    #play #loading{--script:EntryKai,KaiTi,STKaiti,serif;--reading:EntryReading,"Microsoft YaHei",sans-serif}
    `)
    const branding=read('art/edo-ui/runtime/story-pass.css').match(/^#play #loading\b[^{}]*\{[^{}]*\}/gm)
    if(!branding)throw Error('Missing loading artwork skin')
@@ -35,15 +36,14 @@ export default function earlyLoading(){
     --edo-cast-mon:${data('ui/assets/crest.webp')};--edo-b-seal:${data('ui/assets/b-seal.webp')};
     --edo-b-tag:${data('ui/assets/b-tag.webp')};--edo-b-gold:${data('ui/assets/b-gold.webp')}
    }`+branding.join('\n'))
-   const cover=style('entry-cover','#loading{--entry-cover:'+data('src/loading-bg.webp')+'}'+
-    (mobile?'#loading .ld-art{background-image:var(--entry-cover),var(--entry-preview)}':''))
+   const cover=style('entry-cover','#loading{--entry-cover:url("'+full+'")}')
    const end=html.indexOf('</head>'),payload=[]
    const head=html.slice(0,end).replace(/<script\b[^>]*type="module"[^>]*><\/script>|<link\b[^>]*rel="stylesheet"[^>]*>|<style id="edo-skin">[\s\S]*?<\/style>/g,tag=>{
     payload.push(tag)
     return ''
    })
-   return head.replace('<!-- entry-shell -->',()=>shell)+html.slice(end)
-    .replace('<!-- entry-cover -->',()=>fonts+brand+cover+payload.join('\n'))
+   return head.replace('<!-- entry-shell -->',()=>shell+preload+(mobile?cover:''))+html.slice(end)
+    .replace('<!-- entry-cover -->',()=>fonts+brand+(mobile?'':cover)+payload.join('\n'))
   }},
   generateBundle:{order:'post',handler(_,bundle){
    const html=bundle['index.html']?.source

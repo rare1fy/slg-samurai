@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {busts} from '../cast-art'
+import {fortChief} from '../edo-records'
+import {markLikeness} from './likeness'
 import {Carpenter,ease,gold} from '../engine/edo-scenes/joinery'
 import {group} from '../engine/kit'
 
@@ -12,7 +14,7 @@ export function courtScroll(root:T.Group,camera:T.PerspectiveCamera,host:HTMLEle
   rod.rotation.z=Math.PI/2
   a.rod(0x7c4233,0,0,0,.049,1.13)
   for(const i of [-1,1])a.rod(gold,0,i*.55,0,.052,.065)
-  a.flush(rod,'悬赏卷轴')
+  a.flush(rod,'人相书卷轴')
  }
  const dark=new T.Mesh(new T.PlaneGeometry(12,12),new T.MeshBasicMaterial({color:0x060910,transparent:true,depthWrite:false}))
  dark.position.z=-.72;dark.renderOrder=1;stage.add(dark)
@@ -44,19 +46,23 @@ export function courtScroll(root:T.Group,camera:T.PerspectiveCamera,host:HTMLEle
   pen.strokeStyle=final?'#ffd15b':'#713d25';pen.lineWidth=final?16:6;pen.strokeRect(9,9,622,782)
   pen.lineWidth=3;pen.strokeStyle='#63391e';pen.strokeRect(23,23,594,754)
   pen.textAlign='center';pen.fillStyle='#5c2e19'
-  pen.font='bold 80px "West Gate Kai",KaiTi,STKaiti,SimSun,serif';pen.fillText(cover?'悬赏卷':'悬　赏　令',320,116)
+  pen.font='bold 80px "West Gate Kai",KaiTi,STKaiti,SimSun,serif';pen.fillText(cover?'人相书':'人　相　书',320,116)
   pen.fillRect(58,141,524,4)
   if(face.complete&&face.naturalWidth){
    pen.save()
    pen.filter=cover?'brightness(.16) sepia(1)':'grayscale(1) sepia(.85)'
    pen.drawImage(face,103,160,434,444)
+   if(final)markLikeness(pen,103,160,434,444)
    pen.restore()
-   host.dataset.portrait=String(pick===0?166:171)
+   host.dataset.portrait=String(pick===0?fortChief.actor:171)
   }
   pen.fillRect(58,605,524,4)
   pen.font='bold 61px "West Gate Kai",KaiTi,STKaiti,SimSun,serif'
-  pen.fillText(cover?'御 用':final?'黑田佐助':'水野源太',320,682)
-  if(!cover){pen.font='bold 42px serif';pen.fillText('★ ★ ★',320,747)}
+  pen.fillText(cover?'御 用':final?'黑田佐助':fortChief.name,320,682,302)
+  if(!cover){
+   pen.font='bold 38px "West Gate Kai",KaiTi,STKaiti,SimSun,serif'
+   pen.fillText('赤松奉行所',320,747)
+  }
   pen.save();pen.translate(537,688);pen.rotate(-.15)
   pen.strokeStyle=pen.fillStyle='#a73220';pen.lineWidth=7;pen.strokeRect(-43,-44,86,88)
   pen.font='bold 61px "West Gate Kai",KaiTi,STKaiti,SimSun,serif';pen.fillText('缉',0,22);pen.restore()
@@ -64,7 +70,7 @@ export function courtScroll(root:T.Group,camera:T.PerspectiveCamera,host:HTMLEle
  }
  const show=(idx:number)=>{
   pick=idx;delete host.dataset.portrait
-  face.src=busts[pick===0?166:171]
+  face.src=busts[pick===0?fortChief.actor:171]
   paint()
  }
  face.onload=paint;show(-1)

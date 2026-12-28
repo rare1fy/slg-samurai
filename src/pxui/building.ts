@@ -369,7 +369,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    add('稻田',riceHand,s.assigned.farm?'在岗':'待安排','l-farm')
    for(const post of shifts)if(s.land?.seconds.includes(post.key))add(post.name,post.second,'第二班')
    for(const id of s.land?.members||[])add('奉行所',worker(String(id) as Worker['role'],id===153?'猎户':id===142?'家臣':'押运头领'),'战力 +8')
-   for(const k of wingIds)add(wingNames[k],attendants[k],['待聘','在岗','领班'][s.wings.rooms[k].staff])
+   if(!s.land)for(const k of wingIds)add(wingNames[k],attendants[k],['待聘','在岗','领班'][s.wings.rooms[k].staff])
   }
   value('book_town','街区　'+c.workers.length+' / '+buildings.length)
   node('book_local').set({frame:town?'b_dark':'b_red'})
@@ -391,7 +391,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   })
   const goHome=town&&s.scene!=='city'
   value('book_visit',goHome?'返回主城':s.land?'奉行所':'巡查分馆')
-  tap('book_visit',goHome?'city':'wing')
+  tap('book_visit',goHome?'city':s.land?'prison':'wing')
   show('book_new',!!s.research?.levels[2007])
   tap('book_new','tech-info-2007')
  }

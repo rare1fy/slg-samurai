@@ -56,7 +56,7 @@ for(let stage=4;stage<=16;stage++){
   const sim=new Skirmish(o,r)
   if(stage===12||stage===16){
    const leader=sim.units.find(u=>u.boss)
-   assert.deepEqual([leader.role,leader.name],stage===12?['166','水野源太']:['174','弓削绿'])
+   assert.deepEqual([leader.role,leader.name],stage===12?['166','望月源十郎']:['174','筒井枫'])
    assert(!sim.units.some(u=>!u.ally&&u.role==='175'))
   }
   sim.skip()

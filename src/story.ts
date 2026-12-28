@@ -1,3 +1,4 @@
+import {fortChief,gambler,merchant,deputy} from './edo-records.ts'
 import {dialogue} from './lines.ts'
 import {districtScenes} from './districtStory.ts'
 import {lots,type Point} from './design.ts'
@@ -8,10 +9,10 @@ export const cast={
  ...residents,
  lord:['赤松景久','奉行'],elder:['大场源藏','老牢番'],soji:['藤村宗次','捕吏'],guard:['清水千代','捕吏'],
  carpenter:['松井弥七','木匠'],gang:['坂井玄次','赤鬼众'],farmer:['穗积稻','庄头'],shop:['米仓初','米铺店主'],
- veteran:['黑濑重信','归乡武士'],ronin:['荒木甚内','赏金浪人'],scar:['黑田佐助','刀疤'],aya:['关口绫','押运头领'],
- heir:['朝仓义胤','赤鬼众少主'],deputy:['鬼头玄蕃','赤鬼众二当家'],warden:['门胁九郎','黑壁狱典狱长'],
- envoy:['风间铃','幕府特使'],innkeeper:['酒井宗平','酒屋主人'],wolf:['水野源太','黑狼'],hunter:['山冈甚六','猎户'],
- bull:['杉山熊藏','蛮牛'],engineer:['三桥绢','营造匠师'],shino:['高垣志乃','银川村哨长'],otter:['谷口右京','水獭'],
+ veteran:['黑濑重信','归乡武士'],ronin:['荒木甚内','浪人'],scar:['黑田佐助','劫银贼'],aya:['关口绫','押运头领'],
+ heir:['朝仓义胤','赤鬼众少主'],deputy:[deputy.name,deputy.role],warden:['门胁九郎','黑壁狱典狱长'],
+ envoy:['风间铃','幕府特使'],innkeeper:['酒井宗平','酒屋主人'],wolf:[fortChief.name,fortChief.role],hunter:['山冈甚六','猎户'],
+ bull:[gambler.name,gambler.role],engineer:['三桥绢','营造匠师'],shino:['高垣志乃','银川村哨长'],otter:[merchant.name,merchant.role],
  thug:['打手','赤鬼众'],villager:['村人','银川村']
 } as const
 export type Speaker=keyof typeof cast
@@ -47,8 +48,8 @@ export const sourceScenes:Record<string,Beat>={
   ['soji','我接着巡街去。不过单靠我一个肯定兜不住，大人，您得多掏点钱再招个人手。'],
   ['elder','这小子没瞎说。赤鬼众这几日故意满街惹事，就是冲您来的。'],
   ['lord','好，再去门外招一名得力好手入衙协防城南！先把这帮当街闹事的恶徒全都抓起来！']),
- 7:beat('枪手千代与铜钱账',[3.6,5.1],
-  ['guard','在下清水千代，原是赤松町护院枪手！赤鬼众欺行霸市多日，愿入大人麾下，为您协防城南！'],
+ 7:beat('捕吏千代与铜钱账',[3.6,5.1],
+  ['guard','在下清水千代，原是赤松的护院。愿为大人守住城南！'],
   ['lord','好枪法！清水千代，城南巡街就交给你了——源藏，再多招人手，衙门盘缠还撑得住吗？'],
   ['elder','大人可算想起来问钱了！咱们花钱如流水，您随身带来那点盘缠哪禁得住造啊！'],
   ['elder','想让衙门转起来，就得赶紧把收押、审讯、劳役全运转开，罚金与公费进账，铜钱自然就有了！'],
@@ -139,9 +140,9 @@ export const sourceScenes:Record<string,Beat>={
   ['soji','嘿……大人，说句掏心窝的话，俺们当初入衙纯粹是看您给的工钱厚道。真没想到，您还真能干成大事！'],
   ['elder','行吧，老头子我也认栽，头回见您时确实小看您了。那我就擦亮眼瞧瞧，大人怎么把赤鬼众扫地出门！'],
   ['elder','话不多说，先把天守阁升起来！']),
- 38:beat('赏金浪人',lots.castle.at,
+ 38:beat('浪人甚内',lots.castle.at,
   ['spokesman','快看！是荒木甚内！'],
-  ['hostess','那位独行浪人又出手了！他押着的，莫非是悬赏榜上的“刀疤”？']),
+  ['hostess','荒木甚内回来了！他押着的，莫非是黑田佐助？']),
  clinic_intro:beat('担架入门',[-6,0],['elder','轻伤的两人还能走。左边先铺草席，右边空给担架。']),
  clinic_trouble:beat('止不住的血',[6,0],['guard','斥候的伤口又裂开了！'],['elder','最后一箱金疮药扣在稻荷村。请大人带人去取！']),
  clinic_found:beat('失而复得',[6,0],['guard','药箱封条完好，快送回医馆。']),

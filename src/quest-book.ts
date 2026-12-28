@@ -16,7 +16,7 @@ const chapters:[number,string,number][]=[
  [32,'轮班看守',132],[38,'重种稻田',135],[48,'铁山擒少主',170],
  [57,'建三座仓库',170],[62,'米仓初报案',144],[68,'官民守城',130],[79,'加固城防',141],
  [85,'宿场街',142],[99,'扩建奉行所',147],[109,'烽火台下',153],
- [117,'训练场',138],[123,'刀锻冶坊',175],[130,'河畔擒蛮牛',151],[138,'银川结盟',158],
+ [117,'训练场',138],[123,'刀锻冶坊',175],[130,'河畔擒弥五郎',151],[138,'银川结盟',158],
  [144,'寻找村人',138],[151,'救出人质',158],[157,'夺回御马牧',170],[165,'河畔休整',170],
  [172,'抢护图纸',151],[179,'清流归万家',141]
 ]
@@ -37,7 +37,7 @@ export function questChapters(){
   const b=tasks[0]
   const title:Record<number,string>={
    45:'启用三间新牢房',64:'收押朝仓义胤',65:'救治两名轻伤员',67:'医师接诊',
-   68:'安排候诊',94:'启用三间新牢房',108:'收押水野源太',111:'派两名守卫',113:'训练两名捕吏'
+   68:'安排候诊',94:'启用三间新牢房',108:'收押望月源十郎',111:'派两名守卫',113:'训练两名捕吏'
   }
   const final=tasks[tasks.length-1]
   const pay=final.kind==='hall'||final.kind==='post'?shiftPay:undefined
@@ -102,7 +102,7 @@ export function directive(s:State):Directive{
  }else if(free(s)){
   if(s.scene==='city'){
    const c=s.campaign,n=nextPoint(c),work=districtWork(c)
-   if(!s.trial?.done&&!c.opened)return {...d,title:'刀疤落网',hint:'铁山 · 审案',detail:'核对悬赏画像和铅弹，审理黑田佐助一案。',progress:'卷一',fraction:0}
+   if(!s.trial?.done&&!c.opened)return {...d,title:'佐助落网',hint:'铁山 · 审案',detail:'核对人相书和铅弹，审理黑田佐助一案。',progress:'卷一',fraction:0}
    if(work>=0)return {...d,title:'修复'+buildings[work].name,hint:'修好后就能开工',detail:'备好铜钱和木材，把建筑修好。',progress:'0/1',fraction:0}
    return {...d,title:n>=0?'追击 · '+points[n].label:zones[c.cleared]?.name||'全部街区已收复',hint:'查看下一片街区',detail:'赶走敌人，夺回下一个街区。',progress:c.cleared+'/'+zones.length,fraction:c.cleared/zones.length}
   }

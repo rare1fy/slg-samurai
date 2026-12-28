@@ -4,11 +4,16 @@ import {chromium} from 'playwright-core'
 import {build} from 'esbuild'
 import {mkdirSync,readFileSync} from 'node:fs'
 import {streetLines} from '../src/raid-cues.ts'
+import {impacts} from '../src/engine/raid-timing.ts'
+import {axis,gateZ,cityAt,cityUnit} from '../src/city-plan.ts'
 
 const body=`
  import * as T from 'three'
  import {raid} from './src/engine/raid'
  import {streetPreviews} from './src/raid-cues'
+ import {precinct} from './src/engine/edo-scenes/street'
+ import {impacts} from './src/engine/raid-timing'
+ import {axis,gateZ,cityAt,cityUnit} from './src/city-plan'
  import {incidentOverlay,streetAt,raidLength} from './src/incident'
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,9/16,.1,160)
  const root=new T.Group(),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
@@ -23,7 +28,17 @@ const body=`
  rim.position.set(-3,4,10)
  scene.add(root,sun,sun.target,rim,new T.HemisphereLight(0xfffced,0xffd6bb,1.41))
  scene.background=new T.Color(0xbcc5c8)
- const draw=raid(root)
+ const town=new T.Group()
+ scene.add(town)
+ const gate=new T.Group()
+ town.add(root,gate)
+ const [gx,gz]=cityAt(axis,gateZ)
+ gate.position.set(gx,0,gz);root.position.copy(gate.position)
+ gate.scale.setScalar(cityUnit);root.scale.copy(gate.scale)
+ const draw=raid(root,precinct(gate,0,0,true))
+ if(root.getObjectByName('赤松御役所・御門'))throw Error('duplicate gate')
+ const loc=p=>root.localToWorld(new T.Vector3(...p)).toArray()
+ const local=name=>root.worldToLocal(get(name).getWorldPosition(new T.Vector3())).toArray()
  const get=name=>root.getObjectByName(name)
  const render=(t,preview)=>{
   draw(t,camera)
@@ -46,7 +61,8 @@ const body=`
   })
   return {speakers,ids,count,held:held.visible,flying:bomb.visible,attendant:get('elder').userData.actorId,
    aim:m.aim,fov:camera.fov,shot:m.shot,label,raidLength,hand:pos('尾车待掷'),bomb:pos('尾车飞弹'),
-   points:[pos('尾车'),pos('尾车飞弹'),[6.116,.133,16.139],[-12.555,.123,24.704],[5.997,3.485,33.055],[-13.651,.466,42.14]].map(project)}
+   wagon:local('尾车'),hero:local('hero'),clerk:local('elder'),door:gate.getObjectByName('引き戸').parent.position.x,
+   points:[pos('尾车'),pos('尾车飞弹'),...impacts.map(i=>loc(i.point))].map(project)}
  }
  window.render=render
  window.checkPreviews=()=>{
@@ -99,7 +115,10 @@ try{
  const start=await frame(0,true)
  assert.equal(start.raidLength,15)
  assert.equal(start.fov,37.84922)
- assert.deepEqual(start.aim,[1.005,0,-39.849])
+ const [gx,gz]=cityAt(axis,gateZ)
+ assert.ok(Math.abs(start.aim[0]-gx)<cityUnit&&Math.abs(start.aim[2]-gz)<3*cityUnit)
+ assert.ok(Math.abs(start.door)>2.6)
+ assert.ok(start.hero[1]>1&&start.hero[2]>0)
  assert.equal(start.attendant,'130')
  assert.ok(!start.ids.includes('147')&&!start.ids.includes('163'))
  assert.equal(new Set(start.ids).size,start.ids.length,'no duplicate actors in market')
@@ -116,7 +135,9 @@ try{
  await frame(1.43,true)
  await frame(2.39,true)
  const wide=await frame(3.3,true)
- assert.deepEqual(wide.aim,[0,0,0])
+ assert.ok(Math.abs(wide.aim[0]-gx)<cityUnit&&wide.aim[2]>gz+10*cityUnit)
+ assert.ok(Math.abs(wide.door)<1.1&&wide.hero[2]>5)
+ assert.ok((await frame(7.74)).wagon[1]>1,'wagon follows bridge arch')
  await frame(4.75,true)
  const taunt=await frame(6.21,true)
  assert.match(taunt.label,/见面礼/)
@@ -139,13 +160,16 @@ try{
  await frame(8.42,true)
  const last=await frame(8.799)
  assert.equal(last.flying,true)
- assert.ok(last.bomb[0]<-13.62)
+ const [x,y,z]=impacts.at(-1).point
+ assert.ok(Math.hypot(last.bomb[0]-gx-x*cityUnit,last.bomb[1]-y*cityUnit,last.bomb[2]-gz-z*cityUnit)<.02)
  assert.equal((await frame(8.8)).flying,false)
  const burst=await frame(8.91,true)
  assert.equal(burst.flying,false)
  assert.equal(burst.count,0)
  const end=await frame(12.54,true)
- assert.deepEqual(end.aim,wide.aim)
+ assert.ok(end.aim[2]<wide.aim[2]&&end.aim[2]>gz)
+ const back=await frame(15)
+ assert.ok(Math.abs(back.door)>2.6&&back.hero[2]<0&&back.clerk[2]<0,'return through open gate')
  assert.match(end.label,/杂货铺着火/)
  assert.deepEqual((await frame(7.98)).bomb,thrown.bomb,'independent of playback speed')
  assert.deepEqual(errors,[])

@@ -82,7 +82,7 @@ export function targetRibbon(name:string,dx:number,dy:number){
 // Cost pads and status bubbles share the same hand-painted object set.
 // Occupations without an original matching prop use a typeset seal.
 const tasks={build:'build',water:'tools',escort:'ronin',photo:'stamp',stamp:'stamp',jail:'lock',court:'quest',reception:'ledger',
- labor:'tools',release:'stamp',key:'lock',work:'ledger',expand:'build',recruit:'ronin',grille:'lock',questioning:'chat',
+ labor:'tools',release:'stamp',key:'lock',lock:'lock',work:'ledger',expand:'build',recruit:'ronin',grille:'lock',questioning:'chat',
  healer:'doctor',sickbed:'clinic',scan:'search',warden:'chat',cell:'lock',blade:'blade'} as const
 const seals={cloth:'衣',straw:'草靶',bandage:'绷带'} as const
 export function taskArt(kind:string,size:number){

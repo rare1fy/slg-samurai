@@ -1,9 +1,9 @@
 #land-scene{
  position:absolute;inset:0;width:100%;height:100%;max-height:100%;overflow:hidden;isolation:isolate;
  border:0;margin:0;padding:0;outline:0;z-index:85;user-select:none;touch-action:manipulation;
- font-family:var(--reading);color:#fff1d2;background:#1b2b38;animation:ld-reveal .4s ease-out both
+ font-family:var(--reading);color:#fff1d2;background:#1b2b38;animation:none
 }
-#land-scene canvas{position:absolute;inset:0;width:100%;height:100%;cursor:default;filter:saturate(.89) contrast(1.04)}
+#land-scene canvas{position:absolute;inset:0;width:100%;height:100%;cursor:default;filter:saturate(.89) contrast(1.04);animation:ld-reveal .22s ease-out}
 #land-scene header{
  position:absolute;inset:0 0 auto;text-align:left;display:flex;align-items:center;
  gap:2.7cqw;padding:calc(4.1cqw + var(--sat,0px)) 4.7cqw 14cqw;letter-spacing:.37cqw;
@@ -58,7 +58,7 @@
 #land-scene[data-ready=true] .ld-swing button{background:#ffe095;color:#532505;box-shadow:inset 0 0 0 .57cqw #f4b76369,0 0 3.4cqw #ce832b9e}
 @keyframes ld-show{from{opacity:.9;scale:1}to{opacity:0;scale:1.45}}
 @keyframes ld-reveal{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#land-scene,.ld-page,.ld-hit i:before{animation:none}}
+@media(prefers-reduced-motion:reduce){#land-scene canvas,.ld-page,.ld-hit i:before{animation:none}}
 
 
 /* The game and the standalone scene rehearsal share this WenKai subset. */
@@ -114,19 +114,9 @@
 .siege-bubble path:last-child{fill:#fff5df;stroke:none}
 .siege-bubble[data-side=raiders] path:last-child{fill:#fcebdc}
 
-.comic-sound{
- position:absolute;pointer-events:none;white-space:nowrap;line-height:1;
- font-family:var(--reading,"Microsoft YaHei"),sans-serif;font-weight:1000;
- color:#fff8e7;filter:drop-shadow(.04em .062em 0 #1d1311);
- -webkit-text-stroke:.13em #1d1311;paint-order:stroke fill;
-}
-.comic-sound i{display:inline-block;font-style:normal;transform:scaleY(1.15) rotate(4deg);letter-spacing:-.04em}
-.comic-sound i:first-child{font-size:.84em;transform:rotate(-9deg) translateY(.07em)}
- .comic-sound i:last-child{font-family:Arial,sans-serif;font-size:1.05em;transform:rotate(7deg) scale(1.02,1.18)}
-
 .gate-comic,.film-speech{position:absolute;pointer-events:none}
-.gate-comic[hidden],.actor-talking[hidden],.film-speech[hidden],.comic-sound[hidden]{display:none!important}
-.gate-comic{width:96%;height:53cqw;bottom:9%;left:1%;filter:drop-shadow(.45cqw .8cqw .3cqw #120e0bdd)}
+.gate-comic[hidden],.actor-talking[hidden],.film-speech[hidden]{display:none!important}
+.gate-comic{width:96%;height:53cqw;bottom:4.5%;left:1%;filter:drop-shadow(.45cqw .8cqw .3cqw #120e0bdd)}
 .gate-comic[data-side=high]{top:9%;bottom:auto}
 .gate-comic>div{position:absolute;inset:14% 0 0;background:#190f0b;clip-path:polygon(0 7%,25% 8%,21% 0,76% 4%,74% 1%,100% 6%,96% 38%,100% 32%,96% 80%,100% 100%,76% 96%,79% 100%,19% 96%,21% 99%,0 98%,4% 64%,0 68%,3% 29%)}
 .gate-comic>div:before{position:absolute;content:'';inset:1.1cqw;clip-path:inherit;

@@ -6,13 +6,9 @@ import {wolfBoardStep} from './field-status.ts'
 export {wantedClock,wantedRemaining,wolfBoardStep} from './field-status.ts'
 import type {State} from './game.ts'
 
-export const outlaws=[
- [166,'黑狼','水野源太'],[126,'蛮牛','杉山熊藏'],[156,'水獭','谷口右京'],
- [172,'赤焰','赤坂传次'],[174,'伏弓','弓削绿'],[176,'鬼将','鬼头玄蕃']
-] as const
 const lines=[
- [138,'黑濑重信','大人，守桥的弟兄认出了这张脸。黑狼的人，刚往宿场街去了！'],
- [141,'赤松景久','我记住他了。先把街上的乡亲们接回来，再顺着脚印去找黑狼。']
+ [138,'黑濑重信','守桥的人认出了望月源十郎。他的手下刚过宿场街！'],
+ [141,'赤松景久','先接乡亲们回城。再循着脚印，找出源十郎。']
 ] as const
 
 
@@ -113,9 +109,9 @@ export function showWolfBoard(display:WarrantDisplay,s:State,save:()=>void,done:
  function press(id:string){
   if(signal.aborted||locked)return
   if(id==='poster'&&advance('poster')){
-   state('punch');fx('katana')
-   wait(165,()=>fx('slash'))
-   wait(335,()=>fx('impact'))
+   state('punch');fx('page')
+   wait(165,()=>fx('cardSet'))
+   wait(335,()=>fx('seal'))
    wait(665,()=>{state('claim');fx('seal')})
   }else if(id==='claim'&&advance('claim')){
    locked=true;state('receipt')

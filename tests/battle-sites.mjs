@@ -75,7 +75,7 @@ try{
  page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,230))})
  await page.setContent('<body style="margin:0"></body>')
  await page.addScriptTag({content:bundle.outputFiles[0].text})
- const cases=[[1,-1,'shop','杂货铺失火'],[2,-1,'paddy','保卫稻田'],[3,-1,'iron','铁山'],[3,-1,'drill','演练场']]
+ const cases=[[1,-1,'mill','守住制材所'],[2,-1,'paddy','保卫稻田'],[3,-1,'iron','铁山'],[3,-1,'drill','演练场']]
  let stage=4
  for(const [index,p] of points.entries())if(p.kind!=='chest')cases.push([stage++,index,p.label,zones[p.area-1].name+' '+p.label])
  for(const [stage,index,id,title] of cases){

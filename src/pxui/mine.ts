@@ -16,6 +16,7 @@ export type MineHud={
 export type MineDisplay=(model:MineHud|null,send?:(action:string)=>void)=>void
 
 const defenseCast=[155,162,173]
+const firstCast=[170,138,141]
 const entranceCast=[133,176,156]
 
 // Size the full spoken sentence against pxui's real wrapper before revealing
@@ -74,7 +75,7 @@ export function bindMine(ui:any,act:(id:string)=>void,state:()=>State){
    else value('expiry','已完成')
    value('title',first?'得力干将':'围剿赤鬼众')
    value('gifts_title',crest?'本章已完成':'奖励')
-   const cast=first?[170,138,141]:won?[155,133,176]:defenseCast
+   const cast=first?firstCast:won?[155,133,176]:defenseCast
    cast.forEach((role,i)=>picture('cast_'+i,busts[role]))
    show('board_hand',intro||won)
    resources(first?firstChapterPay:defensePay).forEach(({stock:k,amount,tone},i)=>{
@@ -83,7 +84,7 @@ export function bindMine(ui:any,act:(id:string)=>void,state:()=>State){
     picture('item_'+i,'assets/'+(first?'':'b-icon-')+(k==='jade'?'gem':k)+'.webp')
     value('amount_'+i,amount!.toLocaleString('zh-CN'))
    })
-   const rows=first?['重信入队','守住稻田','审问刀疤','招募关口绫']:['升级天守阁','扩建奉行所','听取急报','保卫奉行所']
+   const rows=first?['重信入队','守住稻田','审问佐助','招募关口绫']:['升级天守阁','扩建奉行所','听取急报','保卫奉行所']
    rows.forEach((r,i)=>{
     const complete=id==='defended'||finished[i]
     value('goal_'+i,r);value('mark_'+i,complete?'✓':'！')
@@ -157,5 +158,13 @@ export function bindMine(ui:any,act:(id:string)=>void,state:()=>State){
   const marker=ui.node('home_defense_time')
   if(marker.vars?.v!==time)marker.set({vars:{v:time}})
  }
- return {open,update,clock}
+ function prepareBoard(first:boolean){
+  const tiles=first?['grove']:['sky','clouds','tile-purple','tile-green']
+  ui.prepareImages([
+   ...(first?firstCast:defenseCast).map(id=>busts[id]),
+   ...[...tiles,'shade','clock','red'].map(name=>'assets/b-mine-'+name+'.webp'),
+   'assets/b-paper.webp'
+  ])
+ }
+ return {open,update,clock,prepareBoard}
 }

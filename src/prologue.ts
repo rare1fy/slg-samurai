@@ -3,14 +3,16 @@ import {daylight} from './engine/edo-scenes/daylight'
 import {drawWarm,releaseWarm} from './engine/warm-render'
 import {frameGate,mobile,sizeScene,adjustScene} from './engine/frame-budget'
 import * as T from 'three'
-import {chase,escort,mountAt,arrestAt} from './engine/edo-scenes/postroad'
-import {splashAt} from './engine/edo-scenes/chase-shot'
+import {chase,escort,mountAt,disarmAt,arrestAt,bindDoneAt,escortTalk} from './engine/edo-scenes/postroad'
+import {hitAt,splashAt} from './engine/edo-scenes/chase-shot'
+import {soundMarks,type SoundMark} from './engine/comic'
 import {muddyClothes} from './engine/mud'
 import {mudTracks} from './engine/mud-tracks'
 import {bindings,escortActing} from './engine/edo-scenes/escort-acting'
 import {receive,stepDown} from './engine/edo-scenes/disembark'
 import {fx} from './foley.ts'
-import {partyOrigin,returningParty,bridgeLift} from './engine/edo-scenes/street'
+import {partyOrigin,bridgeLift} from './engine/edo-scenes/street'
+import {openingArrival,arrivalTalk} from './engine/edo-scenes/opening-arrival'
 import {roadside,streetVoices} from './engine/roadside'
 import {cityAt,cityUnit} from './city-plan'
 import type {View} from './view'
@@ -87,32 +89,34 @@ function company(part:Part){
     const n=man.nodes
     const pin=d.pin||0
     if(pin>0){
-     // Asymmetric one-knee restraint pin while struggling as wrists are gathered & tied
-     const struggle=Math.sin(t*13)*(1-ease(18.55,18.95,t))
-     man.pinKneel(struggle,pin,d.gather||0)
+     // Natural physical resistance while restrained on one knee (no 2Hz vibration).
+     const struggle=(Math.sin(t*5.4)+.35*Math.sin(t*8.2))*(1-ease(arrestAt+1.95,arrestAt+2.45,t))
+     man.pinKneel(struggle*.75,pin,d.gather||0)
     }
     n.Hips.position.y-=.47*d.fall
     n.Torso.rotation.x+=.83*d.fall
-    n.Head.rotation.y-=.67*ease(16.81,17.12,t)*(1-pin)
-    if(t<17.26){
-     const block=ease(15.6,16.11,t)
-     n.Arm_R.rotation.x=-.59-.77*block-.59*ease(16.81,17.06,t)
-     n.Forearm_R.rotation.x=-.49
-     n.Arm_L.rotation.x=-.46
-     n.Forearm_L.rotation.x=-.94
+    n.Head.rotation.y-=.67*ease(disarmAt-.04,disarmAt+.30,t)*(1-pin)
+    // Smoothly blend knife guard stance in and out (no 1-frame snap to idle).
+    const guardBlend=ease(18.95,19.55,t)*(1-ease(disarmAt+.08,disarmAt+.55,t))
+    if(guardBlend>0){
+     const swing=ease(disarmAt-.05,disarmAt+.22,t)
+     n.Arm_R.rotation.x+=(-.59-.77-.59*swing-n.Arm_R.rotation.x)*guardBlend
+     n.Forearm_R.rotation.x+=(-.49-n.Forearm_R.rotation.x)*guardBlend
+     n.Arm_L.rotation.x+=(-.46-n.Arm_L.rotation.x)*guardBlend
+     n.Forearm_L.rotation.x+=(-.94-n.Forearm_L.rotation.x)*guardBlend
     }
-    if(detained&&t>=18.73&&t<21.5){
-     const yankJolt=Math.sin(ease(18.68,18.92,t)*Math.PI)
-     const thrash=Math.sin(t*12)*(1-ease(20.8,21.5,t))
-     n.Torso.rotation.z+=.12*thrash+.16*yankJolt
-     n.Head.rotation.y+=.28*thrash
+    if(detained&&t>=bindDoneAt&&t<arrestAt+4.4){
+     const yankJolt=Math.sin(ease(arrestAt+2.05,arrestAt+2.38,t)*Math.PI)
+     const thrash=Math.sin(t*5.2)*(1-ease(arrestAt+3.6,arrestAt+4.4,t))
+     n.Torso.rotation.z+=.09*thrash+.14*yankJolt
+     n.Head.rotation.y+=.20*thrash
     }
     d.flinch?.(n,t)
-    if(t<16.83){
+    if(t<disarmAt){
      knife.position.copy(body.worldToLocal(man.grip.R.getWorldPosition(new T.Vector3())))
      knife.rotation.z=-.25;knife.rotation.x=.67
     }else{
-     const f=ease(16.83,17.44,t)
+     const f=ease(disarmAt,disarmAt+.65,t)
      knife.position.set(-.443-1.55*f,.91*(1-f)+f*(1-f)*3.17-.018,-.39+.18*f)
      knife.rotation.set(.67+f*(Math.PI*2.5-.67),f*5,0)
     }
@@ -156,20 +160,25 @@ function company(part:Part){
      n['Forearm_'+side].rotation.x=-.55
     }
    }
-   if(acting&&role==='elder'&&t>=.45&&t<2.55){
-    // Doorframe brace (0.45..0.85s) then frantic waving while shouting rice_help
-    const brace=ease(.42,.62,t)*(1-ease(.72,.98,t))
-    n.Arm_L.rotation.x=-1.52+.24*Math.sin(t*15)
-    n.Arm_L.rotation.z=.42-.2*brace
-    n.Forearm_L.rotation.x=-.42+.2*Math.sin(t*15)
-    n.Arm_R.rotation.x=-1.18+.2*Math.cos(t*15)-.3*brace
-   }else if(acting&&role==='elder'&&t>=4.2&&t<6.45){
-    // Urgently pointing down the back mountain trail in sync with rice_path
-    const point=ease(4.2,4.48,t)*(1-ease(6.15,6.45,t))
-    n.Arm_R.rotation.x=-1.45*point
-    n.Arm_R.rotation.z=-.38*point
-    n.Forearm_R.rotation.x=-.15*point
-    n.Torso.rotation.y-=.32*point
+   if(acting&&role==='elder'){
+    // Smoothly eased waving during rice_help (0.75..3.05s) without single-frame arm pops.
+    const waveEnv=ease(.80,1.15,t)*(1-ease(2.65,3.05,t))
+    if(waveEnv>0){
+     const brace=ease(.70,.95,t)*(1-ease(1.05,1.35,t))
+     const sw=Math.sin(t*7.5),cw=Math.cos(t*7.5)
+     n.Arm_L.rotation.x+=(-1.42+.22*sw-n.Arm_L.rotation.x)*waveEnv
+     n.Arm_L.rotation.z+=(.40-.18*brace-n.Arm_L.rotation.z)*waveEnv
+     n.Forearm_L.rotation.x+=(-.42+.18*sw-n.Forearm_L.rotation.x)*waveEnv
+     n.Arm_R.rotation.x+=(-1.12+.18*cw-.26*brace-n.Arm_R.rotation.x)*waveEnv
+    }
+    // Urgently pointing down the back mountain trail in sync with rice_path (4.95..7.35s).
+    const point=ease(5.00,5.35,t)*(1-ease(6.95,7.35,t))
+    if(point>0){
+     n.Arm_R.rotation.x+=(-1.45-n.Arm_R.rotation.x)*point
+     n.Arm_R.rotation.z+=(-.38-n.Arm_R.rotation.z)*point
+     n.Forearm_R.rotation.x+=(-.15-n.Forearm_R.rotation.x)*point
+     n.Torso.rotation.y-=.32*point
+    }
    }
    if(acting&&role==='hero'&&(d.brake||0)>0){
     // Authentic braking stride lean-back and counter-balance arms on urgent halt
@@ -181,9 +190,9 @@ function company(part:Part){
     n.Arm_R.rotation.x-=.45*br;n.Arm_L.rotation.x+=.35*br
    }
    escortPose?.(t)
-   if(d.receiving)(receivePose??=receive(body,n))(t)
+   if(d.receiving)(receivePose??=receive(body,n))(d.receiveTime??t)
    if(role==='hero'&&part==='arrival'){
-    const direct=ease(41.44,42.02,t)-ease(42.46,43.11,t)
+    const direct=(d.direct as number)??(ease(41.44,42.02,t)-ease(42.46,43.11,t))
     n.Arm_L.rotation.x-=1.17*direct
     n.Forearm_L.rotation.x-=.33*direct
     n.Arm_L.rotation.z+=.24*direct
@@ -192,55 +201,66 @@ function company(part:Part){
    }
    if(acting&&role==='hero'){
     d.drawBow?.(n,t)
-    truncheon.visible=t>15.96&&t<17.46
+    // Smooth jitte draw -> parry/disarm -> stow cleanly BEFORE arrestAt (zero overlap or snap).
+    const jitteEnv=ease(19.45,19.85,t)*(1-ease(20.62,20.98,t))
+    truncheon.visible=jitteEnv>.01
     if(bindRope)bindRope.visible=false
-    if(truncheon.visible){
-     const parry=ease(16.47,16.75,t),strike=ease(16.75,16.97,t),hold=ease(16.97,17.3,t)
-     n.Arm_R.rotation.x=-1.04-1.47*parry+1.98*strike+.19*hold
-     n.Arm_R.rotation.z=-.51+.68*strike-.42*hold
-     n.Forearm_R.rotation.x=-.51+.35*strike
+    if(jitteEnv>0){
+     const parry=ease(19.88,20.18,t),strike=ease(20.18,20.42,t),hold=ease(20.42,20.72,t)
+     n.Arm_R.rotation.x+=(-1.04-1.47*parry+1.98*strike+.19*hold-n.Arm_R.rotation.x)*jitteEnv
+     n.Arm_R.rotation.z+=(-.51+.68*strike-.42*hold-n.Arm_R.rotation.z)*jitteEnv
+     n.Forearm_R.rotation.x+=(-.51+.35*strike-n.Forearm_R.rotation.x)*jitteEnv
      truncheon.rotation.x=-1.49+.31*strike
-     n.Torso.rotation.x+=.32*strike-.16*hold
-     n.Arm_L.rotation.x=-.57-.67*hold
-     n.Arm_L.rotation.z=.21-.32*hold
-    }else if(suspect&&t>=17.38&&t<19.48){
-     // 5-phase world-space IK binding:
-     // 1. Shoulder pin (17.38..17.66) -> 2. Gather wrists (17.66..17.93)
-     // 3. 3 tight circular rope wraps around real wrist world center (17.93..18.68)
-     // 4. Crisp knot yank (18.68..18.90) -> 5. Haul prisoner up (18.90..19.48)
-     const crouch=ease(17.38,17.66,t)*(1-ease(18.92,19.44,t))
+     n.Torso.rotation.x+=(.32*strike-.16*hold)*jitteEnv
+     n.Arm_L.rotation.x+=(-.57-.67*hold-n.Arm_L.rotation.x)*jitteEnv
+     n.Arm_L.rotation.z+=(.21-.32*hold-n.Arm_L.rotation.z)*jitteEnv
+    }else if(suspect&&t>=arrestAt&&t<arrestAt+3.00){
+     // 5-phase world-space IK binding with smooth entry & release and 2 readable rope wraps:
+     // 1. Pin (+0..+0.35) -> 2. Gather (+0.35..+0.75) -> 3. 2 wraps (+0.75..+2.05)
+     // -> 4. Knot yank (+2.05..+2.40) -> 5. Haul up & blend back (+2.40..+2.95).
+     const bt=t-arrestAt
+     const crouch=ease(0,.35,bt)*(1-ease(2.40,2.95,bt))
+     const armBlend=ease(0,.28,bt)*(1-ease(2.50,2.95,bt))
      n.Hips.position.y-=.34*crouch
      n.Hips.position.z+=.20*crouch
      n.Torso.rotation.x+=.52*crouch
      n.Leg_L.rotation.x-=.50*crouch;n.Shin_L.rotation.x+=.88*crouch
      n.Leg_R.rotation.x+=.32*crouch;n.Shin_R.rotation.x+=.64*crouch
      body.updateMatrixWorld(true)
-     suspect.grip.L.getWorldPosition(_wL)
-     suspect.grip.R.getWorldPosition(_wR)
-     _wMid.copy(_wL).lerp(_wR,.5)
-     suspect.nodes.Arm_R.getWorldPosition(_wSh)
-     _wSh.y+=.04
-     const pinToWrist=ease(17.62,17.88,t)
-     const leftTarget=_wSh.clone().lerp(_wMid,pinToWrist)
-     const wrapU=ease(17.93,18.68,t)
-     const yank=ease(18.68,18.88,t)*(1-ease(18.96,19.35,t))
-     if(t<17.93){
-      // Phase 1-2: Left hand pins shoulder then locks wrist center; Right hand gathers right wrist
-      Person.poseArm(n,'L',parent.worldToLocal(leftTarget.clone()),parent)
-      Person.poseArm(n,'R',parent.worldToLocal(_wR.clone()),parent)
-     }else if(t<18.68){
-      // Phase 3: Left palm holds wrists steady (<=0.03 error); Right palm orbits tightly at r=0.065m wrapping rope
-      const ang=wrapU*3*Math.PI*2
-      _wOrb.set(_wMid.x+.058*Math.cos(ang),_wMid.y+.058*Math.sin(ang),_wMid.z+.04*Math.sin(ang))
-      Person.poseArm(n,'L',parent.worldToLocal(_wMid.clone()),parent)
-      Person.poseArm(n,'R',parent.worldToLocal(_wOrb.clone()),parent)
-     }else if(t<19.48){
-      // Phase 4-5: Knot yank then haul up while keeping hands near wrists/collar
-      _wOrb.copy(_wMid).add(new T.Vector3(.22*yank,.08*yank+.16*ease(18.92,19.35,t),.06*yank))
-      Person.poseArm(n,'L',parent.worldToLocal(_wMid.clone()),parent)
-      Person.poseArm(n,'R',parent.worldToLocal(_wOrb.clone()),parent)
+     if(armBlend>.01){
+      suspect.grip.L.getWorldPosition(_wL)
+      suspect.grip.R.getWorldPosition(_wR)
+      _wMid.copy(_wL).lerp(_wR,.5)
+      suspect.nodes.Arm_R.getWorldPosition(_wSh)
+      _wSh.y+=.04
+      const pinToWrist=ease(.30,.72,bt)
+      const leftTarget=_wSh.clone().lerp(_wMid,pinToWrist)
+      const wrapU=ease(.75,2.05,bt)
+      const yank=ease(2.05,2.32,bt)*(1-ease(2.42,2.85,bt))
+      const qL=n.Arm_L.quaternion.clone(),qfL=n.Forearm_L.quaternion.clone()
+      const qR=n.Arm_R.quaternion.clone(),qfR=n.Forearm_R.quaternion.clone()
+      if(bt<.75){
+       Person.poseArm(n,'L',parent.worldToLocal(leftTarget.clone()),parent)
+       Person.poseArm(n,'R',parent.worldToLocal(_wR.clone()),parent)
+      }else if(bt<2.05){
+       const ang=wrapU*2*Math.PI*2
+       _wOrb.set(_wMid.x+.062*Math.cos(ang),_wMid.y+.062*Math.sin(ang),_wMid.z+.042*Math.sin(ang))
+       Person.poseArm(n,'L',parent.worldToLocal(_wMid.clone()),parent)
+       Person.poseArm(n,'R',parent.worldToLocal(_wOrb.clone()),parent)
+      }else{
+       _wOrb.copy(_wMid).add(new T.Vector3(.20*yank,.08*yank+.16*ease(2.40,2.85,bt),.06*yank))
+       Person.poseArm(n,'L',parent.worldToLocal(_wMid.clone()),parent)
+       Person.poseArm(n,'R',parent.worldToLocal(_wOrb.clone()),parent)
+      }
+      if(armBlend<1){
+       const inv=1-armBlend
+       n.Arm_L.quaternion.slerp(qL,inv)
+       n.Forearm_L.quaternion.slerp(qfL,inv)
+       n.Arm_R.quaternion.slerp(qR,inv)
+       n.Forearm_R.quaternion.slerp(qfR,inv)
+      }
      }
-     if(bindRope&&t>=17.93&&t<18.94){
+     if(bindRope&&bt>=.75&&bt<2.38){
       body.updateMatrixWorld(true)
       n.Hand_R.localToWorld(_wHandR.set(-.006,-.084,.005))
       const pA=parent.worldToLocal(_wMid.clone()),pB=parent.worldToLocal(_wHandR.clone())
@@ -318,6 +338,14 @@ function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:Live
  const crowd=part==='arrival'&&city?roadside(root,renderer.domElement,part,z=>.068+bridgeLift(z)):undefined
  const release=isolate(root)
  const mud=prepareMud(root)
+ const effects=part==='chase'?soundMarks(renderer):undefined
+ const hits:SoundMark[]=effects?[
+  {at:.30,word:'唰！',point:new T.Vector3(0,1.9,-5.42),angle:-12,dx:20,dy:2,size:10.6,span:.58},
+  {at:.48,word:'哐！',point:new T.Vector3(-1.15,.82,-4.45),angle:13,dx:-13,dy:-1,size:11,span:.69},
+  {at:hitAt,word:'啪！',point:root.getObjectByName('绳结')!,angle:-19,dx:-9,dy:-9,size:10.8,span:.53},
+  {at:splashAt,word:'扑通！',point:root.getObjectByName('bandit')!,angle:-21,dx:8,dy:-23,size:10.7,span:.77},
+  {at:disarmAt,word:'锵！',point:new T.Vector3(35.68,1.08,-47.64),angle:-32,dx:14,dy:-10,size:13.2,span:.67}
+ ]:[]
  // The transient cast and camera use metres. The town stays in its live
  // coordinate space, outside the material isolation and disposal pass.
  const k=city?cityUnit:1,parent=city?.root.parent,visible=city?.root.visible
@@ -366,6 +394,7 @@ function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:Live
   for(const actor of performers)actor.update(t,speaker,ambient)
   mud?.draw(t)
   drawWarm(renderer,scene,camera,part==='arrival'?'city':'outdoor',dist)
+  effects?.draw(camera,hits,t)
   crowd?.project(camera)
   return {name:shot.name,taunt}
  }
@@ -383,35 +412,18 @@ function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:Live
    parent?.add(city.root)
   }
   crowd?.dispose()
+  effects?.dispose()
   mud?.dispose()
   release();sun.shadow.dispose();scene.clear();renderer.renderLists.dispose()
  }}
 }
 
-// Keep the original action clock for footsteps and effects. Dialogue holds
-// replace the two fixed pauses before remounting and rolling up the warrant.
-type Cut=[from:number,to:number,rate:number]
-const cuts:Partial<Record<Part,Cut[]>>={
- escort:[[0,5.35,1.25],[5.35,12.55,1],[15,19.7,1.25]],
- arrival:[[6.15,8.15,1.05],[8.15,12.7,.82],[12.7,14.45,.66],[14.45,21.67,4.21/3.45],[39.74,47+19/30,1.14]]
-}
-function reelClock(part:Part,length:number){
- let duration=0
- const spans=(cuts[part]??[[0,length,1]]).map(([from,to,rate])=>{
-  const start=duration
-  duration+=(to-from)/rate
-  return {start,end:duration,from,rate}
- })
- return {duration,frame(t:number){
-  const span=spans.find(s=>t<s.end)!
-  return span.from+(t-span.start)*span.rate
- }}
-}
-// Synced to real Japanese voice rhythm (0.55->2.65->4.20->6.50->mountAt 7.98) and post-bind shout (arrestAt+0.95)
-const pursuitAt=[.55,2.65,4.2,6.5,arrestAt+.95]
+// Pure 1.0x native timing across all three opening reels (no time-warping multipliers).
+// Pre-mount cues match measured JA voice + reading rhythm with clean room before mountAt (9.40s).
+const pursuitAt=[.70,3.25,4.95,7.50,arrestAt+1.45]
 const exchanges:Partial<Record<Part,{start:number,hold:number,lines:OpeningLine[]}>>={
- escort:{start:11.03,hold:12.55,lines:farewell},
- arrival:{start:19.53,hold:21.67,lines:gateTalk}
+ escort:{...escortTalk,lines:farewell},
+ arrival:{...arrivalTalk,lines:gateTalk}
 }
 const portraits:Record<number,string>={141:magistrate,144:keeper,139:jailer}
 function speaker(line?:OpeningLine):Cast|undefined{
@@ -486,7 +498,17 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
  const vis=()=>{reset=true;pressed=null}
  window.addEventListener('keydown',key,true)
  document.addEventListener('visibilitychange',vis)
+ // The mixer can run before the first film frame sets the stage. Don't
+ // start the arrival track for that one frame and immediately discard it.
+ layer.dataset.stage='chase'
  host.append(layer)
+ // Start loading the speaking cast during the chase, ahead of their cues.
+ if(import.meta.env?.MODE==='mobile'){
+  for(const src of Object.values(portraits)){
+   const image=new Image()
+   image.src=src
+  }
+ }
  prepareVoice('opening',pursuit[0].id)
  layer.focus({preventScroll:true})
  try{
@@ -500,7 +522,7 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
   let town:LiveTown|undefined
   const reels:[Part,string,Builder][]=[
    ['chase','城外米铺',chase],['escort','押送归城',escort],
-   ['arrival','奉行到任',(root,actor)=>returningParty(root,actor,town!.slide)]
+   ['arrival','奉行到任',(root,actor)=>openingArrival(root,actor,town!.slide)]
   ]
   for(const [part,name,build] of reels){
    if(skipped)break
@@ -548,16 +570,17 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
      }
     }
     reset=true
+    let primed=false
     bubble.hidden=true
     caption.hidden=true
-    const clock=reelClock(part,view.duration),duration=clock.duration
+    const duration=view.duration
     while(!skipped){
      const now=await nextFrame()
      if(skipped)break
      if(!queued&&!reset&&!due(now))continue
      const w=canvas.clientWidth,h=canvas.clientHeight
      if(document.hidden||!w||!h){reset=true;continue}
-     let dt=reset?0:Math.min(.25,Math.max(0,(now-last)*.001))
+     let dt=reset?0:Math.min(.05,Math.max(0,(now-last)*.001))
      last=now;reset=false
      const resized=w!==width||h!==height
      if(resized){width=w;height=h;sizeScene(renderer,w,h)}
@@ -572,13 +595,13 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
      if(wait&&wait!=='talk'&&!resized)continue
      adjustScene(renderer,now)
      const old=t
-     // Urgent full-speed choreography; pause smoothly right at mountAt until urgent cues finish.
-     if(!wait||wait==='talk'&&exchange&&clock.frame(t)<exchange.hold){
+     // Pure 1.0x choreography; advance cleanly up to each exchange hold.
+     if(!wait||wait==='talk'&&exchange&&t<exchange.hold){
       t+=dt
      }
      if(part==='chase'){
-      if(old<17.45&&t>=17.45)fx('cloth',.32)
-      if(old<17.96&&t>=17.96||old<18.25&&t>=18.25||old<18.70&&t>=18.70)fx('rope',.34)
+      if(old<arrestAt+.08&&t>=arrestAt+.08)fx('cloth',.32)
+      if(old<arrestAt+.85&&t>=arrestAt+.85||old<arrestAt+1.40&&t>=arrestAt+1.40||old<arrestAt+2.10&&t>=arrestAt+2.10)fx('rope',.34)
      }
      if(part==='chase'&&!wait){
       const mark=gate===0?mountAt:gate===1?arrestAt:duration
@@ -594,21 +617,20 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
       }
      }
      if(t>=duration)break
-     // The bubble can leave the screen before the recording ends. Keep
-     // its cue until the next speaker, even after showLine clears it.
+     // Safety guard only when an audio decoder genuinely lags far behind (>0.45s);
+     // under normal playback the procession stays locked at pure 1.0x.
      if(streetIndex>=0&&!wait&&next===0){
       const boundary=streetVoices[streetIndex+1]?.at??exchange!.start
       const id=streetVoices[streetIndex].line.id
       if(voicePending('opening',id)){
-       // A slow decoder should not leave the speaker behind the cart.
        const audio=voiceClock(id,'opening')!
        const lead=old-streetStart-audio.time
-       if(lead>.16)t=old+dt*Math.exp(-4.8*(lead-.16))
-       if(clock.frame(t)>=boundary)t=old
+       if(lead>.45)t=old+dt*Math.max(.55,Math.exp(-2*(lead-.45)))
+       if(t>=boundary)t=old
       }else streetIndex=-1
      }
      held+=dt-(t-old)
-     let frame=clock.frame(t)
+     let frame=t
      if(exchange&&next<exchange.lines.length&&frame>=exchange.start){
       frame=Math.min(frame,exchange.hold)
       wait='talk'
@@ -616,10 +638,12 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
       showLine(exchange.lines[next])
      }
      const shot=view.draw(frame,wait==='talk'||part==='chase'?speaker(cue):undefined,frame+held)
+     // Absorb first-frame shader compilation before the clock begins advancing.
+     if(!primed){primed=true;reset=true}
      if(part==='arrival'&&wait!=='talk')showLine(shot.taunt,true)
      layer.dataset.shot=shot.name
      layer.dataset.time=frame.toFixed(3)
-     film.style.opacity=String(Math.min(1,3*t,3*(duration-t)))
+     film.style.opacity=String(Math.min(ease(0,.35,t),ease(0,.35,duration-t)))
      if(wait==='horse'||wait==='capture')view.anchor(target,wait==='horse'?'horse':'bandit',1)
      bubble.hidden=part!=='chase'||!cue
      if(!bubble.hidden){

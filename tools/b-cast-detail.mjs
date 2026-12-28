@@ -91,19 +91,13 @@ export function apply(layout){
  image('inn_reverse','inn_seal','back_disc','b-hero-disc',0,58,'fill',115,{fit:'contain',opacity:.71})
  set('inn_seal',{y:90,h:50})
 
- // The posted target, completed stamps and holes are independent board layers.
+ // The portrait focus sits below the paper's headings and the animated vermilion seal.
  image('warrant_cap','warrant_left','clock','b-mine-clock',151,4,20,20)
  set('warrant_time',{displaySize:14})
  image('warrant_card0','warrant_card0_pin','focus','b-card-ur',-3,-3,130,200,{visible:false})
  image('warrant_card0','warrant_card0_pin','focus_paper','b-paper',1,1,122,192,{visible:false})
  for(let i=0;i<6;i++){
-  set('warrant_card'+i+'_stamp',{displaySize:17,y:114,h:31})
   set('warrant_card'+i+'_name',{displaySize:15,scale:1})
- }
- for(let i=0;i<3;i++){
-  set('warrant_hit'+i,{frame:''})
-  set('warrant_hole'+i,{visible:false})
-  image('warrant_hit'+i,null,'hole'+i,'crest',-3,-3,24,24,{tint:'#301c10'})
  }
 
  // Fair shop selection, quantity, reward and unspent points.

@@ -44,6 +44,7 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
  const editor=!!(window as any).__PXUI_IN_EDITOR
  const dev=!!(window as any).__PXUI_DEV
  const ui:any=createUI({platform,gl,font,assets:dev?undefined:assets})
+ const web=import.meta.env?.MODE==='mobile'&&!dev&&!editor
  const harvest=harvestLayer(canvas,ui,assets)
  ui.load(layout,{base:dev?'/ui/':''})
  if(dev){
@@ -66,6 +67,11 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
  let chapter='',chapterKey='',chapterAct:Act|undefined
  const fire:Act=id=>{if(battle)battleAct?.(id);else if(chapter)chapterAct?.(id);else if(active==='围剿进度'&&id==='accept')h.act('关');else h.act(id)}
  const mine=bindMine(ui,fire,h.state),road=bindRoad(ui,fire),deploy=bindDeploy(ui,fire)
+ // Issue the first HUD requests while the stage is being prepared.
+ // Avoid preloading the entire inventory, cast and late-game screens.
+ if(web)ui.prepareImages(['hand','b-portrait','b-lord','b-energy','b-bolt','b-stock',
+  'b-icon-food','b-icon-wood','b-icon-iron','b-power','b-icon-sword','b-jade','b-icon-gem',
+  'b-ivory','seal-ivory','b-dot'].map(name=>'assets/'+name+'.webp'))
  let prize=false,notice='',noticeUntil=0
  function notify(message:string){
   const now=performance.now()
@@ -148,10 +154,23 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
    else names.push('shared_notice')
   }
   const key=names.join('|')
-  if(key!==visible){ui.only(...names);visible=key}
+  if(key!==visible){
+   ui.only(...names);visible=key;waitingUntil=0;timedOut=false
+   if(web&&names.includes('home_defense'))mine.prepareBoard(timedNotice(h.state())!=='defense')
+  }
  }
- let softBackdrop=false
- function render(){
+ let softBackdrop=false,waitingUntil=0,timedOut=false
+ function submit(missing:boolean){
+  // Keep the previous composited frame until the new panel has its art.
+  // A slow or broken URL must not block the controls indefinitely.
+  if(!missing)timedOut=false
+  if(web&&missing&&!timedOut){
+   const now=performance.now()
+   if(!waitingUntil)waitingUntil=now+900
+   if(now<waitingUntil)return false
+   timedOut=true
+  }
+  waitingUntil=0
   // The chapter card sits above a softened live scene. Do not filter the
   // character layers, counters, text, or the touch surface itself.
   const chapterBackdrop=ui.isShown('mine_board')
@@ -159,12 +178,13 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
    softBackdrop=chapterBackdrop
    canvas.style.backdropFilter=softBackdrop?'blur(4px) sepia(.26)':''
   }
+  gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
+  return true
+ }
+ function render(){
   resize()
-  if(dev||editor||review||ui.needsRender){
-   gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
-   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
-   ui.render()
-  }
+  if(dev||editor||review||ui.needsRender||(waitingUntil&&performance.now()>=waitingUntil))ui.render(submit)
   harvest.render(!review&&!active&&!battle&&!chapter&&!selection&&ui.isShown('home_profile'))
  }
  let cached:string[]=[],homeAt=0,homeScene='',homeCoins=-1
@@ -315,7 +335,7 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
  const warrantDisplay:WarrantDisplay=(m,send)=>{
   warrant.open(m)
   if(m){
-   const screen=m.phase==='receipt'?route('黑狼赏金')![0]:m.phase==='explore'?'warrant_explore':'warrant_board'
+   const screen=m.phase==='receipt'?route('讨捕领赏')![0]:m.phase==='explore'?'warrant_explore':'warrant_board'
    displayPanel('warrant_'+m.phase,screen,send)
   }else if(chapter.startsWith('warrant_'))displayPanel('','')
  }
@@ -350,6 +370,7 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
   paint()
  },()=>{if(!prize)return false;clear();return true})
  hook(()=>!review&&!closingAt&&!mineCurtain.active()&&(!!chapter||!!battle||h.ready()&&(!h.page()||active===h.page())),(x,y)=>{
+   if(waitingUntil)return null
    const target=ui.hitTest(x,y)
    // A second finger tap can arrive before the new tooltip has rendered.
    // Do not send it through the previous frame's reward grid.
@@ -360,7 +381,7 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
    return target
   },
   // Unclaimed touches steer directly on the riding canvas. The pause shade consumes its own hits.
-  ()=>!!active||!!battle||!!chapter&&chapter!=='desk'&&chapter!=='fair_ride',()=>fire('队列抽屉'))
+  ()=>!!waitingUntil||!!active||!!battle||!!chapter&&chapter!=='desk'&&chapter!=='fair_ride',()=>fire('队列抽屉'))
  function next(){
   const screen=modal.find(x=>x.startsWith('ceremony_'))
   if(!screen)return false
@@ -382,25 +403,25 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
   return false
  }
  const city=['home_profile','home_common','home_city','home_field','home_bag','home_quest']
- const groups:Record<string,string>={warrant:'悬赏演出',mine:'铁山',home:'城内与城外',building:'营造',hero:'家臣',ledger:'日常与背包',study:'学问所',shared:'道具',misc:'领地',quest:'任务',training:'训练',profile:'奉行所',world:'世界',field:'城外行动',inn:'赤松酒屋',fair:'赤松骑马祭',ceremony:'结算',road:'出阵家臣'}
+ const groups:Record<string,string>={warrant:'缉捕演出',mine:'铁山',home:'城内与城外',building:'营造',hero:'家臣',ledger:'日常与背包',study:'学问所',shared:'道具',misc:'领地',quest:'任务',training:'训练',profile:'奉行所',world:'世界',field:'城外行动',inn:'赤松酒屋',fair:'赤松骑马祭',ceremony:'结算',road:'出阵家臣'}
  const layers:Record<string,string[]>={road_tip:['road_profile'],hero_dialog:['hero_pub'],hero_tip:['hero_rank'],study_info:['study_tree'],ledger_queues:city,study_queue:city,building_upgrade:city,shared_prize:['ledger_bag']}
  const titles:Record<string,string>={}
  const names:Record<string,string>={
-  warrant:'board 赤鬼六恶悬赏榜 explore 城外探索',
+  warrant:'board 赤鬼众人相书 explore 城外探索',
   mine:'board 章节任务 return 回城 skip 演出控制 field 矿区行动 desk 柜台登记 dialog 剧情对话 cut 场景过渡',
-  home:'defense 围剿进度 pursuit 城外悬赏 profile 领主与资源 common 常驻功能 city 主城 world 世界 field 城外行动 prison 牢屋 bag 背包入口 hall 分馆 return 回城 quest 当前任务',
+  home:'defense 围剿进度 pursuit 城外缉捕 profile 领主与资源 common 常驻功能 city 主城 world 世界 field 城外行动 prison 牢屋 bag 背包入口 hall 分馆 return 回城 quest 当前任务',
   building:'wheel 建筑功能盘 upgrade 建筑升级 catalog 建造目录 service 建筑操作 roster 职人名册',
   ledger:'queues 队列抽屉 daily 日常任务 events 每日必做 box 活跃度宝箱 bag 背包 total 资源总览',
   study:'guide 解锁提示 list 研究分类 tree 科技树 info 研究详情 queue 科研队列',
   hero:'list 家臣名册 attr 属性 rank 星级 skill 技能 awake 觉醒 tip 技能说明 pub 赤松酒屋 dialog 招募详情',
-  inn:'reward 掌柜归来 owner 新职人 staff 酒屋派遣 table 酒屋寻访 join 家臣入队 hunter 猎户入队 warrant 黑狼通缉令',
+  inn:'reward 掌柜归来 owner 新职人 staff 酒屋派遣 table 酒屋寻访 join 家臣入队 hunter 猎户入队 warrant 源十郎人相书',
   fair:'main 活动一览 preview 比试详情 info 赛规与记录 cash 积分换券 shop 祭典商店 gift 祭典赏品 result 比试结算 chase 撒网与流镝马 ride 御马术与回旗竞速',
   road:'target 战前情报 house 赤松酒屋 card 招募翻牌 team 出阵家臣 profile 家臣修行 tip 升星与招式 action 城外战斗 deploy 城外布阵',
   ceremony:'reward 恭喜获得 built 建造完成 hire 招工 win 战斗胜利 loss 战斗失败',
   misc:'afk 挂机收益 rating 奉行所星级 supply 补给 dose 使用药草 chat 领地聊天',
   profile:'avatar 个人档案 role 身份 power 战力 pact 同盟 tech 同盟科技 confirm 存档确认 exercises 亲手查验 mail 邮件',
   field:'trade 马车贸易 history 贸易记录 secret 秘密行动 treasure 秘藏 brief 行动详情 radar 烽火楼 locked 解锁提示',
-  quest:'book 主线任务 order 奉行令 wanted 悬赏 post 当前任务 merit 嘉奖令',
+  quest:'book 主线任务 order 奉行令 wanted 缉捕 post 当前任务 merit 老中奉书',
   world:'search 搜索 teams 编队 dispatch 派遣 order 行军 campaign 攻城 duty 轮值 archive 押送档案',
   training:'briefing 门前点卯 gate 解锁提示 drills 士兵训练 clinic 伤兵救治',
   shared:'notice 提示 prize 道具说明'
@@ -422,5 +443,5 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
  if(platform.query('pxinspect')==='1'){
   Object.assign(window,{samuraiInspect:{get page(){return h.page()},get active(){return battle||chapter||active},get screens(){return ui.screens().filter((n:string)=>ui.isShown(n))}}})
  }
- return {harvest,collect:harvest.collect,open,target,select,dismiss,back,draw,next,notify,mineDisplay,fairDisplay,chaseDisplay,briefingDisplay,innDisplay,warrantDisplay,get skipSupply(){return supply.muted},get reviewing(){return !!review},get closing(){return !!closingAt},get dose(){return misc.dose},get active(){return active}}
+ return {harvest,collect:harvest.collect,open,target,select,dismiss,back,draw,next,notify,refreshGlyphs:ui.refreshGlyphs,mineDisplay,fairDisplay,chaseDisplay,briefingDisplay,innDisplay,warrantDisplay,get skipSupply(){return supply.muted},get reviewing(){return !!review},get closing(){return !!closingAt},get dose(){return misc.dose},get active(){return active}}
 }

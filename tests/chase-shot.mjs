@@ -13,7 +13,7 @@ Object.defineProperty(globalThis,'localStorage',{value:{getItem:()=>null},config
 const {outputFiles}=await build({
  stdin:{resolveDir:process.cwd(),contents:`
   export {company} from './src/prologue'
-  export {chase,mountAt,arrestAt} from './src/engine/edo-scenes/postroad'
+  export {chase,mountAt,disarmAt,arrestAt,bindDoneAt} from './src/engine/edo-scenes/postroad'
   export {looseAt,hitAt,crashAt,splashAt} from './src/engine/edo-scenes/chase-shot'
  `},
  write:false,bundle:true,format:'cjs',platform:'node',external:['three'],loader:{'.css':'empty','.png':'empty'},
@@ -25,7 +25,7 @@ const {outputFiles}=await build({
 })
 const api={exports:{}}
 new Function('module','require',outputFiles[0].text)(api,require)
-const {company,chase,mountAt,arrestAt,looseAt,hitAt,crashAt,splashAt}=api.exports
+const {company,chase,mountAt,disarmAt,arrestAt,bindDoneAt,looseAt,hitAt,crashAt,splashAt}=api.exports
 const root=new T.Group(),{actor,performers}=company('chase'),stage=chase(root,actor)
 const object=name=>root.getObjectByName(name),world=node=>node.getWorldPosition(new T.Vector3())
 const hero=object('hero'),thief=object('bandit'),bow=object('长弓'),arrow=object('截路箭')
@@ -44,7 +44,7 @@ function visible(node,t){
  const p=world(node).project(lens)
  assert(node.visible&&Math.abs(p.x)<1&&Math.abs(p.y)<1&&Math.abs(p.z)<1,node.name+' off camera at '+t)
 }
-assert(mountAt<looseAt&&looseAt<hitAt&&hitAt<crashAt&&crashAt<splashAt&&splashAt<arrestAt)
+assert(mountAt<looseAt&&looseAt<hitAt&&hitAt<crashAt&&crashAt<splashAt&&splashAt<disarmAt&&disarmAt<arrestAt&&arrestAt<bindDoneAt)
 frame(mountAt)
 assert(!arrow.visible)
 const stowed=world(bow).y
@@ -88,7 +88,9 @@ frame(splashAt)
 assert(thief.userData.fall>.55&&!thief.userData.detained&&thief.position.z<barrier.min.z)
 frame(arrestAt)
 assert(!thief.userData.detained&&!thief.userData.fall)
-frame(arrestAt+1.45)
+frame((arrestAt+bindDoneAt)/2)
+assert(!thief.userData.detained,'bound too early before wraps complete')
+frame(bindDoneAt+.15)
 assert(thief.userData.detained&&hero.position.x>thief.position.x+.6,'guard did not close in on the other side')
 frame(looseAt)
 assert(world(arrow).distanceTo(launch)<.001&&arm.rotation.z===open,'shot depends on playback order')

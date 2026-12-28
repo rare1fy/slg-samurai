@@ -87,7 +87,7 @@ try{
  await show('castle-six',fixture(fifth),360,780)
  assert.equal(await shown('need_4'),true)
  assert.match(await value('need_0_title'),/城防 5级/)
- assert.match(await value('need_1_title'),/杉山熊藏/)
+ assert.match(await value('need_1_title'),/堀田弥五郎/)
  assert.equal(await page.evaluate(()=>PXUI.node('building_submit').disabled),true)
  assert.equal(await shown('submit_locked'),true)
  assert.equal(await shown('submit'),false)

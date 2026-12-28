@@ -3,7 +3,8 @@ import {points} from '../campaign'
 import {BrushFX} from '../engine/brush-fx'
 import {fire} from '../engine/fire'
 import {Carpenter,pi,sides,wood,red,beam,blue,cedar,paper,ease} from '../engine/edo-scenes/joinery'
-import {freight,inn,market,ruin} from '../engine/edo-scenes/street'
+import {freight,inn,market} from '../engine/edo-scenes/street'
+import {damagedMill,logs} from '../engine/edo-scenes/town'
 import {frontierYards} from '../engine/edo-scenes/frontier'
 import {gate} from '../engine/edo-scenes/landscape'
 import {hingeZ,latchZ} from './sake-yard'
@@ -20,7 +21,7 @@ export function battleSite(o:Challenge):BattleSite{
  // Legacy replay fixtures only carry a stage. Live marches always carry
  // the actual checkpoint, including the patrols that can be taken out of order.
  const p=o.checkpoint??expedition[o.stage-4]
- if(!p)return special(o.stage===1?'shop':o.stage===3?'drill':'paddy')
+ if(!p)return special(o.stage===1?'mill':o.stage===3?'drill':'paddy')
  return {label:p.label,area:p.area,ordinal:Number(p.label.split('-')[1]),boss:p.kind==='boss',seed:p.gridId}
 }
 
@@ -33,7 +34,7 @@ const soils=[
  [0x6a8156,0xbaab85],[0x747a59,0xb7ab94],[0x646756,0x9e9586]
 ]
 function surface(root:T.Group,s:BattleSite,b:Carpenter){
- const [bank,soil]=s.label==='shop'?[0x6e5b50,0xa38a72]:soils[s.area]
+ const [bank,soil]=s.label==='mill'?[0x786244,0xb99a71]:soils[s.area]
  const geom=new T.PlaneGeometry(62,68,112,120).rotateX(-pi/2)
  const pos=geom.getAttribute('position'),colors=new T.BufferAttribute(new Float32Array(pos.count*3),3)
  const verge=new T.Color(bank),track=new T.Color(soil),tint=new T.Color()
@@ -100,19 +101,31 @@ function paddy(b:Carpenter){
  b.tree(-11,-14,1.17,2);b.tree(2.83,-15,.86,1)
 }
 
+function millYard(b:Carpenter){
+ b.at(-6.99,0,-9.98,.35,()=>damagedMill(b),.78)
+ b.at(-6.32,0,1.53,.11,()=>logs(b),.93)
+ b.at(7.43,0,5.14,-.18,()=>logs(b),.91)
+ b.at(4.34,0,-12.06,-.52,()=>logs(b),1.22)
+ for(let i=0;i<5;i++){
+  b.box(i%2?cedar:wood,-.11,.14+i*.28,-13.52,4.46,.26,2.17,-.23+i*.012)
+  b.box(i%2?wood:cedar,-6.44,.14+i*.28,6.31,1.84,.26,4.16,.11)
+ }
+ for(const side of sides){
+  b.tree(side*9.47,2.07,1.05,4)
+  b.tree(side*6.83,13.53,1.14,4)
+  b.fence([side*5.31,0,8.72],[side*5.31,0,15.72],4,.89)
+  for(let i=0;i<13;i++)b.scrub(side*(5.5+b.rnd()),8.84+.69*i,.71,.43)
+ }
+ b.at(7.4,0,-2.33,-.37,()=>freight(b))
+ b.tree(8.86,-8.66,1.27,4)
+ b.tree(-3.91,-14.66,1.17,4)
+}
+
 function town(b:Carpenter,s:BattleSite,rescue:boolean){
  const shop=(x:number,z:number,cloth:number,yaw=pi/2,w=6.78)=>
   b.at(x,0,z,yaw,()=>b.house(w,4.17,3.24,cloth===red?1:0,cloth),.98)
  const cart=(x:number,z:number,yaw:number)=>b.at(x,0,z,yaw,()=>freight(b),1.02)
- if(s.label==='shop'){
-  // The charred shop and the fire brush are the same ones used on the street.
-  b.at(-8.42,0,-2.46,pi/2,()=>ruin(b,8.3),.84)
-  b.at(-7.5,0,-10.28,.35,()=>market(b,red,true),.88)
-  b.at(1,0,-14.12,0,()=>inn(b,8.4,3.8,blue),.9)
-  b.tub(-5.63,0,1.94);b.tub(-6.38,0,1.69,.53)
-  cart(6.64,4.35,-.36)
-  b.banner(-5.63,-6.65,.31,red,.92)
- }else if(s.ordinal===1){
+ if(s.ordinal===1){
   b.at(-1.71,0,-12.61,.07,()=>gate(b,false),.96)
   b.fence([-6.31,0,-12],[-12.53,0,-11.23],4)
   b.fence([-5.74,0,-8.15],[-5.85,0,-3.62],3)
@@ -214,7 +227,7 @@ function watchRoad(b:Carpenter,i:number){
 // verges. Frame those edges, leaving the central mounted approach clear.
 function borders(b:Carpenter,s:BattleSite){
  const a=s.area,k=s.ordinal,r=b.rnd
- const town=a===1||s.label==='shop',paddy=s.label==='paddy'
+ const town=a===1,paddy=s.label==='paddy'
  const hall=a===10||a===11||s.label==='4-3',river=a===9||a===4&&k<3||a===5&&k<4||a===6&&k===1
  const mountain=a===2||a===3&&k>0
  const bush=(x:number,z:number,span:number,n:number)=>{
@@ -302,21 +315,22 @@ export function buildSite(root:T.Group,s:BattleSite,rescue=false){
  const b=new Carpenter(s.seed)
  const release=surface(root,s,b)
  if(s.label==='paddy')paddy(b)
+ else if(s.label==='mill')millYard(b)
  else if(s.area<=1)town(b,s,rescue)
  else if(s.area===2)watchRoad(b,s.ordinal)
  else if(s.area<=6)passSites(b,s.area,s.ordinal,s.boss)
  else outerSites(b,s.area,s.ordinal,s.boss)
  borders(b,s)
  b.flush(root,s.label)
- const flame=s.label==='shop'?new BrushFX(root,2200):undefined
+ const flame=s.label==='mill'?new BrushFX(root,2200):undefined
  return {
   draw(t:number,afterWin:number){
    if(!flame)return
    const size=1-ease(0,1.12,afterWin)
    flame.begin()
-   fire(flame,-7.49,.44,-4.47,t,1.72*size,.68)
-   fire(flame,-6.19,1.15,-2.16,t,1.32*size,.32,false)
-   fire(flame,-7.32,3.33,-.69,t,1.43*size,.11)
+   fire(flame,-6.95,.44,-8.66,t,1.72*size,.68)
+   fire(flame,-5.37,.57,-9.23,t,1.32*size,.32,false)
+   fire(flame,-7.96,2.43,-7.76,t,1.43*size,.11)
    flame.end()
   },
   dispose(){flame?.dispose();release()}

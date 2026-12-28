@@ -100,7 +100,7 @@ try{
    }
    if(choose('#building-menu:not([hidden]) button:only-of-type'))return false
    if(pick('#sheet')){
-    if(choose('#sheet button[data-act=领取工人]')||choose('#sheet button[data-act=嘉奖-收]')||choose('#sheet button[data-act=嘉奖-用]')||choose('#sheet button[data-act=审案]'))return false
+    if(choose('#sheet button[data-act=领取工人]')||choose('#sheet button[data-act=奉书-收]')||choose('#sheet button[data-act=奉书-用]')||choose('#sheet button[data-act=审案]'))return false
     if(choose('#sheet button[data-act^="办妥-"]'))return false
     const id=b.kind==='build'?'修建-'+b.index:b.kind==='assign'?'入驻-'+b.index:b.kind==='upgrade'?'建造-'+b.lot:b.kind==='battle'?'进军-'+b.index:'关'
     if(!choose('#sheet button[data-act="'+id+'"]'))command('Escape')

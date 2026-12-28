@@ -114,7 +114,7 @@ export function panel(s:State,id:string,demo:boolean){
   return ceremony('恭喜获得',prizeGrid(portraits,true),group?button('领取工人','点击屏幕继续','edict-next'):button('领取工人','领取','edict-btn'))
  }
  if(id==='任务簿'||id.startsWith('任务簿-'))return questBook(s,id,demo,busts,pict)
- if(id==='平定'&&l)return ceremony('银川重归清流','<div class="edict-line">水獭落网，银川通水。赤松和银川的乡亲从此守望相助。</div>'+
+ if(id==='平定'&&l)return ceremony('银川重归清流','<div class="edict-line">宗兵卫落网，银川通水。赤松和银川的乡亲从此守望相助。</div>'+
   campaignRecord([['主线',s.step+' / '+mainQuestCount],['收复地块',l.seals.length+' / '+zones.length],['已训练步兵',l.trained.reduce((n,v)=>n+v,0)]]),
   button('关','返回城下','edict-btn')+button('战报','查看战报','edict-btn cool'),'win')
  const modular=indoorPanel(s,id,pict)??expeditionPanel(s,id)??dailyPanel(s,id,demo)??researchPanel(s,id)??fieldPanel(s,id)??cityPanel(s,id,pict)??
@@ -124,7 +124,7 @@ export function panel(s:State,id:string,demo:boolean){
   const icon=b.kind==='flag'?'city':b.kind==='reward'?'gift':b.kind==='explore'?'search':'quest'
   const art=b.actor&&busts[b.actor]?'<img class="edict-portrait" src="'+busts[b.actor]+'" alt="">':''
   const result=b.title==='重燃烽火'?(l.branch==='confess'?'口供核对完毕 · 铜钱 +300':'找到藏起来的铁砂 · 铁砂 +100'):''
-  const detail=b.kind==='reward'?row('额外悬赏','勾玉 +'+bountyPay.jade,'gem'):b.kind==='second'||b.kind==='camp'?row('空闲人手',s.artisans,'ronin'):
+  const detail=b.kind==='reward'?row('额外赏赐','勾玉 +'+bountyPay.jade,'gem'):b.kind==='second'||b.kind==='camp'?row('空闲人手',s.artisans,'ronin'):
    b.id===64||b.id===108?row('收押凭证',l.credentials+' / 1','quest'):!b.id&&b.actor===170?row('增建拨款','铜钱 +850 · 木材 +180','coin'):result?fine(result):''
   return title(icon,b.title,'<div class="edict">'+art+intro(b.detail)+'</div>'+ (detail?card(detail):'')+
    '<div class="duty-receipt">'+button('任务簿','任务目录','alt','quest')+button('办妥-'+l.cursor,b.action||'接受任务','',icon)+'</div>')
@@ -146,7 +146,7 @@ export function panel(s:State,id:string,demo:boolean){
   const i=Number(id.slice(3)),p=points[i],chest=p.kind==='chest'
   if(!p)return ''
   return title(chest?'gift':'sword',zones[p.area-1].name+' · '+p.label,
-   card(row('目标',chest?'打开宝箱':p.kind==='loss'?'退出蛮牛的伏圈':p.kind==='boss'?'敌方头领':'击退守兵')+row('战力',forces(s),'sword'))+
+   card(row('目标',chest?'打开宝箱':p.kind==='loss'?'退出弥五郎的伏圈':p.kind==='boss'?'敌方头领':'击退守兵')+row('战力',forces(s),'sword'))+
    fine(chest?'打开宝箱，拿到勾玉和铜钱。':'前排两人挡住敌人，后排三人从侧面进攻。')+
    button('进军-'+i,chest?'前去开箱':'出发迎战','','horse',!!s.campaign.moving))
  }
@@ -220,7 +220,7 @@ export function panel(s:State,id:string,demo:boolean){
   button('领礼',s.gift?'已领取':'收下贺礼','edict-btn','',s.gift)+button('关','返回','edict-btn cool'))
  if(id==='祭典')return ceremony('丰收祭',prizeGrid(resources(festivalPay))+'<div class="edict-line">消耗稻米 20</div>',
   button('开祭',s.festival?seconds(s.festival)+'后可以再办':'举办祭典','edict-btn','',s.festival>0||s.stock.food<20)+button('关','返回','edict-btn cool'))
- if(id==='评星'||id==='悬赏')return title('star',id==='评星'?'领地功绩':'幕府悬赏',card(row('占领据点',s.owned.length+' / 4','world')+row('完成巡查',s.rounds+' 轮','clinic'))+intro('每占领一个据点就能得到 10 枚勾玉。亲自巡查一圈牢房，还能多拿 3 枚。')+button('搜索','查看据点','','world'))
+ if(id==='评星'||id==='缉捕')return title('star',id==='评星'?'领地功绩':'赤松讨捕状',card(row('占领据点',s.owned.length+' / 4','world')+row('完成巡查',s.rounds+' 轮','clinic'))+intro('每占领一个据点就能得到 10 枚勾玉。亲自巡查一圈牢房，还能多拿 3 枚。')+button('搜索','查看据点','','world'))
  if(id==='英雄')return title('hero','赤松奉行',card(row('武艺',s.hero+' 段','sword')+row('战力',power(s)))+
   (s.hero>=6?intro('武艺已满级'):intro('练武后战力 +35')+button('修习',bill({coin:150*s.hero,food:25*s.hero}),'','sword',!enough(s,{coin:150*s.hero,food:25*s.hero})))+button('编队','调整队伍','sub','horse'))
  if(id==='建造')return title('build','主城建造',card((s.order?row(lots[s.order.lot].name,s.order.left?seconds(s.order.left):'待确认'):row('建造队列','空闲'))+row(builder.job,builder.fullName))+

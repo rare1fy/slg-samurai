@@ -11,10 +11,10 @@ const csv=`
 143 坂井玄次 收押 m27 shaven b7a491 86766c 7f6e60 wary goatee prison fit 坂井　玄次 さかい　げんじ 玄次
 145 松井弥七 收押 m26 curls c8b6a0 997f69 7d7166 wary freckles prison fit 松井　弥七 まつい　やしち 弥七
 138 黑濑重信 武师 m39 long 39333d 231f2d 9f3340 stern patch swords fit 黒瀬　重信 くろせ　しげのぶ
-140 风间铃 斥候 f26 braid 384662 424d3c a2b6bf calm none scarf slim 風間　鈴 かざま　すず
+140 风间铃 幕府特使 f26 braid 384662 424d3c a2b6bf calm none scarf slim 風間　鈴 かざま　すず
 147 藤村宗次 同心 m24 hat 303755 50587a d4a154 calm none cord fit 藤村　宗次 ふじむら　そうじ 宗次
 144 米仓初 米铺女店主 f23 flower c35c4c f1d2aa e8ad9e warm none apron slim 米倉　初 よねくら　はつ
-126 杉山熊藏 伐木头目 m41 bald 7b352b 3c2433 d7ab76 fierce beard axe giant 杉山　熊蔵 すぎやま　くまぞう
+126 堀田弥五郎 博徒头目 m41 bald 7b352b 3c2433 d7ab76 fierce beard axe giant 堀田　弥五郎 ほった　やごろう
 127 林仁吉 木场打手 m32 band 485578 b8aa90 f6e9d6 wary stubble rope slim 林　仁吉 はやし　にきち
 128 庄司忠信 木场家臣 m33 knot 794235 452b2b b05a35 stern beard scarf fit 庄司　忠信 しょうじ　ただのぶ
 129 庄司忠信 归顺 m33 knot 456c76 393955 ded8b9 warm beard crest fit 庄司　忠信 しょうじ　ただのぶ
@@ -23,7 +23,7 @@ const csv=`
 133 朝仓义胤 败阵 m25 undone 61406a d8c1a8 b49756 wary none crest fit 朝倉　義胤 あさくら　よしたね
 134 佐伯市兵卫 木场管家 m54 recede 69283a b38948 e6b875 stern moustache sash stout 佐伯　市兵衛 さえき　いちべえ
 136 汤浅藤 旅笼女将 f40 flower 704c76 d4bcb5 d8b15c calm mole fan fit 湯浅　藤 ゆあさ　ふじ
-137 荒木甚内 独行匪首 m38 streak 782e35 3c243b 514050 fierce cross fur fit 荒木　甚内 あらき　じんない
+137 荒木甚内 浪人 m38 streak 782e35 3c243b 514050 fierce cross fur fit 荒木　甚内 あらき　じんない
 146 土屋伊三郎 劳役犯 m32 crop 777e83 424756 b8aa84 wary stubble rope stout 土屋　伊三郎 つちや　いさぶろう
 148 酒井宗平 酒屋主人 m46 recede 333e60 6a747f f6ebcb warm moustache scarf stout 酒井　宗平 さかい　そうへい
 150 门胁九郎 典狱长 m52 hat 272c37 405945 cda153 stern beard armor stout 門脇　九郎 かどわき　くろう
@@ -32,7 +32,7 @@ const csv=`
 153 山冈甚六 负伤猎户 m28 bristle 505f3e 79563e efe4cd fierce whiskers quiver fit 山岡　甚六 やまおか　じんろく
 154 船越重藏 关船头 m46 hat 293b58 25486c d0a958 stern beard armor stout 船越　重蔵 ふなこし　じゅうぞう
 155 川岛八郎 水贼 m31 band 31558a 23425c 3978ae fierce scar rope stout 川島　八郎 かわしま　はちろう
-156 谷口右京 谷地监工 m48 recede 325344 665330 d4af5b smug moustache sash stout 谷口　右京 たにぐち　うきょう
+156 川合宗兵卫 川船问屋 m48 recede 325344 665330 d4af5b smug moustache sash stout 川合　宗兵衛 かわい　そうべえ
 157 峰岸凛 山谷哨兵 f23 straw 263956 324230 61724d stern none quiver slim 峰岸　凛 みねぎし　りん
 158 高垣志乃 哨长 f39 chignon 38354e 262541 e2a33c stern none armor fit 高垣　志乃 たかがき　しの
 159 赤井留吉 叛逃狱卒 m47 bald 676272 823829 b04542 fierce paint keys stout 赤井　留吉 あかい　とめきち
@@ -42,7 +42,7 @@ const csv=`
 163 驹井清隆 骑卫头 m45 helm 2c3a60 a07635 ddb15a stern moustache armor fit 駒井　清隆 こまい　きよたか
 164 野村鹤 流民 f23 hood a57074 86808a d49f94 wary freckles patch slim 野村　鶴 のむら　つる
 165 大岩权六 工地打手 m35 band 653829 462b27 eae0d3 fierce scar tools giant 大岩　権六 おおいわ　ごんろく
-166 水野源太 破闸贼 m28 cap b85833 43404a 354d76 fierce paint hammer fit 水野　源太 みずの　げんた
+166 望月源十郎 砦主 m28 cap b85833 43404a 354d76 fierce paint hammer fit 望月　源十郎 もちづき　げんじゅうろう
 167 堤兼光 堤防监工 m64 elder a4794b 666c4b 739076 calm beard sash slim 堤　兼光 つつみ　かねみつ
 168 真壁半藏 本阵番卫 m32 mask 232637 463249 51365c fierce none armor fit 真壁　半蔵 まかべ　はんぞう
 169 桐生初音 大工栋梁 f68 cap 2c456a 667887 283d58 warm none tools fit 桐生　初音 きりゅう　はつね
@@ -72,12 +72,12 @@ const csv=`
 124 仓桥新八 仓吏 m21 knot c4b89a 38496b 304664 calm glasses ledger slim 倉橋　新八 くらはし　しんぱち
 125 米山吉乃 粮仓总管 f56 flower 566b7c 394154 bfcad3 stern none keys stout 米山　吉乃 よねやま　よしの
 170 关口绫 押运头领 f29 bob 254887 35325b e1ad4c stern none armor fit 関口　綾 せきぐち　あや 阿绫
-171 黑田佐助 蒙面劫匪 m32 mask 8d332d 29283a 222230 fierce scar sash fit 黒田　佐助 くろだ　さすけ
-172 赤坂传次 纵火犯 m29 flame 734633 47312c d76123 fierce flare torch fit 赤坂　伝次 あかさか　でんじ
+171 黑田佐助 劫银贼 m32 mask 8d332d 29283a 222230 fierce scar sash fit 黒田　佐助 くろだ　さすけ
+172 伊吹藤次 纵火贼 m29 flame 734633 47312c d76123 fierce flare torch fit 伊吹　藤次 いぶき　とうじ
 173 朝仓义胤 少主 m25 noble 693779 e9ceb1 d9aa54 smug none swords fit 朝倉　義胤 あさくら　よしたね
-174 弓削绿 伏弓手 f27 hood 2d5346 28454f 336464 fierce none quiver slim 弓削　緑 ゆげ　みどり
+174 筒井枫 弓组头 f27 hood 2d5346 28454f 336464 fierce none quiver slim 筒井　楓 つつい　かえで
 175 锻冶铁之助 铁锤客 m39 bald 393439 691f2b b33635 fierce moustache armor giant 鍛冶　鉄之助 かじ　てつのすけ
-176 鬼头玄蕃 赤鬼大将 m53 helm 96342a 2f2731 d8a545 fierce beard armor giant 鬼頭　玄蕃 きとう　げんば
+176 鬼头内膳 赤鬼副将 m53 helm 96342a 2f2731 d8a545 fierce beard armor giant 鬼頭　内膳 きとう　ないぜん
 `
 export const ids={lord:141,guard:132,elder:139,farmer:135,carpenter:149,gang:142,inmate:145,genji:143,clerk:124,bandit:171,boss:176,ronin:138,archer:157}
 // Alternate clothes retain the original head, complexion and silhouette.

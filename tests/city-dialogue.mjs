@@ -108,6 +108,24 @@ const gate=cityShot({...s,dialogue:'32'}),pan=t=>cityShot({...s,dialogue:'farm',
 assert.deepEqual(pan(0).at,gate.at)
 assert.equal(pan(0).scale,gate.scale)
 assert.deepEqual(pan(3.6),pan(20))
+// The incident, the following dialogue and the opening of the farm pan
+// must keep the same actors standing on the live south bridge.
+draw('32',32,0)
+const crossing=world.southBridge(),close=new T.PerspectiveCamera(47,390/740,.1,160)
+assert.equal(crossing.root.parent,root)
+const footmarks=new Map()
+for(const id of ['141','132','147','138','139']){
+ const actor=actors.get(id),foot=position(actor)
+ assert.equal(actor.parent,crossing.root)
+ const ground=trace(foot.clone().add(new T.Vector3(0,.12,0)),down,.25)
+ assert.equal(ground?.object.parent.name,'大手通与朱桥',id+' is off the road')
+ assert(Math.abs(ground.point.y-foot.y)<.02,id+' is not standing on the deck')
+ footmarks.set(id,foot)
+}
+crossing.draw(11,11,close)
+for(const [id,p] of footmarks)assert(position(actors.get(id)).distanceTo(p)<1e-4)
+draw('farm',32,0)
+for(const [id,p] of footmarks)assert(position(actors.get(id)).distanceTo(p)<1e-4)
 const approach={}
 for(const [key,step,extra] of [['mill',16,'104'],['farm',32,'135']]){
  const ids=['141','132','155','162','171',extra]
@@ -119,7 +137,10 @@ for(const [key,step,extra] of [['mill',16,'104'],['farm',32,'135']]){
   draw(key,step,t+(step===16?2:1))
   for(const id of ids){
    if(!actors.has(id))continue
-   if(step===32&&t<1.18&&['141','138'].includes(id))continue // previous shot at the gate
+   if(step===32&&actors.get(id).parent===crossing.root){
+    assert(position(actors.get(id)).distanceTo(footmarks.get(id))<1e-4)
+    continue
+   }
    const actor=actors.get(id),p=position(actor),last=previous.get(id)
    const wall=trace(p.clone().add(up),down,1.35)
    assert(!wall,key+' '+id+' crosses '+wall?.object.parent.name+' at '+t)

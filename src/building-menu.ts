@@ -1,4 +1,4 @@
-import {buildings} from './campaign.ts'
+import {buildings,districtAt} from './campaign.ts'
 import {keys,lots,type Lot,type Point} from './design.ts'
 import {free,task,homeHandoff,maxLotLevel,type State} from './game.ts'
 import {current} from './land.ts'
@@ -33,7 +33,8 @@ export function buildingMenu(s:State,id:string):BuildingMenu|null{
    nearby.push({at:lots[k].at,level:s.levels[k]})
  }
  const c=s.campaign
- buildings.forEach(({at,area},i)=>{
+ buildings.forEach(({area},i)=>{
+  const at=districtAt(s,i)
   if(at!==menu.at&&area<=c.cleared&&c.levels[i]&&!c.ready?.includes(i))
    nearby.push({at,level:c.levels[i]})
  })
@@ -89,7 +90,7 @@ function resolveMenu(s:State,id:string):BuildingMenu|null{
  const i=Number(id.slice(2)),b=buildings[i]
  if(!b||b.area>s.campaign.cleared||s.campaign.ready?.includes(i))return null
  const level=s.campaign.levels[i]||0
- const menu=(...actions:Action[])=>({name:b.name,at:b.at,level,actions})
+ const menu=(...actions:Action[])=>({name:b.name,at:districtAt(s,i),level,actions})
  const upgrade=works(id,level,true),staff=dispatch('staff-'+i)
  if(i===21&&beat?.kind==='summon')return menu(command('酒馆','招募','ticket'))
  if(beat?.index===i){
@@ -103,7 +104,7 @@ function resolveMenu(s:State,id:string):BuildingMenu|null{
   case 'training':case 'barracks':return menu(upgrade,staff,command('士兵训练','训练','sword'))
   case 'alliance':return menu(upgrade,staff,command('同盟科技','科技','book'))
   case 'camp':return menu(upgrade,staff,command('酒馆','酒馆','tavern'))
-  case 'radar':return menu(upgrade,staff,command('雷达','烽火','radar'))
+  case 'radar':return menu(upgrade,staff,command('瞭望','烽火','radar'))
   // The academy always opens the categories. Only the city queue branches
   // on occupancy, including results waiting to be collected.
   case 'institute':return menu(upgrade,staff,command('tech-list','研习','book'))

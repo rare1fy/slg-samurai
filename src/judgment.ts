@@ -119,8 +119,8 @@ const chapters:Record<Phase,Page[]>={
   ],
   judge:parts('公堂','宣判','trial_verdict'),
   pledge:[
-    {place:'奉行所',beat:'结赏',line:'trial_pay',action:'结清赏金'},
-    ...parts('奉行所','首恶伏法','trial_seven','trial_ronin','trial_bounty'),
+    {place:'奉行所',beat:'结赏',line:'trial_pay',action:'结清赏银'},
+    ...parts('奉行所','佐助落网','trial_seven','trial_ronin','trial_bounty'),
     {place:'奉行所',beat:'招贤',line:'trial_notice',action:'张贴招贤榜'},
     ...parts('奉行所','揭榜','trial_aya','trial_challenge','trial_rule'),
     {place:'奉行所',beat:'试艺',line:'trial_range',action:'前往驯马场'},
@@ -157,7 +157,7 @@ function currentPage(t:CaseState){
 function choices(t:CaseState,page:ReturnType<typeof currentPage>){
   if(page.next)return ['',controls('next','quest',page.action||'继续')]
   switch(t.phase){
-    case 'inspect':return [t.evidence===1?'比对劫案铅弹和佐助火铳的样弹。':'翻开悬赏令，核对黑田佐助的相貌。','']
+    case 'inspect':return [t.evidence===1?'比对劫案铅弹和佐助火铳的样弹。':'翻开人相书，核对黑田佐助的相貌。','']
     case 'judge':return ['画像、弹痕均吻合。',controls('escort','fan','定罪收押')]
     case 'pledge':return ['任命关口绫为押运头领，选定她的首个差事。',controls('pledge','horse','巡守木桥')+controls('patrol','lantern','巡查山路',true)]
     case 'scout':return [t.ruling==='escort'?'沿桥板上的火药追。':'沿山路追进矿洞。',controls('bridge','wood','封锁木桥')+controls('tunnel','lantern','搜查矿洞',true)]
@@ -241,7 +241,7 @@ function stage(t:CaseState,{place,beat}:Page,person:number){
   </svg>`
   const prop=(bit:number,key:string,icon:string,label:string)=>`<button data-case="${key}" class="jc-prop jc-p${bit}" ${t.evidence&bit?'disabled data-verified':bit===2&&!t.evidence?'disabled':''}>${icon}${label}${t.evidence&bit?' ✓':''}</button>`
   return panorama+figure(141,'left')+figure(171,'right')+'<div class="jc-bench"></div>'+
-    prop(1,'seal',pict('quest'),'悬赏令')+prop(2,'ledger',shot,'铅弹')
+    prop(1,'seal',pict('quest'),'人相书')+prop(2,'ledger',shot,'铅弹')
 }
 export function openCase(parent:HTMLElement,s:State,launch:(won:(success:boolean)=>void)=>void,save:()=>void,close:()=>void,
   examine:(kind:'aya'|'marks'|'range'|'writ'|'report'|'cuffs',complete:()=>void)=>void,
@@ -295,7 +295,7 @@ export function openCase(parent:HTMLElement,s:State,launch:(won:(success:boolean
     const {actor,who,zh}=trialLines[line]
     const body=dialogue(line,zh)
     const [hint,buttons]=choices(t,page)
-    const title=t.phase==='inspect'||t.phase==='judge'?'刀疤劫案':t.phase==='pledge'?'招贤榜':
+    const title=t.phase==='inspect'||t.phase==='judge'?'黑田佐助案':t.phase==='pledge'?'招贤榜':
       t.phase==='scout'||t.phase==='fight'?'铁山告急':'重开铁山'
     layer.setAttribute('aria-label',title)
     layer.innerHTML=`<div class="jc-head">${pict(place==='铁山'?'city':'fan')}<div><small>赤松奉行所　第二幕</small><strong>${title}</strong></div><button data-case="exit" aria-label="暂时离开">×</button></div>

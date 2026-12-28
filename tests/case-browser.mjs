@@ -106,6 +106,14 @@ try{
     await page.locator('#land-scene[data-step="'+step+'"]').waitFor()
     await page.waitForTimeout(step==='post'?100:1200)
     await snap(step)
+    const expected=step==='entry'||step==='post'?'city':step==='pay'?'prison':'field'
+    assert.equal(await page.locator('#land-scene').getAttribute('data-place'),expected)
+    if(step==='entry'){
+     for(const [point,delay] of [['approach',2600],['steps',2450],['gate',2550],['custody',3850],['officer',4280]]){
+      await page.waitForTimeout(delay)
+      await page.screenshot({path:folder+'/entry-'+point+'.jpg',quality:90})
+     }
+    }
   }
   const choose=async action=>page.locator('#land-scene [data-case="'+action+'"]').tap()
   if(!start.trial||start.trial.phase==='inspect'){
@@ -127,7 +135,7 @@ try{
   assert.equal((await save()).trial.evidence,1)
   await page.reload()
   await page.waitForSelector('main[data-step="38"]')
-  await page.keyboard.press('Space')
+  // A resumed inspection owns the camera immediately without a second quest tap.
   await report.waitFor()
   const r=await report.boundingBox()
   const slide=async(x,y)=>{

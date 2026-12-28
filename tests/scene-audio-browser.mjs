@@ -108,7 +108,7 @@ async function run(name){
   }else if(name==='reward'){
    await pxScreen(page,'quest_merit')
    await page.waitForTimeout(750);await check('before_claim','01')
-   await tapPx(page,'嘉奖-用')
+   await tapPx(page,'奉书-用')
    await page.waitForSelector('main[data-quest="102"][data-scene=room]')
    await page.waitForTimeout(430);await check('claim','S02')
    await page.waitForFunction(()=>window.audioQA.log.some(e=>e.event==='ended S02'),null,{timeout:15000})

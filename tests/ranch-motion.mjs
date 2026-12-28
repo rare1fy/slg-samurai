@@ -52,6 +52,12 @@ const player=role=>{
 const hero=player('141')
 const horse=mount(root,p=>new T.Group())
 const home=ranchReturn(root,hero,horse,player)
+const lintel=root.getObjectByName('奉行所南门门楣')
+assert(lintel&&root.getObjectByName('羁押室侧门')&&root.getObjectByName('提人格扇'))
+assert(!root.getObjectByName('奉行所门前及牢廊'))
+assert(Math.abs(lintel.getWorldPosition(new T.Vector3()).z+24.18-2.35)<.001)
+const doors=['cell','cell2','cell3','cell4','cell5','cell6'].map(name=>root.getObjectByName(name))
+assert(doors.every(Boolean),'all six playable cell doors')
 const calls=streetCues('ranch')
 const guards=people.filter(p=>p.role.startsWith('watch-'))
 const mob=people.filter(p=>p.role.startsWith('escape-'))
@@ -98,6 +104,7 @@ const cue=[]
 // Project the moving shot with the same 9/s camera lag as the stage.
 const cam=new T.PerspectiveCamera(37.85,9/16,.08,169),look=V(),eye=V(),goal=V()
 const previous=V(),crossings=[],departed=new Set(),speaking=new Set()
+let galleryTime=0
 const visible=p=>{
  const h=p.head.getWorldPosition(aim).project(cam)
  return p.root.visible&&Math.abs(h.x)<.98&&Math.abs(h.y)<.98&&Math.abs(h.z)<1
@@ -117,6 +124,7 @@ for(const [step,,duration] of stories.ranch.slice(1)){
   look.lerp(goal.set(x,y,z),f)
   eye.set(Math.sin(d)*Math.cos(a),Math.sin(a),Math.cos(d)*Math.cos(a)).multiplyScalar(r).add(goal)
   cam.position.lerp(eye,f);cam.lookAt(look);cam.updateMatrixWorld()
+  if(step==='signal'&&i&&people.filter(p=>p.role.endsWith('-cell')&&visible(p)).length>=2)galleryTime+=duration/ticks
   const call=calls.find(c=>c.step===step&&t>=c.at&&t<c.at+c.span)
   if(call){
    speaking.add(step)
@@ -124,6 +132,12 @@ for(const [step,,duration] of stories.ranch.slice(1)){
   }
   assert.deepEqual(people.filter(p=>moods.get(p)==='talk').map(p=>p.role),call?[people[call.actor].role]:[],at)
   const loc=hero.root.position
+  if(step==='warning'&&i===0){
+   assert(mob.every(p=>Math.abs(p.root.position.x)<1.6&&p.root.position.z+24.18<7.86))
+   for(const [j,p] of people.filter(p=>p.role.endsWith('-cell')).entries()){
+    assert.equal(p.root.position.z,doors[j].getWorldPosition(aim).z)
+   }
+  }
   for(const p of mob)if(p.root.position.z>=0&&!departed.has(p)){
    crossings.push(p.role)
    departed.add(p)
@@ -152,8 +166,9 @@ for(const [step,,duration] of stories.ranch.slice(1)){
   const grounded=step==='homeRide'?t>2.33:step==='prepare'?t<1.65:true
   if(grounded){
    const lowest=Math.min(...feet.map(f=>f.getWorldPosition(aim).y))
-   sample('ankleLow',lowest-floor,at)
-   sample('ankleHigh',lowest-floor,at,false)
+   const ground=floor-.074*T.MathUtils.smoothstep(loc.z,0,.37)
+   sample('ankleLow',lowest-ground,at)
+   sample('ankleHigh',lowest-ground,at,false)
   }
   for(const [j,p] of people.entries()){
    if(!p.root.visible)continue
@@ -174,6 +189,7 @@ for(const [step,,duration] of stories.ranch.slice(1)){
 assert.deepEqual(cue,['homeRide','warning','signal','order','prepare'])
 assert.deepEqual([...speaking],['warning','signal','order','prepare'])
 assert.equal(crossings.length,12)
+assert(galleryTime>.6,'signal should show both sides of the real cell block, visible seconds '+galleryTime)
 assert.deepEqual(home.fugitives.map(p=>p.role),crossings.reverse())
 assert(home.fugitives.every(p=>mob.includes(p)))
 assert.equal(guards.filter(p=>p.root.position.z>0).length,3)

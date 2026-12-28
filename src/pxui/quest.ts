@@ -1,11 +1,11 @@
+import {outlaws,grants,pursuitNote} from '../edo-records.ts'
 import {directive,questChapters,type Directive} from '../quest-book.ts'
 import {free,names,task,type Cost,type State} from '../game.ts'
 import {posts,type Post} from '../design.ts'
 import {current,mainQuestCount,type Beat} from '../land.ts'
 import {pending} from '../civic.ts'
-import {points} from '../campaign.ts'
 import {materials} from '../deposit.ts'
-import {timedNotice,wantedClock} from '../field-status.ts'
+import {timedNotice,wantedClock,pursuitStatus} from '../field-status.ts'
 import {bountyPay} from '../quest-payout.ts'
 import {resources,type Prize} from '../items.ts'
 
@@ -15,14 +15,6 @@ const number=(n:number)=>String(n).padStart(2,'0')
 const asset=(key:string)=>'assets/'+(key==='jade'?'gem':key)+'.webp'
 type QuestRow={index?:number,title:string,hint:string,pay?:Cost,live:boolean}
 type Touch={x:number,y:number}
-const outlaws=[
- {actor:166,place:'烽火楼',area:2,target:'2-5'},
- {actor:126,place:'河畔工地',area:4,target:'4-3'},
- {actor:156,place:'银川总坛',area:11,target:'11-4'},
- {actor:172,place:'山砦火场',area:2,target:'2-4'},
- {actor:174,place:'刀锻冶坊',area:3,target:'3-3'},
- {actor:176,place:'西门夜袭',area:1,target:''}
-]
 
 export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)=>void){
  const node=(id:string)=>ui.node('quest_'+id)
@@ -41,8 +33,8 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
  tap('post_close','关')
  tap('post_out','关')
  tap('post_guide','令')
- tap('merit_collect','嘉奖-收')
- tap('merit_use','嘉奖-用')
+ tap('merit_collect','奉书-收')
+ tap('merit_use','奉书-用')
 
  // The action, the item previews and the empty part of each row all start
  // the same touch scroll. The renderer clips both glyphs and hit rectangles.
@@ -219,34 +211,32 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
  }
  function wanted(s:State,b?:Beat){
   let caught=0
-  outlaws.forEach(({actor,area,target,place},i)=>{
-   const k='wanted_'+i,index=points.findIndex(p=>p.label===target)
-   const captured=actor===176?!!s.land?.done.includes(64):index>=0&&s.campaign.won.includes(index)||!!s.land?.prisoners.includes(actor)
-   const claim=b?.kind==='reward'&&b.index===area
-   const active=b?.kind==='bounty'&&b.index===area||!captured&&s.campaign.opened>=area
-   if(captured)caught++
-   show(k+'_stamp',captured)
-   value(k+'_stamp',actor===176?'击溃':'伏法')
-   value(k+'_place','盘踞：'+place)
-   value(k+'_status',claim?'待领赏 · 勾玉 +'+bountyPay.jade:captured?actor===176?'已逐出赤松':'已伏法 ✓':active?'追缉中':'迷雾未散')
-   node(k+'_status').set({color:captured&&!claim?'#23604a':active||claim?'#a33720':'#795a3d'})
-   node(k+'_art').set({opacity:captured?.65:1})
+  outlaws.forEach((o,i)=>{
+   const k='wanted_'+i,{cleared,active,status}=pursuitStatus(s,o,b)
+   if(cleared)caught++
+   value(k+'_title',o.role);value(k+'_name',o.name)
+   show(k+'_stamp',cleared)
+   value(k+'_stamp',o.stamp)
+   value(k+'_place','据点 · '+o.place)
+   value(k+'_status',status)
+   node(k+'_status').set({color:cleared?'#23604a':active?'#a33720':'#795a3d'})
+   node(k+'_art').set({opacity:cleared?.65:1})
   })
-  value('warrant','幕府甲级通缉榜（刀疤佐助：'+(s.trial?.done?'已收押':'待审')+'）')
-  value('caught','已伏法 '+caught+' / 6')
+  value('warrant','奉行所案簿（黑田佐助：'+(s.trial?.done?'已收押':'待审')+'）')
+  value('caught','已平定 '+caught+' / 6')
   value('reward_count',caught+' / 6')
   node('wanted_track').set({value:caught,max:6})
-  value('notice',b?.detail||'')
+  value('notice',b?.kind==='reward'?'本次讨捕 · 勾玉 +'+bountyPay.jade+'　'+b.detail:b?.detail||'')
   show('notice',!!b?.detail)
   // Keep both footer actions clear of the cards on short devices and in timed mode.
   const safe=ui.platform.safeArea(),top=b?.detail?139:111
   const space=ui.metrics.H-(safe?.top||0)-(safe?.bottom||0)-top-74
   node('wanted_wall').set({scale:Math.min(1,space/521),y:Math.round((top-74)/2)})
-  const tip=caught>=6?'六恶尽数伏法，赤松与银川彻底太平！':caught>=3?'幕府悬赏连破大案，全城百姓都在看着奉行所！':'先擒下「黑狼」「蛮牛」「水獭」等赤鬼众恶首，彻底收复城外故土！'
+  const tip=pursuitNote(caught)
   value('tip','大场源藏：「'+tip+'」')
   node('wanted_book').set({label:b?'任务目录':'前往当前追捕'})
   tap('wanted_book',b?'任务簿':'令')
-  value('wanted_action',b?b.action||(b.kind==='reward'?'盖印领赏':'接下悬赏'):'领地功绩')
+  value('wanted_action',b?b.action||(b.kind==='reward'?'盖印领赏':'领命出阵'):'领地功绩')
   tap('wanted_action',b?'办妥-'+s.land!.cursor:'评星')
  }
  return (s:State,id:string,demo:boolean):string[]|undefined=>{
@@ -259,11 +249,13 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
    value('post_detail',q.detail)
    return ['quest_post']
   }
-  if(id==='嘉奖令-领'||id==='嘉奖令-用'){
-   const use=id==='嘉奖令-用',kind=use?s.land?.commendationUse:s.land?.commendationClaim
+  if(id==='奉书-领'||id==='奉书-用'){
+   const use=id==='奉书-用',kind=use?s.land?.commendationUse:s.land?.commendationClaim
    if(!kind)return
-   value('deed',kind==='heir'?'平定赤鬼众':'擒获黑狼')
-   value('merit_use',kind==='heir'?'疗伤所':'武道训练场')
+   const grant=grants[kind]
+   value('deed',grant.deed)
+   value('permission',grant.order)
+   value('merit_use',grant.building)
    show('merit_use',use)
    show('merit_collect',!use)
    return ['quest_merit']
@@ -274,8 +266,8 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
    return ['quest_book']
   }
   const b=current(s)
-  if(id==='悬赏'||id==='通缉榜'||id==='奉行令'&&(b?.kind==='bounty'||b?.kind==='reward')){
-   const timed=id==='通缉榜'&&timedNotice(s)==='pursuit'
+  if(id==='缉捕'||id==='人相书'||id==='奉行令'&&(b?.kind==='bounty'||b?.kind==='reward')){
+   const timed=id==='人相书'&&timedNotice(s)==='pursuit'
    show('deadline',timed)
    node('wanted_title').set({x:timed?52:50,w:timed?240:312})
    for(const i of [0,1])show('wanted_finial'+i,!timed)

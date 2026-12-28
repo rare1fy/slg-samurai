@@ -6,7 +6,7 @@ import {speakingDots} from './comic'
 const clamp=(x:number)=>Math.min(1,Math.max(0,x))
 const cutins:[number,number,number,string,string,string][]=[
  [20.04,22.58,137,'荒木甚内','鬼头，来战！','high'],
- [22.62,24.5,176,'鬼头玄蕃','谁敢退！','right'],
+ [22.62,24.5,176,'鬼头内膳','谁敢退！','right'],
  [24.54,26.13,155,'赤鬼众','左翼破了！','left'],
  [26.22,28.35,162,'赤鬼众','快撤！','right']
 ]
@@ -34,7 +34,7 @@ export function battlePanels(canvas:HTMLCanvasElement){
 }
 
 export type Speech=[at:number,id:number,actor:Object3D|undefined,title:string,words:string]
-export function portraitSpeech(canvas:HTMLCanvasElement){
+export function portraitSpeech(canvas:HTMLElement){
  const el=document.createElement('div'),dots=speakingDots(canvas)
  el.className='film-speech';el.hidden=true
  el.innerHTML='<img alt=""><div><strong></strong><p></p></div>'

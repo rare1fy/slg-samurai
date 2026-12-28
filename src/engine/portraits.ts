@@ -25,6 +25,33 @@ function costume(speaker:Speaker,detained:boolean){
  return faces[speaker]
 }
 
+// Keep the current exchange and its next pose warm, not every face in the story.
+const cards=new Map<string,HTMLImageElement>()
+function card(src:string,show=false){
+ let image=cards.get(src)
+ if(image&&show&&image.complete&&!image.naturalWidth)image=undefined
+ if(!image){
+  image=new Image()
+  image.alt='';image.draggable=false
+  image.src=src
+  if(!show)void image.decode?.().catch(()=>{})
+ }
+ cards.delete(src)
+ cards.set(src,image)
+ if(cards.size>5)cards.delete(cards.keys().next().value!)
+ return image
+}
+function portraitSource(speaker:Speaker,detained:boolean,mood:ReturnType<typeof expression>){
+ return mood&&acting[mood]||costume(speaker,detained)
+}
+export function preparePortrait(speaker:Speaker,scene:string,line:number,step:number){
+ if(typeof Image==='undefined'||document.hidden)return
+ // Match the costume chosen by View.refreshSpeakingFace at this handoff.
+ const detained=(speaker==='carpenter'?step>=5:step>=9)&&step<18&&scene!=='first'
+ const src=portraitSource(speaker,detained,expression(speaker,scene,line))
+ if(src&&!cards.has(src))card(src)
+}
+
 // Battle cards use the same civilian costumes, including both released men.
 // Vite embeds these images in offline builds. Keep the repeated deck HTML small.
 const urls=new Map<string,string>()
@@ -47,23 +74,17 @@ export function portraits(){
  frame.setAttribute('aria-hidden','true')
  document.getElementById('speech')!.prepend(frame)
  let active=''
- const cache=new Map<string,HTMLImageElement>()
  // The story layer also owns the portrait, so suspending a cutscene hides both.
  // Leave the in-world actor's speaking animation to the scene renderer.
  return (_renderer:WebGLRenderer,speaker:Speaker,_time:number,detained:boolean,voice=-1,scene='',line=0)=>{
   const mood=expression(speaker,scene,line)
-  const src=mood&&acting[mood]||costume(speaker,detained)
+  const src=portraitSource(speaker,detained,mood)
   if(active!==src){
    active=src
-   if(!cache.has(src)){
-    const image=new Image()
-    image.alt='';image.draggable=false;image.src=src
-    cache.set(src,image)
-   }
    frame.dataset.speaker=speaker
    frame.dataset.expression=mood||'base'
    frame.classList.toggle('detained',detained)
-   frame.replaceChildren(cache.get(src)!)
+   frame.replaceChildren(card(src,true))
   }
   frame.classList.toggle('talking',voice>=0)
  }

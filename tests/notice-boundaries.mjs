@@ -111,11 +111,11 @@ await check('220',fixture('220',later),412,732,async({page,log,save},snap)=>{
 const wolf=process.env.NOTICE_WOLF||'.local/qa-wolf/final/board.json'
 assert(JSON.parse(readFileSync(wolf,'utf8'))[key])
 await check('wolf',wolf,390,740,async({page,view,mark},snap)=>{
- await page.locator('#markers [data-act="黑狼悬赏"]').waitFor()
+ await page.locator('#markers [data-act="源十郎缉捕"]').waitFor()
  const h=await snap('poster')
  assert(!h.includes('home_pursuit')&&!h.includes('home_wanted')&&!h.includes('home_office'))
- assert.equal((await view()).marks.filter(k=>k==='黑狼悬赏').length,1)
- await mark('黑狼悬赏')
+ assert.equal((await view()).marks.filter(k=>k==='源十郎缉捕').length,1)
+ await mark('源十郎缉捕')
  await pxScreen(page,'warrant_board')
  await snap('board')
 })

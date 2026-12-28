@@ -191,7 +191,7 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
       ]).map(([title, next]) => ({ title, old: '', next }))
     node('emblem').set({ src: asset(pacified ? 'ceremony-win' : 'ceremony-built') })
     value('title', built ? structure!.level > 1 ? '升级成功' : '建造完成' : pacified ? '银川重归清流' : '赤松与银川')
-    value('subtitle', built ? structure!.name : pacified ? '水獭落网，银川通水。赤松和银川的乡亲从此守望相助。' : '征战记录')
+    value('subtitle', built ? structure!.name : pacified ? '宗兵卫落网，银川通水。赤松和银川的乡亲从此守望相助。' : '征战记录')
     show('subtitle', !pacified)
     show('peace', pacified)
     for (let i = 0; i < 4; i++) {
@@ -269,7 +269,7 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
     if (id === '战斗胜利' || id === '战斗失败') return activeReport && battle(activeReport)
     if (id === '回报' && award) return reward('恭喜获得', award.pay, award.go, [], '', award.bonus)
     if (id === '铁山招工' || id === '矿师入职') return hire(s, id)
-    if (id === '黑狼赏金') return reward('获得赏金', bountyPay, 'continue')
+    if (id === '讨捕领赏') return reward('讨捕之赏', bountyPay, 'continue')
     if (id === '守城章赏') return reward('恭喜获得', defensePay, 'continue')
     if (id === '铁山章赏') return reward('恭喜获得', firstChapterPay, 'continue')
     if (id === '铁山入库') return reward('恭喜获得', {iron:1000,jade:8,[s.trial?.ruling==='decoy'?'food':'wood']:30}, 'exit')

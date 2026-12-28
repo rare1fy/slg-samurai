@@ -56,7 +56,7 @@ async function walk(axis,target){
 try{
  await page.goto(url)
  await dialogue('drill')
- await page.waitForFunction(()=>window.samuraiInspect?.page==='嘉奖令-用')
+ await page.waitForFunction(()=>window.samuraiInspect?.page==='奉书-用')
  await shot('merit')
  await touch('quest_merit_use')
  await page.waitForSelector('main[data-scene=room][data-quest="112"] #wipe[hidden]',{state:'attached'})
@@ -78,8 +78,11 @@ try{
  await page.waitForFunction(()=>document.querySelector('#dojo-briefing')&&window.PXUI?.node('muster_words')?.vars?.v,null,{timeout:34000})
  const paid=await saved()
  assert.ok(paid.land.done.includes(112))
- const shifts=(paid.released-before.released)*10*before.levels.prison
- assert.equal(before.stock.coin+shifts+shiftPay.coin-paid.stock.coin,600)
+ // While in the dojo the release fees accumulate at the station desk.
+ // They cannot offset or inflate the cost of this construction pad.
+ const shifts=paid.released-before.released
+ assert.equal(paid.land.deskCoin??0,Math.min(4500,(before.land.deskCoin??0)+shifts*(30+10*before.levels.prison)))
+ assert.equal(before.stock.coin+shiftPay.coin-paid.stock.coin,600)
  const bubble=()=>page.evaluate(()=>PXUI.node('muster_words').vars.v)
  const lines=new Set()
  for(let i=0;i<3;i++){

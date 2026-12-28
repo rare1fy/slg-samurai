@@ -1,3 +1,4 @@
+import {outlaws,grants,pursuitNote} from '../../src/edo-records.ts'
 // Original B boards 023–032. Components exported by tools/b-quest-parts.mjs.
 // Runtime owns the chapter, route, amounts, actions, countdown and card states.
 const ink='#31251c',paper='#faf0da',cream='#fff3d6',seal='#a33720',gold='#e8c180',muted='#795a3d'
@@ -122,36 +123,35 @@ const command=screen(
     ])
   ],{ax:'center',ay:'center',frame:'b_paper',pe:true,layout:{dir:'column',align:'center'}})
 )
-const names=['黑狼 · 水野源太','蛮牛 · 杉山熊藏','水獭 · 谷口右京','赤焰 · 赤坂传次','伏弓 · 弓削绿','鬼将 · 鬼头玄蕃']
 const wanted=screen(box('wanted',0,0,'fill','fill',[
-  head('wanted','赤鬼六恶·悬赏榜'),
-  val('warrant','幕府甲级通缉榜（刀疤佐助：待审）',16,70,272,33,ink,left),
-  val('caught','已伏法 0 / 6',279,70,116,33,seal,right),
-  val('notice','接下悬赏。',16,103,380,33,muted,{...left,wrap:true,...hide}),
+  head('wanted','赤鬼众人相书'),
+  val('warrant','奉行所案簿（黑田佐助：待审）',16,70,272,33,ink,left),
+  val('caught','已平定 0 / 6',279,70,116,33,seal,right),
+  val('notice','领命出阵。',16,103,380,33,muted,{...left,wrap:true,...hide}),
   val('deadline','23:59:55',300,17,104,28,cream,{frame:'b_seal',...hide}),
   box('wanted_wall',0,19,412,521,[
-   ...names.map((name,i)=>{
-    const k='wanted_'+i,[title,who]=name.split(' · ')
+   ...outlaws.map(({actor,role,name,place,stamp},i)=>{
+    const k='wanted_'+i
     return box(k,16+i%3*130,1+Math.floor(i/3)*205,119,194,[
       pic(k+'_page','b-quest-card',0,0,119,194,{fit:'stretch'}),
-      text(k+'_title',title,0,5,119,28,ink,big),
+      val(k+'_title',role,0,5,119,28,ink,{...big,displaySize:20}),
       box(k+'_art',5,33,109,89,[
         pic(k+'_sun','seal-red',10,7,89),
-        pic(k+'_face','agent-'+[166,126,156,172,174,176][i],4,3,101),
+        pic(k+'_face','agent-'+actor,4,3,101),
         block(k+'_top',0,0,109,1,'#b89468'),
         block(k+'_bottom',0,88,109,1,'#b89468')
       ],{clip:true}),
-      val(k+'_stamp','伏法',67,87,47,25,cream,{frame:'b_seal',...hide}),
-      text(k+'_name',who,2,123,115,24,ink),
-      val(k+'_place','盘踞：烽火楼',1,147,117,18,muted),
-      val(k+'_status','追缉中',4,165,111,22,seal)
+      val(k+'_stamp',stamp,67,87,47,25,cream,{frame:'b_seal',...hide}),
+      val(k+'_name',name,2,123,115,24,ink,{displaySize:16}),
+      val(k+'_place','据点 · '+place,1,147,117,18,muted),
+      val(k+'_status','行踪待查',4,165,111,22,seal)
     ])
    }),
-   text('wanted_reward','清剿总赏格',17,408,176,26,ink,left),
+   text('wanted_reward','讨捕进度',17,408,176,26,ink,left),
    val('reward_count','0 / 6',261,408,134,26,seal,right),
-   bar('wanted_track',17,438,378,7),
+   {...bar('wanted_track',17,438,378,7),value:0,max:outlaws.length},
    box('adviser',17,452,378,61,[
-     val('tip','大场源藏：「幕府悬赏连破大案，全城百姓都在看着奉行所！」',0,0,305,47,ink,{wrap:true,align:'left',scale:1.22,pivot:[0,0]})
+     val('tip','大场源藏：「'+pursuitNote(0)+'」',0,0,305,47,ink,{wrap:true,align:'left',scale:1.22,pivot:[0,0]})
    ])
   ],{ay:'center'}),
   btn('wanted_book','前往当前追捕',16,17,181,47,'b_dark',{ay:'bottom'}),
@@ -177,19 +177,21 @@ const merit=screen(
   box('merit_document',0,-38,360,478,[
     pic('paper_art','b-quest-scroll',0,0,360,478),
     pic('merit_mon','crest',159,46,42,42,{tint:'#875029'}),
-    text('issuer','幕 府 御 赐',0,92,360,29,'#6d471f'),
-    text('merit_title','嘉奖令',0,123,360,64,'#9a2c19',{fontSize:48}),
-    text('recipient','赤松奉行　景久',0,204,360,35,ink),
-    val('deed','平定赤鬼众',0,241,360,38,ink,big),
-    block('seal_edge',264,315,46,46,seal),
-    block('seal_paper',266,317,42,42,'#fff5de'),
-    text('seal','奉行\n之印',268,318,38,40,seal,{scale:1.3})
+    text('issuer','江 户 幕 府',0,91,360,27,'#6d471f',{displaySize:15}),
+    text('merit_title','老中奉书',0,115,360,60,'#8f2418',{fontSize:48,displaySize:45}),
+    text('recipient','赤松奉行　赤松景久',0,179,360,32,ink,{displaySize:17}),
+    val('deed',grants.heir.deed,0,218,360,28,muted,{displaySize:16}),
+    val('permission',grants.heir.order,0,251,360,36,ink,{fontSize:24,displaySize:20}),
+    text('signed','老 中 联 署',74,300,166,28,'#6d471f',{displaySize:15}),
+    block('seal_edge',243,292,42,46,seal),
+    block('seal_paper',245,294,38,42,'#fff5de'),
+    text('seal','御用',245,294,38,42,seal,{displaySize:16})
   ],{ax:'center',ay:'center'}),
   box('merit_collect',0,0,360,554,[
-    text('collect_label','轻 触 收 下',0,496,360,52,cream,{anim:'pulse'})
+    text('collect_label','轻 触 接 领',0,496,360,52,cream,{anim:'pulse'})
   ],{ax:'center',ay:'center'}),
   node('merit_use','button',0,238,232,61,{
-    label:'使用嘉奖令',sub:'开设{v}',mock:{v:'疗伤所'},fontSize:24,subSize:12,color:cream,subColor:cream,outline:null,
+    label:'奉命兴建',sub:'开设{v}',mock:{v:'疗伤所'},fontSize:24,subSize:12,color:cream,subColor:cream,outline:null,
     frame:'b_red',ax:'center',ay:'center',...hide
   })
 )

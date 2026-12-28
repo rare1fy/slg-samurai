@@ -8,13 +8,13 @@ import {raid as longStreet} from './edo-scenes/street'
 import {ease} from './edo-scenes/joinery'
 import type {Actor} from './edo-scenes/stage'
 
-// Eleven stalls and four customers. Keep the later recruits out of the street.
-const crowd:Role[]=['102','109','113','107','120','117','106','112','118','122','108','114','103','105','116']
+// Vendors from the stalls on the south road. No later recruits in this shot.
+const crowd:Role[]=['102','109','113','107','120','117','106','112']
 const rad=Math.PI/180
 
 // Retain the live game's actor rig and rendering context. The long-street
 // director owns camera keys, crowd paths, vehicles and the seven impacts.
-export function raid(root:T.Group){
+export function raid(root:T.Group,slide:(open:number)=>void){
  let extra=0
  let speech:ReturnType<typeof raidCue>,opening:number|undefined
  const actors:((t:number)=>void)[]=[]
@@ -36,9 +36,16 @@ export function raid(root:T.Group){
    const running=motion==='run'||!civilian&&parent===root&&motion==='walk'
    const talk=speech?.speaker===speaker
    body.userData.speaking=talk
-   man.pose(0,0,0,t,running?1:motion==='walk'?.56:0,0,0,talk?'talk':civilian?'hurt':'battle')
+   man.pose(0,0,0,t,running?1:motion==='walk'?.56:0,0,0,talk?'talk':civilian?'hurt':'battle',body.userData.travel)
    if(talk)speakFace(man.head,speaker==='spokesman'?'alarmed':speaker==='lord'?'command':'angry',t,opening)
    if(civilian){
+    const shelter=body.userData.shelter
+    if(shelter){
+     man.plant(.18*shelter,-.18*shelter,.75-.28*shelter,-.08*shelter,.083*shelter)
+     n.Torso.rotation.x+=.61*shelter
+     n.Arm_L.rotation.x-=1.96*shelter
+     n.Forearm_L.rotation.x-=.92*shelter
+    }
     if(motion==='run'||motion==='walk'){
      n.Head.rotation.y=.72*Math.sin(4*t)
      n.Arm_L.rotation.x=-1.63
@@ -77,7 +84,7 @@ export function raid(root:T.Group){
    }
    if(parent===root){
     const crouch=ease(8.13,8.72,t)*(1-ease(9.74,10.91,t))
-    n.Hips.position.y-=.32*crouch
+    if(crouch)man.plant(.19*crouch,-.19*crouch,.75-.32*crouch,-.1*crouch,.1*crouch)
     n.Torso.rotation.x+=.75*crouch
     n.Head.rotation.y+=.22*Math.sin(t*5)
     if(role==='elder'&&speech?.id==='street_4'){
@@ -91,23 +98,26 @@ export function raid(root:T.Group){
   body.userData.perform=draw
   return body
  }
- const stage=longStreet(root,actor)
+ const stage=longStreet(root,actor,slide)
  const target=new T.Vector3()
  return (t:number,camera:T.PerspectiveCamera,captionTime=t,readTake?:typeof import('../voice').voiceClock)=>{
   speech=raidCue(captionTime)
   opening=speech?aperture(speech.id,readTake?.(speech.id,'incident')??{playing:true,time:t-speech.at}):undefined
   const shot=stage.frame?.(t)||stage.shots[0]
   actors.forEach(draw=>draw(t))
-  const distance=shot.distance!
-  camera.fov=shot.fov!
-  camera.near=.1
-  camera.far=340
+  // Actor tracks use metres from the live magistrate's gate.
+  const unit=root.scale.x,distance=shot.distance!*unit
+  const refAspect=9/16
+  camera.fov=camera.aspect<refAspect?2*Math.atan(Math.tan(shot.fov!*rad/2)*refAspect/camera.aspect)/rad:shot.fov!
+  camera.near=.1*unit
+  camera.far=340*unit
   camera.rotation.set(-shot.pitch*rad,shot.yaw*rad,0,'YXZ')
-  camera.position.set(0,0,distance).applyQuaternion(camera.quaternion).add(target.fromArray(shot.at))
-  camera.userData.aim=shot.at
+  root.localToWorld(target.fromArray(shot.at))
+  camera.position.set(0,0,distance).applyQuaternion(camera.quaternion).add(target)
+  camera.userData.aim=target.toArray()
   camera.userData.focusDistance=distance
-  camera.userData.fogNear=distance+12
-  camera.userData.fogFar=distance+138
+  camera.userData.fogNear=distance+12*unit
+  camera.userData.fogFar=distance+138*unit
   camera.userData.shot=shot.name
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld()

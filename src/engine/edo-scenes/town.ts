@@ -48,26 +48,45 @@ function paddy(b:Carpenter,rows:number){
 function shed(b:Carpenter){
  timberFrame(b,8.36,6.73,3.48)
  for(let j=0;j<4;j++)b.box(wood,2.48,.19+j*.38,.25,2.1,.342,5.47)
- for(let i=0;i<6;i++){
-  const j=i<3?0:i<5?1:2,x=(i<3?i-1:i<5?i-3.5:0)*.897
-  b.bar(wood,[x,j*.767+.46,4.91],[x,j*.767+.46,9.09],.439)
-  b.bar(0xe6b668,[x,j*.767+.46,9.08],[x,j*.767+.46,9.12],.347)
- }
+ b.at(0,0,7,0,()=>logs(b))
  for(let j=0;j<5;j++)b.box(j%2?cedar:wood,-4.14,j*.25+.183,6.475,1.4,.219,3.76)
  b.banner(3.61,5.04,0,red)
 }
-function waterWheel(parent:T.Group,x:number,z:number){
- const g=new T.Group(),b=new Carpenter()
- parent.add(g);g.position.set(x,2.71,z)
+export function logs(b:Carpenter){
+ for(let i=0;i<6;i++){
+  const j=i<3?0:i<5?1:2,x=(i<3?i-1:i<5?i-3.5:0)*.897
+  b.bar(wood,[x,j*.767+.46,-2.09],[x,j*.767+.46,2.09],.439)
+  b.bar(0xe6b668,[x,j*.767+.46,2.08],[x,j*.767+.46,2.12],.347)
+ }
+}
+function paddles(b:Carpenter,damaged=false){
  for(const side of sides)for(let j=0;j<18;j++){
   const a=pi*j/9,y=Math.cos(a),z=Math.sin(a)
+  if(damaged&&(j===1||j===2||j===14))continue
   b.box(beam,side*.69,y*2.177,z*2.177,.192,.23,.855,0,0,a)
   if(j%2===0)b.bar(cedar,[side*.69,0,0],[side*.69,y*2.19,z*2.19],.148,true)
   if(side>0)b.box(wood,0,y*2.38,z*2.38,1.7,.53,.146,0,0,a)
  }
  b.bar(ink,[-1.46,0,0],[1.39,0,0],.309)
+}
+function waterWheel(parent:T.Group,x:number,z:number){
+ const g=new T.Group(),b=new Carpenter()
+ parent.add(g);g.position.set(x,2.71,z)
+ paddles(b)
  b.flush(g,'杉材水车')
  return g
+}
+// Before repairs the same broken wheel stays still on the same race,
+// both on the town lot and at the edge of the skirmish.
+export function damagedMill(b:Carpenter){
+ ruin(b,8.36)
+ b.box(0x3b5359,-2.325,.18,7.48,9.1,.29,2.9)
+ for(const s of sides){
+  b.box(0x797268,-2.325,.26,7.48+s*1.47,9.1,.58,.23)
+  b.bar(beam,[-2.325,.24,7.48+s*2.68],[-2.325,3.16,7.48+s*1.55],.19,true)
+ }
+ b.at(-2.325,3.16,7.48,pi/2,()=>paddles(b,true),1.23)
+ b.at(-5.64,0,.11,-.14,()=>logs(b))
 }
 function mill(b:Carpenter){
  b.box(0xa89979,0,.025,0,15,.09,14)

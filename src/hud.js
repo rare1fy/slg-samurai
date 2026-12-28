@@ -35,9 +35,63 @@ import {guideDefs} from './guide-art.ts'
 import {stage,topOffset,bottomOffset,midOffset} from './viewport.ts'
 
 export function setup(){
- document.getElementById('defs').innerHTML='<defs>'+guideDefs+buildingSymbols+defs+scales+emblems(leader)+symbols+
+ const root=document.getElementById('defs')
+ const markup='<defs>'+guideDefs+buildingSymbols+defs+scales+emblems(leader)+symbols+
   '<clipPath id="lord-mask"><rect x="-50" y="-52" width="100" height="103" rx="12"/></clipPath>'+
   '<image id="lord-face" x="-61" y="-53" width="122" height="124" href="'+leader+'"/></defs>'
+ // Browsers fetch SVG images even in unused definitions. Keep the offline
+ // data URLs intact and attach external URLs on the first real <use>.
+ if(!markup.includes('href="./assets/')||typeof MutationObserver==='undefined'){
+  root.innerHTML=markup
+  return
+ }
+ root.innerHTML=markup.replace(/(<image\b[^>]*?\s)href="(?=\.\/assets\/)/g,'$1data-src="')
+ const pending=new Map()
+ for(const image of root.querySelectorAll('image[data-src]')){
+  const id=image.closest('[id]')?.id
+  // Guides and payments can finish before a first-use fetch returns.
+  // Give these small, shared images a head start, leaving the large sheets lazy.
+  if(!id||id===root.id||/^(?:site-img-(?:door|speech|coin|iron|wood|food|seal|plate|next|down|floor|edict|clock|star|ready|check)|ui-cut-(?:price-.+|hand|icon-coin|paid|upgrade))$/.test(id)){
+   image.setAttribute('href',image.dataset.src)
+   image.removeAttribute('data-src')
+   continue
+  }
+  if(!pending.has(id))pending.set(id,[])
+  pending.get(id).push(image)
+ }
+ // The relief icons share a single nested image (#edo-items).
+ const aliases=new Map()
+ for(const use of root.querySelectorAll('symbol use[href^="#"]')){
+  const id=use.getAttribute('href').slice(1)
+  if(pending.has(id))aliases.set(use.closest('symbol').id,id)
+ }
+ function activate(use){
+  const ref=use.getAttribute('href')
+  if(!ref?.startsWith('#'))return
+  const name=ref.slice(1),id=aliases.get(name)||name
+  const images=pending.get(id)
+  if(!images)return
+  for(const image of images){
+   image.setAttribute('href',image.dataset.src)
+   image.removeAttribute('data-src')
+  }
+  pending.delete(id)
+ }
+ function scan(node){
+  if(node.nodeType!==1)return
+  if(node.localName==='use')activate(node)
+  else if(node.childElementCount)node.querySelectorAll('use').forEach(activate)
+ }
+ const play=document.getElementById('play')
+ const observer=new MutationObserver(changes=>{
+  for(const change of changes){
+   if(change.type==='attributes')activate(change.target)
+   else change.addedNodes.forEach(scan)
+  }
+  if(!pending.size)observer.disconnect()
+ })
+ scan(play)
+ if(pending.size)observer.observe(play,{subtree:true,childList:true,attributeFilter:['href']})
 }
 export function pict(name,size=68){
  return '<svg class="pict" viewBox="-50 -50 100 100" width="'+size+'" height="'+size+'">'+(mark(name,0,0,97)||icon(name,0,0,100))+'</svg>'
@@ -148,7 +202,7 @@ function shortcutIcon(key){
 }
 function quick(act,ico,y,n=false,locked=false){
  return part(act,56,y,circle(0,0,39,'#0c1a29b5','#f7f0df85',2.6)+
-  (shortcutIcon(ico)||mark(ico,0,0,55,54)||icon(ico,0,0,58))+(locked?lock(28,23):dot(32,-31,n)),94,88,act==='雷达'?'雷达（烽火楼）':act)
+  (shortcutIcon(ico)||mark(ico,0,0,55,54)||icon(ico,0,0,58))+(locked?lock(28,23):dot(32,-31,n)),94,88,act==='瞭望'?'烽火楼瞭望':act)
 }
 export function hud(s,demo,resourcesOnly=false){
  const gates=visible(s),city=s.scene==='city',world=s.scene==='world',prison=s.scene==='prison'
@@ -180,7 +234,7 @@ export function hud(s,demo,resourcesOnly=false){
   }else{
    const fields=fieldStatus(s)
    const list=[['每日必做','daily',pending(s)>0||drills(s).some(q=>q.ready)],['马车贸易','trade',fields.trade],['秘密行动','secret',fields.secret]]
-   if(fields.tower||demo||s.campaign.cleared>=2)list.push(['雷达','radar',fields.radar,!fields.tower])
+   if(fields.tower||demo||s.campaign.cleared>=2)list.push(['瞭望','radar',fields.radar,!fields.tower])
    list.push(city?['建造','tools',s.order?.left===0||!!s.campaign.ready?.length]:['搜索','search'])
    list.forEach(([act,ico,n,locked],i)=>{bot+=quick(act,ico,1171-(list.length-1-i)*92,n,locked)})
   }
@@ -189,7 +243,7 @@ export function hud(s,demo,resourcesOnly=false){
    top+=event('lantern','祭典',753,169,!s.festival&&s.stock.food>=20)
   }
   const y=gates.events?285:169
-  top+=event('wanted','悬赏',631,y)+event('siege','攻城',753,y)
+  top+=event('wanted','缉捕',631,y)+event('siege','攻城',753,y)
   if(gates.social)bot+=right('alliance','同盟',1059,canGive(s)&&ledger(s).donations<donationCap&&s.stock.coin>=10&&s.stock.wood>=10)+right('mail','邮件',1162,!s.read&&(s.civic?.mail||true))
   bot+=right('bag','背包',1265,!!s.civic?.unseen?.length)
  }else if(gates.town){
@@ -352,7 +406,11 @@ export function markers(s,view,charge,namesVisible=0){
      if(elapsed>=0)out+=gauge(0,Math.min(1,elapsed/interviewSeconds))
     }
     if(b.id===60)return out+pin(...p(b.at,.13),'令','',110,110,b.title)+effectsLayer(s,view)
-   }else if(b.hall==='blackwall')out+=dotted([s.wingPos,b.at],p)
+   }else if(b.hall==='blackwall'&&!charge){
+    const stop=s.land.prisonStop||b.transfer
+    const bend=stop==='cell'&&s.wingPos[1]>-11.18
+    out+=dotted(bend?[s.wingPos,[0,-12.8],b.at]:[s.wingPos,b.at],p)
+   }
    if(b.hall==='clinic'&&[65,103,356].includes(b.id))return out+clinicHints(s,p,charge)+effectsLayer(s,view)
    if(b.hall==='clinic'&&b.id===66)out+=clinicHints(s,p,charge)
    if(b.id===94){
@@ -375,9 +433,12 @@ export function markers(s,view,charge,namesVisible=0){
    }else if(b.cost){
     out+=pad(s,view,b.at,b.cost)+pin(x,y,'令','',161,126,b.title)
    }else{
-    out+=at(x,y,g('transform="scale(1 .7)"',circle(0,0,51,'#ffa61f62','#ffd66d',5)+circle(0,0,46,'none','#fff3c2',2)))
-    if(charge>0)out+=at(u,v,workMarker(b.title+'  '+Math.max(0,Math.ceil((b.seconds||1)*(1-charge)))+'s',charge))
-    else out+=pin(tx,limit(y-(b.at[1]===0?213:111),topY+274,botY-364),'令',
+    if(!charge||b.hall!=='blackwall')out+=at(x,y,g('transform="scale(1 .7)"',circle(0,0,51,'#ffa61f62','#ffd66d',5)+circle(0,0,46,'none','#fff3c2',2)))
+    if(charge>0){
+     const stop=s.land.prisonStop||b.transfer
+     const kind=b.hall==='blackwall'?(stop==='scan'?'scan':stop==='warden'?'warden':'lock'):'work'
+     out+=at(u,v,workMarker(b.title+'  '+Math.max(0,Math.ceil((b.seconds||1)*(1-charge)))+'s',charge,kind))
+    }else out+=pin(tx,limit(y-(b.at[1]===0?213:111),topY+274,botY-364),'令',
      rect(-130,-23,260,46,'#172432ef','#dfbc7b',2,23)+txt(0,0,b.title,Math.min(25,227/b.title.length),'#fff')+chevron(0,48),260,75,b.title)
    }
   }

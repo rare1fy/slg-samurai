@@ -52,10 +52,10 @@ try{
  const items=await page.locator('#hud [data-act]').evaluateAll(a=>a.map(x=>x.dataset.act))
  console.log('HUD',items.join(','))
  assert(!items.some(t=>['放大','缩小','编队','战报','职人名册','评星'].includes(t)))
- const expected=['每日必做','马车贸易','秘密行动','雷达','建造','任务簿']
+ const expected=['每日必做','马车贸易','秘密行动','瞭望','建造','任务簿']
  const ypos=await Promise.all(expected.map(async name=>(await page.locator('#hud [data-act="'+name+'"]').first().boundingBox()).y))
  assert.deepEqual(ypos,[...ypos].sort((a,b)=>a-b))
- for(const [i,key] of ['研究','建造队列','建造','每日必做','任务簿','队列抽屉','英雄','马车贸易','秘密行动','雷达','同盟','邮件','背包','首礼','祭典','悬赏','攻城','战力','身份','头像'].entries()){
+ for(const [i,key] of ['研究','建造队列','建造','每日必做','任务簿','队列抽屉','英雄','马车贸易','秘密行动','瞭望','同盟','邮件','背包','首礼','祭典','缉捕','攻城','战力','身份','头像'].entries()){
   if(justStudy&&key!=='研究')continue
   console.log('open',key)
   await tap(key);await modal.waitFor({timeout:18000})

@@ -6,13 +6,14 @@ import {mobile} from './frame-budget'
 type Surface='actor'|'foliage'|'scenery'
 type Variant={material:T.MeshLambertMaterial,version:number,release:()=>void}
 const cast=new Set(['hero','guard','bandit','elder','prisoner','archer','captain','长弓','截路箭'])
-const tags={actor:'0.03',foliage:'0.54',scenery:'1.0'}
+const tags={actor:.03,foliage:.54,scenery:1}
 const lampCount=8
 const passes=new WeakMap<T.WebGLRenderer,WarmPass>()
 
 // One set of targets / programs per GL context. Keep the originals intact:
 // the same town and cast are reused by portraits, the prologue and live play.
 class WarmPass {
+ private firstFrame=true
  private target:T.WebGLRenderTarget
  private screen=new T.Scene()
  private lens=new T.OrthographicCamera(-1,1,1,-1,0,1)
@@ -73,7 +74,9 @@ class WarmPass {
   const m=lambert?source.clone():new T.MeshLambertMaterial({side:source.side,vertexColors:true})
   m.color=source.color
   if(lambert)m.emissive=source.emissive
-  m.customProgramCacheKey=()=>source.customProgramCacheKey()+'-warm-'+kind
+  // Keep the coverage tag on the material. Actors, foliage and buildings
+  // with the same vertex layout can share a single linked shader program.
+  m.customProgramCacheKey=()=>source.customProgramCacheKey()+'-warm'
   m.onBeforeCompile=(shader,r)=>{
    // Preserve cloud shadows, flags and animated mud / rinse uniforms.
    source.onBeforeCompile(shader,r)
@@ -81,11 +84,12 @@ class WarmPass {
    shader.uniforms.look=this.look
    shader.uniforms.lanterns=this.lamps
    shader.uniforms.litCount=this.lit
-   shader.fragmentShader='#define LAMP_COUNT '+lampCount+'\n#define IS_ACTOR '+(kind==='actor'?'1.0':'0.0')+'\n'+warmSurface+shader.fragmentShader
+   shader.uniforms.coverageTag={value:tags[kind]}
+   shader.fragmentShader='#define LAMP_COUNT '+lampCount+'\n'+warmSurface+shader.fragmentShader
     .replace('#include <opaque_fragment>',`
      outgoingLight=lacquer(diffuseColor.rgb,outgoingLight,reflectedLight.directDiffuse,normal,vViewPosition);
      #include <opaque_fragment>`)
-    .replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a='+tags[kind]+';')
+    .replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a=coverageTag;')
   }
   const original:T.Material=source
   const release=()=>{
@@ -182,6 +186,16 @@ class WarmPass {
     scene.matrixWorldAutoUpdate=false
    }
    r.setRenderTarget(this.target)
+   if(this.firstFrame){
+    // Queue visible material programs together before the first draw needs
+    // their uniforms. Don't compile hidden sets, or reparent live meshes.
+    // compile() normally walks every descendant, even hidden ones. The
+    // scene already provides the lights. Visit the flat dress list once.
+    const visible=new T.Group()
+    visible.traverse=visit=>{for(const mesh of this.meshes)visit(mesh)}
+    r.compile(visible,cam,scene)
+    this.firstFrame=false
+   }
    r.render(scene,cam)
    r.setRenderTarget(null)
    // Keep scene draw and triangle counts available to the game profiler.

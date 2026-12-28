@@ -109,7 +109,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   }
   hit.hidden=!action||!!display
   hit.dataset.landAction=hit.hidden?'':step
-  hit.querySelector('strong')!.textContent=scene==='wolf'&&name==='inspect'&&verified===1?'比对庄门指纹':action?line:''
+  hit.querySelector('strong')!.textContent=scene==='wolf'&&name==='inspect'&&verified===1?'比对庄门指印':action?line:''
   verdict.hidden=step!=='verdict'
   page.hidden=action||siege||scene==='ranch'||!!duration;fast.hidden=!duration||coast
   seal.textContent=step==='sentence'?'判':step==='miss'?'失':step==='caught'?'得':'记'

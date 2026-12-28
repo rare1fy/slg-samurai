@@ -1,3 +1,5 @@
+import {points} from './campaign.ts'
+import type {outlaws} from './edo-records.ts'
 import {archiveHourlyXP,idleMinutes,type State} from './game.ts'
 import type {Beat} from './land.ts'
 
@@ -59,6 +61,17 @@ export function wantedRemaining(s:State,now=Date.now()){
  return expires!=null&&Number.isFinite(expires)?Math.max(0,Math.ceil((expires-now)/1000)):86400
 }
 export const wantedClock=(s:State)=>campClock(wantedRemaining(s))
+// Only the three prisoners go on the custody register. Defeating a band
+// in the field or driving the deputy back from the west gate is a separate outcome.
+export function pursuitStatus(s:State,o:typeof outlaws[number],b?:Beat){
+ const index=points.findIndex(p=>p.label===o.target)
+ const cleared=o.target ? index>=0&&s.campaign.won.includes(index)||!!s.land?.prisoners.includes(o.actor)
+  : !!s.land?.done.includes(64)
+ const active=!cleared&&(b?.kind==='bounty'&&b.index===o.area||s.campaign.opened>=o.area)
+ const status=cleared?(o.stamp==='归案'?'已擒获':o.target?'已击退':'已逐出赤松'):active?'追缉中':'行踪待查'
+ return {cleared,active,status,unlocked:cleared||active||s.campaign.cleared>=o.area-1}
+}
+
 export function wolfBoardStep(b?:Beat){
  if(b?.scene==='wolf')return 'trial'
  if(b?.index===2){

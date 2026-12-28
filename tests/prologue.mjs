@@ -52,11 +52,11 @@ const entry=`
    const stage=layer?.dataset.stage
    const text=layer?.querySelector('.pg-bubble:not([hidden]),.pg-talk:not([hidden]) span,.street-talk:not([hidden])')
    if(line&&text)captions[line]=text.textContent
-   if(stage)frames.push({stage,t:Number(layer.dataset.time),line,wait:layer.dataset.wait})
+   if(stage)frames.push({stage,shot:layer.dataset.shot||'',t:Number(layer.dataset.time),line,wait:layer.dataset.wait})
    if(stage&&stages.at(-1)!==stage)stages.push(stage)
    if(stage==='arrival')arrivalBubbles=Math.max(arrivalBubbles,document.querySelectorAll('.street-talk').length)
  })
- obs.observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['data-stage','data-line','data-time']})
+ obs.observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['data-stage','data-shot','data-line','data-time']})
 `
 const result=await build({stdin:{contents:entry,resolveDir:process.cwd()},bundle:true,write:false,
  plugins,loader:{'.css':'empty','.png':'dataurl','.mp3':'empty'},logLevel:'silent'})
@@ -130,21 +130,22 @@ try{
   console.log(key,await act(key).boundingBox())
   await act(key).tap()
  }
- for(const [stage,at,name] of [['escort',7.11],['arrival',7,'south'],['arrival',10.9,'water'],['arrival',16.4,'door'],['arrival',41.51]]){
-  await p.waitForFunction(([stage,t])=>{
+ // Verify relative shot progression rather than fixed source-timeline seconds.
+ for(const [stage,shotName,name] of [['escort','押上囚车'],['arrival','入城','south'],['arrival','穿过关卡','water'],['arrival','停驾','door'],['arrival','入所']]){
+  await p.waitForFunction(([stage,shotName])=>{
    const layer=document.querySelector('#prologue')
-   return layer?.dataset.stage===stage&&Number(layer.dataset.time)>=t
-  },[stage,at])
+   return layer?.dataset.stage===stage&&layer.dataset.shot===shotName
+  },[stage,shotName])
   if(stage!=='escort')assert.equal(await p.evaluate(()=>borrowed()),true)
   await snap(name||stage)
   if(stage==='escort')await read(farewell)
   if(name==='door')await read(gateTalk)
-  console.log(stage,'OK')
+  console.log(stage,shotName,'OK')
  }
  if(process.argv.includes('--skip-gate')){
   await p.waitForFunction(()=>{
    const layer=document.querySelector('#prologue')
-   if(!(Number(layer?.dataset.time)>43.4))return false
+   if(!(layer?.dataset.stage==='arrival'&&layer.dataset.shot==='入所'))return false
    layer.querySelector('[data-action=skip]').click()
    return true
   })
@@ -154,8 +155,12 @@ try{
  assert.deepEqual(await p.evaluate(()=>captions),Object.fromEntries(openingLines.map(l=>[l.id,l.zh])))
  assert.deepEqual(await p.evaluate(()=>stages),['chase','escort','arrival'])
  const frames=await p.evaluate(()=>window.frames)
- for(const [stage,from,to] of [['escort',9.42,12.55],['arrival',18.36,19.53],['arrival',19.53,21.67]]){
-  assert(frames.some(f=>f.stage===stage&&f.t>from&&f.t<to),'Skipped motion: '+stage+' '+from+'–'+to)
+ // Verify monotonic motion continuity and non-skipped walking/greeting/entering beats in each stage.
+ for(const [stage,shotName] of [['escort','交代案情'],['escort','启程'],['arrival','停驾'],['arrival','核对文书'],['arrival','入所']]){
+  const seg=frames.filter(f=>f.stage===stage&&f.shot===shotName)
+  assert(seg.length>=2,'Skipped or empty shot: '+stage+' '+shotName)
+  const times=seg.map(f=>f.t)
+  for(let i=1;i<times.length;i++)assert(times[i]>=times[i-1]-1e-4,'Time went backwards in '+stage+' '+shotName)
  }
  if(voice){
   const takes=await p.evaluate(()=>window.takes)

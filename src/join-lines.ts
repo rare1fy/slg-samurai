@@ -1,6 +1,6 @@
 import type {Callout} from './engine/siege-bubbles'
 import type {FxName} from './foley'
-export const titles={entry:'赏金浪人',pay:'收押之后',post:'招贤榜',range:'马上试射',join:'招募关口绫'}
+export const titles={entry:'浪人荒木甚内',pay:'收押之后',post:'招贤榜',range:'马上试射',join:'招募关口绫'}
 export type Part=keyof typeof titles
 export const calls:Callout[]=[]
 function line(step:Part,actor:number,at:number,span:number,bubble:string,dx=0,lift=6){
@@ -9,11 +9,11 @@ function line(step:Part,actor:number,at:number,span:number,bubble:string,dx=0,li
 line('entry',130,.48,1.39,'是荒木甚内！')
 line('entry',144,2.12,1.4,'快让道！')
 line('entry',137,9.62,1.79,'来人，交犯！')
-line('entry',147,14.65,1.83,'刀疤？真是他！')
+line('entry',147,14.65,1.83,'竟是黑田佐助！')
 line('entry',141,17.55,2.13,'押上公堂！')
-line('pay',137,.04,1.52,'赏钱呢？')
-line('pay',137,3.27,1.26,'山里还有一个！')
-line('pay',139,4.86,1.7,'三年了，头一回！',-5)
+line('pay',137,.04,1.52,'赏银呢？')
+line('pay',137,3.27,1.26,'我回山了！')
+line('pay',139,4.86,1.7,'总算拿下他了！',-5)
 line('pay',141,6.76,1.93,'源藏，张榜招人。',-1)
 line('post',170,3.45,1.48,'我来应征！')
 line('post',139,4.94,1.56,'会骑射吗？')

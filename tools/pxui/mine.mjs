@@ -12,7 +12,7 @@ const portraits=[-19,70,188].map((x,i)=>img('cast_'+i,['agent-170','agent-138','
 const rows=Array.from({length:4},(_,i)=>group('order_'+i,20,289+37*i,294,33,[
  img('disc_'+i,'seal-ivory',20,7,18,18,{tint:'#327259'}),
  text('mark_'+i,'✓',20,7,18,18,{color:'#fff3d6',outline:''}),
- text('goal_'+i,['重信入队','守住稻田','审问刀疤','招募关口绫'][i],54,0,230,33,{...big,align:'left',color:'#362216',outline:''}),
+ text('goal_'+i,['重信入队','守住稻田','审问佐助','招募关口绫'][i],54,0,230,33,{...big,align:'left',color:'#362216',outline:''}),
  group('line_'+i,0,32,294,1,[],{fill:'#9364306b'}),
 ]))
 const gifts=['gem','coin','wood','food'].map((k,i)=>group('gift_'+i,45+i*63,222,54,54,[

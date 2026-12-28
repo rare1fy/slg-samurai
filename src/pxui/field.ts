@@ -228,10 +228,10 @@ export function bindField(ui:any,act:(id:string)=>void,previewPrize:(p:Prize)=>v
   if(id==='马车贸易'||id==='field-trade'||id==='field-history')return trade(s,1,id==='field-history')
   const [,action,key,param]=id.split('-')
   if(id.startsWith('field-quote-')&&Number.isSafeInteger(+key))return trade(s,+key,false)
-  if(id!=='秘密行动'&&id!=='雷达'&&!id.startsWith('field-'))return
+  if(id!=='秘密行动'&&id!=='瞭望'&&!id.startsWith('field-'))return
   for(const k of ['secret','treasure','brief','radar','locked'])value(k+'_energy',Math.floor(s.energy))
   if(id==='秘密行动'||id==='field-secret'||id==='field-treasure')return secret(s,id==='field-treasure')
-  if(id==='雷达'||id==='field-radar')return watch(s)
+  if(id==='瞭望'||id==='field-radar')return watch(s)
   if(!id.startsWith('field-')||!isSite(key))return
   if(action==='radar')return watch(s,key)
   if(action==='brief')return read(s).reports.some(o=>o.site===key)?secret(s,false):briefing(s,key,+param)

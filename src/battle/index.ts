@@ -97,7 +97,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  if(parent.querySelector('#battle'))return
 
  const iron=ironPass(o),rescue=rescueTarget(o),wolf=wolfRoad(o),site=battleSite(o)
- const objective=rescue?'救出'+cast.get(String(rescue))!.fullName:o.guided&&o.stage===12?'擒拿水野源太':o.guided&&o.stage===16?'夺回刀锻冶':''
+ const objective=rescue?'救出'+cast.get(String(rescue))!.fullName:o.guided&&o.stage===12?'擒拿望月源十郎':o.guided&&o.stage===16?'夺回刀锻冶':''
  const layer=document.createElement('div')
  layer.id='battle';layer.tabIndex=-1;layer.dataset.site=site.label
  if(iron)layer.dataset.field='iron'
@@ -399,7 +399,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   duration=1.05;acc=0
   positions.replaceChildren()
   el('[data-battle=exit]').hidden=true
-  banner.hidden=false;banner.textContent=wolf?'黑狼结阵 · 铁壁':objective||(o.boss?'迎战大将':'开 战')
+  banner.hidden=false;banner.textContent=wolf?'望月队 · 铁壁阵':objective||(o.boss?'迎战大将':'开 战')
   now=performance.now()
   if(o.road){
    hud=showAction()
@@ -436,8 +436,8 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   modal.innerHTML=`<div class="bt-signal">
    <img alt="荒木甚内封住山口" draggable="false">
    <div><small>烽火台　荒木甚内</small><strong>退路归我。</strong>
-    <p>别误会，我只关心<br>这头狼值多少赏金。</p>
-    ${button('continue','合围黑狼','bt-gold')}</div></div>`
+    <p>山道已封。<br>源十郎跑不了。</p>
+    ${button('continue','合围源十郎','bt-gold')}</div></div>`
   modal.querySelector('img')!.src=bountyHunter
   modal.hidden=false
  }
@@ -476,7 +476,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  const farm=o.stage===2&&!!o.guided&&!o.road&&!o.drill
  let speech:ReturnType<typeof victoryDialogue>|undefined
  let fieldLines:readonly Line[]=iron?[[173,'朝仓义胤','敢绑我？赤鬼众会踏平赤松！']] as const:farm?farmLines:
-  o.road&&o.stage===8?[[141,'景久','烽火台还没点亮。'],[138,'重信','黑狼在背后守着。'],[141,'景久','先救人！']] as const:[]
+  o.road&&o.stage===8?[[141,'景久','烽火台还没点亮。'],[138,'重信','源十郎在背后守着。'],[141,'景久','先救人！']] as const:[]
  const call=document.createElement('button')
  call.className='bt-exchange '+(rescue?'sake-exchange':iron?'iron-exchange':'farm-exchange');call.hidden=true;layer.append(call)
  function followSpeaker(bubble:HTMLElement,id:number){
@@ -538,7 +538,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   const retreat=!!o.scriptedLoss&&o.stage===13,scripted=!!o.scriptedLoss&&!won
   const course=!won&&!scripted?lesson(roster,o):undefined
   if(cry)cry.hidden=true
-  const caption=objective&&won?(o.stage===12?'擒获水野源太':objective):o.title
+  const caption=objective&&won?(o.stage===12?'擒获望月源十郎':objective):o.title
   const prompt=course?'让'+fighter(o,course.id).name+'升至 '+course.level+' 级再战':'提升家臣等级和技能'
   const back=won?(o.drill?'返回培养':'点击空白处继续'):retreat?'撤离追击':scripted?'撤离':'返回'
   setBattleReport({won,scripted,retreat,roadRewards:o.roadRewards,recruit:!!o.onRecruit,caption,prompt,course:course?.id,time:sim.time,allies,result:report,inventory:roster,back})

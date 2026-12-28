@@ -104,8 +104,8 @@ function escortHorse(root:T.Group){
  }
 }
 
-export function roninEntry(root:T.Group,camera:T.PerspectiveCamera){
- const doors=approach(root),cord=tether(root),dust=new BrushFX(root,540)
+export function roninEntry(root:T.Group,camera:T.PerspectiveCamera,slide?:(u:number)=>void){
+ const doors=slide?[]:approach(root),cord=tether(root),dust=new BrushFX(root,540)
  const strides=new Map<Person,GroundedStride>()
  function cast(role:Role,size:number,phase=0){
   const p=new Person(root,role,size,phase)
@@ -136,7 +136,7 @@ export function roninEntry(root:T.Group,camera:T.PerspectiveCamera){
   previous=t
   const e=(a:number,b:number)=>ease(a,b,t),pulse=(a:number,b:number,c:number)=>e(a,b)-e(b,c)
   function walk(p:Person,x:number,z:number,yaw:number,speed:number,dist:number,talk=false){
-   p.pose(x,z,yaw,time,speed,0,ground,talk?'talk':'idle',dist)
+   p.pose(x,z,yaw,time,speed,0,ground+(slide?1.08*clamp((3.82-z)/2.29):0),talk?'talk':'idle',dist)
    strides.get(p)!.update(t)
   }
 
@@ -210,7 +210,7 @@ export function roninEntry(root:T.Group,camera:T.PerspectiveCamera){
 
   const rush=e(9.19,11.04),arrive=e(11.19,13.34)
   const receive=e(15.54,16.41)
-  walk(soji,2.88-1.77*rush-.21*receive,-6.36+6.72*rush+.47*receive,-.29-.51*e(10.42,11.07),rush>0&&rush<1?1:receive>0&&receive<1?.53:0,rush*6.79+.51*receive,t>10.65&&t<12.48)
+  walk(soji,(slide?.88+.23*rush:2.88-1.77*rush)-.21*receive,(slide?-1.94+2.3*rush:-6.36+6.72*rush)+.47*receive,-.29-.51*e(10.42,11.07),rush>0&&rush<1?1:receive>0&&receive<1?.53:0,rush*6.79+.51*receive,t>10.65&&t<12.48)
   soji.nodes.Torso.rotation.x+=.21*pulse(10.79,11.23,12.31)+.28*receive
   soji.nodes.Head.rotation.y-=.62*pulse(12.12,13.44,15.7)
   if(receive>0){
@@ -219,12 +219,13 @@ export function roninEntry(root:T.Group,camera:T.PerspectiveCamera){
    soji.reach('R',root.worldToLocal(hand),root)
   }
   if(t>10.65&&t<12.48)soji.reply(t-10.65)
-  walk(lord,-1.96+1.77*arrive,-5.77+5.55*arrive,.44-.33*arrive+.44*e(14.31,15.53),arrive>0&&arrive<1?.76:0,arrive*5.55,t>13.55&&t<15.68)
+  walk(lord,slide?-.91+.72*arrive:-1.96+1.77*arrive,slide?-1.82+1.6*arrive:-5.77+5.55*arrive,.44-.33*arrive+.44*e(14.31,15.53),arrive>0&&arrive<1?.76:0,arrive*5.55,t>13.55&&t<15.68)
   const command=pulse(13.38,13.87,15.51)
   if(command>0)lord.reach('L',v(.29+.17*command,-.115+.366*command,.13+.28*command))
   lord.nodes.Head.rotation.x+=.158*pulse(13.2,14.03,14.77)
 
   const hit=t-4.88
+  slide?.(ease(0,.44,hit))
   doors.forEach((door,i)=>{
    const a=Math.max(0,hit-.026*i)
    door.rotation.y=(i?-1:1)*((1.55-.09*i)*(1-(1-clamp(a/.43))**3)-.18*ease(.43,.71,a)+.049*ease(.71,.98,a))
@@ -233,20 +234,25 @@ export function roninEntry(root:T.Group,camera:T.PerspectiveCamera){
    const a=hit-.009*i
    g.visible=a>=0&&a<.86
    if(!g.visible)return
-   const h=.94+a*(1.26+i%4*.53)-6.2*a*a
+   const h=(slide?2.02:.94)+a*(1.26+i%4*.53)-6.2*a*a
    g.position.set(-.33+a*Math.sin(i*19.7)*1.86,Math.max(.08,h),.13+a*(i%5-1)*.46)
    g.rotation.set(i+a*13,a*19,i)
   })
-  dust.dust(-.45,1.16,.21,hit,.59,7)
+  dust.dust(-.45,slide?2.24:1.16,.21,hit,.59,7)
   dust.dust(-.19,.067,6.91,time-5.32,.61,29)
-  dust.dust(kx,.083,kz,t-8.49,.92,43)
-  dust.dust(1.14,.066,.29,t-10.9,.56,17)
+  dust.dust(kx,slide?1.15:.083,kz,t-8.49,.92,43)
+  dust.dust(1.14,slide?1.14:.066,.29,t-10.9,.56,17)
   dust.end()
 
   // Cut on motion. Track the feet into the gate, then reverse to see the arrest.
   function shot(x:number,y:number,z:number,tx:number,ty:number,tz:number,fov:number){
    const impact=(a:number)=>a<0?0:Math.sin(a*77)*Math.exp(-a*12)
    const j=impact(hit)*.092+impact(t-8.49)*.084
+   if(slide){
+    const lift=1.08*clamp((3.82-tz)/2.29)
+    y+=lift;ty+=lift
+    if(time>=5.69&&time<7.59)z=Math.max(z,1.21)
+   }
    camera.position.set(x+j*.48,y+j,z)
    camera.lookAt(tx,ty,tz)
    camera.userData.focusDistance=Math.hypot(x+j*.48-tx,y+j-ty,z-tz)

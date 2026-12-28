@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {buildingMenu} from '../src/building-menu.ts'
+import {buildings,horseCampAt} from '../src/campaign.ts'
 import {siteAt} from '../src/city-plan.ts'
 import {story} from '../src/design.ts'
 import {start,demonstration} from '../src/game.ts'
@@ -79,6 +80,16 @@ for(const lot of ['castle','mill']){
  assert.equal(buildingMenu(demo,'l-'+lot),null)
 }
 demo.order=null
+const camp=structuredClone(demo)
+camp.land={...camp.land,active:false,done:[57],seals:[2]}
+camp.campaign.cleared=2
+for(const i of [13,14])camp.campaign.levels[i]=1
+for(const i of [13,14]){
+ const wheel=buildingMenu(camp,'b-'+i)
+ assert.deepEqual(wheel.at,horseCampAt[i-13])
+ assert.ok(wheel.nearby.some(row=>row.at===horseCampAt[14-i]))
+ assert.ok(!wheel.nearby.some(row=>row.at===horseCampAt[i-13]||row.at===buildings[13].at||row.at===buildings[14].at))
+}
 demo.scene='prison'
 for(const id of ['l-castle','l-prison','l-mill','b-0'])assert.equal(buildingMenu(demo,id),null,id)
 console.log('PASS building menus: guided actions, quest 57, single HQ, construction and demo')

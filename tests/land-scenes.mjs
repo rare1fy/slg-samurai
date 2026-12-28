@@ -69,7 +69,7 @@ function run(id){
  openLandScene(host,id,result=>{score('');document.body.dataset.result=result},
    id==='ranch'?{chase:chaseDisplay,verified:0,record:()=>{}}:undefined)
 }
-const titles=['赤松保卫战','押解朝仓义胤','少主收押 · 返衙','火场救出猎户','二审 · 黑狼','押解水野源太','黑狼收押 · 返衙','牢中暴动 · 追逃','空甲疑阵 · 追车']
+const titles=['赤松保卫战','押解朝仓义胤','少主收押 · 返衙','火场救出猎户','二审 · 源十郎','押解望月源十郎','源十郎收押 · 返衙','牢中暴动 · 追逃','空甲疑阵 · 追车']
 const actions=['守城','押送','交接','破锁','判决','验押','交接','撒网','查验']
 loadGameFonts().then(()=>{
 for(const [i,id] of ${JSON.stringify(order)}.entries()){

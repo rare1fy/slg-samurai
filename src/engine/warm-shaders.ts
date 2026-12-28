@@ -12,6 +12,7 @@ uniform SceneLight look;
 export const warmSurface=/* glsl */ `
 ${lightUniforms}
 uniform vec3 keyDir;
+uniform float coverageTag;
 uniform vec3 lanterns[LAMP_COUNT];
 uniform int litCount;
 vec3 lacquer(vec3 albedo,vec3 base,vec3 direct,vec3 normal,vec3 viewPos){
@@ -27,7 +28,7 @@ vec3 lacquer(vec3 albedo,vec3 base,vec3 direct,vec3 normal,vec3 viewPos){
  float blue=smoothstep(.004,.105,al.b-al.r);
  float red=smoothstep(.115,.3,al.r-al.g)*smoothstep(.12,.28,al.r-al.b);
  float green=smoothstep(.0,.062,al.g-al.r);
- float road=(1.-IS_ACTOR)*smoothstep(.35,.91,wn.y)*smoothstep(.34,.512,L)*(1.-smoothstep(.79,.9,L))*(1.-blue)*(1.-red);
+ float road=step(.1,coverageTag)*smoothstep(.35,.91,wn.y)*smoothstep(.34,.512,L)*(1.-smoothstep(.79,.9,L))*(1.-blue)*(1.-red);
  vec3 c=pow(max(albedo,vec3(.0001)),vec3(.886));
  c=mix(c,vec3(.582,.441,.277)*(.36+L),road*look.road);
  c*=mix(vec3(1.),vec3(.82,1.15,1.23),green);

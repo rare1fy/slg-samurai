@@ -169,7 +169,7 @@ function hall(p:G){
  for(const i of [-1,1])crate(p,-18.67+i*.831,22.86)
  // The lintel sits beyond the hand-over so both prisoners are visible on approach.
  const lintel=group(p,0,0,2.35)
- for(let i=0;i<15;i++)box(p,i%2?0x716b72:0x7e7678,0,-.143,24.847+i*1.131,23,.253,1.129)
+ for(let i=0;i<20;i++)box(p,i%2?0x716b72:0x7e7678,0,-.143,24.847+i*1.131,23,.253,1.129)
  for(const s of [-1,1]){
   upright(lintel,s*2.898,26.461,3.887)
   lamp(lintel,s*2.898,2.801,26.793,.912)
@@ -295,6 +295,7 @@ export function jailSet(p:G){
   box(g,rust,side*(courtWall-.25),1.43,-10.86,.15,.98,.63)
  }))
  grounds(p,true)
+ f.stoneFloor(p,15.36,23.97,8.22,1.63,.006)
  baked(p,g=>office(g,true))
  partition(p,'奉行间门楣',officeEntrance)
  const roof=partition(p,'奉行所南门门楣',southRoof,0,2.35)

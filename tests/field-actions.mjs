@@ -28,7 +28,7 @@ const restore=()=>{
 assert.equal(fieldPanel(start(),'马车贸易'),undefined)
 assert.equal(fieldPanel(s,'建造队列'),undefined)
 assert.equal(handleField(s,'令',controls),false)
-for(const id of ['马车贸易','秘密行动','雷达','field-history','field-brief-rice','field-treasure'])render(id)
+for(const id of ['马车贸易','秘密行动','瞭望','field-history','field-brief-rice','field-treasure'])render(id)
 assert.equal(s.field,undefined)
 const starting={...s.stock}
 assert.match(render('field-quote-2'),/field-send-2-1/)
@@ -94,7 +94,7 @@ assert.equal(s.energy,0)
 assert.equal(s.field.orders.length,0)
 assert.match(render('field-brief-fort'),/体力不足/)
 
-assert.match(render('雷达'),/尚未启用/)
+assert.match(render('瞭望'),/尚未启用/)
 act('site-bamboo')
 assert.equal(next,'')
 s.campaign.cleared=2

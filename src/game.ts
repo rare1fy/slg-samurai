@@ -213,7 +213,7 @@ export function castlePrerequisites(s:State){
  if(!s.land?.active||s.levels.castle!==5)return []
  return [
   {ok:(s.campaign.levels[6]||0)>=5,icon:'city',title:'西门城防 5级',link:'b-6',hint:'请先将西门城防升至 5 级'},
-  {ok:s.land.prisoners.includes(126),icon:'wanted',title:'抓捕蛮牛杉山熊藏',link:'',hint:'请先抓捕蛮牛杉山熊藏'}
+  {ok:s.land.prisoners.includes(126),icon:'wanted',title:'擒拿堀田弥五郎',link:'',hint:'请先擒拿堀田弥五郎'}
  ]
 }
 export const baseBuildTime=(level:number)=>3+2*level

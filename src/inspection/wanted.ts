@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {busts} from '../cast-art.ts'
-const sasuke=busts[171],genta=busts[166]
+import {fortChief} from '../edo-records'
+import {markLikeness} from './likeness'
 import {Person} from '../engine/people'
 import {group,bake,box,pi,put,torus} from '../engine/kit'
 import {Carpenter,beam,wood,gold,blue,ink,paper,sides} from '../engine/edo-scenes/joinery'
@@ -66,11 +67,12 @@ function register(root:T.Group,wolf:boolean){
   c.strokeStyle='#713e27';c.lineWidth=6;c.strokeRect(22,22,596,756)
   c.lineWidth=2;c.strokeRect(32,32,576,736)
   c.textAlign='center';c.font='bold 69px "West Gate Kai",KaiTi,STKaiti,SimSun,serif';c.fillStyle='#552c1e'
-  c.fillText(wolf?'官银劫案':'悬赏令',320,110)
+  c.fillText(wolf?'官银劫案':'人相书',320,110)
   c.fillRect(63,133,514,4)
   if(photo.naturalWidth){
    if(!wolf)c.filter="grayscale(1) sepia(.85)"
    c.drawImage(photo,87,154,462,506)
+   if(!wolf)markLikeness(c,87,154,462,506)
    c.filter="none"
    const circles=wolf?[[347,188,67],[206,566,69]]:[]
    circles.forEach(([x,y,r],i)=>{
@@ -81,7 +83,7 @@ function register(root:T.Group,wolf:boolean){
   }
   c.fillStyle='#613620';c.fillRect(63,662,514,4)
   c.font='bold 53px "West Gate Kai",KaiTi,STKaiti,SimSun,serif'
-  c.fillText(wolf?'水野源太':'黑田佐助',320,741)
+  c.fillText(wolf?fortChief.name:'黑田佐助',320,741,330)
   c.fillStyle='#a63721';c.fillRect(513,679,73,76)
   c.fillStyle='#ffedc6';c.font='bold 54px "West Gate Kai",KaiTi,STKaiti,SimSun,serif';c.fillText('录',550,736)
   if(stamped){
@@ -94,7 +96,7 @@ function register(root:T.Group,wolf:boolean){
   texture.needsUpdate=true
  }
  photo.onload=draw
- photo.src=wolf?genta:sasuke
+ photo.src=busts[wolf?fortChief.actor:171]
  draw()
  return {hand,stamp(){stamped=true;draw()},match(bits:number){checked=bits;draw()},dispose(){
   photo.onload=null
@@ -140,7 +142,7 @@ export function wanted(stage:Stage,wolf=false):Activity{
  const traits=['头巾','肩上的缝线']
  let bits=0,misses=0,elapsed=0
  let start:[number,number]|undefined
- const lead=()=>hint(bits?'再点一下'+'黑狼'+'的'+traits[bits===1?1:0]:'对照画像，点出本人身上的两处特征')
+ const lead=()=>hint(bits?'再点'+fortChief.role+'的'+traits[bits===1?1:0]:'对照画像，点出本人身上的两处特征')
  lead();progress(0,2)
  return {
   pointer(action,x,y){
@@ -153,14 +155,14 @@ export function wanted(stage:Stage,wolf=false):Activity{
    const match=targets.find(({p})=>y<.538&&Math.hypot((x-p.x)*camera.aspect,y-p.y)<.079)
    if(!match||bits&match.bit){
     misses++
-    hint('看画像上的红圈，点'+'黑狼'+'的'+traits[bits===1?1:0])
+    hint('看画像上的红圈，点'+fortChief.role+'的'+traits[bits===1?1:0])
     fx('uiDeny');return
    }
    bits|=match.bit
    misses=0;book.match(bits);fx('page')
    progress(bits===3?2:1,2)
    match.found=true
-   if(bits===3)finish('画像相符，正是水野源太')
+   if(bits===3)finish('画像相符，正是'+fortChief.name)
    else lead()
   },
   frame(dt,time){

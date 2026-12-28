@@ -8,15 +8,15 @@ import './roadside.css'
 
 type Stop=[cast:Role,side:-1|1,z:number,start:number,zh?:string,ja?:string,neighbour?:Role]
 // Positions are in the road's coordinates. Each speaker keeps their spot as
-// the wagon passes. Timing uses the same source clock as the camera.
+// the wagon passes at a steady 1.0x town trot (~3.9 m/s, zero speed-warping).
 const street:Stop[]=[
- ['127',-1,44.6,8.55,,,'112'],
- ['136', 1,40.7,9.55,'这破衙门谁敢待……','この役所、誰が残るかね…','105'],
- ['108',-1,35.6,10.22,'看着真年轻啊。','ずいぶん若いお奉行ね。','119'],
- ['130', 1,30.4,10.85],
- ['106',-1,24.7,11.78,'上任都没活过三月……','前のお奉行もすぐ…'],
- ['142', 1,18.2,13.10,,,'113'],
- ['164',-1,11.8,13.55,'快关门，又要出事了！','戸を閉めて、また揉めるぞ！','104']
+ ['127',-1,44.6,3.85,,,'112'],
+ ['136', 1,40.7,5.45,'这破衙门谁敢待……','この役所、誰が残るかね…','105'],
+ ['108',-1,35.6,6.55,'看着真年轻啊。','ずいぶん若いお奉行ね。','119'],
+ ['130', 1,30.4,7.20],
+ ['106',-1,24.7,8.95,'上任都没活过三月……','前のお奉行もすぐ…'],
+ ['142', 1,18.2,10.45,,,'113'],
+ ['164',-1,11.8,12.10,'快关门，又要出事了！','戸を閉めて、また揉めるぞ！','104']
 ]
 // The camera, speech bubbles and playback guard share the same cue points.
 export const streetVoices=street.flatMap(([actor,,,at])=>{
@@ -29,7 +29,7 @@ const heir:Stop[]=[
  ['136',-1,-5.35,2.39,'大人，一路当心！','道中お気をつけて！']
 ]
 const wolf:Stop[]=[
- ['136',-1,1.08,.12,'黑狼落网了！','黒狼を捕えたぞ！'],
+ ['136',-1,1.08,.12,'源十郎落网了！','源十郎を捕えたぞ！'],
  ['106', 1,-1.38,1.24,'黑壁狱等着他呢！','黒壁獄がお待ちだ！'],
  ['130',-1,-5.35,2.39,'等你们平安回来！','無事に戻ってくれ！']
 ]
@@ -79,7 +79,7 @@ export function roadside(root:T.Group,canvas:HTMLCanvasElement,scene:'arrival'|'
    }}
   }
   const speaker=resident(id,0),listener=friend?resident(friend,1.23):undefined
-  return {bubble,line,side,from,to:from+(town&&line?(id==='142'?1.45:1.9):1.75),speaker,listener}
+  return {bubble,line,side,from,to:from+(town&&line?(id==='142'?2.75:2.35):2.05),speaker,listener}
  })
  return {
   pose(t:number,active=true,ambient=t){

@@ -68,7 +68,7 @@ function create(area) {
   if(area==='built')return screen([
     ...shade, crest(104,'built','升级成功'),
     value('subtitle',20,326,372,46,'天守阁',24,gold),
-    text('peace',28,326,356,46,'水獭落网，银川通水。赤松和银川的乡亲从此守望相助。',12,gold,{wrap:true,visible:false}),
+    text('peace',28,326,356,46,'宗兵卫落网，银川通水。赤松和银川的乡亲从此守望相助。',12,gold,{wrap:true,visible:false}),
     group('rows',28,389,356,144,many(4,i=>group('row_'+i,0,0,356,35,[
       value('label_'+i,14,1,141,33,['建筑等级','战力','街区建筑等级上限','暂存上限'][i],12,ink,{align:'left',outline:null}),
       value('old_'+i,148,1,77,33,[4,191,4,100][i],12,ink,{outline:null}),

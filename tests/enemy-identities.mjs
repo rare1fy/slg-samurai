@@ -86,5 +86,10 @@ for(const [i,p] of points.entries()){
  for(const stage of stages)check({title:p.label,stage,road:i<=14,boss:p.kind==='boss'||p.kind==='loss',
   guided:true,force:0,scriptedLoss:p.kind==='loss',opponent:opponents[p.label]})
 }
-assert.deepEqual(changed,['2-3','2-3','2-3','6-2','6-4','7-4','9-3'])
+assert.equal(opponents['2-3'],'163')
+assert(!Object.values(opponents).includes('171'),'Sasuke is already in custody')
+assert.deepEqual(changed,['6-2','6-4','7-4','9-3'])
+// A legacy party with Sasuke in front still needs its duplicate masked archer replaced.
+for(const stage of [8,9,10])check({title:'legacy-2-3',stage,road:true,boss:false,guided:true,force:0,opponent:'171'})
+assert.deepEqual(changed.slice(-3),['legacy-2-3','legacy-2-3','legacy-2-3'])
 console.log({battles,changed,frames,contacts})

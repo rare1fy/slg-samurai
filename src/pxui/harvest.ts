@@ -1,12 +1,13 @@
-import {lightTexture} from '../guide-art'
-import {resources,type Prize} from '../items'
-import {prizeAsset} from '../battle/road-pay'
+import {lightTexture} from '../guide-art.ts'
+import {resources,type Prize} from '../items.ts'
+import {prizeAsset} from '../battle/road-pay.ts'
 import type {Stock} from '../game'
 
 type Point={x:number,y:number}
 type Kind=Stock|'experience'|'item'
 type Delivery={from:Point,amount:number,kind:Kind,key:string,chapter:boolean}
-type Flight=Delivery&{to:Point,start:number,count:number,image:HTMLImageElement,compact:boolean,target:string}
+type Flight=Delivery&{to:Point,start:number,count:number,image:HTMLImageElement,waiting:boolean,compact:boolean,target:string}
+const maxIconWait=850
 const clamp=(x:number)=>Math.min(1,Math.max(0,x))
 const ease=(x:number)=>x*x*(3-2*x)
 const icons:Record<Kind,string>={jade:'b-icon-gem',coin:'coin',food:'b-icon-food',iron:'b-icon-iron',wood:'b-icon-wood',herb:'herb',experience:'star',item:'wild'}
@@ -17,13 +18,16 @@ const iconFile=(kind:Kind)=>'assets/'+icons[kind]+'.webp'
 export function harvestLayer(base:HTMLCanvasElement,ui:any,assets:Record<string,string>){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const images=new Map<string,HTMLImageElement>()
- const image=(key:string)=>{
-  if(!images.has(key)){
-   const im=new Image()
+ let warmed=false
+ const image=(key:string,preload=false)=>{
+  let im=images.get(key)
+  if(!im){
+   im=new Image()
+   im.fetchPriority=preload?'low':'high'
    im.src=assets[key]||(/^(?:data:image\/|\.\/assets\/)/.test(key)?key:assets['assets/wild.webp'])
    images.set(key,im)
-  }
-  return images.get(key)!
+  }else if(!preload&&im.fetchPriority==='low')im.fetchPriority='high'
+  return im
  }
  const mid=()=>({x:base.width/4,y:base.height*.26})
  const centre=(id:string):Point|undefined=>{
@@ -111,7 +115,8 @@ export function harvestLayer(base:HTMLCanvasElement,ui:any,assets:Record<string,
    // An unopened feature has no icon to fly into. Show its gain locally.
    const count=to?Math.max(1,Math.min(5,Math.ceil(Math.log2(d.amount+1)))):1
    const from=d.chapter&&d.from.x===base.width/4?{...d.from,x:d.from.x+((i%5)-Math.min(queue.length-1,4)/2)*43}:d.from
-   flights.push({...d,from,to:to||from,target,count,image:image(d.key),start:now+i*52,compact:!to})
+   const icon=image(d.key)
+   flights.push({...d,from,to:to||from,target,count,image:icon,waiting:!icon.complete,start:now+i*52,compact:!to})
   }
   queue.length=0
   if(flights.length>14)flights.splice(0,flights.length-14)
@@ -195,6 +200,11 @@ export function harvestLayer(base:HTMLCanvasElement,ui:any,assets:Record<string,
    flights.length=0
    return
   }
+  // Prime only the small resource icons when their HUD first appears.
+  if(!warmed&&!reduce.matches){
+   warmed=true
+   for(const kind of Object.keys(icons) as Kind[])image(iconFile(kind),true)
+  }
   if(!queue.length&&!flights.length)return
   if(canvas.width!==base.width||canvas.height!==base.height){
    canvas.width=base.width;canvas.height=base.height
@@ -205,15 +215,25 @@ export function harvestLayer(base:HTMLCanvasElement,ui:any,assets:Record<string,
   ctx.setTransform(2,0,0,2,0,0)
   ctx.clearRect(0,0,base.width/2,base.height/2)
   for(let i=flights.length-1;i>=0;i--){
-   const f=flights[i],age=now-f.start
-   if(age<0)continue
+   const f=flights[i]
+   if(reduce.matches){flights.splice(i,1);continue}
+   if(now<f.start)continue
    if(!f.compact){
     const target=destination(f.kind)
     const point=target&&centre(target)
     if(!point||f.target!==target){flights.splice(i,1);continue}
     f.to=point
    }
-   if(reduce.matches||!paint(f,age))flights.splice(i,1)
+   // Pause just this flight while its sprite is in transit. A failed image
+   // completes with zero width, so the existing sparks and count still play.
+   // Cap the shift so returning to a suspended tab cannot replay stale gains.
+   if(f.waiting){
+    const latest=f.start+maxIconWait
+    if(!f.image.complete&&now<latest)continue
+    f.start=Math.min(now,latest)
+    f.waiting=false
+   }
+   if(!paint(f,now-f.start))flights.splice(i,1)
   }
   canvas.hidden=!flights.length
  }

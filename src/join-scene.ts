@@ -1,4 +1,8 @@
 import * as T from 'three'
+import type {View} from './view'
+import type {State} from './game'
+import {cityUnit} from './city-plan'
+import {lots} from './design'
 import {drawWarm,releaseWarm} from './engine/warm-render'
 import {mobile,sizeScene,frameGate,adjustScene} from './engine/frame-budget'
 import {verticalFovForAspect} from './viewport'
@@ -30,7 +34,36 @@ const exchanges:Partial<Record<Part,[number,number,TrialLine][]>>={
  post:[[4.24,6.46,'trial_challenge'],[6.48,7.31,'trial_range']],
  join:[[.95,2.69,'trial_shots'],[2.72,4.32,'trial_offer'],[4.36,6.51,'trial_welcome']]
 }
-export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choice)=>void,page=0,display?:MineDisplay){
+type World={view:View,game:State}
+// Only the cast and props belong to the shot. Borrow the actual block or
+// station on a separate parent so clear() can never dispose gameplay meshes.
+function borrowPlace(scene:T.Scene,{view,game}:World,part:'entry'|'post'|'pay'){
+ const town=part==='pay'?undefined:view.cityForOpening(game)
+ if(!town)view.draw({...game,scene:'prison',pos:[0,19],dialogue:''},0,false)
+ const site=town?.root??view.root.prison
+ const parent=site.parent!,visible=site.visible
+ const space=new T.Group()
+ if(town){
+  const [x,z]=lots.prison.at
+  space.scale.setScalar(1/cityUnit)
+  // The message board stands outside the steps, clear of the entrance.
+  space.position.set(-x/cityUnit,part==='entry'?0:-.07,-z/cityUnit-(part==='entry'?0:5.32))
+ }else{
+  // Look back from the public corridor into the room, across the real desk.
+  space.rotation.y=Math.PI
+  space.position.set(13.48,-.075,20.78)
+ }
+ scene.add(space);space.add(site);site.visible=true
+ space.updateMatrixWorld(true)
+ return {
+  draw:town?.draw,slide:town?.slide,
+  restore(){
+   town?.slide(0);parent.add(site);site.visible=visible
+   space.removeFromParent();site.updateMatrixWorld(true)
+  }
+ }
+}
+export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choice)=>void,page=0,display?:MineDisplay,world?:World){
  const layer=document.createElement('section')
  layer.id='land-scene';layer.dataset.scene='join';layer.tabIndex=-1
  layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true')
@@ -43,8 +76,8 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  const {sun}=daylight(scene,1024)
  const actors=new Map<number,Person>()
- let root=new T.Group()
- const sounds=soundMarks(canvas)
+ let root=new T.Group(),place:ReturnType<typeof borrowPlace>|undefined
+ const sounds=soundMarks(renderer)
  let marks:SoundMark[]=[]
  let frame:(t:number,dt:number)=>void,release:(()=>void)|undefined
  let raf=0,last=0,age=0,w=0,h=0,ended=false,waiting=false,revealed=false
@@ -63,6 +96,7 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
   speech?.dispose();speech=undefined;spoken=0
   if(card){display?.(null);card=false}
   release?.();release=undefined
+  place?.restore();place=undefined
   root.traverse(n=>{if(n instanceof T.InstancedMesh)n.dispose()})
   scene.remove(root);root.clear();actors.clear()
  }
@@ -73,6 +107,8 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
   layer.setAttribute('aria-label',titles[part])
   actions.replaceChildren();fast.hidden=false;waiting=false
   root=new T.Group();scene.add(root)
+  if(world&&(next==='entry'||next==='pay'||next==='post'))place=borrowPlace(scene,world,next)
+  layer.dataset.place=place?next==='pay'?'prison':'city':'field'
   camera.fov=w&&h?verticalFovForAspect(39,w/h):39;camera.updateProjectionMatrix()
   scene.background=new T.Color(0xb6d3df);scene.fog=new T.Fog(scene.background,14,55)
   sun.position.set(-6,11,6);sun.target.position.set(0,0,0)
@@ -82,7 +118,7 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
   if(next==='entry'){
    sun.position.set(7,12,6)
    Object.assign(sun.shadow.camera,{left:-14,right:14,bottom:-14,top:14});sun.shadow.camera.updateProjectionMatrix()
-   frame=roninEntry(root,camera)
+   frame=roninEntry(root,camera,place?.slide)
   }
   else if(next==='range'){
    scene.background=new T.Color(0xf3dda7);scene.fog=new T.Fog(0xedd9b9,14,38)
@@ -91,11 +127,11 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
    frame=ridingTrial(root,camera,()=>{})
   }
   else{
-   const yard=recruitYard(root,camera,next,actors,remarks)
+   const yard=recruitYard(root,camera,next,actors,remarks,!!place)
    frame=(age,dt)=>yard.frame(age,dt,speech,speech?voiceClock(speech.id,'trial'):null);release=yard.dispose
   }
   marks=next==='entry'?[
-   {at:8.88,word:'砰!',point:new T.Vector3(-.33,.94,.13),dx:-10,dy:-7,angle:-29,size:10,span:.52},
+   {at:8.88,word:'砰!',point:new T.Vector3(-.33,place?2.02:.94,.13),dx:-10,dy:-7,angle:-29,size:10,span:.52},
    {at:12.49,word:'咚!',point:root.getObjectByName('cast-171')!,dx:12,dy:-5,angle:-19,size:7,span:.83}
   ]:next==='range'?shots.map(({hit},i)=>({
    at:hit,word:['笃!','笃!','铮!'][i],point:root.getObjectByName('arrow-board-'+i)!,
@@ -116,11 +152,12 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
    veil.style.background=part==='range'&&age>ridingDuration-.07?'#fff':'#110f12'
    veil.textContent=part==='join'?'招募关口绫':''
   }
+  place?.draw?.(age)
   frame(age,dt)
   camera.updateMatrixWorld()
-  sounds.draw(camera,marks,age)
   bubbles.draw(camera,part,age,w,h)
-  drawWarm(renderer,scene,camera,'outdoor',camera.userData.focusDistance)
+  drawWarm(renderer,scene,camera,part==='pay'?'station':'outdoor',camera.userData.focusDistance)
+  sounds.draw(camera,marks,age)
  }
  function pledge(){
   if(returning||ended||!waiting||part!=='join')return

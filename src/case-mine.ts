@@ -26,7 +26,7 @@ import './case-mine.css'
 const iron=buildings[0].at,desk=posts.claim.gate
 const isDesk=(beat:Beat)=>['desk','hire','receipt','card','dispatch'].includes(beat)
 const isOffice=(beat:Beat)=>['jail','chapter','rebuildPlan','town'].includes(beat)
-const isTown=(beat:Beat)=>['return','tasks','gifts','meeting'].includes(beat)
+const isTown=(beat:Beat)=>['return','tasks','gifts'].includes(beat)
 const lineupTime=1.12
 
 // Props live on the campaign's parcel. Only the actors and effects of this
@@ -39,6 +39,13 @@ function scenery(view:View){
  const party=([['141',0,6.44],['170',1.56,7.18],['138',-1.58,7.07],
   ['173',3.68,-.1],['155',2.45,-1.68],['162',4.73,-1.53]] as const).map(([role,x,z],i)=>({p:new Person(pit,role,1,i*.37),x,z}))
  // The cross street at the north side of the keep runs east to west.
+ const scout=new Person(pit,'165',1,.61)
+ // The attackers confer on the approach to the parcel they will burn.
+ // Keep all four speakers clear of the pit, the wagons and the defenders.
+ const raiders=[
+  {p:party[4].p,x:-1.58,z:4.93},{p:party[5].p,x:-.67,z:3.61},
+  {p:scout,x:.89,z:3.53},{p:party[3].p,x:1.81,z:5.06}
+ ]
  const road=group(view.root.city,iron[0],.057,cityAt(42.21,-21)[1],-pi/2)
  road.scale.setScalar(.51)
  const wagon=cart(road),horse=mount(road,g=>group(g))
@@ -96,10 +103,12 @@ function scenery(view:View){
    }
   }
  }
- function stage(beat:Beat,t:number,age:number,stay:number):CaseFrame{
+ function stage(beat:Beat,t:number,age:number,stay:number,speaker?:number,speakingFor=0):CaseFrame{
   const burn=beat==='attack'||beat==='lineup'||beat==='battle',travel=beat==='cart'
   hall.visible=isOffice(beat)||isDesk(beat)
-  pit.visible=burn||travel
+  const meeting=beat==='meeting'
+  pit.visible=burn||travel||meeting
+  scout.root.visible=meeting
   road.visible=travel
   if(hall.visible)return {
    at:isDesk(beat)?[spot[0]*.75+desk[0]*.25,spot[1]]:[14.54,21.35],
@@ -107,8 +116,22 @@ function scenery(view:View){
   }
   if(isTown(beat)){
    const [x,z]=lots.prison.at
-   const f=beat==='meeting'?ease(.8,15,age):0
-   return {at:[x-.95+2.91*f,z+1.5-3.2*f],scale:1.16-.23*f}
+   return {at:[x-.95,z+1.5],scale:1.16}
+  }
+  if(meeting){
+   for(const {p} of party)p.root.visible=false
+   const lead=raiders.find(({p})=>Number(p.role)===speaker)
+   for(const {p,x,z} of raiders){
+    p.root.visible=true
+    people.set(Number(p.role),p)
+    const speaking=lead?.p===p
+    const face=Math.atan2(-x,5.46-z)
+    p.pose(x,z,face,t,0,0,.016,speaking?'talk':'idle')
+    if(speaking)p.reply(speakingFor)
+    else if(lead)p.head.rotation.y+=Math.sin(Math.atan2(lead.x-x,lead.z-z)-face)*.53*ease(0,.36,speakingFor)
+   }
+   const offset=3.72-.30*ease(0,3.6,age)
+   return {at:[iron[0]-offset,iron[1]+offset],scale:.57-.05*ease(0,3.6,age)}
   }
   if(pit.visible){
    wagon.body.visible=horse.body.visible=travel
@@ -134,9 +157,9 @@ function scenery(view:View){
   }
   const push=beat==='attack'?0:beat==='lineup'?ease(0,lineupTime,age):1
   const follow=travel?Math.min(2.92,age)*1.27:0
-  const offset=burn?3.72-1.36*push:2.28
+  const offset=burn?4.75-2.39*push:2.28
   return {
-   at:[iron[0]-offset-follow,iron[1]+offset],scale:burn?1.39-.21*push:travel?1.27:1.1,
+   at:[iron[0]-offset-follow,iron[1]+offset],scale:burn?1.18:travel?1.27:1.1,
    repair:beat==='build'?Math.min(1,age/5):undefined
   }
  }
@@ -196,7 +219,7 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
   layer.dataset.line=line
   const actor=trialLines[line].actor
   speech.splice(0)
-  if(beat!=='meeting'&&beat!=='miner')speech.push({step:line,at:age,span:300,actor,bubble:'…',lift:7,dx:0})
+  if(beat!=='miner')speech.push({step:line,at:age,span:300,actor,bubble:'…',lift:7,dx:0})
   speak('trial',take(line))
   if(list[i+1])prepareVoice('trial',take(list[i+1]))
   else if(beat==='jail')prepareVoice('trial','trial_rebuild_plan')
@@ -264,7 +287,7 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
    if(t.chapterPaid){fx('collect');at('gifts')}
   }
   else if(beat==='gifts'&&id==='continue'){
-   at('meeting')
+   fade('meeting')
   }
   else if(beat==='battle'&&id==='marker'){
    if(t.phase==='scout')apply(t.ruling==='decoy'?'tunnel':'bridge')
@@ -387,7 +410,7 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
   }
   const indoor=isOffice(beat)||isDesk(beat)
   const time=game.clock+clock
-  const frame=set.stage(beat,time,age,stay)
+  const frame=set.stage(beat,time,age,stay,line?trialLines[line].actor:undefined,lineAge)
   const pos=isDesk(beat)?set.spot:indoor?office:game.pos
   // The story clock and the real save remain untouched during the handoff.
   // Only the rendering pose changes while the chapter owns input.

@@ -140,7 +140,7 @@ const rehearsal=async()=>{
 }
 const drill=async()=>{
  if(!seed.land.commendationsUsed?.includes('wolf')){
-  await menu('嘉奖令-用')
+  await menu('奉书-用')
   await snap('1046-merit',600)
   await tap('quest_merit_use')
  }

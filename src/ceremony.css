@@ -235,10 +235,10 @@
  outline:.4cqw double #986032;outline-offset:-2cqw;border:1.1cqw solid #ba8146;box-shadow:0 .8cqw 2.5cqw #2515059e,inset 0 0 5cqw #be823e;
  font:700 4.27cqw/1.22 var(--script);text-shadow:none}
 #play .merit-paper i{position:absolute;top:-8cqw;background:#203743;border:1cqw double #eecc75;border-radius:50%;color:#ffdf82;font:900 7.9cqw/13cqw var(--script);width:15cqw;text-align:center}
-#play .merit-paper strong{font:900 10cqw/1.18 var(--script);letter-spacing:1.2cqw;margin-left:1.2cqw;color:#492315}
+#play .merit-paper strong{font:900 8.5cqw/1.18 var(--script);letter-spacing:1.2cqw;margin-left:1.2cqw;color:#492315}
 #play .merit-paper small{color:#8e5329;font-size:3.6cqw}
 #play .merit-paper b{border-block:.23cqw solid #a16b37;padding:1.05cqw 2.4cqw}
-#play .merit-paper em{font-style:normal}
+#play .merit-paper em{font:normal 3.25cqw/1.55 var(--script);white-space:nowrap}
 #play .merit-paper u{background:#942c1c;outline:.5cqw double #af3920;outline-offset:.45cqw;color:#ffdfab;font:700 4.5cqw/1 var(--script);text-decoration:none;padding:.66cqw;transform:rotate(-8deg)}
 #play .merit-claim>small{position:absolute;top:112%;left:0;width:100%;color:#fff3cb;font:700 4.3cqw var(--reading);text-shadow:0 .35cqw .32cqw #150c07}
 #play .merit-view .merit-use{position:absolute;top:76%;margin:0;width:51cqw;background:linear-gradient(#3381a7,#155779);border:.49cqw solid #e5c185;color:white;font:700 5cqw/1.28 var(--reading);padding:2.2cqw 0}

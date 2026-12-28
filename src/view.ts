@@ -59,6 +59,8 @@ import {officeGuide} from './engine/office-guide'
 import {courtHandoff,EscortTrail,floor,slide} from './path'
 import {tether} from './engine/tether'
 import {raid} from './engine/raid'
+import {soundMarks,type SoundMark} from './engine/comic'
+import {impacts} from './engine/raid-timing'
 import {bridge} from './engine/bridge'
 import {streetAt,streetPreviews} from './raid-cues'
 import {axis,cityAt,cityUnit,cityWidth,lotYaw as angles} from './city-plan'
@@ -863,17 +865,8 @@ function town(root:T.Group){
  const [sawyer]=actor(root,'104',.69)
  const loop:Point[]=[cityAt(axis+1.1,19),cityAt(axis+1.1,26),cityAt(-15.1,26),cityAt(-15.1,13),
   cityAt(-17.1,13),cityAt(-17.1,28),cityAt(axis-1.1,28),cityAt(axis-1.1,19)]
- // The first group stands beyond the lanterns. The next meeting is on
- // the keep stairs, with the two listeners on the paving to either side.
- function atGate(t:number){
-  const guest:Point=[gx+.7,gz+4.21]
-  for(const [a,dx,dz] of [[senior,-1.26,2.63],[lord,-.12,2.62],[guard[1],1.06,2.56]] as const){
-   const at:Point=[gx+dx,gz+dz]
-   a.root.visible=true;a.pose(...at,heading(at,guest),t,0,0,.075)
-  }
-  veteran.root.visible=true
-  veteran.pose(...guest,heading(guest,[gx-.12,gz+2.62]),t,0,0,.075)
- }
+ let crossing:ReturnType<typeof bridge>|undefined
+ const southBridge=()=>crossing??=bridge(root)
  const limit=(v:number)=>Math.max(0,Math.min(1,v))
  function draw(s:State,t:number,dt=.016,film=false,encounter?:EncounterStage,chapter?:CaseFrame){
   let voice:T.Object3D|undefined
@@ -912,7 +905,7 @@ function town(root:T.Group){
   cut(t,open,open&&wood)
   split(t,open&&!!s.land?.seconds.includes('mill'),wood)
   farmer.root.visible=carpenter.root.visible=genji.root.visible=sawyer.root.visible=false
-  const q=task(s),invasion=q.action==='defend'&&s.dialogue!=='32',u=t/24%1
+  const q=task(s),invasion=!film&&q.action==='defend'&&s.dialogue!=='32',u=t/24%1
   const [x,z]=invasion?lots[q.where as Lot].at:lots.mill.at
   const yaw=invasion?angles[q.where as Lot]:0
   const local=(a:number,b:number):Point=>[x+a*Math.cos(yaw)+b*Math.sin(yaw),z+b*Math.cos(yaw)-a*Math.sin(yaw)]
@@ -1000,8 +993,12 @@ function town(root:T.Group){
    genji.root.visible=true
    genji.pose(x-.98,z-4.35,open?-.71:pi/2,t,0,0,.08)
   }
-  if(gateTalk)atGate(t)
-  if(!film&&!invasion&&s.dialogue&&(s.phase!=='enter'||s.dialogue==='37')){
+  if(gateTalk){
+   lord.root.visible=guard[0].root.visible=false
+   const who=s.dialogue==='32'?scenes['32'].lines[s.line]?.[0]:undefined
+   voice=southBridge().draw(11,t,undefined,who,s.lineTime)
+  }else if(crossing)crossing.root.visible=false
+  if(!film&&!invasion&&!gateTalk&&s.dialogue&&(s.phase!=='enter'||s.dialogue==='37')){
    const who=scenes[s.dialogue]?.lines[s.line]?.[0]
    const where=scenes[s.dialogue]?.lines[s.line]?.[2]??scenes[s.dialogue]?.look
    if(s.dialogue==='17'||s.dialogue==='21'){
@@ -1043,7 +1040,7 @@ function town(root:T.Group){
    a.root.visible=!film&&!invasion&&!gateTalk
    travel(a,loop,(u+1-(j+1)*.048)%1,t,.103)
   })
-  guard[1].root.visible=!film
+  guard[1].root.visible=!film&&!gateTalk
   if(!gateTalk&&!['37','respect'].includes(s.dialogue))guard[1].pose(gx+.78,gz+1.74,-.431,t,0,0,.04)
   site.visible=!!s.order&&s.order.left>0
   if(s.order&&s.order.left>0){
@@ -1059,7 +1056,7 @@ function town(root:T.Group){
   if(chapter)lord.root.visible=false
   return outdoorVoice??voice
  }
- return {draw,slide}
+ return {draw,slide,southBridge}
 }
 function map(root:T.Group){
  batch(root,terrain)
@@ -1126,10 +1123,15 @@ export class View{
  priorRoomPos:Point=[0,4.7]
  practice=new T.Group()
  wing?:ReturnType<typeof wingHall>
- crossing=new T.Group()
- bridgeDraw?:ReturnType<typeof bridge>
  street=new T.Group()
  streetDraw?:ReturnType<typeof raid>
+ private lettering?:ReturnType<typeof soundMarks>
+ private readonly hits:SoundMark[]=impacts.map(({point,ink,word:[x,y,word,angle,weight]},i)=>({
+  at:ink,point:new T.Vector3(...point),word,angle,
+  dx:[-4,5,-5,8,-6,6,-6][i],dy:[-12,-3,-11,0,-11,0,-13][i],
+  size:weight*11.3,span:weight>1?.97:.63,edge:[x/824,y/1464]
+ }))
+ private readonly shaftBlock:SoundMark[]=[{at:6.34,point:new T.Vector3(.31,1.64,.21),word:'啪！',angle:-21,size:9.4,dx:12,dy:-9,span:.64}]
  streetCam=new T.PerspectiveCamera(42,W/H,.1,160)
  cityGoal:Point=[...lots.castle.at];zoom=1
  ray=new T.Raycaster();plane=new T.Plane(new T.Vector3(0,1,0),0)
@@ -1158,13 +1160,13 @@ export class View{
  courtZoom=0
  town?:ReturnType<typeof town>
  private prepareTown(){return this.town??=town(this.root.city)}
- // The first visible street frame builds the whole market, the wagon and
+ // The first visible street frame needs the town, fleeing cast, wagon and
  // the fire effects. Do this once under the loader on early saves only.
  // Keep it independent of the incident controller and the audio timeline.
  prepareStreet(s:State){
   if(this.streetDraw)return
   const kind=this.kind,light=this.sun.position.clone(),aim=this.sun.target.position.clone()
-  const layers=[...Object.values(this.root),this.crossing,this.street]
+  const layers=[...Object.values(this.root),this.street]
   const visible=layers.map(layer=>layer.visible)
   try{
    for(const t of streetPreviews){
@@ -1173,6 +1175,7 @@ export class View{
   }finally{
    this.renderer.clear()
    this.kind=kind
+   this.town?.slide(0)
    this.sun.position.copy(light);this.sun.target.position.copy(aim)
    layers.forEach((layer,i)=>layer.visible=visible[i])
   }
@@ -1216,7 +1219,11 @@ export class View{
   const [practiceX,practiceZ]=stationOrigin('practice')
   this.practice.position.set(practiceX,0,practiceZ)
   this.root.prison.add(this.compound,this.practice)
-  this.scene.add(...Object.values(this.root),this.street,this.crossing)
+  this.scene.add(...Object.values(this.root))
+  this.root.city.add(this.street)
+  this.street.position.set(lots.prison.at[0],0,lots.prison.at[1])
+  this.street.scale.setScalar(cityUnit)
+  this.street.visible=false
   this.scene.background=new T.Color(0x849c9a)
   this.prisonSpeech=portraitSpeech(canvas)
   this.dots=speakingDots(canvas)
@@ -1262,38 +1269,52 @@ export class View{
   const k=(prison?'prison':kind)!==this.kind||this.width===16?1:1-Math.exp(-dt*(city?11:8.5))
   this.kind=prison?'prison':kind
   for(const id of keys(this.root))this.root[id].visible=this.kind===id
-  this.crossing.visible=!!s.incident?.bridge
-  // On phones the raid set is not built for a fresh save. Use the opening
-  // hold before the cut to assemble it, without simulating three preview shots.
-  if(mobile&&s.incident&&!this.crossing.visible&&!s.incident.rescue&&!this.streetDraw)this.streetDraw=raid(this.street)
-  this.street.visible=!!s.incident&&!this.crossing.visible&&!s.incident.rescue&&s.incident.time>=streetAt
-  if(this.crossing.visible){
-   this.root.prison.visible=false
-   this.sun.position.set(-12,18,-4);this.sun.target.position.set(0,0,0)
-   ;(this.bridgeDraw??=bridge(this.crossing))(s.incident!.time,this.streetCam)
-   this.scene.fog=null;liveWeather(this.crossing,'battle',t)
-   drawWarm(this.renderer,this.scene,this.streetCam,'outdoor',this.streetCam.userData.focusDistance)
+  const crossing=!!s.incident?.bridge
+  // Keep the incident cast on the real approach. The entrance is shared
+  // with the arrival, so a skip, replay exit or reload must close it too.
+  const raidActive=!!s.incident&&!crossing&&!s.incident.rescue
+  if(raidActive&&!this.streetDraw)this.streetDraw=raid(this.street,this.prepareTown().slide)
+  if(this.street.visible&&!raidActive)this.town?.slide(0)
+  this.street.visible=raidActive&&s.incident!.time>=streetAt
+  if(!this.street.visible&&!crossing)this.lettering?.clear()
+  if(crossing){
+   // Older contact saves still carry the indoor scene id.
+   for(const id of keys(this.root))this.root[id].visible=id==='city'
+   const town=this.prepareTown()
+   town.draw(s,t,dt,true)
+   const stage=town.southBridge()
+   stage.draw(s.incident!.time,t,this.streetCam)
+   this.sun.target.position.copy(stage.root.position)
+   this.sun.position.set(-20,15,-5.2).add(this.sun.target.position)
+   this.sun.shadow.needsUpdate=true
+   const {background,fog}=this.scene
+   this.scene.background=this.raidBg
+   this.raidFog.near=7;this.raidFog.far=29;this.scene.fog=this.raidFog
+   try{
+    liveWeather(this.root.city,'frontier',t)
+    drawWarm(this.renderer,this.scene,this.streetCam,'city',this.streetCam.userData.focusDistance)
+    ;(this.lettering??=soundMarks(this.renderer)).draw(this.streetCam,this.shaftBlock,s.incident!.time,stage.root)
+   }finally{Object.assign(this.scene,{background,fog})}
    return
   }
   if(this.street.visible){
-   for(const id of keys(this.root))this.root[id].visible=false
-   this.sun.position.set(-40,76,36);this.sun.target.position.set(0,0,0)
+   for(const id of keys(this.root))this.root[id].visible=id==='city'
    const {time,captionAt}=s.incident!
-   ;(this.streetDraw??=raid(this.street))(time-streetAt,this.streetCam,(captionAt??time)-streetAt,this.readTake)
-   const c=this.sun.shadow.camera,{left,right,top,bottom,far}=c,bias=this.sun.shadow.normalBias
-   const {background,fog}=this.scene,{fogNear,fogFar}=this.streetCam.userData
-   Object.assign(c,{left:-55,right:55,top:55,bottom:-55,far:170})
-   c.updateProjectionMatrix();this.sun.shadow.normalBias=.06
+   this.prepareTown().draw(s,t,dt,true)
+   this.streetDraw!(time-streetAt,this.streetCam,(captionAt??time)-streetAt,this.readTake)
+   const {aim,focusDistance,fogNear,fogFar}=this.streetCam.userData
+   this.sun.target.position.fromArray(aim)
+   this.sun.position.set(-13,24,12).add(this.sun.target.position)
+   const {background,fog}=this.scene
    this.scene.background=this.raidBg
-   this.raidFog.near=fogNear??85;this.raidFog.far=fogFar??210
+   this.raidFog.near=fogNear;this.raidFog.far=fogFar
    this.scene.fog=this.raidFog
+   this.sun.shadow.needsUpdate=true
    try{
-    liveWeather(this.street,'raid',t)
-    drawWarm(this.renderer,this.scene,this.streetCam,'outdoor',this.streetCam.userData.focusDistance)
+    liveWeather(this.root.city,'frontier',t)
+    drawWarm(this.renderer,this.scene,this.streetCam,'city',focusDistance)
+    ;(this.lettering??=soundMarks(this.renderer)).draw(this.streetCam,this.hits,time-streetAt,this.street)
    }finally{
-    Object.assign(c,{left,right,top,bottom,far});c.updateProjectionMatrix()
-    this.sun.shadow.normalBias=bias
-    this.sun.position.y=18
     Object.assign(this.scene,{background,fog})
    }
    return
@@ -1529,13 +1550,13 @@ export class View{
   const clinic=current(s)?.actor===133
   this.prisonSpeech(cam,s.workTime,!speaking?[]:report?[
    [0,139,this.root.prison.getObjectByName('office-elder'),'大场源藏',clinic?'大人，伤员还在等大夫！':'大人，牢里又闹起来了。'],
-   [2.55,141,this.warden?.head,'赤松景久','幕府赐了嘉奖令。'],
-   [5.01,139,this.root.prison.getObjectByName('office-elder'),'大场源藏',clinic?'那就开间疗伤所！':'用它开训练场吧！']
+   [2.55,141,this.warden?.head,'赤松景久',clinic?'老中奉书到了，准建疗伤所。':'江户已准我们开设道场。'],
+   [5.01,139,this.root.prison.getObjectByName('office-elder'),'大场源藏',clinic?'我这就去请大夫！':'明早就叫捕吏来操练！']
   ]:chief?[
    [0,141,this.keep.getObjectByName('lord'),'赤松景久','奉命押解重犯。'],
    [2.01,150,this.keep.getObjectByName('warden'),'典狱长','北门开了。送去右手边的专牢。']
   ]:[
-   [0,140,this.keep.getObjectByName('envoy'),'幕府特使','重犯已收押，请接嘉奖令！'],
+   [0,140,this.keep.getObjectByName('envoy'),'风间铃',clinic?'少主已收押。请接老中奉书！':'烽火楼已收复。请接老中奉书！'],
    [envoyReplyAt,141,this.keep.getObjectByName('lord'),'赤松景久','替赤松百姓谢过了。']
   ])
   this.canvas.parentElement?.toggleAttribute('data-keep-talk',speaking)

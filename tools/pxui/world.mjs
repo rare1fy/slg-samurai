@@ -1,3 +1,4 @@
+import {custodyRegister} from '../../src/edo-records.ts'
 // World orders and district checkpoints. Hidden order rows collapse in the column.
 const ink='#203950', cream='#fff8df', gold='#ffedaa', green='#215e27'
 const count=(n,make)=>Array.from({length:n},(_,i)=>make(i))
@@ -111,15 +112,9 @@ function build(page){
     ]}
   }
   if(page==='archive')return panel('烽火楼 · 情报与押送',[
-    summary('building-28','烽火在线','城外清剿 2 / 11 街区 · 据点 2 / 4'),
+    summary('building-28','烽火已燃','城外清剿 2 / 11 街区 · 据点 2 / 4'),
     value('note','烽火楼俯瞰整片赤松与银川河谷，负责侦知赤鬼众动向\n并调度重犯押赴幕府重狱「黑壁狱」。',0,0,324,40,{wrap:true,...side}),
-    ...[
-      [171,'「刀疤」黑田佐助','奉行所重牢'],
-      [133,'少主 · 朝仓义胤','黑壁狱铁牢'],
-      [166,'「黑狼」水野源太','黑壁狱铁牢'],
-      [126,'「蛮牛」杉山熊藏','黑壁狱重监'],
-      [156,'「水獭」谷口右京','黑壁狱押解'],
-    ].map(([actor,name,place],i)=>{
+    ...custodyRegister.map(({actor,name,where:place},i)=>{
       const id='record_'+actor
       return box(id,336,60,[
         box(id+'_art',60,54,[image(id+'_face','agent-'+actor,0,0,60,78)],{x:4,y:3,clip:true,fill:'#344657'}),
@@ -128,7 +123,7 @@ function build(page){
         value(id+'_state',i<2?'已押送归案':'追缉中',225,12,96,36,{color:i<2?green:'#8d3028',align:'right'}),
       ],{frame:'row'})
     }),
-    button('wanted','赤鬼六恶悬赏榜',255),
+    button('wanted','赤鬼众人相书',255),
     link('search','周边据点'),
   ])
   const teams=page==='teams'

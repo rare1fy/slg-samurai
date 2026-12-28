@@ -1,3 +1,4 @@
+import {axis,bridgeZ,cityAt} from './city-plan.ts'
 import {walkRoute} from './path.ts'
 import {lots,posts,distance,along,type Point} from './design.ts'
 import type {State} from './game.ts'
@@ -61,15 +62,15 @@ const blend=(a:Point,b:Point,w:number):Point=>[a[0]+(b[0]-a[0])*w,a[1]+(b[1]-a[1
 // The city has a diagonal camera. Keep the active group above the portraits
 // by framing slightly in front of their feet along the road.
 const offset=([x,z]:Point,a:number,b:number):Point=>[x+a,z+b]
-// A 320-wide portrait reaches the veteran's boots. Move only along
-// the view axis so both the gate dialogue and the handoff keep their X.
-const gateTalk=offset(lots.prison.at,-2.5,5.72)
+// Keep the patrol on the bridge through the first beat of the farm pan.
+const gateTalk=offset(cityAt(axis,bridgeZ),-1.26,.94)
+const bridgeScale=.29
 const farmTalk=offset(lots.farm.at,-3.37,6.72)
 const terrace=offset(lots.castle.at,-1.93,5.35)
 // A tower pan still targets the keep. Frame the stair landing for the
 // exchange, leaving the map target unchanged when player control returns.
 export function cityShot(s:State){
- if(s.dialogue==='32')return {at:gateTalk,scale:.61}
+ if(s.dialogue==='32')return {at:gateTalk,scale:bridgeScale}
  if(s.dialogue==='34')return {at:offset(lots.farm.at,-3.25,4.86),scale:.79}
  if(s.dialogue==='37'){
   const w=smooth(clamp(s.beatTime/.5))
@@ -84,7 +85,7 @@ export function cityShot(s:State){
  const w=smooth(clamp((s.beatTime-(q.enter-.8))/.8))
  if(s.dialogue==='farm'){
   const leave=smooth(clamp(s.beatTime))
-  return {at:blend(blend(gateTalk,from,leave),farmTalk,w),scale:.61+(wide-.61)*leave+(.84-wide)*w}
+  return {at:blend(blend(gateTalk,from,leave),farmTalk,w),scale:bridgeScale+(wide-bridgeScale)*leave+(.84-wide)*w}
  }
  return {at:blend(from,offset(site,-3.48,.82),w),scale:wide+(.82-wide)*w}
 }

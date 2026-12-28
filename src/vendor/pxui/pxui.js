@@ -42,10 +42,15 @@ export function createUI(opts = {}) {
   const colRGBA = (c, fb) => rgba(colorOf(c, fb));
   function resolveSrc(src) { if (!src) return ''; if (st.assetMap && st.assetMap[src]) return st.assetMap[src]; if (/^(data:|blob:|https?:|\/|wxfile:|ttfile:)/.test(src)) return src; const v = st.assetVer[src], base = (st.layout && st.layout.remoteBase) || st.base; return base + src + (v ? (src.includes('?') ? '&' : '?') + 'v=' + v : ''); }
   function assetMeta(src) { const a = (st.layout && st.layout.assets) || {}; const m = a[src] || {}; const mode = m.mode || 'pixel'; return { mode, density: m.density || (mode === 'pixel' ? 1 : st.u) }; }
+  let waitingForImage = false;
   function image(src) {   // -> { w, h, region } once loaded
     const url = resolveSrc(src); if (!url) return null;
     const prev = st.img.get(url);
-    if (prev && !prev.retry) return prev.ok ? prev : null;
+    if (prev && !prev.retry) {
+      if (!prev.ok && !prev.err) waitingForImage = true;
+      return prev.ok ? prev : null;
+    }
+    waitingForImage = true;
     const e = { ok: false, attempt: prev ? prev.attempt + 1 : 1 };
     st.img.set(url, e);
     platform.loadImage(url).then(im => {
@@ -459,6 +464,12 @@ export function createUI(opts = {}) {
     get layout() { return st.layout; }, get u() { return st.u; }, get base() { return st.base; }, get metrics() { return st.M || (st.M = metrics()); },
     get font() { return font; }, setFont(F) { if (F !== undefined) st.fontData = F; F = st.fontData; font = createFont(F, { rasterize: platform.rasterizeGlyph ? (ch, size) => platform.rasterizeGlyph(ch, size) : null }); for (const k of [...R.regions.keys()]) if (k[0] === 'g' || k.startsWith('smooth:')) R.forget(k); st.dirty = true; buildAll(); },
     get missingGlyphs() { return [...font.missing]; },
+    // A web font can arrive after the first HUD frame. Keep sprites and
+    // handles alive, but rasterise any fallback glyphs again on next draw.
+    refreshGlyphs() {
+      for (const key of R.regions.keys()) if (key.startsWith('smooth:')) R.forget(key);
+      st.dirty = true;
+    },
     async load(src, o = {}) {
       let doc = src; if (typeof src === 'string') { st.url = src; st.base = o.base ?? src.replace(/[^/]*$/, ''); doc = JSON.parse(await platform.readText(src)); } else if (o.base != null) st.base = o.base;
       UI.setLayout(doc); for (const f of st.listeners) f('load'); if (st.pendingState) { const s = st.pendingState; st.pendingState = null; await UI.setState(s); } return UI;
@@ -492,13 +503,18 @@ export function createUI(opts = {}) {
     get needsRender() { return st.dirty || st.dynamic || st.ed.on || !!st.uploads.length || !st.M ||
       st.M.cw !== gl.drawingBufferWidth || st.M.ch !== gl.drawingBufferHeight; },
     // draw the UI into the current frame (call after the 3D render). Returns { quads, draws }.
-    render() {
+    prepareImages(sources) { for (const src of sources) if (src) image(src); },
+    render(beforeSubmit) {
       if (!st.layout) return null; st.time = platform.now() / 1000; if (st.uploads.length) { for (const f of st.uploads.splice(0)) f(); st.dirty = true; }
       const M = metrics(); if (!st.M || M.cw !== st.M.cw || M.ch !== st.M.ch || M.vw !== st.M.vw) st.dirty = true;
       if (st.dirty) layoutAll(); else st.M = M;
+      // Only count images in this frame's draw list. Hidden layouts and
+      // speculative preloads must never hold the active screen.
+      waitingForImage = false;
       st.hits = []; st.drawn = []; st.dynamic = false; R.begin();
       const list = [...st.SC.values()].filter(S => S.shown).sort((a, b) => (a.d.z || 0) - (b.d.z || 0));
       for (const S of list) { moveWorlds(S.rn); T = { k: 1, x: 0, y: 0 }; emitKids(S.rn, S.rn.sx, S.rn.sy, 1, 0, 1); }
+      if (typeof beforeSubmit === 'function' && beforeSubmit(waitingForImage) === false) return null;
       R.end(M.cw, M.ch); if (three && three.resetState) three.resetState();
       return { quads: R.quads, draws: R.draws };
     },

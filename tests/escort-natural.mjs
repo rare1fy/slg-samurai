@@ -139,12 +139,12 @@ try{
   if(during){
    assert.equal(!!a.land.commendationReply,false)
    await wait(1020)
-   assert.equal((await view()).page,'嘉奖令-领')
+   assert.equal((await view()).page,'奉书-领')
    await page.reload()
    await merit(page)
    await wait(820);await shot('merit-reload')
   }
-  await tapPx(page,'嘉奖-收')
+  await tapPx(page,'奉书-收')
   if(during){
    await page.waitForSelector('.film-speech[data-actor="141"]:not([hidden])')
    await wait(504);await shot('reply')
@@ -152,12 +152,12 @@ try{
    assert.equal(reply.land.commendationReply,true)
    assert.equal(reply.land.commendationClaim,undefined)
   }
-  await filmUntil(v=>v.page==='嘉奖令-用')
+  await filmUntil(v=>v.page==='奉书-用')
  }
  await merit(page)
  await wait(540);await shot('use')
  assert.equal((await save('use')).land.commendationUse,'heir')
- await tapPx(page,'嘉奖-用')
+ await tapPx(page,'奉书-用')
  await page.waitForSelector('main[data-quest="102"][data-scene=room]')
  await wait(1540);await shot('clinic')
  const full=await save('clinic')

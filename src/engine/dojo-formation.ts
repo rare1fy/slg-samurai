@@ -35,8 +35,8 @@ function runner(root:Group,id:number,i:number,x:number,z:number,route:number[]){
   const yaw=Math.atan2(dir.x,dir.y)
   const turn=passing?0:ease(arrival-.09,arrival+.285,t)
   const delta=Math.atan2(Math.sin(finish-yaw),Math.cos(finish-yaw))
-  // The threshold and first paving stone are above the earthen yard.
-  const y=.012-.044*ease(-.97,-.8,pos.y)-.051*ease(-.36,-.19,pos.y)
+  // All ranks now stand on the station's continuous stone apron.
+  const y=-.016
   p.pose(pos.x,pos.y,yaw+turn*delta,clock,remaining>.03?1:0,0,y,'idle',u*length)
   if(!remaining&&!passing){
    p.head.rotation.y=p.head.rotation.y*.18+.46*Math.atan2(x,z+1.47)
@@ -53,7 +53,7 @@ export function muster(root:Group){
  function pose(t:number,clock:number){
   for(const a of file)a.pose(t,clock)
   crossing.p.root.visible=t<4.36
-  if(t<1.04)crossing.p.pose(1.16,-4.26+(t-1.04)*3.03,0,clock,1,0,.011,'idle',(t-1.04)*3.03)
+  if(t<1.04)crossing.p.pose(1.16,-4.26+(t-1.04)*3.03,0,clock,1,0,-.016,'idle',(t-1.04)*3.03)
   else if(crossing.p.root.visible)crossing.pose(t-1.04,clock,true)
  }
  return {men:file.map(a=>a.p),passer:crossing.p,pose}

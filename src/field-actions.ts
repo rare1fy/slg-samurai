@@ -201,7 +201,7 @@ const tower=`<svg class="field-tower" viewBox="0 0 100 118" aria-hidden="true">
  </g></svg>`
 function watch(s:State,focus?:Site){
  const rank=s.campaign.levels[radar]||0,place=buildings[radar].name
- const top=header('雷达 · '+place,'close',stamina(s))
+ const top=header('瞭望 · '+place,'close',stamina(s))
  const canBuild=s.campaign.cleared>=buildings[radar].area
  if(!rank){
   const ready=s.campaign.ready?.includes(radar)
@@ -240,7 +240,7 @@ export function fieldPanel(s:State,id:string):string|undefined{
  if(id==='field-history')return tradePage(s,1,true)
  if(id==='秘密行动'||id==='field-secret')return scouts(s)
  if(id==='field-treasure')return scouts(s,true)
- if(id==='雷达'||id==='field-radar')return watch(s)
+ if(id==='瞭望'||id==='field-radar')return watch(s)
  if(!id.startsWith('field-'))return
  const [,action,key,param]=id.split('-')
  if(action==='quote'&&Number.isSafeInteger(+key)){
@@ -314,11 +314,11 @@ export function handleField(s:CampaignSave,id:string,api:Controls):boolean{
  if(action==='bag'){api.act('背包');return true}
  if(action==='tower'){
   if(!built(s)&&(s.campaign.cleared<buildings[radar].area||
-     s.land?.active&&current(s)?.index!==radar&&!s.campaign.ready?.includes(radar)))return back('雷达','请先完成当前任务')
+     s.land?.active&&current(s)?.index!==radar&&!s.campaign.ready?.includes(radar)))return back('瞭望','请先完成当前任务')
   api.act('b-'+radar);return true
  }
  if(action==='search'||action==='site'||action==='archive'){
-  if(!built(s))return back('雷达','先建造烽火楼')
+  if(!built(s))return back('瞭望','先建造烽火楼')
   if(action==='site'&&!isSite(key))return false
   api.act(action==='archive'?'烽火':action==='search'?'搜索':'s-'+key)
   return true

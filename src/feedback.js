@@ -492,7 +492,7 @@ export function cityHints(s,view,pin,namesVisible=false,taken=[]){
  }
  if(wolfBoardStep(beat)==='poster'&&!s.dialogue){
   const art=shadow('<use href="#shogun-wanted" x="-61" y="-64" width="122" height="122"/>'+rect(-77,28,154,40,'#412317e8','#eec57d',2,7)+num(0,48,wantedClock(s),26))
-  out+=pin(87,topOffset()+264,'黑狼悬赏',art+hand(true,87),161,148,'黑狼悬赏榜')
+  out+=pin(87,topOffset()+264,'源十郎缉捕',art+hand(true,87),161,148,'源十郎人相书')
  }
  const patrol=s.land?.done.includes(108)&&s.levels.castle<6
  if((patrol||beat?.title==='重燃烽火')&&!s.dialogue){

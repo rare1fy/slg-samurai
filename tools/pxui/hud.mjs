@@ -82,7 +82,7 @@ function event(id,act,x,notify=false){
 }
 const events=group('events',9,58,114,'hug',[
   group('season',0,0,114,54,[event('gift','首礼',0,true),event('lantern','祭典',61,true)]),
-  group('activities',0,0,114,54,[event('wanted','悬赏',0),event('siege','攻城',61)])
+  group('activities',0,0,114,54,[event('wanted','缉捕',0),event('siege','攻城',61)])
 ],{ax:'right',layout:{dir:'column',gap:4}})
 
 function right(id,act,y){
@@ -105,7 +105,7 @@ const column={layout:{dir:'column',gap:2},...bottom}
 const field=screen(
   group('shortcuts',4,124,47,'hug',[
     quick('daily','每日必做'),quick('trade','马车贸易'),quick('secret','秘密行动'),
-    quick('radar','雷达'),quick('tools','建造'),quick('search','搜索','mono-search',false)
+    quick('radar','瞭望'),quick('tools','建造'),quick('search','搜索','mono-search',false)
   ],column)
 )
 const prison=screen(
@@ -212,6 +212,6 @@ export const screens={
     art('pursuit_pic','seal-warrants',1,-3,96,58),
     cut('pursuit_plate','clock',0,4,101,55),
     value('pursuit_time','23:59:18',0,37,95,21,{color:'#fff9e7',outline:'#2d1b0f'})
-  ],{act:'通缉榜'})),
+  ],{act:'人相书'})),
   home_quest:quest
 }

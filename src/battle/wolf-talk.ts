@@ -6,10 +6,10 @@ import {arakiId} from './wolf-relief'
 import '../land-scenes.css'
 
 const challenge=[
- [arakiId,'荒木甚内','把路让开！我从后山追了黑狼三天，今天可不能让他再溜了。']
+ [arakiId,'荒木甚内','让开！我追了源十郎三天，今天可不能让他再溜了。']
 ] as const
 const after=[
- [138,'黑濑重信','瞧见了吗？那匹黑马还没停稳，甚内就把黑狼按在了地上。'],
+ [138,'黑濑重信','马还没停稳，甚内就把源十郎按在了地上。'],
  [170,'关口绫','要是能请他跟咱们一道巡山，赤鬼众就没地方藏了！']
 ] as const
 

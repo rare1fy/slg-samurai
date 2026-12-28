@@ -652,11 +652,18 @@ const arrivalLens:Key[]=[
  [15.3,1.467,-.482,23.261,38.616,-45.442],[16.4,.101,-.777,17.419,39.175,-46.581],
  [18.2,0,0,15.451,39.11,-46.628]
 ]
+// Retreat with the riders. Cut back over the magistrate's shoulder on
+// the concussion, leaving the burning stalls between him and the bridge.
 const raidLens:Key[]=[
- [0,1.005,-39.849,17.097,39.11,-22.463],[.76,.993,-37.67,18.76,37.91,-21.18],
- [1+13/30,.869,-26.516,27.365,33.498,-17.789],[2+5/30,.164,-6.573,57.351,25.163,-11.84],
- [2+14/30,-.045,-2.016,71.738,22.912,-10.564],[2.86,-.032,-.278,85.16,20.982,-9.68],
- [3.3,0,0,88.943,20.768,-9.596]
+ [0,.65,2.43,15.42,34,-15],[.93,.64,4.22,17.71,34,-13],
+ [2.32,.2,11.48,34.92,43,-7],[3.74,0,17.75,41.12,46,-5],
+ [4.88,.1,20.32,38.68,44,-4],[6.42,-.28,25.71,30.61,39,-2],
+ [7.78,-.42,32.61,32.48,39,-3],[9.27,-.5,38.35,37.12,43,-5]
+]
+const gateLens:Key[]=[
+ [9.55,.27,12.43,35.46,43,-9],[10.74,.12,11.86,34.72,42,-10],
+ [12.61,-.15,7.92,25.29,39,-14],[13.53,-.22,6.58,21.24,37,-15],
+ [15,0,2.71,17.54,33,-19]
 ]
 // Shape-preserving cubic interpolation between selected measured views.
 // It avoids stops at intermediate samples while keeping held shots stationary.
@@ -872,11 +879,40 @@ export function returningParty(root:G,actor:Actor,slide:(u:number)=>void,life=(_
  return {shots:camera.shots,frame,duration:47+19/30,sky:0xbfc8ca,fog:[15,150],shadow:18,light:[-.45,1,.61]} satisfies Stage
 }
 
+// Metres from the magistrate's gate, along the south road. Come back into
+// single file at the south arch before riding out over the outer moat.
 const attack:Key[][]=[
- [[0,-3.619,24.859],[3.3,-3.619,24.859],[4.8,-3.735,32.78],[6.49,-.346,51.12],[7+2/3,1.266,65.205],[8.8,1.597,74.38]],
- [[0,-.261,17.054],[3.3,-.261,17.054],[4.8,-1.862,28.176],[6.26,-4.52,42.18],[7+2/3,-5.238,58.103],[8.8,-5.213,66.966]],
- [[0,-.634,29.12],[1.6,-.634,29.12],[2+14/30,-.027,30.916],[3.3,.339,32.365],[4.8,.338,32.392],[6.38,-1.042,35.06],[7+2/3,-2.486,43.968],[8.2,-2.897,49.072],[8.8,-3.02,56.038],[9.56,-3.004,62.912]]
+ [[0,-1.28,16.74],[2.12,-1.28,17.72],[3.27,-1.26,19.92],[4.84,-1.18,27.16],[7.5,-.92,45.73],[9.48,-.12,59.1],[11.74,-.12,74]],
+ [[0,1.31,14.54],[2.13,1.31,15.62],[3.52,1.31,18.32],[4.86,1.32,23.71],[7.53,1.12,41.46],[10.22,.09,59.17],[12.67,.09,75]],
+ [[0,0,10.39],[1.8,0,11.06],[3.3,0,12.44],[4.86,0,16.69],[6.38,0,23.94],[7+2/3,0,31.37],[9.8,0,44.38],[12.21,0,59.6],[14.46,0,74]]
 ]
+// The city already contains trees, barricades, two bridges and walls.
+// Keep merchandise on the verges, and leave the central 5 m to the horses.
+function vendors(root:G,actor:Actor){
+ const b=new Carpenter(304)
+ b.at(5.03,.06,12.61,-pi/2,()=>freight(b),.84)
+ b.at(-5.81,.06,17.24,pi/2,()=>market(b,indigo,false),.77)
+ b.at(4.97,.06,21.73,-pi/2,()=>teaStand(b,clay),.94)
+ b.at(-5.56,.06,38.96,pi/2,()=>freight(b),.82)
+ b.flush(root,'大手通・辻店')
+ const townsfolk=[
+  [-1,11.1,1.56,6.87],[1,12.05,1.72,6.32],[-1,14.39,1.83,9.19],[1,15.86,1.91,8.91],
+  [-1,17.7,2.03,11.36],[1,20.73,2.28,10.63],[-1,22.53,2.46,13.42],[1,24.95,2.56,15.96]
+ ].map(([side,z,alarm,shelter],i)=>{
+  const x=side*(2.7+.09*(i%3)),length=z-shelter,duration=length/(2.71+.09*i)
+  const worker=actor(root,i%2?'worker':'guard',x,.083,z)
+  return (t:number)=>{
+   const u=clamp((t-alarm)/duration),travel=length*u*u*(3-2*u)
+   worker.position.z=z-travel
+   worker.rotation.y=side*(pi*.5+pi*.5*ease(alarm-.19,alarm+.15,t)-
+    .88*pi*ease(alarm+duration,alarm+duration+.63,t))
+   worker.userData.motion=u>0&&u<1?'run':'idle'
+   worker.userData.travel=travel
+   worker.userData.shelter=ease(alarm+duration,alarm+duration+.54,t)
+  }
+ })
+ return (t:number)=>townsfolk.forEach(f=>f(t))
+}
 
 // Particle positions are evaluated directly in shot time so reverse scrubbing
 // and jumping from the first explosion to the last remain deterministic.
@@ -914,11 +950,12 @@ function firestorm(root:G,driver:G,releases:Vec[]){
  if(!driver.userData.hand)held.prop.position.set(-.39,1.1,.19)
  charge.prop.name='尾车飞弹';held.prop.name='尾车待掷'
  const flash=new T.Sprite(new T.SpriteMaterial({map:falloff,color:0xffebbb,transparent:true,blending:T.AdditiveBlending,depthWrite:false}))
- flash.position.set(-13.65,1.87,42.54)
+ const landing=impacts[impacts.length-1].point
+ flash.position.set(landing[0],landing[1]+1.4,landing[2])
  root.add(flash)
  const bursts=impacts.map(({release:time,land:hit,rider:id,point:dst,fire:flame,burst},n)=>{
   const [x,z]=path(attack[id],time,false),last=n===6
-  const from:Vec=releases[n]??(last?[-3.842,1.482,43.684]:[x,1.976,z])
+  const from:Vec=releases[n]??[x,1.976,z]
   const target:Vec=last?[dst[0],.113,dst[2]]:dst
   const [u,v,w]=target
   const glow=new T.Sprite(new T.SpriteMaterial({map:falloff,color:0xff8c30,transparent:true,
@@ -995,11 +1032,10 @@ function firestorm(root:G,driver:G,releases:Vec[]){
  }
 }
 
-export const raid:Builder=(root,actor)=>{
- townscape(root,-41.99,89,true)
- const life=streetLife(root,actor,true)
- const slide=precinct(root,-.37,-41.99)
- const lens=cameraTrack(raidLens,[[0,'开门'],[1.433,'冲出门廊'],[2+5/30,'街口伏击'],[3+7/30,'两侧起火'],[7+2/3,'末车掷弹'],[8.8,'落地'],[12.34,'余烟']])
+export function raid(root:G,actor:Actor,slide:(u:number)=>void):Stage{
+ const life=vendors(root,actor)
+ const lens=cameraTrack(raidLens,[[0,'开门'],[1.43,'冲出门廊'],[2.16,'街口伏击'],[3.23,'两侧起火'],[7+2/3,'末车掷弹'],[8.8,'落地']])
+ const gateView=cameraTrack(gateLens,[[9.55,'余烟'],[13.4,'返回门内']])
  const hero=actor(root,'hero',0,0,0),clerk=actor(root,'elder',0,0,0)
  const first=mount(root,actor,'bandit'),next=mount(root,actor,'archer',true)
  const wagon=cart(root,false),pony=mount(root,actor)
@@ -1007,12 +1043,28 @@ export const raid:Builder=(root,actor)=>{
  const dust=attack.map(()=>roadDust(root,23))
  wagon.body.name='尾车'
  const throwers=[first.rider!,next.rider!,driver]
- const escape:Key[]=[[0,-.806,-38.526],[1.28,-.824,-34.943]]
- const messenger:Key[]=[[0,.203,-38.94],[1.43,.202,-36.35],[2.45,.203,-35.295]]
+ const bodies=[first.body,next.body,wagon.body,pony.body]
+ for(const body of bodies)body.rotation.order='YXZ'
+ const lift=(z:number)=>bridgeLift(z+gateZ-partyOrigin[1])
+ const run=(actor:G,t:number,x:number,delay:number,distance:number)=>{
+  const out=clamp((t-delay)/1.66),back=clamp((t-13.19-delay)/1.74)
+  const walkOut=distance*(out+out*out-out*out*out),walkIn=(distance+1.86)*back*back*(2-back)
+  const z=1.35+walkOut-walkIn
+  actor.position.set(x,.082+.95*clamp((3.82-z)/2.29),z)
+  actor.rotation.y=-Math.sign(x)*pi*ease(12.86+delay,13.47+delay,t)
+  actor.userData.motion=out<1&&t>=delay||back>0&&back<1?'run':'idle'
+  actor.userData.travel=walkOut+walkIn
+ }
  const travel=(t:number)=>{
   first.move(attack[0],t);next.move(attack[1],t);wagon.move(attack[2],t);pony.move(attack[2],t)
   const [a,b]=path(attack[2],t-.43,false),[c,d]=path(attack[2],t+.43,false)
   hitch(wagon.body,pony.body,atan2(c-a,d-b))
+  for(const body of bodies){
+   const z=body.position.z,offset=body===wagon.body?1.065:.64
+   const front=lift(z+offset),back=lift(z-offset)
+   body.rotation.x=atan2(back-front,2*offset)
+   body.position.y+=body===wagon.body?(front+back)/2:lift(z)
+  }
   driver.rotation.y=-1.02*ease(7.16,7.622,t)
   driver.userData.motion=t>7.13&&t<8.22?'cast':'idle'
   driver.userData.clock=Math.max(0,t-7.13)
@@ -1032,16 +1084,16 @@ export const raid:Builder=(root,actor)=>{
  }
  const fire=firestorm(root,driver,releases)
  const frame=(t:number)=>{
-  life(t);slide(1-ease(1.94,2.82,t))
-  walk(hero,escape,t,.08+.98*clamp((-path(escape,t,false)[1]-38.33)/1.58),-.039)
-  walk(clerk,messenger,t,.08+.98*clamp((-path(messenger,t,false)[1]-38.33)/1.58),.072)
+  life(t);slide(1-ease(1.94,2.82,t)+ease(12.92,13.97,t))
+  run(hero,t,-.65,0,4.89)
+  run(clerk,t,.65,.055,4.24)
   travel(t)
   for(const [i,f] of dust.entries())f(t,attack[i],ease(i===2?4.82:3.3,5.28,t)*(1-ease(8.5,9.32,t)))
   fire(t)
-  return lens.shot(t)
+  return t<9.55?lens.shot(t):gateView.shot(t)
  }
  frame(0)
- return {shots:lens.shots,frame,duration:15,sky:0xbcc5c8,fog:[12,138],shadow:46,light:[-.53,1,.48]}
+ return {shots:[...lens.shots,...gateView.shots],frame,duration:15,sky:0xbcc5c8,fog:[12,138],shadow:46,light:[-.53,1,.48]}
 }
 
 export {gable, storehouse, inn, watch, market, teaStand, freight, cameraTrack}

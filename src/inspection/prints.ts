@@ -211,7 +211,7 @@ export function prints({root,scene,camera,hint,progress,finish}:Stage):Activity{
   if(aligned!==near||action==='down'){
    aligned=near
    if(near)fx('cardSet')
-   hint(near?'松手比对指纹':'把朱印移到墨印上')
+   hint(near?'松手比对指印':'把朱印移到墨印上')
   }
   if(action==='up'&&near){
    if(held===answer){

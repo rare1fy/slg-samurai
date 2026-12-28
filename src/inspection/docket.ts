@@ -39,7 +39,7 @@ export function writ({host,root,camera,scene,finish,hint}:Stage):Activity{
  const scroll=courtScroll(root,camera,host)
  let pick=-1,clock=0,from=-1,at=-1,down=-1,cut=false
  let startX=0,startY=0
- hint('点开悬赏卷')
+ hint('点开人相书')
  return {
   pointer(action,x,y){
    if(action==='down'){down=clock;startX=x;startY=y;return}

@@ -76,18 +76,18 @@ try{
   await show(route)
   await tap('report-rice')
   assert.equal(s.field.reports[0].actor,147)
-  await show('雷达')
+  await show('瞭望')
   await tap('guide')
   assert.equal(next,'令')
   s.campaign.levels[22]=1
   s.campaign.cleared=2
   s.campaign.opened=3
   s.campaign.won=[0,1,3,4,5,6,7,9,10]
-  await show('雷达')
+  await show('瞭望')
   for(const k of ['rice','bamboo','port','fort'])await tap('radar-'+k)
   await tap('site-fort')
   assert.equal(next,'s-fort')
-  await show('雷达')
+  await show('瞭望')
   await tap('treasure')
   await tap('point-2')
   assert.equal(next,'pt-2')

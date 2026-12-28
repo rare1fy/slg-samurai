@@ -19,11 +19,12 @@ globalThis.requestAnimationFrame=()=>0
 globalThis.devicePixelRatio=1
 Object.defineProperty(globalThis,'localStorage',{value:{getItem(){return null}},configurable:true})
 globalThis.SceneProbe=class {
+ domElement={width:390,height:740,dataset:{}}
  shadowMap={}
  setClearColor(){}
  setPixelRatio(){}
  setSize(){}
- render(scene){globalThis.shot=scene}
+ render(scene){if(this.autoClear!==false)globalThis.shot=scene}
  dispose(){}
  forceContextLoss(){}
 }
@@ -66,10 +67,17 @@ const {Person,escort,arrival,landStage,indoor,start,rescue}=api.exports
   assert.equal(residents.length,1)
   return residents[0]
  }
- const office=api.exports.wolfOfficeSet({clientWidth:390,clientHeight:844,after(){}})
+ const scene=new T.Scene(),prison=new T.Group(),sun=new T.DirectionalLight()
+ scene.add(prison,sun)
+ const perspective=new T.PerspectiveCamera(40,390/844,.1,120)
+ const view={scene,root:{prison},renderer:new SceneProbe(),sun,perspective}
+ const office=api.exports.wolfOfficeSet({clientWidth:390,clientHeight:844,after(){}},view)
  office.draw(1,1,0,0)
+ assert.equal(shot,scene)
+ assert.ok(prison.getObjectByName('奉行间交赏'))
  const witness=background()
  office.dispose()
+ assert.equal(prison.getObjectByName('奉行间交赏'),undefined)
  const layers=element(),oldRAF=globalThis.requestAnimationFrame
  const attached={...element(),focus(){},addEventListener(){},isConnected:true}
  let tick
@@ -78,10 +86,14 @@ const {Person,escort,arrival,landStage,indoor,start,rescue}=api.exports
  globalThis.requestAnimationFrame=fn=>{tick=fn;return 1}
  globalThis.cancelAnimationFrame=()=>{}
  try{
-  const close=api.exports.playDojoBriefing(layers,()=>{},()=>{})
+  const close=api.exports.playDojoBriefing(layers,()=>{},()=>{},view)
   tick(50)
+  assert.equal(shot,scene)
+  assert.ok(prison.getObjectByName('南门点卯')?.visible)
   assert.notEqual(background(),witness)
   close()
+  assert.equal(prison.getObjectByName('南门点卯').visible,false)
+  assert.equal(scene.children.some(c=>c.isCamera),false)
  }finally{
   document.createElement=oldCreate
   globalThis.requestAnimationFrame=oldRAF

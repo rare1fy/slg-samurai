@@ -1,8 +1,8 @@
 import {busts} from '../cast-art'
 import {fitPxuiQuote} from './mine'
-import {wantedClock,wantedRemaining} from '../field-status'
+import {wantedClock,wantedRemaining,pursuitStatus} from '../field-status'
 import type {State} from '../game'
-import {outlaws} from '../bounty-intro'
+import {fortChief,outlaws} from '../edo-records'
 
 export type WarrantPhase='speech'|'accept'|'poster'|'punch'|'claim'|'receipt'|'trial'|'explore'
 export type WarrantPage={phase:WarrantPhase,state:State,title?:string,line?:readonly [number,string,string],letters?:number}
@@ -19,6 +19,17 @@ export function bindWarrant(ui:any,send:(id:string)=>void,reduceMotion:boolean){
   node(key).on('tap',()=>send(id))
  let model:WarrantPage|undefined,entered=0,changed=0,speakerAt=0
  const unit=(v:number)=>Math.min(1,Math.max(0,v))
+ // The three existing beats set the seal and reveal 归、案 down its face.
+ // A restored claim or hearing opens with the complete impression.
+ function stamp(age:number){
+  for(const [i,at] of [0,165,335].entries()){
+   const t=age-at
+   show('hit'+i,t>=0)
+   if(t<0)continue
+   const lift=reduceMotion?0:(1-unit(t/155))**2
+   node('hit'+i).set({opacity:reduceMotion?1:unit(t/55),scale:1+lift*(i===0?.44:.18),pivot:[.5,.5]})
+  }
+ }
  function open(m:WarrantPage|null){
   if(!m){model=undefined;return}
   const before=model,first=!before,phase=m.phase
@@ -33,15 +44,18 @@ export function bindWarrant(ui:any,send:(id:string)=>void,reduceMotion:boolean){
    for(const key of ['focus','focus_paper'])ui.node('b_detail_cast_'+key).visible=phase==='poster'
    show('line',phase==='speech')
    show('advance',phase==='speech')
-   show('hits',phase==='punch'||phase==='claim'||phase==='trial')
-   outlaws.forEach(([actor,title,name],i)=>{
+   const sealed=phase==='punch'||phase==='claim'||phase==='trial'
+   show('hits',sealed)
+   if(sealed)stamp(phase==='punch'?0:Infinity)
+   outlaws.forEach((o,i)=>{
+    const {actor,role,name,place}=o
     const k='card'+i
-    set(k+'_title',title);set(k+'_name',name)
+    set(k+'_title',role);set(k+'_name',name);set(k+'_place',place)
     node(k+'_face').set({src:busts[actor]})
-    const stamped=actor===176||actor===166&&phase==='trial'
+    const stamped=actor!==fortChief.actor&&pursuitStatus(m.state,o).cleared
     show(k+'_stamp',stamped)
-    if(stamped)set(k+'_stamp',actor===176?'击溃':'伏法')
-    node(k+'_art').set({opacity:stamped?.68:1})
+    const dim=stamped||actor===fortChief.actor&&sealed
+    node(k+'_art').set({opacity:dim?.68:1})
    })
   }
   if(m.line){
@@ -84,13 +98,7 @@ export function bindWarrant(ui:any,send:(id:string)=>void,reduceMotion:boolean){
    const side=model.line[0]===141,alpha=reduceMotion?1:unit((now-speakerAt)/220)
    node('speaker').set({x:(side?114:6)+Math.round((side?1:-1)*34*(1-alpha)**2),opacity:alpha})
   }
-  if(phase==='punch'||phase==='claim'||phase==='trial'){
-   for(const [i,at] of [0,165,335].entries()){
-    const t=phase==='punch'?age-at:999
-    show('hit'+i,t>=0)
-    if(t>=0)node('hit'+i).set({opacity:reduceMotion?1:unit(t/50),scale:reduceMotion?1:1+(1-unit(t/290))**2,pivot:[.5,.5]})
-   }
-  }
+  if(phase==='punch')stamp(age)
  }
  return {open,animate}
 }

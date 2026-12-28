@@ -1,3 +1,4 @@
+import {custodyRegister} from '../edo-records.ts'
 import { points, zones } from '../campaign.ts'
 import { sites, type Site } from '../design.ts'
 import { team, clock, busy, gain, targets, valid } from '../expeditions.ts'
@@ -183,7 +184,7 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
       const chest = point.kind === 'chest'
       value('title', zones[point.area - 1].name + ' · ' + point.label)
       image('icon', chest ? 'gift' : 'siege')
-      value('label', chest ? '打开宝箱' : point.kind === 'loss' ? '退出蛮牛的伏圈' : point.kind === 'boss' ? '敌方头领' : '击退守兵')
+      value('label', chest ? '打开宝箱' : point.kind === 'loss' ? '退出弥五郎的伏圈' : point.kind === 'boss' ? '敌方头领' : '击退守兵')
       value('description', chest ? '打开宝箱，拿到勾玉和铜钱。' : '前排两人挡住敌人，后排三人从侧面进攻。')
       row('power', '战力', forces(s))
       value('open', chest ? '前去开箱' : '出发迎战')
@@ -212,20 +213,21 @@ export function bindWorld(ui: any, act: (id: string) => void, _previewPrize: (it
   function archive(s: State) {
     const { node, value, tap } = panel('archive')
     value('description', '城外清剿 ' + s.campaign.cleared + ' / ' + zones.length + ' 街区 · 据点 ' + s.owned.length + ' / ' + targets.length)
-    for (const actor of [171, 133, 166, 126, 156]) {
+    for (const {actor, name} of custodyRegister) {
+      value('record_' + actor + '_title', name)
       const done = actor === 171 ? s.trial?.done : s.land?.prisoners.includes(actor)
       const id = 'record_' + actor + '_state'
       value(id, done ? '已押送归案' : '追缉中')
       node(id).set({ color: done ? '#215e27' : '#8d3028' })
     }
-    tap('wanted', '悬赏')
+    tap('wanted', '缉捕')
     tap('search', '搜索')
     return ['world_archive']
   }
 
   return (s: State, id: string, _demo: boolean): string[] | undefined => {
     if (id === '轮值' || id === '家臣') return duty(s)
-    if (id === '烽火' || id === '雷达' && !free(s)) return archive(s)
+    if (id === '烽火' || id === '瞭望' && !free(s)) return archive(s)
     if (id === '编队' || id.startsWith('exp-')) return teamList(s)
     if (id === '搜索' || id === '攻城' || id.startsWith('找寻-')) return search(s, id.split('-')[1])
     if (id === 'zone' || /^pt-\d+$/.test(id)) return checkpoint(s, id)

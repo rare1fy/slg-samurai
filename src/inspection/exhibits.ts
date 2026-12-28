@@ -3,6 +3,7 @@ import {bake,group} from '../engine/kit'
 import {writingDesk,handModel,fingerprint} from './prints'
 import {silverStreet} from './silver-street'
 import {fx} from '../foley'
+import {fortChief} from '../edo-records'
 import type {Activity,Stage} from './types'
 
 // Both pieces of evidence stay on the same desk and use the camera ray to
@@ -60,7 +61,7 @@ export function exhibits({root,scene,camera,hint,progress,finish,host}:Stage,sec
   ink.drawImage(grain,0,0)
   if(second){
    words('庄门指痕比对',405,120,60)
-   words('门栓拓印',213,238);words('水野源太',595,238)
+   words('门栓拓印',213,238);words(fortChief.name,595,238)
    for(const x of [50,428]){
     rect(x,290,332,440,'#ae895e')
     rect(x+4,294,324,432,'#fff4d3')

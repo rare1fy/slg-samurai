@@ -120,7 +120,7 @@ export function showBeaconDesk(play:HTMLElement,done:(confirmed:boolean)=>void,p
    <div class="bd-order">
     <header>黑壁狱<button type="button" class="bd-close" aria-label="返回侦察图">×</button></header>
     <div class="bd-castle"><img src="${prison}" alt="黑壁狱"><img src="${tower}" alt=""><img src="${tower}" alt=""><img src="${gate}" alt=""></div>
-    <p>押送重犯水野源太</p>
+    <p>押送重犯望月源十郎</p>
     <button type="button" class="bd-go">押送囚犯</button>
    </div>
   </div>`

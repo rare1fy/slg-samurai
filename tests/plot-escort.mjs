@@ -79,22 +79,22 @@ try{
   }
   if(id===44){const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('akamatsu-story-v2')));assert.equal(state.stock.iron,500)}
   if(id===64){
-   await page.waitForSelector('button[data-act="嘉奖-收"]')
+   await page.waitForSelector('button[data-act="奉书-收"]')
    const l=await page.evaluate(()=>JSON.parse(localStorage.getItem('akamatsu-story-v2')).land)
    assert.equal(l.commendationClaim,'heir');assert(l.prisoners.includes(133))
    await page.waitForTimeout(320);await shot('award')
-   await page.locator('button[data-act="嘉奖-收"]').click()
+   await page.locator('button[data-act="奉书-收"]').click()
    for(const step of ['dispatch','ride','office']){
     await page.locator('#land-scene[data-step="'+step+'"] [data-land-action="next"]').click()
    }
    await page.locator('.film-speech[data-actor="139"]:visible').waitFor()
    await shot('returned')
    await page.locator('.film-speech[data-actor="141"]:visible').waitFor()
-   await page.locator('button[data-act="嘉奖-用"]').waitFor()
+   await page.locator('button[data-act="奉书-用"]').waitFor()
    const current=async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('akamatsu-story-v2')).land)
    assert.equal((await current()).commendationUse,'heir')
    await page.waitForTimeout(320);await shot('use')
-   await page.locator('button[data-act="嘉奖-用"]').click()
+   await page.locator('button[data-act="奉书-用"]').click()
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('akamatsu-story-v2')).land.commendationsUsed?.includes('heir'))
    console.log('Verified receipt, return to injured guards, and use in the office')
   }

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {likenessOverlay} from './likeness'
 import {busts} from '../cast-art'
 import {Person} from '../engine/people'
 import {GroundedStride} from '../engine/grounded-stride'
@@ -102,15 +103,13 @@ function likeness(stage:Stage){
  const {host,hint,progress,finish}=stage
  const overlay=document.createElement('div')
  overlay.className='sasuke-pair'
- const art='<img alt=""><svg viewBox="0 0 396 405" aria-hidden="true">'+
-  '<path d="M205 140l22-17m-15 6 4 6m2-10 4 6" stroke="#91301b" stroke-width="2.5" fill="none"/>'+
-  '<path d="M60 286l-3 6m15-3-3 6m14-1-4 6m15-1-5 6m15 1-5 6m13 2-5 6" stroke="#ffdd98" stroke-width="3"/></svg>'+
+ const art='<img alt="">'+likenessOverlay+
   '<i data-trait="scar"></i><i data-trait="seam"></i>'
  overlay.innerHTML='<div class="sasuke-live">'+art+'</div><div class="sasuke-sheet">'+
-  '<div class="sasuke-sketch">'+art+'</div><strong>悬赏令</strong><em>缉</em></div>'
+  '<div class="sasuke-sketch">'+art+'</div><strong>人相书</strong><em>缉</em></div>'
  for(const img of overlay.querySelectorAll('img'))img.src=busts[171]
  host.insertBefore(overlay,host.querySelector('header'))
- const traits=['scar','seam'],names=['眼下刀疤','肩头缝线']
+ const traits=['scar','seam'],names=['右眼下的刀痕','肩头的缝线']
  const points=traits.map(trait=>overlay.querySelector<HTMLElement>('.sasuke-sketch [data-trait="'+trait+'"]')!)
  let bits=0
  const next=()=>bits===1?1:0
@@ -291,7 +290,7 @@ export function question(stage:Stage,book:Book,commit:boolean):Activity{
    }
    if(state==='reveal'&&age>.84){
     pair=likeness(stage)
-    phase('match');fx('page');hint('点下方画像，找刀疤和肩缝')
+    phase('match');fx('page');hint('点下方画像，找刀痕和肩缝')
    }
   },
   dispose(){

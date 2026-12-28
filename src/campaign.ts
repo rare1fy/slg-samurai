@@ -11,7 +11,7 @@ export const zones:{name:string,at:Point,gate:number}[]=[
  {name:'足轻营',at:[-32,29],gate:6},{name:'大练兵场',at:[-32,38],gate:6},
  {name:'药师谷',at:[-32,47],gate:7},{name:'牧马原',at:[-32,57],gate:7},
  {name:'河畔草场',at:[-32,66],gate:8},{name:'学问所',at:[-18,65],gate:8},
- {name:'银川总坛',at:[-5,66],gate:8}
+ {name:'银川问屋',at:[-5,66],gate:8}
 ]
 // Keep this order stable for saves. Inner sites use a plan ID, wards use campaign coordinates.
 type Place=[string,string,number,Worker]|[string,string,number,number,Worker,number]
@@ -47,7 +47,7 @@ const places:Place[]=[
  ['御马牧','ranch',-32,56,worker('121'),8],
  ['河畔牧场','ranch',-36,66,worker('121','牧人'),9],
  ['学问所','institute',-15,64,worker('130','塾师'),10],
- ['情报署','archive',-2,64,worker('158','哨长'),11]
+ ['番所','archive',-2,64,worker('158','哨长'),11]
 ]
 export const buildings=places.map(place=>{
  if(place.length===4){

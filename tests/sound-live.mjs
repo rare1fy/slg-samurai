@@ -34,7 +34,7 @@ try{
   await p.locator('#prologue [data-action='+key+']').tap()
  }
  for(const {id} of [...farewell,...gateTalk])await p.locator('#prologue[data-line="'+id+'"] .pg-talk').tap()
- await p.waitForFunction(()=>{const el=document.querySelector('#prologue');return el?.dataset.stage==='arrival'&&Number(el.dataset.time)>41})
+ await p.waitForFunction(()=>{const el=document.querySelector('#prologue');return el?.dataset.stage==='arrival'&&el.dataset.shot==='入所'})
  await shot('unload')
  await p.waitForSelector('main[data-talk="0"]')
  await shot('entry')

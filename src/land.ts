@@ -24,7 +24,7 @@ export type LandState={
  active:boolean,survey?:number,rallied?:boolean,defended?:boolean,cursor:number,hall:Hall,done:number[],counts:Record<number,number>,opened:number[],
  seconds:string[],members:number[],credentials:number,prisoners:number[],branch?:'confess'|'track',wolfEvidence?:number,rioters?:number,rioterIds?:number[],weights?:number,dojoChangeAt?:number,briefing?:boolean,wolfOffice?:boolean,herdPending?:boolean,
  seals:number[],bounties:number[],rewards:number[],trained:number[],camp:number[],wounded:number,
- heldDispatch?:number|'mill'|'farm',workerCard?:number,officeRows?:boolean,clerkAt?:number[],
+ townVisit?:number,heldDispatch?:number|'mill'|'farm',workerCard?:number,officeRows?:boolean,clerkAt?:number[],
  campIncomeAt?:number,
  archiveDue?:number,archiveAt?:number,archiveStored?:number,
  firstTavern?:'host'|'ready'|'back'|'face'|'signed'|'return',
@@ -94,37 +94,36 @@ function upgrade(id:number,lot:Lot,level:number){
 }
 function scene(scene:string,title:string,delay=0){add(0,'scene',title,'跟着画面上的提示操作。',{scene,delay})}
 function arrest(id:number,name:string,actor:number){
- // Keep all seven legacy cursor slots. The federal prison is a separate
- // destination. Scanning a bound captive precedes opening the main gate.
- room(id,'blackwall',[0,8],'带'+name+'过安检门',0,0,{part:true,actor,transfer:'scan',seconds:3.75,detail:'牵住犯人走到门前，等候查验。'})
+ // Keep all seven cursor slots, including the identity check outside Blackwall.
+ room(id,'blackwall',[0,8],'带'+name+'过狱门查验',0,0,{part:true,actor,transfer:'scan',seconds:3.75,detail:'牵住犯人走到门前，等候查验。'})
  room(id,'blackwall',[0,2.45],'开启狱门',0,0,{part:true,actor,transfer:'gate',seconds:1.3})
  room(id,'blackwall',[4.15,-12.8],'将'+name+'送入重牢',0,0,{part:true,actor,transfer:'cell',seconds:2.83})
  room(0,'blackwall',[3.3,-12.8],'拜见特使',0,0,{actor,transfer:'warden',seconds:4.82})
  scene(id===64?'receipt':'receiptWolf','囚车返程')
  room(id,'office',[0,3.24],'回奉行所复命',0,0,{part:true,seconds:7.64,transfer:'report',actor})
- add(id,'letter','交上收押凭证',name+'已经关进牢房了。交上盖过章的凭证，就能领到赏金。',{actor,action:'交凭证',hall:'office'})
+ add(id,'letter','交上收押凭证',name+'已押入黑壁狱。交回狱方签押的收据，回所复命。',{actor,action:'交凭证',hall:'office'})
 }
 function bounty(area:number,caption:string){
- add(0,'bounty','悬赏 · '+zones[area-1].name,caption,{index:area,action:'接下悬赏',at:zones[area-1].at})
+ add(0,'bounty','讨捕状 · '+zones[area-1].name,caption,{index:area,action:'领命出阵',at:zones[area-1].at})
 }
 function fight(id:number,index:number){
  const p=points[index]
- add(id,'battle',zones[p.area-1].name+' '+p.label,p.kind==='loss'?'掩护同伴撤出蛮牛的包围圈。':'带队靠近敌人，排好阵型再开战。',{at:p.at,index})
+ add(id,'battle',zones[p.area-1].name+' '+p.label,p.kind==='loss'?'掩护同伴撤出弥五郎的包围圈。':'带队靠近敌人，排好阵型再开战。',{at:p.at,index})
 }
 function flag(id:number,n:number){
  const zone=zones[n-1]
  add(id,'flag','解锁地块 '+n,zone.name+'已经夺回来了。插上奉行旗，让大家进来。',{at:zone.at,index:n,action:'插旗开放街区'})
 }
 function reward(n:number,detail:string){
- add(0,'letter','完成悬赏 · '+zones[n-1].name,detail,{index:n,action:'盖上奉行印',at:zones[n-1].at})
- add(0,'reward','领取悬赏',zones[n-1].name+'的悬赏单盖好章了。收好赏金，镇上的工匠们已经在等候调遣了。',{index:n,action:'领取奖励',at:zones[n-1].at})
+ add(0,'letter','复命 · '+zones[n-1].name,detail,{index:n,action:'盖上奉行印',at:zones[n-1].at})
+ add(0,'reward','论功领赏',zones[n-1].name+'的战报已盖奉行印。',{index:n,action:'论功领赏',at:zones[n-1].at})
 }
 function explore(n:number){
  add(0,'explore','探查'+zones[n-1].name,'先派人探路。等雾散了，看清敌人在哪儿再出发。',{index:n,action:'派人探路',at:zones[n-1].at,delay:1})
 }
 
 ;['保卫铁山','修复铁山','召集矿工','派矿工下井','收取铁砂'].forEach((title,j)=>
- add(39+j,'case',title,['核对刀疤与劫案弹痕，定罪收押。招募关口绫，阻止赤鬼众炸毁铁山。','把塌了的矿道修好。','到奉行所柜台招募矿师。','派金山井助下井采矿。','去铁山收下第一车铁砂。'][j],{at:buildings[0].at}))
+ add(39+j,'case',title,['核对佐助的刀痕与劫案弹痕，定罪收押。招募关口绫，阻止赤鬼众炸毁铁山。','把塌了的矿道修好。','到奉行所柜台招募矿师。','派金山井助下井采矿。','去铁山收下第一车铁砂。'][j],{at:buildings[0].at}))
 add(0,'letter','铁山复工','关口绫带回第一车铁砂。回奉行所看看羁押室的情况。',{actor:170,action:'收下这封信'})
 wing(44,'east')
 build(49,4);build(50,5);build(51,3)
@@ -158,7 +157,7 @@ hire(74,4,'工地缺人。去招工处找四个人来轮班。')
 })
 build(79,10)
 add(0,'letter','赤松祭典','米仓初带来了新米，弥七搭起了祭台。今夜全町一起举杯，为那些守住了家园的人！',{actor:144,at:buildings[10].at,action:'鸣鼓开祭'})
-explore(1);bounty(1,'赤鬼六恶仍盘踞城外。先打通通往烽火楼的宿场街，接应返乡的百姓。')
+explore(1);bounty(1,'赤鬼众封了宿场街。夺回驿道，接应返乡的百姓。')
 fight(80,0);fight(81,1);fight(82,3);fight(83,4)
 reward(1,'酒井宗平平安归来。帮他把赤松酒屋重新开张，招揽各地浪人。')
 build(84,21,1,true);assign(84,21)
@@ -167,18 +166,18 @@ build(86,15);build(87,18);build(88,1)
 hire(89,3,'东制材所、西田和铁砂场各缺一人。去招三名工人。')
 assign(90,15);assign(91,18);assign(92,1)
 wing(93,'west');upgrade(98,'castle',4);flag(99,1)
-explore(2);bounty(2,'黑狼水野源太占着烽火楼，先破山砦，再擒首恶。')
+explore(2);bounty(2,'砦主望月源十郎占了烽火楼。先破山砦，再拿人。')
 fight(100,5);fight(101,6);fight(104,7);fight(105,9)
 scene('rescue','救治山冈甚六',.4)
 room(103,'clinic',cabinet,'去药柜取绷带',0,0,{seconds:.73})
 room(356,'clinic',patient,'给山冈甚六包扎',0,0,{seconds:1.8,actor:153,detail:'山冈甚六拒受赤鬼众的火印，被打成重伤。快替他止血！'})
-bounty(2,'猎户甚六认得后山的路。趁水野源太还没逃回深山，堵住烽火楼的退路。')
-fight(106,10);reward(2,'黑狼落网，官银劫案与庄主遇害案终于可以审理了。')
-scene('wolf','二审黑狼')
+bounty(2,'跟着猎户甚六绕上后山，截断源十郎的退路。')
+fight(106,10);reward(2,'源十郎落网，官银劫案与庄主遇害案终于可以审理了。')
+scene('wolf','二审源十郎')
 build(107,22)
 add(0,'letter','重燃烽火','烽火楼升起赤松旗，知会黑壁狱准备接收重犯。',{at:buildings[22].at,action:'查看信号'})
-scene('return','押送水野源太')
-arrest(108,'水野源太',166);flag(109,2)
+scene('return','押送望月源十郎')
+arrest(108,'望月源十郎',166);flag(109,2)
 add(0,'letter','重开骑马营','草场已经夺回来了。再找两名熟悉马性的守卫，分驻两营。',{at:horseCampAt[0],delay:.4,action:'回去找守卫'})
 post(110,'claim','找两名守卫','回招工处找真壁半藏和城户守纲。',{amount:2})
 for(const j of [0,1])add(111,'camp','派遣骑手',riderOrder,{at:horseCampAt[0],index:13+j,part:j===0,action:'派遣骑手'})
@@ -192,10 +191,10 @@ room(306,'dojo',dojoPads[1],'练习正面迎敌',0,0,{seconds:2.5})
 room(115,'dojo',dojoPads[2],'开放三号道场',120,40)
 room(307,'dojo',dojoPads[2],'练习包围敌人',0,0,{seconds:2.5})
 upgrade(117,'castle',5)
-explore(3);bounty(3,'蛮牛杉山熊藏强占草场修建赌坊。先拿下他把持的刀锻冶。')
+explore(3);bounty(3,'堀田弥五郎要在御马牧开赌坊。先夺回刀锻冶坊。')
 fight(118,11);scene('cart','追往河畔的车')
 fight(119,12);fight(120,13);fight(121,14)
-reward(3,'赤鬼众撤往河畔。把刀锻冶交还匠人，再去截住蛮牛。')
+reward(3,'赤鬼众撤往河畔。把刀锻冶交还匠人，再去截住弥五郎。')
 build(122,23,1,true)
 add(122,'letter','接管刀锻冶','把刀锻冶的印章还给铁之助。以后，赤松的刀都在这里打。',{actor:175,at:buildings[23].at,action:'交还印章'})
 flag(123,3)
@@ -208,8 +207,8 @@ function march(area:number,id:number,mission:string){
 function dispatch(id:number,actor:number,title:string,detail:string,action:string,area:number,before?:string){
  add(id,'letter',title,detail,{actor,action,at:zones[area-1].at,before})
 }
-march(4,124,'直追河畔工地，擒住蛮牛，解救被绑的营造匠师。')
-dispatch(127,139,'押送蛮牛','烽火楼已备好快马，押送杉山熊藏前往黑壁狱。','签发押解状',4,'bullTransfer')
+march(4,124,'直追河畔工地，擒住弥五郎，解救被绑的营造匠师。')
+dispatch(127,139,'押送弥五郎','烽火楼已备好快马，押送堀田弥五郎前往黑壁狱。','签发押解状',4,'bullTransfer')
 build(128,24)
 dispatch(129,170,'重修牧场','拆除工地的黑铁栏，和乡亲们一起立起木栅。','拆栏立栅',4,'fences')
 flag(130,4)
@@ -221,7 +220,7 @@ build(143,26);flag(144,6)
 upgrade(145,'castle',7)
 march(7,146,'攻入药师寮，救下被扣为人质的村民。')
 build(150,27);flag(151,7)
-march(8,152,'守住侧门，护下崖边的马群，阻止水獭逼卖田地。')
+march(8,152,'守住侧门，护下崖边的马群，阻止宗兵卫逼卖田地。')
 build(156,28);flag(157,8)
 upgrade(158,'castle',8)
 march(9,159,'肃清牧场出口，给马群找回饮水的地方。')
@@ -230,7 +229,7 @@ march(10,166,'在赤鬼众烧毁图纸前夺回学问所，查明安全泄水的
 build(170,30)
 dispatch(171,158,'疏散下游','三桥绢按图分流。请志乃赶回银川村，带乡亲和牲畜撤上高坡。','送出急信',10)
 flag(172,10)
-march(11,173,'捣破总坛，拿下谷口右京，收回逼签的田契。')
+march(11,173,'查封银川问屋，拿下川合宗兵卫，追回田契。')
 build(177,31)
 add(178,'scene','银川通水','收到下游平安的回信后，发令拆坝。',{scene:'river',at:zones[10].at,before:'safe'})
 flag(179,11)

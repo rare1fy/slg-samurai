@@ -187,7 +187,7 @@ function style(f:Fighter,time:number,seconds:number,cast:Cast,paint:BrushFX){
   return
  }
  if(tool==='torch'){
-  const outside=(id===16||id===24?1:-1)*smooth(24,27,seconds)
+  const outside=(id===16||id===24?1:id===21?.35:-1)*smooth(24,27,seconds)
   face.set(-.35,1.04+.1*wag*dash+.38*cheer,.355-.27*cheer)
   direction.set(-.14+.71*outside,.94,.16+.18*dash-.28*Math.abs(outside))
  }else if(pole){
@@ -248,13 +248,14 @@ function style(f:Fighter,time:number,seconds:number,cast:Cast,paint:BrushFX){
 // Flying sparks originate at the metal contact or arrow impact. A hard
 // break kicks up dust at the defender's heel on the next few frames.
 function impact(ink:BrushFX,p:T.Vector3,age:number,strong:boolean,seed:number){
- if(age<0||age>.27)return
- const u=age/.27,k=strong?1.34:1
- ink.wash(p.x,p.y,p.z,.49*k,.37*k,0xffca64,.88*(1-u)**3,seed)
+ const life=strong?.34:.27
+ if(age<0||age>life)return
+ const u=age/life,k=strong?1.38:1
+ ink.wash(p.x,p.y,p.z,.52*k,.39*k,0xffca64,.9*(1-u)**3,seed)
  for(let i=0;i<(strong?12:7);i++){
   const theta=i*2.4+seed,dx=Math.cos(theta),dy=Math.sin(theta)
   const d=(.41+.18*(i%4))*k*(1-(1-u)**3)
-  ink.stroke(p.x+dx*d,p.y+dy*d-.24*u*u,p.z-dy*d*.39,dx*.49,dy*.53,-dy*.32,.051*(1-u),0xfffada,0xffa13d,1-u)
+  ink.stroke(p.x+dx*d,p.y+dy*d-.24*u*u,p.z-dy*d*.39,dx*.49,dy*.53,-dy*.32,.053*(1-u),0xfffada,0xffa13d,1-u)
  }
 }
 
@@ -267,29 +268,38 @@ function arakiSupport(root:T.Group){
  rider.head.name='siege-araki'
  for(const child of rider.root.children)if(child instanceof T.Mesh)child.visible=false
  equipment(rider,'katana')
- // Approach from the rear street. Brake before turning in towards the
- // militia, then follow their two advances along the vacant east flank.
- const road=new T.QuadraticBezierCurve3(v(6.12,.056,16.15),v(6.08,.056,7.92),v(4.85,.056,5.25))
- const length=road.getLength(),hoof=v(),axis=v()
+ // Approach along the paved east edge of the avenue onto the stone
+ // cross-street apron, then press forward with two mounted flank slashes
+ // while staying clear of allies, fallen raiders and the lower cut-in.
+ const road=new T.QuadraticBezierCurve3(v(3.94,.056,13.6),v(4.02,.056,6.0),v(4.62,.056,2.05))
+ const length=road.getLength(),hoof=v(),axis=v(),bladeTip=v(),bladePrev=v(),slashAt=v()
+ let hadTrail=false
+ const slashes=[23.09,26.16]
  function ride(s:number,p:T.Vector3){
-  const t=Math.max(0,s-14),brake=T.MathUtils.clamp(t-4,0,1)
-  const u=(Math.min(4,t)+brake*(1-.5*brake))/4.5
-  const advance=1.39*smooth(22.68,24.32,s)+1.84*smooth(26.42,28.17,s)
+  const t=Math.max(0,s-13.6),brake=T.MathUtils.clamp(t-3.8,0,1)
+  const u=(Math.min(3.8,t)+brake*(1-.5*brake))/4.3
+  const adv1=1.55*smooth(22.55,24.18,s),adv2=1.35*smooth(25.85,27.85,s)
   road.getPointAt(u,p)
-  p.z-=advance
-  return u*length+advance
+  p.x-=.08*smooth(25.85,27.85,s)
+  p.z-=adv1+adv2
+  return u*length+adv1+adv2
  }
- return (s:number,time:number,paint:BrushFX)=>{
-  body.visible=rider.root.visible=s>=14
-  if(!body.visible)return
+ return (s:number,time:number,paint:BrushFX,cut:boolean)=>{
+  body.visible=rider.root.visible=s>=13.6
+  if(!body.visible){hadTrail=false;return}
   const travel=ride(s,body.position)
-  const step=pulse(s,22.68,23.07,23.93,24.32)+pulse(s,26.42,26.84,27.76,28.17)
-  const gait=1-smooth(18,19,s)+step,phase=travel/2.11
-  const brake=pulse(s,18.2,18.83,18.96,19.48)
-  body.rotation.y=pi+.46*smooth(14,19.14,s)-.41*step+.08*smooth(28,29,s)
+  const step=pulse(s,22.55,22.92,23.82,24.18)+pulse(s,25.85,26.24,27.44,27.85)
+  const gait=1-smooth(17.4,18.4,s)+step,phase=travel/2.11
+  const brake=pulse(s,17.6,18.18,18.35,18.92)
+  const strike=slashes.find(at=>s>=at-.34&&s<at+.38)
+  const age=strike!==undefined?s-strike:10
+  const load=strike!==undefined?pulse(age,-.34,-.13,-.11,-.01):0
+  const drive=strike!==undefined?pulse(age,-.13,-.01,.05,.21):0
+  const follow=strike!==undefined?pulse(age,.05,.19,.23,.38):0
+  body.rotation.y=pi+.38*smooth(13.6,18.5,s)-.26*step+.18*drive+.08*smooth(27.8,28.8,s)
   const bounce=.035*Math.cos(4*pi*phase)*gait
   trunk.position.y=bounce+.01*Math.sin(time*3.4)
-  trunk.rotation.x=.034*Math.sin(2*pi*phase)*gait-.104*brake
+  trunk.rotation.x=.034*Math.sin(2*pi*phase)*gait-.104*brake+.06*drive
   // Use distance for the diagonal trot. Each planted hoof moves back by
   // the distance the saddle advances, with opposite knee bends fore and aft.
   for(const {s:side,d,hip,shin} of legs){
@@ -303,12 +313,13 @@ function arakiSupport(root:T.Group){
   }
   breathe(time,gait,phase)
   for(const side of sides){
-   const age=(s-14+(side>0?.4:0))%.8
-   if(age>.67||s-age<14||travel-ride(s-age,hoof)<.04)continue
-   paint.dust(hoof.x+.21*side,.078,hoof.z+.53,age,.47,side)
+   const dustAge=(s-13.6+(side>0?.4:0))%.8
+   if(dustAge>.67||s-dustAge<13.6||travel-ride(s-dustAge,hoof)<.04)continue
+   paint.dust(hoof.x+.21*side,.078,hoof.z+.53,dustAge,.47,side)
   }
-  // Keep the left hand on the rein as he signals over the rear rank.
-  const lift=pulse(s,18.62,19.32,21.71,22.65)+pulse(s,32.7,33.55,36.56,37.66)
+  // Keep the left hand on the rein as he signals over the rear rank,
+  // then cut decisively across the east flank during both advances.
+  const lift=pulse(s,18.25,18.95,21.85,22.52)+pulse(s,32.7,33.55,36.56,37.66)
   rider.pose(0,-.144,0,time,0,0,.58,'battle')
   const n=rider.nodes
   n.Hips.position.set(0,.795,0)
@@ -318,12 +329,24 @@ function arakiSupport(root:T.Group){
    n['Shin_'+id].rotation.set(1.08,0,0)
    n['Foot_'+id].rotation.set(-.26,0,-sign*.28)
   }
-  n.Torso.rotation.set(.18*gait-.11*brake-.06*lift,-.16*lift,.036*Math.sin(time*3))
-  rider.head.rotation.set(-.12*gait,.24+.18*Math.sin(time*1.61),0)
+  n.Torso.rotation.set(.18*gait-.11*brake-.06*lift-.12*load+.28*drive,.52*load-.66*drive-.35*follow-.16*lift,.036*Math.sin(time*3))
+  rider.head.rotation.set(-.12*gait,.24+.18*Math.sin(time*1.61)-.32*n.Torso.rotation.y,0)
   rider.reach('L',hand.set(.24,1.49,.167),trunk)
-  rider.reach('R',hand.set(-.43,1.68+.55*lift,.2-.16*lift),trunk)
-  axis.set(-.36,.68+.31*lift,.78-.54*lift).normalize()
+  rider.reach('R',hand.set(-.43-.26*load+.48*drive+.32*follow,1.68+.55*lift+.36*load-.22*drive-.18*follow,.2-.16*lift-.18*load+.52*drive+.14*follow),trunk)
+  axis.set(-.36-.34*load+.76*drive+.62*follow,.68+.31*lift+.22*load-.78*drive-.72*follow,.78-.54*lift-.92*load+.46*drive+.12*follow).normalize()
   rider.grip.R.quaternion.multiply(rotation.setFromUnitVectors(up,axis))
+  trunk.updateMatrixWorld(true)
+  const activeTrail=strike!==undefined&&age>-.13&&age<.19
+  rider.grip.R.localToWorld(bladeTip.set(0,1.12,0))
+  if(activeTrail&&hadTrail&&!cut&&bladePrev.distanceToSquared(bladeTip)<4.8){
+   paint.stroke(bladeTip.x,bladeTip.y,bladeTip.z,bladePrev.x-bladeTip.x,bladePrev.y-bladeTip.y,bladePrev.z-bladeTip.z,.078,0xfff8df,0xffcf77,.86)
+  }
+  bladePrev.copy(bladeTip)
+  hadTrail=activeTrail&&!cut
+  if(strike!==undefined&&age>=0&&age<.28){
+   slashAt.copy(body.position).add(hoof.set(-.62,1.28,-1.05))
+   impact(paint,slashAt,age,false,strike+7)
+  }
  }
 }
 
@@ -368,11 +391,12 @@ export function townDefense(root:T.Group,hero:Person,make:(role:Role)=>Person,fo
   const cut=!Number.isFinite(last)||s<last||s-last>.24||dt>.24
   const crossed=(at:number)=>!cut&&last<at&&at<=s
   paint.begin()
-  reinforce(s,time,paint)
+  reinforce(s,time,paint,cut)
   mallet.visible=s<.54;cast[0].gear.visible=!mallet.visible
   disc.rotation.x=pi/2+(s>.19?.25*Math.sin((s-.19)*32)*Math.exp(-4*(s-.19)):0)
   if(crossed(.19))sound('iron',.71)
-  if(crossed(.58)||crossed(10.84))sound('skillRush',.28)
+  if(crossed(.58)||crossed(10.84)||crossed(14.1)||crossed(22.58))sound('skillRush',.28)
+  if(crossed(23.03)||crossed(26.10))sound('katana',.42)
   // First place all roots, then solve the duels. No fighter reads a stale
   // position from the preceding frame or borrows another runner's speed.
   for(const f of cast){
@@ -427,17 +451,17 @@ export function townDefense(root:T.Group,hero:Person,make:(role:Role)=>Person,fo
   }
   let jolt=0
   for(const [i,b] of blows.entries()){
-   const age=s-b.at
-   if(age<-.18||age>.31)continue
+   const age=s-b.at,life=b.heavy?.34:.27
+   if(age<-.18||age>life+.04)continue
    if(crossed(b.at-.12))sound(cast[b.from].tool==='spear'?'spear':'slash',b.heavy?.31:.19)
    if(crossed(b.at)){
     hitPoint(b,cast,flashes[i])
     sound(b.block?'block':b.heavy?'crit':b.to<4?'armorHit':'impact',b.heavy?.49:.31)
    }
-   if(age>=0&&age<.27){
+   if(age>=0&&age<life){
     if(cut||!flashes[i].lengthSq())hitPoint(b,cast,flashes[i])
     impact(paint,flashes[i],age,b.heavy,b.at)
-    if(b.heavy)jolt+=Math.sin(age*52)*.121*(1-age/.27)**2
+    if(b.heavy)jolt+=Math.sin(age*52)*.121*(1-age/life)**2
    }
   }
   for(const shot of arrows){

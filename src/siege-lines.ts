@@ -2,7 +2,7 @@ import type {Speaker} from './story.ts'
 
 // Actor numbers match the lanes in defense-blocking. Times are local to a
 // camera beat, so a pause at the gong or the battle report costs no lines.
-export const siegeGroups={alarm:'西门夜警',allies:'赤松町的火把',panic:'鬼头玄蕃败退',routed:'赤松守住了'}
+export const siegeGroups={alarm:'西门夜警',allies:'赤松町的火把',panic:'鬼头内膳败退',routed:'赤松守住了'}
 type Group=keyof typeof siegeGroups
 const who:Partial<Record<number,Speaker>>={
  0:'lord',1:'deputy',2:'guard',3:'veteran',5:'thug',6:'thug',
