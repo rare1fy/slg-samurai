@@ -51,15 +51,21 @@ async function run(name){
    if(this.mediaElement)gains.set(this.mediaElement,target)
    return connect.call(this,target,...args)
   }
+  const cancel=AudioParam.prototype.cancelScheduledValues
+  AudioParam.prototype.cancelScheduledValues=function(at){
+   ramps.set(this,(ramps.get(this)??[]).filter(t=>t<at))
+   return cancel.call(this,at)
+  }
   AudioParam.prototype.linearRampToValueAtTime=function(value,at){
-   ramps.set(this,at)
+   if(value===0||value===1)ramps.set(this,[...(ramps.get(this)??[]),at])
    return ramp.call(this,value,at)
   }
   const level=a=>a.volume*(gains.get(a)?.gain.value??1)
   const expires=a=>{
    const node=gains.get(a)
    if(!node)return null
-   return Math.round(1000*((ramps.get(node.gain)??0)-node.context.currentTime))
+   const now=node.context.currentTime
+   return Math.round(1000*((ramps.get(node.gain)?.find(t=>t>=now)??0)-now))
   }
   let key=''
   const tag=a=>a.dataset.track||a.dataset.effect||a.dataset.voice||'?'
@@ -181,6 +187,11 @@ async function run(name){
    }
   }
   if(!transitions.length||transitions.some(x=>x>2200))findings.push([name,'missing or prolonged fades',transitions])
+  if(name==='reward'){
+   assert.equal(log.filter(e=>e.event==='playing 01').length,1,'Reward must retain the room loop')
+   const report=log.find(e=>e.event==='@claim'),i=report?.list.indexOf('S02')
+   assert.ok(i>=0&&report.remaining[i]>0,'Missing audio-clock return from reward')
+  }
   console.log('Crossfade windows',name,transitions)
   await page.close()
  }

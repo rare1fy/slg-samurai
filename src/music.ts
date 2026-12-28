@@ -20,11 +20,11 @@ export function musicDeck(clip:(id:string)=>string,release:(el:HTMLAudioElement)
  let last=0,failed=''
  // The browser renders the full curve even if the next animation frame
  // is delayed. Use the same normalized position for reversals and fallback.
- let ramp:{track:Track,start:number,from:number,rate:number}|undefined
- function schedule(t:Track,from:number,end:number,seconds:number){
+ let ramp:{track:Track,start:number,from:number,rate:number,back?:number}|undefined
+ function schedule(t:Track,from:number,end:number,seconds:number,at?:number){
   const o=t.output
   if(!o)return
-  const now=o.clock.currentTime
+  const now=at??o.clock.currentTime
   o.gain.cancelScheduledValues(now)
   o.gain.setValueAtTime(smooth(from),now)
   if(from===end)return
@@ -41,8 +41,19 @@ export function musicDeck(clip:(id:string)=>string,release:(el:HTMLAudioElement)
    ramp={track:t,start:now,from:blend,rate}
    schedule(t,blend,end,seconds)
    if(previous)schedule(previous,1-blend,1-end,seconds)
+   // Arm both sides of the reward outro while the audio thread is free.
+   // The reward screen can rebuild the map during the last half-second.
+   const left=t.el.duration-t.el.currentTime
+   if(t.once&&phrase===t.id&&previous?.output&&previous.id===goal&&
+      Number.isFinite(left)&&left>seconds+.65){
+    ramp.back=now+left-.60
+    schedule(t,1,0,.54,ramp.back)
+    schedule(previous,0,1,.54,ramp.back)
+   }
   }
-  blend=Math.max(0,Math.min(1,ramp.from+(now-ramp.start)*rate))
+  blend=ramp.back!==undefined&&now>=ramp.back
+   ?Math.max(0,1-(now-ramp.back)/.54)
+   :Math.max(0,Math.min(1,ramp.from+(now-ramp.start)*rate))
  }
  function level(t:Track,amount:number){
   const v=t.gain*duck*(t.output?1:amount)
@@ -65,6 +76,8 @@ export function musicDeck(clip:(id:string)=>string,release:(el:HTMLAudioElement)
   if(t!==current)return
   if(t.once)phrase=''
   else if(t.id===goal)failed=t.id
+  if(ramp?.track===t&&ramp.back!==undefined&&t.output)
+   blend=Math.max(0,Math.min(1,1-(t.output.clock.currentTime-ramp.back)/.54))
   dispose(t)
   current=previous;previous=undefined
   blend=current?1-blend:0
@@ -198,7 +211,7 @@ export function musicDeck(clip:(id:string)=>string,release:(el:HTMLAudioElement)
     dispose(previous);previous=undefined
    }
   }
-  if(t.once&&phrase===t.id&&t.ready&&t.el.duration>0&&t.el.duration-t.el.currentTime<.53){
+  if(t.once&&phrase===t.id&&t.ready&&ramp?.back===undefined&&t.el.duration>0&&t.el.duration-t.el.currentTime<.53){
    // Start the underlying loop before the reward sting runs out of signal.
    phrase=''
   }
