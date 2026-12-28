@@ -1,7 +1,6 @@
 import {clip,releaseClip,enableAudio,voiceActive,pendingVoice} from './mix.ts'
-import {dialogue} from './lines.ts'
+import {dialogue,voiceLanguage as language} from './lines.ts'
 // Keep the previous production's positional IDs out of this story bank.
-const language=new URLSearchParams(globalThis.location?.search).get('voice')??'ja'
 type Channel='story'|'incident'|'trial'|'opening'|'land'
 type Cue={channel:Channel,id:string,player:HTMLAudioElement,blocked:boolean,finished:boolean,suspended:boolean,
  completed:boolean,progressAt:number,attempt:number}

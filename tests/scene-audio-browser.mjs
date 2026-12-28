@@ -101,7 +101,7 @@ async function run(name){
   await page.waitForFunction(id=>{
    const {list,levels}=window.audioQA.sample()
    const music=list.filter(k=>/^(?:S0[123]|0[1-9])$/.test(k))
-   const expected={'01':.085,'04':.068,'05':.079,'06':.082,'07':.079,S01:.092,S02:.084,S03:.082}
+   const expected={'01':.097,'04':.078,'05':.09,'06':.094,'07':.09,S01:.092,S02:.084,S03:.082}
    const level=levels[list.indexOf(id)]
    return music.length===1&&music[0]===id&&level>expected[id]*.95&&level<expected[id]*1.01
   },id,{timeout:8000})
@@ -178,7 +178,7 @@ async function run(name){
   let since,deadline
   for(const row of log){
    const music=row.list.flatMap((id,i)=>/^(?:S0[123]|0[1-9])$/.test(id)?[row.levels[i]]:[])
-   if(music.length>2||music.reduce((n,g)=>n+g,0)>.1002)findings.push([name,'unbounded mix',row])
+   if(music.length>2||music.reduce((n,g)=>n+g,0)>.1142)findings.push([name,'unbounded mix',row])
    if(music.length===2){
     since??=row.t
     const remaining=row.list.flatMap((id,i)=>/^(?:S0[123]|0[1-9])$/.test(id)?[row.remaining[i]]:[])

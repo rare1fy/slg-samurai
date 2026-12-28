@@ -4,19 +4,19 @@ import {taunts,type OpeningLine} from '../prologue-lines'
 import {roster} from '../../art/edo-cast/roster.js'
 import {Person,type Role} from './people'
 import {ease} from './edo-scenes/joinery'
+import {arrivalAsides} from './edo-scenes/opening-clock'
 import './roadside.css'
 
-type Stop=[cast:Role,side:-1|1,z:number,start:number,zh?:string,ja?:string,neighbour?:Role]
+type Stop=readonly [cast:Role,side:-1|1,z:number,start:number,zh?:string,ja?:string,neighbour?:Role]
 // Positions are in the road's coordinates. Each speaker keeps their spot as
 // the wagon passes at a steady 1.0x town trot (~3.9 m/s, zero speed-warping).
 const street:Stop[]=[
  ['127',-1,44.6,3.85,,,'112'],
- ['136', 1,40.7,5.45,'这破衙门谁敢待……','この役所、誰が残るかね…','105'],
- ['108',-1,35.6,6.55,'看着真年轻啊。','ずいぶん若いお奉行ね。','119'],
+ arrivalAsides[0],arrivalAsides[1],
  ['130', 1,30.4,7.20],
- ['106',-1,24.7,8.95,'上任都没活过三月……','前のお奉行もすぐ…'],
+ arrivalAsides[2],
  ['142', 1,18.2,10.45,,,'113'],
- ['164',-1,11.8,12.10,'快关门，又要出事了！','戸を閉めて、また揉めるぞ！','104']
+ arrivalAsides[3]
 ]
 // The camera, speech bubbles and playback guard share the same cue points.
 export const streetVoices=street.flatMap(([actor,,,at])=>{

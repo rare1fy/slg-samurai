@@ -50,7 +50,7 @@ function checkMix(){
  const live=audible()
  assert.ok(live.length<=2,'More than two tracks at '+now+' ms: '+heard())
  assert.equal(new Set(heard()).size,live.length,'duplicate track')
- assert.ok(live.reduce((sum,a)=>sum+a.volume,0)<=.1001,'excess music gain at '+now)
+ assert.ok(live.reduce((sum,a)=>sum+a.volume,0)<=.1141,'excess music gain at '+now)
 }
 async function tick(ms=20){
  for(let i=0;i<ms;i+=20){
@@ -80,7 +80,7 @@ assert.ok(first.volume-initial<.009)
 state.scene='city'
 await expect('04')
 const town=audible()[0]
-assert.ok(town.volume>=.064&&town.volume<=.072)
+assert.ok(town.volume>=.076&&town.volume<=.08)
 state.scene='world'
 stall=true
 await tick(740)
@@ -92,7 +92,7 @@ world.onplaying()
 let previous=town.volume,incoming=0
 for(let i=0;i<62;i++){
  await tick()
- assert.ok(world.volume>=incoming&&world.volume-incoming<.002)
+ assert.ok(world.volume>=incoming&&world.volume-incoming<.0022)
  assert.ok(town.volume<=previous&&previous-town.volume<.002)
  if(i===29)assert.deepEqual(heard(),['04','05'])
  previous=town.volume;incoming=world.volume
@@ -101,10 +101,10 @@ await expect('05',150)
 assert.ok(town.paused&&!town.src)
 voiceActive(true)
 await tick(520)
-assert.ok(world.volume>.034&&world.volume<.039,'dialogue must leave an audible music bed')
+assert.ok(world.volume>.04&&world.volume<.043,'dialogue must leave an audible music bed')
 voiceActive(false)
 await tick(2200)
-assert.ok(world.volume>.078&&world.volume<.08)
+assert.ok(world.volume>.089&&world.volume<.091)
 state.scene='city'
 await tick(340)
 const back=players.at(-1)
@@ -118,7 +118,7 @@ assert.equal(players.at(-1),back)
 // The same pursuit file is used again on the map. Only the two opening
 // cues get the lower trim, including after a pause or a skipped cut.
 const opening=layers.prologue={dataset:{stage:'chase',time:'0'}}
-for(const [stage,time,id,volume] of [['chase',0,'02',.031],['chase',10,'03',.036],['escort',0,'01',.085],['arrival',0,'08',.081]]){
+for(const [stage,time,id,volume] of [['chase',0,'02',.043],['chase',10,'03',.05],['escort',0,'01',.097],['arrival',0,'08',.093]]){
  Object.assign(opening.dataset,{stage,time:String(time)})
  await expect(id)
  assert.ok(Math.abs(audible()[0].volume-volume)<.0001,'unexpected opening mix for '+id)
@@ -133,7 +133,7 @@ for(const [stage,time,id,volume] of [['chase',0,'02',.031],['chase',10,'03',.036
 delete layers.prologue
 state.campaign.moving=true
 await expect('03')
-assert.ok(audible()[0].volume>.095,'travel inherited the chase trim')
+assert.ok(audible()[0].volume>.113,'travel inherited the chase trim')
 state.campaign.moving=false
 await expect('04')
 

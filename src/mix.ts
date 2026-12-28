@@ -41,7 +41,7 @@ export function enableAudio(on:boolean){
  enabled=on
  enableFx(on)
  if(!on){
-  music.suspend(true);stopEffect();waiting.clear()
+  music.suspend(true);opening.close();stopEffect();waiting.clear()
   if(typeof document!=='undefined')document.getElementById('enable-audio')?.remove()
  }else if(!away&&typeof document!=='undefined'&&!document.hidden)music.restore()
 }
@@ -90,6 +90,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'){
  }
  function suspend(){
   music.suspend()
+  opening.close()
   stopEffect()
  }
  function restore(){
@@ -134,6 +135,7 @@ export function mixGame(s:State){
   }
   route=scene
  }
+ if(!open)opening.close()
  if(battle){
   if(battle==='won'||battle==='lost'){
    if(fanfare!==battle){
@@ -153,10 +155,9 @@ export function mixGame(s:State){
   const part=open.stage==='arrival'?'arrival':open.stage==='escort'?'escort':'chase'
   if(part==='chase')score(t<=mountAt?'02':'03',true)
   else score(part==='escort'?'01':'08')
-  opening.frame(part,t,!!open.wait)
+  if(enabled&&!away&&!doc.hidden)opening.frame(part,t,!!open.wait)
   return
  }
- opening.close()
  if(land){score(landScore(land,film.step));return}
  if(mine){score(mineScore(mine));return}
  if(event){stopEffect('walk');score('09');return}

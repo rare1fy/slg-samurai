@@ -10,8 +10,13 @@ const combat={
 // These four existing one-shots are stored next to the longer movement
 // loops. Decode them on the same sample clock as the other impacts.
 const contact={blade:[.65,140],mud:[.56,220],wood:[.42,200],latch:[.48,200]} as const
+const arrival={
+ arrivalCrowd:[.25,500],arrivalHorse:[.54,400],arrivalGate:[.59,400],
+ arrival_murmur_136:[.55,400],arrival_murmur_108:[.64,400],
+ arrival_murmur_106:[.66,400],arrival_murmur_164:[.58,400]
+} as const
 const cues={
- ...contact,
+ ...contact,...arrival,
  ...combat,cardSet:[.24,85],cardLift:[.19,85],
  uiTap:[.135,70,2],uiConfirm:[.21,110],uiBack:[.19,120],uiDeny:[.25,320],
  uiOpen:[.19,165],page:[.2,170],seal:[.33,165],map:[.2,210],fog:[.29,420],
@@ -23,6 +28,10 @@ const cues={
  decree:[.34,260],interphone:[.34,320],stampHeavy:[.36,220]
 } as const
 export type FxName=keyof typeof cues
+function soundKey(name:FxName){
+ if(name.startsWith('arrival_murmur_'))return 'akamatsu/ja/'+name
+ return name in contact||name in arrival?name:'fx/'+name
+}
 type Voice={name:FxName,source?:AudioBufferSourceNode}
 const active=new Set<Voice>()
 const last=new Map<FxName,number>(),alternate=new Set<FxName>()
@@ -43,24 +52,29 @@ function unlock(event?:Event){
   bus.gain.value=speech?.46:1
   bus.connect(ctx.destination)
  }
- if(ctx.state==='suspended'&&(!resuming||event?.isTrusted)){
+ if((ctx.state==='suspended'||String(ctx.state)==='interrupted')&&(!resuming||event?.isTrusted)){
   resuming=ctx.resume().catch(()=>{}).finally(()=>{resuming=undefined})
  }
 }
 if(typeof window!=='undefined'&&typeof document!=='undefined'){
  for(const event of ['pointerdown','pointerup','keydown'])document.addEventListener(event,unlock,true)
+ const resume=()=>{if(ctx&&!document.hidden)unlock()}
+ document.addEventListener('visibilitychange',resume)
+ window.addEventListener('pageshow',resume)
 }
 function retire(v:Voice){
  active.delete(v)
  v.source?.stop()
 }
-export function stopFx(group?:'battle'){
- for(const v of active)if(!group||v.name in combat)retire(v)
- for(const name of last.keys())if(!group||name in combat)last.delete(name)
+export function stopFx(group?:'battle'|'arrival'){
+ const subset=group==='battle'?combat:group==='arrival'?arrival:undefined
+ for(const v of active)if(!subset||v.name in subset)retire(v)
+ for(const name of last.keys())if(!subset||name in subset)last.delete(name)
 }
 export function enableFx(on:boolean){
  enabled=on
  if(!on){stopFx();buffers.clear();cachedBytes=0}
+ else if(ctx)unlock()
 }
 export function duckFx(on:boolean){
  speech=on
@@ -114,7 +128,7 @@ export function prepareFx(names:readonly FxName[]){
  if(!ctx)return false
  for(const name of names){
   for(const suffix of cues[name].length===3?['','2']:['']){
-   const key=(name in contact?'':'fx/')+name+suffix
+   const key=soundKey(name)+suffix
    if(!bank[key]||buffers.has(key)||pending.has(key))continue
    Promise.resolve(decode(ctx,key)).catch(()=>{})
   }
@@ -136,7 +150,7 @@ export function musicOutput(element:HTMLAudioElement){
  return {clock:ctx,gain:gain.gain,trim:trim.gain,dispose(){source.disconnect();gain.disconnect();trim.disconnect()}}
 }
 
-export function fx(name:FxName,gain:number=cues[name][0],cooldownMs:number=cues[name][1]){
+export function fx(name:FxName,gain:number=cues[name][0],cooldownMs:number=cues[name][1],pan=0){
  if(!enabled||typeof document==='undefined'||document.hidden)return
  if(!ctx){
   if(typeof navigator!=='undefined'&&navigator.userActivation?.hasBeenActive===false)return
@@ -148,23 +162,32 @@ export function fx(name:FxName,gain:number=cues[name][0],cooldownMs:number=cues[
  last.set(name,now)
  const pair=cues[name].length===3,second=alternate.has(name)
  if(pair){if(second)alternate.delete(name);else alternate.add(name)}
- const key=(name in contact?'':'fx/')+name+(second?'2':'')
+ const key=soundKey(name)+(second?'2':'')
  if(!bank[key])return
- const context=ctx,out=bus
+ // Bystanders already sit behind the lead dialogue. Keep their voices out
+ // of the effects ducking bus so a simultaneous shout doesn't mute them.
+ const context=ctx,out=name.startsWith('arrival_murmur_')?ctx.destination:bus
  // Count pending decodes too. Skip and mute can cancel them before they start.
  if(active.size>=6)retire(active.values().next().value!)
  const voice:Voice={name}
  active.add(voice)
  const start=(buffer:AudioBuffer)=>{
-  if(!active.has(voice)||document.hidden||context.state!=='running'||performance.now()-now>160){
+  if(!active.has(voice)||document.hidden||context.state!=='running'||performance.now()-now>(name in arrival?400:160)){
    active.delete(voice);return
   }
   const source=context.createBufferSource(),level=context.createGain()
   source.buffer=buffer
+  // This single-use bed is several MB when decoded. Its source holds the
+  // buffer until playback ends, leaving the cache free for upcoming cues.
+  if(name==='arrivalCrowd'&&buffers.delete(key))cachedBytes-=byteSize(buffer)
   level.gain.value=gain
-  source.connect(level).connect(out)
+  const side=pan&&context.createStereoPanner?context.createStereoPanner():undefined
+  if(side)side.pan.value=pan
+  source.connect(level)
+  if(side)level.connect(side).connect(out)
+  else level.connect(out)
   voice.source=source
-  source.onended=()=>{active.delete(voice);source.disconnect();level.disconnect()}
+  source.onended=()=>{active.delete(voice);source.disconnect();level.disconnect();side?.disconnect()}
   source.start()
  }
  // A heavy first draw in the same task can delay microtasks past the
