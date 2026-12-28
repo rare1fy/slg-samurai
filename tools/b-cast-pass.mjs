@@ -213,7 +213,7 @@ export function apply(layout) {
  crest('muster_intro','muster_mon',0,0,57)
  set('b_cast_muster_mon',{ax:'center',ay:'center',y:-78})
  set('muster_title',{color:gold,scale:1.23})
- image('muster_intro',null,'muster_cloud','b-mine-clouds',0,0,303,46,{ax:'center',ay:'center',opacity:.79})
+ image('muster_intro',null,'muster_cloud','b-mine-clouds',0,-78,303,46,{ax:'center',ay:'center',opacity:.79})
  accent('muster_words',ink,1.42)
 
  // The three fair illustrations are the existing Edo challenges. The

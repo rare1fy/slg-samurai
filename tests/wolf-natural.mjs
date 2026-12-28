@@ -267,7 +267,18 @@ async function trial(){
 async function office(){
  await visible('#wolf-office[data-phase=offer]')
  await shot('922-left',810)
- await shot('923-right',3430)
+ // His portrait already faces left. Sample the actual line, even if the
+ // preceding voice or scene took longer than on the first capture.
+ const actor='#wolf-office .film-speech[data-actor="137"] img'
+ await visible(actor)
+ await shot('923-right',760)
+ const facing=await page.locator(actor).evaluate(img=>{
+  const style=getComputedStyle(img)
+  const sign=style.scale==='none'?1:parseFloat(style.scale)
+  const x=style.transform==='none'?1:new DOMMatrix(style.transform).a
+  return sign*x
+ })
+ assert.ok(facing>0,'Jinnai must face the speaker on his left')
  await visible('.wo-dismiss')
  await shot('928-card',751)
  await save('card')

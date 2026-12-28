@@ -192,7 +192,7 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
  function order(s:State,b:Beat){
   const urgent=b.title==='奉行所急报',l=s.land!
   const icon=b.actor===144?'lantern':b.kind==='flag'?'city':b.kind==='explore'?'mono-search':urgent?'sword':'quest'
-  picture('order_icon',icon)
+  node('order_icon').set({src:asset(icon),tint:icon==='mono-search'?'#31251c':null})
   picture('order_bg',urgent?'b-quest-battle':'cover-town')
   show('order_icon',!urgent)
   show('order_close_back',!urgent)

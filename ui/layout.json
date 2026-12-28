@@ -84635,7 +84635,7 @@
               "id": "b_cast_muster_cloud",
               "type": "image",
               "x": 0,
-              "y": 0,
+              "y": -78,
               "w": 303,
               "h": 46,
               "src": "assets/b-mine-clouds.webp",

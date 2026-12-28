@@ -25,6 +25,13 @@ try{
   panels:samuraiInspect.screens,pos:document.querySelector('main').dataset.position
  }))
  await wait('title')
+ const titleLayout=await page.evaluate(()=>{
+  const values=id=>{const n=PXUI.node(id);return ['y','h','scale'].map(k=>n._get(k))}
+  return [values('muster_title'),values('b_cast_muster_cloud')]
+ })
+ const [[ty,th,scale],[cy,ch]]=titleLayout
+ assert.ok(Math.abs(ty-cy)>(th*(scale||1)+ch)/2,'Muster clouds cover the title')
+ await page.screenshot({path:dir+'/1055-title.png'})
  const start=Date.now(),state=await read()
  await page.touchscreen.tap(260,514)
  await page.keyboard.press('Enter')
