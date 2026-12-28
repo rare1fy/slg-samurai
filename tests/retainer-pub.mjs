@@ -24,6 +24,8 @@ try{
  assert.equal(writes,0)
  const r=init(createRoster())
  r.pub=pubRecord()
+ assert.equal(r.pub.tickets,0)
+ assert.equal(pubRecord(undefined,true).tickets,20)
  const act=(pool,action,jade=6)=>transactPub(r,pool,action,jade,now,()=>.4)
  function reject(pool,action,jade){
   const before=structuredClone(r)
@@ -36,8 +38,11 @@ try{
  const prev=r.pieces[2]
  assert.deepEqual(act('hero','free'),{spent:0,workers:0})
  assert.equal(r.pieces[2],prev+3)
- assert.equal(r.pub.tickets,10)
+ assert.equal(r.pub.tickets,0)
  reject('hero','free')
+ reject('hero','one')
+ reject('hero','ten')
+ r.pub.tickets=10
  const s=start()
  assert(replaceProgress(false,s,r))
  assert.deepEqual(pubQueues().map(q=>q.left),[86400,0])

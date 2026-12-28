@@ -4,6 +4,7 @@ import {fx} from './foley.ts'
 import {dialogue} from './lines.ts'
 import {prepareVoice,speak,stopVoice,voicePending} from './voice.ts'
 import {current,landAct} from './land.ts'
+import {settleQuestXp} from './quest-xp.ts'
 import {wolfBoardStep} from './field-status.ts'
 export {wantedClock,wantedRemaining,wolfBoardStep} from './field-status.ts'
 import type {State} from './game.ts'
@@ -106,7 +107,7 @@ export function showWantedBoard(display:WarrantDisplay,s:State,done:()=>void){
 
 // The reward and its acknowledgement occupy the same quest cursor. Persist
 // the receipt independently and never issue the money a second time.
-export function showWolfBoard(display:WarrantDisplay,s:State,save:()=>void,done:()=>void){
+export function showWolfBoard(display:WarrantDisplay,s:State,save:()=>void,done:()=>void,demo=false){
  let phase:WarrantPhase,locked=false
  const {show,signal,finish,close,wait}=board(display,done,press)
  function state(p:WarrantPhase){
@@ -118,7 +119,10 @@ export function showWolfBoard(display:WarrantDisplay,s:State,save:()=>void,done:
   const cursor=s.land.cursor
   landAct(s,cursor)
   if(s.land.cursor===cursor)return false
-  if(p==='claim')s.land.wolfPanel='receipt'
+  if(p==='claim'){
+   s.land.wolfPanel='receipt'
+   settleQuestXp(s,demo)
+  }
   save()
   return true
  }

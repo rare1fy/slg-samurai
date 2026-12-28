@@ -338,6 +338,11 @@ for(const [cursor,b] of beats.entries()){
      assert(confirmDistrictBuild(s,6))
      checkpoint()
     }
+    const wall=price(s,'castle')
+    for(let n=0;n<20&&(s.stock.food<wall.food||s.stock.wood<wall.wood);n++){
+     tick(s,21600)
+     collect(s,'mill');collect(s,'farm')
+    }
    }
    build(b.lot);break
   case 'scene':{
@@ -403,7 +408,12 @@ for(const [cursor,b] of beats.entries()){
     assert(message)
     assert.equal(s.campaign.arrival,undefined)
     // An interruption between combat and the quest update should recover
-    // exactly once, even at the two wave boundaries and after a failed fight.
+    // cleanly without re-paying battle spoils or quest rewards on reload.
+    const interrupted=copy(s)
+    const afterSpoils=copy(interrupted.stock)
+    openStory(interrupted);syncLand(interrupted)
+    assert.deepEqual(interrupted.stock,afterSpoils)
+    syncLand(s,won)
     const paid=copy(s.stock)
     s=copy(s)
     openStory(s);syncLand(s)

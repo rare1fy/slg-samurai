@@ -91,7 +91,7 @@ export function playHorseFair(play:HTMLElement,s:State,demo:boolean,done:()=>voi
   const n=Math.floor(fair.tickets/goods[pick][1])
   return pick===2?Math.min(1,n):Math.min(99,n)
  }
- const experience=()=>180*Math.max(1,s.levels.castle)
+ const experience=()=>540*Math.max(1,s.levels.castle)
  const description=(i:number)=>i===3?'按本阵等级发放修行经验 +'+experience():goods[i][4]
  function change(n:number){
   amount=Math.max(1,Math.min(n,quantity()))

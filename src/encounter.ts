@@ -2,7 +2,7 @@ import {gradeTag} from './pxui/grade.ts'
 import {roadPay,roadPrizeItems,prizeAsset} from './battle/road-pay'
 import * as T from 'three'
 import {roster as cast} from '../art/edo-cast/roster.js'
-import {init as initGrowth} from '../art/edo-ui/runtime/progression.mjs'
+import {init as initGrowth,roadRating} from '../art/edo-ui/runtime/progression.mjs'
 import {points,battleStage} from './campaign'
 import {createRoster,power,reward,Skirmish,type Challenge} from './battle/combat'
 import {battleSlot,validRoster} from './saves'
@@ -56,7 +56,7 @@ function portrait(view:View,role:Role){
 // opening, closing or double tapping a target never writes a first win.
 export function encounterPreview(s:State,i:number,demo=false){
  const point=points[i],loss=point.kind==='loss',boss=point.kind==='boss'||loss
- const challenge:Challenge={stage:battleStage(s.campaign,i),opponent:opponents[point.label],title:point.label,force:0,road:i<=14,
+ const challenge:Challenge={stage:battleStage(s.campaign,i),checkpoint:point,opponent:opponents[point.label],title:point.label,force:0,road:i<=14,
   guided:!!s.land?.active,boss,scriptedLoss:loss}
  const roster=createRoster()
  initGrowth(roster,demo)
@@ -66,7 +66,7 @@ export function encounterPreview(s:State,i:number,demo=false){
   if(validRoster(saved))roster.wins=[...saved.wins]
  }catch{/* A fresh encounter can run without persistent storage. */}
  const enemies=new Skirmish(challenge,roster).units.filter(u=>!u.ally)
- const strength=enemies.reduce((n,u)=>n+power(u.max,u.attack),0)
+ const strength=enemies.reduce((n,u)=>n+(challenge.road?roadRating(u):power(u.max,u.attack)),0)
  const drops:Prize[]=[]
  if(!loss&&challenge.road) drops.push(...roadPrizeItems(reward(roster,challenge,true),roadPay(s,i)))
  else if(!loss){

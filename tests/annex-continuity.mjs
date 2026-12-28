@@ -15,7 +15,6 @@ import {newCampaign} from '../src/campaign.ts'
 import {stationPath} from '../src/station-guide.ts'
 import {directedOffice,festivalEntry,towerDeparture} from '../src/landRoute.ts'
 import {migrateShot} from '../src/timeline.ts'
-import {shiftPay} from '../src/quest-payout.ts'
 import {autoSlot} from '../src/saves.ts'
 
 const hooks=registerHooks({
@@ -89,7 +88,6 @@ function finish(id){
  assert.equal(b.id,id)
  const expected={...s.stock}
  for(const [k,cost] of Object.entries(b.cost))expected[k]-=cost-s.deposit.paid[k]
- if(!b.part)for(const [k,n] of Object.entries(shiftPay))expected[k]+=n
  for(let i=0;i<100&&cursor===s.land.cursor;i++)wait(1)
  assert.equal(s.land.cursor,cursor+1,'did not finish '+id)
  assert.deepEqual(s.stock,expected,'incorrect material balance for '+id)

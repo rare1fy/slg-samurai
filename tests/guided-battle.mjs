@@ -3,7 +3,7 @@ import {auto,createRoster,reward,Skirmish} from '../src/battle/combat.ts'
 import {lesson,quickDeploy,takeLesson} from '../src/battle/lessons.ts'
 import {prepareRoad,roadSave} from '../src/battle/road.ts'
 import {arakiId,challengeAt,rideIn,takeWolf} from '../src/battle/wolf-relief.ts'
-import {newCampaign,points,resolvePoint,produce} from '../src/campaign.ts'
+import {newCampaign,points,resolvePoint,produce,workshopHourly} from '../src/campaign.ts'
 import {inWave} from '../src/districtStory.ts'
 
 const guided=stage=>({title:'战斗 '+stage,stage,force:205,guided:true,boss:[7,11,12,13,16].includes(stage),scriptedLoss:stage===13})
@@ -17,9 +17,9 @@ for(const [wave,last] of [['206',205],['302',301]]){
  const i=points.findIndex(p=>p.adventure===last)
  c.won=points.slice(0,i).map((_,j)=>j)
  if(last===301){
-  const s={campaign:c,stock:{wood:100,coin:200,food:100},energy:80}
+  const s={campaign:c,stock:{wood:100,coin:200,food:100,iron:0,jade:0},energy:80}
   assert(resolvePoint(s,i,false))
-  assert.deepEqual(s.stock,{wood:100,coin:200,food:100})
+  assert.deepEqual(s.stock,{wood:100,coin:200,food:100,iron:0,jade:0})
   assert(!c.won.includes(i))
   assert(resolvePoint(s,i,true))
   assert(c.won.includes(i))
@@ -32,7 +32,7 @@ for(const [wave,last] of [['206',205],['302',301]]){
 }
 c.workers=[0,2,4]
 produce({campaign:c,land:{seconds:['0','4']}},4)
-assert.deepEqual(c.stored,{0:16,2:8,4:16})
+assert.deepEqual(c.stored,{0:4*workshopHourly(1,2)/3600,2:8,4:16})
 
 let r=createRoster()
 assert(quickDeploy(r,guided(4)))

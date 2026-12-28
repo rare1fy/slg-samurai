@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {registerHooks,stripTypeScriptTypes} from 'node:module'
 import {readFileSync} from 'node:fs'
 import {combat} from '../art/edo-ui/runtime/growth-plugin.mjs'
-import {init,rating} from '../art/edo-ui/runtime/progression.mjs'
+import {init,rating,roadRating} from '../art/edo-ui/runtime/progression.mjs'
 import font from '../ui/font.js'
 import {screens} from '../tools/pxui/road.mjs'
 
@@ -39,12 +39,43 @@ r.road.shards={4:12}
 const units=(r,o)=>new Skirmish(o,r).units.filter(u=>u.ally)
 const sheet=(r,o)=>units(r,o).map(u=>{
  const info=roadLabels(r,o,u.hero)
- assert.deepEqual([info.slot,info.hp,info.atk,info.power],[u.slot,u.max,u.attack,rating(u)])
+ assert.deepEqual([info.slot,info.hp,info.atk,info.power],[u.slot,u.max,u.attack,roadRating(u)])
  assert.equal(info.h.front,u.front)
  return [u.hero,u.max,u.attack,info.power]
 })
-const reference=[[3,3288,333,1043],[4,3069,322,1021],[153,2306,339,837],[170,2127,323,787]]
+const reference=[[3,3288,333,3787],[4,3069,322,3707],[153,2306,339,3040],[170,2127,323,2858]]
 assert.deepEqual(sheet(r,o),reference)
+// Non-road rating(u) stays unchanged for city retainers and story battles.
+assert.deepEqual(units(r,o).map(rating),[1043,1021,837,787])
+// Stage 13 roadRating uses one shared unit for allies and enemies (~14K / ~16K vs ~15K).
+{
+ const s13=structuredClone(r)
+ s13.road.hunter=17
+ const openingSim=new Skirmish(o,s13)
+ const foePow=openingSim.units.filter(u=>!u.ally).reduce((n,u)=>n+roadRating(u),0)
+ const openPow=openingSim.units.filter(u=>u.ally).reduce((n,u)=>n+roadRating(u),0)
+ assert.ok(Math.abs(foePow-15000)<500,'Stage 13 foe power '+foePow)
+ assert.ok(Math.abs(openPow-14000)<500,'Stage 13 opening ally power '+openPow)
+ s13.levels[3]=16
+ s13.road.marks={3:6}
+ const rematchPow=new Skirmish(o,s13).units.filter(u=>u.ally).reduce((n,u)=>n+roadRating(u),0)
+ assert.ok(Math.abs(rematchPow-16000)<500,'Stage 13 rematch ally power '+rematchPow)
+}
+// Early road mechanics (enemy.level pressure & front-row archer exposure) stay
+// limited to Area 1, Area 2 and the Area 3 roadblock (stages 4..13).
+{
+ const s14={stage:14,road:true,title:'3-1',guided:true,boss:false,force:304}
+ const sim14=new Skirmish(s14,r)
+ assert.ok(sim14.units.filter(u=>!u.ally).every(u=>u.level===undefined))
+ const frontSwap=structuredClone(r)
+ frontSwap.slots=frontSwap.road.slots=[153,170,3,4,-1]
+ const back14=new Skirmish(s14,r),front14=new Skirmish(s14,frontSwap)
+ const foeA=back14.units.find(u=>!u.ally),foeB=front14.units.find(u=>!u.ally)
+ const allyA=back14.units.find(u=>u.hero===153),allyB=front14.units.find(u=>u.hero===153)
+ back14.impact(foeA,allyA,1,false,false)
+ front14.impact(foeB,allyB,1,false,false)
+ assert.equal(allyB.taken,allyA.taken,'Stage 14 must not apply exposed or level pressure')
+}
 // City saves omit the two archers from the permanent roster, but retain all
 // five road slots. The profile opened there must show the same deployed stats.
 for(const [id,hp,atk,power] of reference){
@@ -120,6 +151,7 @@ locked.levels[4]=10
 locked.road.marks[4]=5
 assert(!learnRoad(locked,4))
 locked.road.marks[4]=6
+locked.books=100
 assert(!canLearnRoad(locked,4,99))
 assert(canLearnRoad(locked,4,100))
 assert(learnRoad(locked,4))
@@ -136,7 +168,7 @@ for(let step=0;step<=9;step++){
  const sim=new Skirmish(o,r),a=sim.units.find(u=>u.hero===4),b=sim.units.find(u=>!u.ally&&u.slot===3)
  b.guard=0
  const card=roadLabels(r,o,4)
- assert.equal(card.power,rating(a))
+ assert.equal(card.power,roadRating(a))
  assert(card.power>previous)
  previous=card.power
  open(r,4,2)

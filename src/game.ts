@@ -1,13 +1,14 @@
 import {bankShift,physician} from './station.ts'
 import {admitWounded,fitTroops,levyPower,record,type Civic} from './civic.ts'
-import {openingPay,credit} from './quest-payout.ts'
+import {openingPay,credit,grantOnce,isLegacyEconomy,syncEconomy} from './quest-payout.ts'
+export {isLegacyEconomy,syncEconomy} from './quest-payout.ts'
 import {current,landPost,landTask,openStory,syncLand,type LandState} from './land.ts'
 import {story, sites, lots, patrol, jobs, keys} from './design.ts'
 import type {Scene, Task, Lot, Site, Post, Point} from './design.ts'
 
 import type {Incident} from './incident.ts'
 import type {CaseState} from './judgment.ts'
-import {newCampaign,produce,warehouseProtection,type Campaign} from './campaign.ts'
+import {newCampaign,produce,warehouseProtection,workshopCapacity,workshopHourly,type Campaign} from './campaign.ts'
 import {newWings,wingPower,tickWings,type Wings} from './wings.ts'
 import {newDeposit,type Deposit} from './deposit.ts'
 import {researchPercent,tickResearch,type Research} from './research.ts'
@@ -29,7 +30,7 @@ export type State={
  office?:{from:Point,time:number,returning:boolean},
  incident?:Incident, phase:'enter'|'talk'|'pan'|'return',beatTime:number,lineTime:number,workTime:number,
  deposit:Deposit, wingDeposit?:Deposit, leverTime:number, sentence:number[], service:number[], wings:Wings,wingPos:Point,
- trial?:CaseState, campaign:Campaign, version:2, leg:number, dialogue:string, line:number, seen:string[], scene:Scene, step:number, progress:number, pos:Point, escorting:boolean, stock:Record<Stock,number>, energy:number,
+ trial?:CaseState, campaign:Campaign, version:2, economy?:1|2, leg:number, dialogue:string, line:number, seen:string[], scene:Scene, step:number, progress:number, pos:Point, escorting:boolean, stock:Record<Stock,number>, energy:number,
  levels:Record<Lot,number>, assigned:{mill:boolean,farm:boolean}, stockpile:{mill:number,farm:number},
  hero:number, cells:number, guards:number, released:number, artisans:number, idle:number, duty:number, rounds:number,
  order:Order|null, march:March|null, owned:Site[], formation:number, clock:number,
@@ -39,7 +40,7 @@ export type State={
 export const names:Record<Stock,string>={iron:'铁砂',coin:'铜钱',food:'稻米',wood:'木材',herb:'药草',jade:'勾玉'}
 export function start():State{
  return {phase:'enter',beatTime:0,lineTime:0,workTime:0,deposit:newDeposit(),leverTime:0,sentence:[0,0],service:[0,0],
- wings:newWings(),wingPos:[0,4],campaign:newCampaign(),version:2,leg:0,dialogue:'0',line:0,seen:[],scene:'prison',step:0,progress:0,pos:[0,21.58],escorting:false,stock:{coin:500,wood:50,food:500,iron:0,herb:0,jade:0},
+ wings:newWings(),wingPos:[0,4],campaign:newCampaign(),version:2,economy:2,leg:0,dialogue:'0',line:0,seen:[],scene:'prison',step:0,progress:0,pos:[0,21.58],escorting:false,stock:{coin:500,wood:50,food:500,iron:0,herb:0,jade:0},
  energy:120,levels:{castle:1,prison:1,mill:0,farm:0,house:0},assigned:{mill:false,farm:false},
  stockpile:{mill:0,farm:0},hero:1,cells:0,guards:0,released:0,artisans:0,idle:0,duty:0,rounds:0,
  order:null,march:null,owned:[],formation:0,clock:0,log:['赤松奉行所开门办案了'],gift:false,read:true,festival:0,saved:Date.now()}
@@ -69,17 +70,19 @@ export const tactics=['鱼鳞阵','鹤翼阵','雁行阵']
 export const bonuses=[0,45,20]
 export const costs=[10,24,16]
 export const forces=(s:State)=>power(s)+bonuses[s.formation]
+export {workshopCapacity,workshopHourly} from './campaign.ts'
 export function rates(s:State){
  const rate=(lot:'mill'|'farm',owned:Site,material:'food'|'wood')=>{
-  if(!s.assigned[lot])return 0
-  const base=(s.land?.seconds.includes(lot)?4:2)*s.levels[lot]+(s.owned.includes(owned)?3:0)
-  return base*(100+researchPercent(s,material))/100
+  if(!s.assigned[lot]||!s.levels[lot])return 0
+  const workers=s.land?.seconds.includes(lot)?2:1
+  const hourly=workshopHourly(s.levels[lot],workers)+(s.owned.includes(owned)?360:0)
+  return (hourly/3600)*(100+researchPercent(s,material))/100
  }
  return {mill:rate('mill','bamboo','wood'),farm:rate('farm','rice','food')}
 }
 export {keeperBonus} from './campaign.ts'
 export const woodProtection=(s:State)=>warehouseProtection(s,4)
-export const capacity=(s:State,k:'mill'|'farm')=>Math.floor(s.levels[k]*160*(1+warehouseProtection(s,k==='mill'?4:3)/100))
+export const capacity=(s:State,k:'mill'|'farm')=>Math.floor(workshopCapacity(s.levels[k])*(1+warehouseProtection(s,k==='mill'?4:3)/100))
 export function visible(s:State){
  const open=free(s)
  return {town:open||!story[s.step].hide,bottom:open,world:open,bag:open||s.step>=18&&!story[s.step].hide,
@@ -146,10 +149,20 @@ export function note(s:State,msg:string){s.log.unshift(msg);s.log.length=Math.mi
 export const enough=(s:State,c:Cost)=>keys(c).every(k=>s.stock[k]>=c[k]!)
 function pay(s:State,c:Cost){for(const k of keys(c))s.stock[k]-=c[k]!}
 export const bill=(c:Cost)=>keys(c).map(k=>names[k]+' '+c[k]).join(' · ')
+const castleCosts:Record<number,Cost>={
+ 1:{food:135,wood:135},
+ 2:{food:237,wood:237},
+ 3:{food:536,wood:536},
+ 4:{food:17200,wood:17200},
+ 5:{food:92700,wood:92700},
+}
 export function price(s:State,k:Lot):Cost{
  const lv=s.levels[k]
- if(!free(s))return k==='mill'?{coin:80}:k==='farm'?{coin:100,wood:10}:{wood:20,food:20}
- return k==='house'?{wood:30+35*lv,coin:100+100*lv}:{wood:30*lv,food:20*lv,coin:100*lv}
+ if(k==='castle'&&!(lv<=4&&isLegacyEconomy(s))&&castleCosts[lv])return castleCosts[lv]
+ if(k==='mill')return lv===0?{}:{food:Math.round(225*3**(lv-1)),wood:Math.round(66*3**(lv-1))}
+ if(k==='farm')return lv===0?{}:{food:Math.round(73*3**(lv-1)),wood:Math.round(225*3**(lv-1))}
+ if(k==='house')return {wood:30+35*lv,coin:100+100*lv}
+ return {wood:30*lv,food:20*lv,coin:100*lv}
 }
 export function advance(s:State){
  const q=story[s.step]
@@ -239,6 +252,7 @@ export function order(s:State,k:Lot){
  }
  const c=price(s,k)
  if(!enough(s,c))return '物资不足，先在城里收一批'
+ syncEconomy(s)
  pay(s,c)
  // Apply construction speed to new work only. Keep the same sub-second
  // precision as the rest of the local timers for these short orders.
@@ -249,8 +263,13 @@ export function order(s:State,k:Lot){
 // A zero timer is a saved, paid order waiting for the player's hammer tap.
 export function confirmBuild(s:State,k:Lot){
  if(!s.order||s.order.lot!==k||s.order.left!==0)return ''
+ syncEconomy(s)
  s.order=null
  s.levels[k]++
+ if(k==='castle'){
+  if(s.levels.castle===3)grantOnce(s,57)
+  if(s.levels.castle===4)grantOnce(s,98)
+ }
  if(free(s))record(s,'build')
  const msg=free(s)?note(s,lots[k].name+'完工了'):advance(s)
  syncLand(s)
@@ -408,7 +427,8 @@ export function demonstration():State{
   else {advance(s);tick(s,3)}
  }
  delete s.land
- s.dialogue='';s.pos=[0,3.3];s.scene='city';s.levels.castle=4;s.levels.house=1;s.stock.coin+=1500;s.stock.wood+=120;s.stock.food+=130
+ tick(s,30)
+ s.dialogue='';s.pos=[0,3.3];s.scene='city';s.levels.castle=4;s.levels.house=1;s.stock.coin+=1500;s.stock.wood+=35000;s.stock.food+=40000;s.stock.iron+=15000
  note(s,'奉行所的守卫开始轮班了')
  return s
 }

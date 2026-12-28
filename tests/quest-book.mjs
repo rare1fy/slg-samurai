@@ -30,7 +30,9 @@ function inspect(){
  assert.equal(html.match(/class="duty-act[ "]/g)?.length,1,d.title)
  if(d.reward){
   assert.equal(action,'办妥-'+state.land.cursor)
-  assert(html.includes('勾玉 10')&&html.includes('领取'))
+  assert(html.includes('领取'))
+  if(beats[state.land.cursor]?.index===2)assert(html.includes('勾玉 100'))
+  if(beats[state.land.cursor]?.index>2)assert(html.includes('勾玉 10'))
  }
  assert.equal(html.match(/class="duty-row present"/g)?.length,1,d.title)
  assert(html.includes(d.title)&&html.includes(d.hint),d.title)

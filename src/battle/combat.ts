@@ -16,6 +16,7 @@ export interface Challenge {
  scriptedLoss?:boolean
  guided?:boolean
  road?:boolean
+ levelCap?:number
  opponent?:Role
  roadRewards?:import('./road-pay.ts').RoadPay
  demo?:boolean
@@ -32,7 +33,9 @@ export type Roster = {
  slots:number[]
  speed:1|2
  road?:{slots:number[],aya:number,hunter?:number,shards?:Record<number,number>,marks?:Record<number,number>,technique?:Record<number,number>,invitation?:{id:number,amount:number,seen:boolean}}
+ pub?:import('../retainer-pub.ts').PubRecord
  lessons?:{farmDeployed?:boolean,ironDeployed?:boolean,deployed?:boolean,rematch?:{id:number,level:number}}
+ xpClaims?:string[]
 }
 type Hero={role:Role,name:string,skill:string,description:string,front:boolean,hp:number,attack:number,period:number}
 export const heroes:Hero[]=[
@@ -50,6 +53,7 @@ export const ayaId=170,hunterId=153
 // The original swordsman receives the first promotion. These shards are
 // distinct from permanent retainer pieces. Never remap a saved inventory.
 export const wolfShards={hero:3,amount:12} as const
+export const wolfTickets=1
 const hunter:Hero={role:'153',name:'山冈甚六',skill:'连珠箭',description:'向同一目标连射两箭。',front:false,hp:925,attack:136,period:1.18}
 const aya:Hero={role:'170',name:'关口绫',skill:'穿云矢',description:'一箭直取敌将。',front:false,hp:790,attack:120,period:1.16}
 const swordsman:Hero={...heroes[3],front:true,skill:'燕返斩',description:'架住敌刃，反手劈向面前的敌人。'}
@@ -67,7 +71,19 @@ export const techniqueBonus=(r:Roster,id:number)=>1+.4*Math.floor(roadMerit(r,id
 export const slots=[[-1.9,2],[1.9,2],[-3,4.8],[0,5],[3,4.8]]
 const frontOrder=[0,1,3,2,4],backOrder=[3,2,4,0,1]
 export const available=(stage:number)=>stage===1?[0,1]:stage===2?[0,3]:stage===3?[0,1,3,4]:[1,4,3,2,5]
-export const cost=(level:number)=>25+level*10
+// Calibrated to the observed leveling milestones from opening through Area 3 entry
+// (Lv.1->5 = 750, Lv.1->10 = 5,250, Lv.10->15 = 20,900, Lv.13->14 = 5,200, Lv.15->16 = 8,000).
+const levelCosts=[0,100,150,200,300,450,650,900,1150,1350,2200,3100,4100,5200,6300,8000,10200,12500,15000,18000,21500,25000,29000,33500,38500]
+export const cost=(level:number)=>levelCosts[level]??38500+Math.max(0,level-24)*5500
+const stageXpTable=[2000,2000,3000,3000,5000,6500,8000,9500,11000,12500,14000,15500,17000,18000,18500,20000,21500]
+export const stageXp=(stage:number)=>stageXpTable[stage]??23000+Math.max(0,stage-17)*1500
+const checkpointXpTable:Record<number,number>={
+ 101:5000,102:6500,104:8000,105:9500,
+ 201:11000,202:12500,203:14000,205:15500,206:17000,
+ 301:18000,302:18500,303:20000,304:21500,
+}
+export const pointXp=(checkpoint?:Pick<import('../campaign.ts').Checkpoint,'adventure'>)=>
+ checkpoint?.adventure!=null?checkpointXpTable[checkpoint.adventure]:undefined
 export const power=(hp:number,attack:number)=>Math.round(hp*.15+attack*1.45)
 export type FormationBuff={title:string,desc:string,atkPct:number,hpPct:number,deployed:number,frontRow:number,backRow:number}
 export function formationBuff(lineup:number[]):FormationBuff{
@@ -87,7 +103,7 @@ export function formationBuff(lineup:number[]):FormationBuff{
 }
 export const vitality=(units:Unit[])=>units.reduce((s,u)=>s+u.hp,0)/Math.max(1,units.reduce((s,u)=>s+u.max,0))
 export function createRoster():Roster{
- return {experience:80,seals:0,levels:heroes.map(()=>1),stars:heroes.map(()=>1),slots:[-1,-1,-1,0,-1],wins:[],speed:1}
+ return {experience:0,seals:0,levels:heroes.map(()=>1),stars:heroes.map(()=>1),slots:[-1,-1,-1,0,-1],wins:[],speed:1}
 }
 export function usableLineup(r:Roster,stage:number){
  const allowed=available(stage)
@@ -122,13 +138,20 @@ export function stats(r:Roster,id:number,force:number){
 }
 export function reward(r:Roster,o:Challenge,won:boolean){
  const first=won&&!r.wins.includes(o.stage)
- const xp=won?Math.round((o.road?420+o.stage*57:116+o.stage*5)*(first?1:.4)):o.scriptedLoss||o.road&&o.stage===13?0:24
+ const baseXp=pointXp(o.checkpoint)??stageXp(o.stage)
+ const xp=won?Math.round(baseXp*(first?1:o.road?0:.4)):o.scriptedLoss||o.road?0:24
  const seals=first&&o.boss?1:0
+ let tickets=0
  if(first)r.wins.push(o.stage)
- if(first&&o.road&&r.road&&o.stage===12){
-  const fragments=r.road.shards??={}
-  const {hero,amount}=wolfShards
-  fragments[hero]=(fragments[hero]??0)+amount
+ if(first&&o.road&&o.stage===12){
+  if(r.road){
+   const fragments=r.road.shards??={}
+   const {hero,amount}=wolfShards
+   fragments[hero]=(fragments[hero]??0)+amount
+  }
+  tickets=wolfTickets
+  const pub=r.pub??={tickets:0,next:{hero:0,worker:0},count:{hero:0,worker:0},claimed:{hero:0,worker:0},offerDay:0}
+  pub.tickets=(Number.isSafeInteger(pub.tickets)&&pub.tickets>=0?pub.tickets:0)+tickets
  }
  if(o.guided&&!o.road&&o.stage===8){
   // A defeat, unlike the later story retreat, sends the player back to
@@ -142,11 +165,11 @@ export function reward(r:Roster,o:Challenge,won:boolean){
  }
  r.experience+=xp
  r.seals+=seals
- return {xp,seals,first}
+ return {xp,seals,tickets,first}
 }
 
 export type Unit={
- abilityReady?:boolean,technique?:number,incoming?:number,ability?:number,
+ abilityReady?:boolean,technique?:number,incoming?:number,ability?:number,level?:number,
  id:number,hero:number,slot:number,role:Role,ally:boolean,front:boolean,boss:boolean,
  name:string,hp:number,max:number,attack:number,period:number,
  x:number,z:number,angle:number,walking:boolean,guard:number,damage:number,taken:number,healed:number,
@@ -183,6 +206,20 @@ export function skillClock(slot:number,blockade=false,front=slot<2){
  return {skill,cooldown:6+slot*.33}
 }
 const isBlockade=(o:Challenge)=>o.road===true&&o.stage===13
+const earlyRoad=(o:Challenge)=>o.road===true&&o.stage>=4&&o.stage<=13
+// Areas 1-2 road encounters (Stages 4..12): [durability, threat, frontPeriod, backPeriod, level].
+// Stage 13 (3-0) and later stages remain untouched.
+const earlyRoadSpec:readonly [number,number,number,number,number][]=[
+ [1.10,.23,.96,1.05,4],
+ [.97,.30,.82,.90,8],
+ [1.04,.31,1.12,1.20,7],
+ [.84,.20,1.05,1.15,9],
+ [2.66,.44,.96,1.04,10],
+ [2.56,.44,.96,1.04,10],
+ [2.46,.44,.96,1.04,10],
+ [2.60,1.07,1.10,1.18,14],
+ [1,2.655,3.55,3.65,15],
+]
 const dist=(a:Unit,b:Unit)=>Math.hypot(a.x-b.x,a.z-b.z)
 
 // Reserve the commander first, even when he is spawned behind his escorts.
@@ -240,11 +277,12 @@ export class Skirmish{
    // The watchtower vanguard is a real stat check. Its attributes stay
    // fixed on retry, so an already developed squad can win immediately.
    const scale=o.road?([1.04,1.15,1.24,1.35,1.82,1.92,2.03,1.58,1.68,2.05,2.1,2.21,2.22][o.stage-4]??1):(o.stage<=3?[.91,.78,.86,.92][o.stage]:1+(o.stage-4)*.032)*(o.boss?1.08:1)*(o.guided&&o.stage===8?2.225:1)
-   const road=o.road&&o.stage<12
-   // The cart is the protected archer. The escort and wagon have separate health and attacks.
+   const roadSpec=o.road&&o.stage>=4&&o.stage<=12?earlyRoadSpec[o.stage-4]:undefined
+   // The cart is the armored repeating-crossbow platform. Escort and wagon
+   // carry real health, attack and stage level rather than hidden burst hacks.
    const blockade=isBlockade(o)
-   const durability=blockade?(i===3?2.28:1.01):o.road&&o.stage>=13?1.93:road?(o.stage===7?1.42:o.stage<8?1.74:o.stage===11?2.56:2.22):1
-   const threat=blockade?1.30:o.road&&o.stage>=13?1.46:road?(o.stage<8?.76:o.stage===11?1.31:1.13):1
+   const durability=blockade?(i===3?3.8:front?1.05:.65):o.road&&o.stage>=13?1.93:roadSpec?roadSpec[0]:1
+   const threat=blockade?2.2:o.road&&o.stage>=13?1.46:roadSpec?roadSpec[1]:1
    const hp=(boss?1670:front?922:645)*(wolf?1.72:scale)*durability*(o.scriptedLoss?7:1)
    const attack=(boss?112:front?74:80)*scale*threat*(o.scriptedLoss&&!o.guided?1.55:1)
    const leader=(boss&&(o.guided||wolf)||blockade&&i===0)?commanders[o.stage]:undefined
@@ -257,10 +295,11 @@ export class Skirmish{
    const archer:Role=i===2?'archer':i===4&&head!=='174'?'174':'bandit'
    const role:Role=boss?head??'boss':first&&head?head:front?escort:archer
    const enemy=this.spawn(i,-1,{name,role,
-      hp:Math.round(hp),attack:Math.round(attack),period:front?1.24:1.33,front},!!boss)
+      hp:Math.round(hp),attack:Math.round(attack),period:roadSpec?(front?roadSpec[2]:roadSpec[3]):front?1.24:1.33,front},!!boss)
+   if(earlyRoad(o))enemy.level=roadSpec?roadSpec[4]:22
    if(wolf)enemy.guard=takeWolf+1
    if(blockade){
-    enemy.guard=5
+    enemy.guard=5.2
     if(!front&&i!==3){
      // The flank archers start with arrows nocked.
      enemy.windup=.1
@@ -282,7 +321,13 @@ export class Skirmish{
   if(!b.hp)return
   const ironWall=b.guard>0&&!b.ally&&wolfRoad(this.options)
   const escort=!b.ally&&isBlockade(this.options)
-  const base=a.attack*mul*(special?(a.ability??1):1)*(b.incoming??1)*(crit?1.6:1)*(ironWall?.023:escort&&b.guard>0?.2:b.guard>0?.48:1)
+  // In the opening two districts and the Area 3 roadblock, higher-level garrisons
+  // punish under-leveled retainers and front-row archers take exposed damage.
+  const early=earlyRoad(this.options)
+  const gap=early&&!a.ally&&b.ally&&a.level&&b.level?a.level-b.level:0
+  const levelPressure=gap>0?1+Math.min(1.2,gap*.13):1
+  const exposed=early&&b.ally&&!b.front&&b.slot<2?1.25:1
+  const base=a.attack*mul*(special?(a.ability??1):1)*(b.incoming??1)*levelPressure*exposed*(crit?1.6:1)*(ironWall?.023:escort&&b.guard>0?.18:b.guard>0?.48:1)
   const amount=Math.min(b.hp,Math.round(base*(special?a.technique??1:1)))
   b.hp-=amount
   a.damage+=amount;b.taken+=amount
@@ -310,16 +355,15 @@ export class Skirmish{
   if(!u.ally&&isBlockade(this.options)){
    // Guards chasing archers past the front rank leave the cart's cover.
    if(!u.guard||u.front&&target.z>slots[0][1]+1){
-    this.shoot(u,target,.31,false)
+    this.shoot(u,target,u.slot===3?.9:.65,false)
    }else if(u.slot===3){
     u.strike.volley=true
     this.volleys++
     u.next=this.volleys===3?10.5:1.325
     if(this.volleys===1)this.events.push({kind:'skill',unit:u,text:'连弩齐射'})
-    for(const delay of cartBurst)this.shoot(u,target,1.5,false,delay)
+    for(const delay of cartBurst)this.shoot(u,target,.9,false,delay)
    }else{
-    if(u.guard<=1.5)u.next=3
-    this.shoot(u,target,u.front?(u.slot===0?4.6:3.4):6.3,false)
+    this.shoot(u,target,u.front?(u.slot===0?1.46:1.41):1.8,false)
    }
    return
   }
@@ -384,7 +428,7 @@ export class Skirmish{
    const score=(b:Unit)=>{
     const range=dist(u,b)*(b.id===u.target?.8:1)
     if(!escort)return range
-    if(b.slot>1&&(!flank||screen?.hp))return range+12
+    if(b.slot>1&&b.z>slots[0][1]+1&&(!flank||screen?.hp))return range+12
     return range+(flank?Math.abs(u.x-b.x):0)
    }
    target=this.units.filter(b=>b.ally!==u.ally&&b.hp>0).sort((a,b)=>score(a)-score(b))[0]

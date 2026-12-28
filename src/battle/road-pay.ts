@@ -1,7 +1,7 @@
 import {battleStage,points,resolvePoint} from '../campaign.ts'
 import type {State} from '../game.ts'
 import {resources,type Prize} from '../items.ts'
-import {heroes,wolfShards} from './combat.ts'
+import {heroes,wolfShards,wolfTickets} from './combat.ts'
 import {battlePrizeItems,type BattleReport} from './report.ts'
 
 // Map stock is credited only when the player leaves the report. Project that
@@ -13,7 +13,7 @@ export function roadPay(s:State,i:number){
  if(!p||p.kind==='chest'||p.kind==='loss'||c.won.includes(i))return pay
  const copy:State={...s,stock:{...s.stock},campaign:{...c,won:[...c.won],party:[...p.at],moving:null,arrival:i}}
  resolvePoint(copy,i,true)
- for(const k of ['coin','food','wood','iron'] as const){
+ for(const k of ['jade','coin','food','wood','iron'] as const){
   const amount=Math.round(copy.stock[k]-s.stock[k])
   if(amount>0)pay.items.push(...resources({[k]:amount}))
  }
@@ -34,6 +34,9 @@ export function roadPrizeItems(result:BattleReport['result'],pay:RoadPay,invento
   rewards.push({
    name:name+'碎片',amount,art:'assets/hero-face-'+hero+'.webp',tone:'blue',mark:'城外',
    description:'用于城外家臣'+name+'升星。',owned:inventory?.road?.shards?.[hero],
+  },{
+   name:'招募券',amount:wolfTickets,art:'assets/hero-slips.webp',tone:'gold',
+   description:'在赤松酒屋寻访家臣时使用。',owned:inventory?.pub?.tickets,
   })
  }
  return rewards

@@ -30,12 +30,12 @@ s.order.left=0
 assert(confirmBuild(s,'castle'))
 assert.equal(confirmBuild(s,'castle'),'')
 assert.equal(upgradeGains(s,id,start),preview)
-s.stock.coin=0
+s.stock.food=0
 assert.match(upgradePanel(s,id),/data-act="短缺-castle"/)
 s.levels.castle=8
 assert.doesNotMatch(upgradePanel(s,id),/建造-castle|升级效果/)
 assert(!buildingMenu(s,id).actions.some(b=>b.order===2))
-s.stock.coin=20000
+s.stock.food=20000;s.stock.wood=20000;s.stock.iron=20000
 for(const [i,b] of buildings.entries()){
  const city=structuredClone(s)
  city.campaign.levels[i]=1
@@ -45,7 +45,7 @@ for(const [i,b] of buildings.entries()){
  assert(view.includes('data-act="修建-'+i+'"')&&view.includes(gains),b.name)
  assert.deepEqual(city,prior)
  develop(city,i,'修建')
- for(const [k,n] of Object.entries(districtCost(1)))assert.equal(prior.stock[k]-city.stock[k],n)
+ for(const [k,n] of Object.entries(districtCost(1,i)))assert.equal(prior.stock[k]-city.stock[k],n)
  assert.equal(city.campaign.levels[i],1)
  assert(confirmDistrictBuild(city,i))
  assert.equal(city.campaign.levels[i],2)

@@ -1,6 +1,6 @@
 import {arakiId,challengeAt,rideIn,wolfRoad} from '../battle/wolf-relief'
 import {cost,type Skirmish,type Unit,roadMerit,skillClock,type Challenge,type Roster} from '../battle/combat'
-import {canLearnRoad,roadCap,roadLabels,roadLevel,roadSkillBooks,roadSkillSteps} from '../battle/road'
+import {canLearnRoad,roadLevelCap,roadLabels,roadLevel,roadSkillBooks,roadSkillSteps} from '../battle/road'
 import {busts} from '../cast-art'
 import {rarity} from '../../art/edo-ui/runtime/progression.mjs'
 import {battleOverlay} from './battle'
@@ -101,7 +101,7 @@ export function bindRoad(ui:any,fire:(action:string)=>void){
   const step=(i:number)=>roadMerit(r,i)
   const need=(i:number)=>2+Math.floor(step(i)/6)
   const rank=(i:number)=>!!house&&step(i)<30&&shard(i)>=need(i)
-  const train=(i:number)=>info(i).lv<roadCap(o.stage)&&(!!goal||r.experience>=cost(info(i).lv))
+  const train=(i:number)=>info(i).lv<roadLevelCap(o)&&(!!goal||r.experience>=cost(info(i).lv))
   const skill=(i:number)=>!!house&&canLearnRoad(r,i,house.books)
   tap('back','back',!goal)
   if(house&&(page==='card'||page==='house')){
@@ -170,7 +170,7 @@ export function bindRoad(ui:any,fire:(action:string)=>void){
     now.forEach((v,i)=>value('stat'+i,number(v)))
     label=goal&&o.stage!==4?'按住升级':'升级'
     sub='经验 '+number(r.experience)+' / '+cost(lv)
-    guide=goal?'修行至 '+goal+' 级':lv>=roadCap(o.stage)?'需提升天守阁':train(id)?'长按连续升级':'修行经验不足'
+    guide=goal?'修行至 '+goal+' 级':lv>=roadLevelCap(o)?'需提升天守阁':train(id)?'长按连续升级':'修行经验不足'
    }else if(tab===1){
     stars('star',n)
     for(let k=0;k<6;k++)node('pip'+k).src=asset('b-road-step-'+(n===30||k<n%6?1:0))

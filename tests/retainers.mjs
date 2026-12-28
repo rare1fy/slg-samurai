@@ -79,7 +79,7 @@ try{
  assert.deepEqual(await stats(),before)
  await tap('ret-level-0-0')
  assert.equal((await roster()).levels[0],2)
- assert.equal((await roster()).experience,45)
+ assert.equal((await roster()).experience,400)
  await tap('ret-detail-0-1-0-0')
  await see('star')
  assert.equal(await panel.locator('.rt-materials>div').count(),2)

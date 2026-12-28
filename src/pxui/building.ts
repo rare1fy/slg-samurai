@@ -48,7 +48,7 @@ function requirements(s:State,{lot,index,level}:Site){
  if(trial)rows.push({ok:false,icon:'sword',title:'铁山审案',qty:'',link:'审案',caption:'前往'})
  if(escort)rows.push({ok:false,icon:'wanted',title:'押送弥五郎',qty:'',link:'令',caption:'前往'})
  if(lot!=='castle')rows.push({ok:!capped,icon:'city',title:'天守阁 '+(level+1)+'级',qty:'',link:'l-castle',caption:'前往'})
- const cost:Cost=lot?price(s,lot):districtCost(level)
+ const cost:Cost=lot?price(s,lot):districtCost(level,index)
  let missing=''
  for(const key of keys(cost)){
   const need=cost[key]||0
@@ -321,7 +321,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    const ready=s.campaign.ready?.includes(i),escort=!b.level&&i===24&&!!s.land?.active&&!s.land.done.includes(127)
    const locked=b.level>=s.levels.castle||escort
    const status=ready?'待确认':b.level>=maxLotLevel('castle')?'已满级':locked?(escort?'需先押送':'需升级天守阁'):b.level?'升级':'修复'
-   cards.push({id:action,b,status,cost:ready||locked?{}:districtCost(b.level)})
+   cards.push({id:action,b,status,cost:ready||locked?{}:districtCost(b.level,i)})
   })
   drawLots(id,cards,(k,entry)=>{
    const {id:action,b,status,cost}=entry

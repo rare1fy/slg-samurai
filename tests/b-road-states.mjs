@@ -120,7 +120,7 @@ try{
  await tap('profile_go','level')
  const trained=await fresh()
  assert.equal(trained.levels[4],16)
- assert.equal(trained.experience,460-cost(15))
+ assert.equal(trained.experience,9200-cost(15))
  await tap('profile_back','back','team')
  await checkPetals('team_unit2_stars',6)
  await shot('team')

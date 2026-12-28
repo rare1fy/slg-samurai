@@ -159,7 +159,7 @@ review(hires,roles)
 const city=JSON.parse(JSON.stringify(hires))
 tick(city,600,true)
 assert.equal(city.artisans,1)
-assert.equal(capacity(city,'mill'),324) // the first keeper is already on duty
+assert.equal(capacity(city,'mill'),18315) // the first keeper is already on duty
 review(city,roles)
 assert(finishPost(city,'claim'))
 assert.equal(city.artisans,5)
@@ -189,7 +189,7 @@ for(const [i,key] of ['mill','farm','0','4'].entries()){
  if(i===3){
   assert.deepEqual([before,after,duration,next],['+1.3%','+2.6%','1 / 4','2 / 4'])
   assert.equal(woodProtection(city),2.6)
-  assert.equal(capacity(city,'mill'),328)
+  assert.equal(capacity(city,'mill'),18550)
  }else{
   assert(Number(after.replaceAll(',',''))>Number(before.replaceAll(',','')))
   assert.notEqual(duration,next)
@@ -201,12 +201,12 @@ const recall=structuredClone(hires)
 recall.campaign.workers.push(5,3)
 recall.campaign.levels[3]=recall.campaign.levels[5]=1
 const limits=()=>[capacity(recall,'mill'),capacity(recall,'farm'),districtCapacity(2,0,recall)]
-assert.deepEqual(limits(),[324,328,364])
-tick(recall,600,true)
+assert.deepEqual(limits(),[18315,18532,18315])
+tick(recall,36000,true)
 for(const i of [3,4,5])assert(develop(recall,i,'召回'))
-assert.deepEqual(limits(),[320,320,360])
-tick(recall,600,true)
-assert.deepEqual([recall.stockpile.mill,recall.stockpile.farm,recall.campaign.stored[0]],[324,328,364])
+assert.deepEqual(limits(),[18080,18080,18080])
+tick(recall,36000,true)
+assert.deepEqual([recall.stockpile.mill,recall.stockpile.farm,recall.campaign.stored[0]],[18315,18532,18315])
 const keepers=storyAt(52)
 review(keepers,[122,124,125])
 assert(finishPost(keepers,'claim'))

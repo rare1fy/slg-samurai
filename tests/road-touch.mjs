@@ -43,7 +43,7 @@ async function play(key){
    const after=await army()
    assert.equal(after.levels[3],r.levels[3]+1)
    assert.equal(after.levels[4],r.levels[4])
-   assert.equal(after.experience,r.experience-175)
+   assert.equal(after.experience,r.experience-8000)
    await page.keyboard.press('Escape')
    await screen('team')
    await tap('road_team_inn');await screen('house')
@@ -84,7 +84,7 @@ async function play(key){
    }).filter(Boolean),prefix)
    const preview=await page.evaluate(()=>PXUI.isShown('road_target'))?await rewards('road_target_drop'):null
    if(preview){
-    assert.deepEqual(preview.map(([,v])=>v),['648','180','70','70','6','6','300'])
+    assert.deepEqual(preview.map(([,v])=>v),['5,000','180','70','70'])
     await tap('road_target_drop1')
     await pxScreen(page,'shared_prize')
     assert.equal(await page.evaluate(()=>PXUI.node('prize_title').vars.v),'铜钱 × 180')
@@ -119,7 +119,7 @@ async function play(key){
    const r=await army()
    assert.equal(r.levels[3],5)
    assert.equal(r.road.aya,1)
-   assert.equal(r.experience,5800)
+   assert.equal(r.experience,9250)
    await tap('road_profile_back')
    await touchPoint(page,'start')
    await shot('trained')

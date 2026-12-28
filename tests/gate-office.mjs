@@ -13,6 +13,7 @@ function arrive(){
  s.land.cursor=beats.findIndex(b=>b.id===56)
  s.campaign.cleared=1
  s.levels.castle=2
+ s.stock.iron=500;s.stock.wood=500
  assert.equal(current(s).index,6)
  return s
 }
@@ -26,10 +27,11 @@ assert.equal(s.campaign.levels[6],1)
 assert.deepEqual(s.stock,money)
 assert.equal(guidedGateTime(s,6),5)
 assert.equal(guidedGateTime(s,5),0)
-const cost=districtCost(1)
+const cost=districtCost(1,6)
+assert.deepEqual(cost,{iron:160,wood:320})
 assert.ok(develop(s,6,'修建'))
 const paid={...s.stock}
-assert.equal(paid.coin,money.coin-cost.coin)
+assert.equal(paid.iron,money.iron-cost.iron)
 assert.equal(paid.wood,money.wood-cost.wood)
 assert.equal(develop(s,6,'修建'),'')
 assert.deepEqual(s.stock,paid)

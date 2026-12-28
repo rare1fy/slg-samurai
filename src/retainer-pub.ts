@@ -17,7 +17,7 @@ const byPool=(v?:ByPool):ByPool=>({hero:valid(v?.hero),worker:valid(v?.worker)})
 
 // Older battle saves carry no pub field. A first visit is a read-only preview.
 export function pubRecord(raw?:PubRecord,demo=false):PubRecord{
- return {tickets:valid(raw?.tickets,raw?0:demo?20:10),next:byPool(raw?.next),
+ return {tickets:valid(raw?.tickets,raw?0:demo?20:0),next:byPool(raw?.next),
   count:byPool(raw?.count),claimed:byPool(raw?.claimed),offerDay:valid(raw?.offerDay),
   last:raw?.last}
 }

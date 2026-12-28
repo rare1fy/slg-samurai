@@ -3,9 +3,9 @@ import {heroes,type Roster,type Unit} from './combat.ts'
 import {arakiId} from './wolf-relief.ts'
 
 import {growthItem,type Drop} from '../items.ts'
-type Result={xp:number,first:boolean,seals?:number,items?:Drop[]}
+type Result={xp:number,first:boolean,seals?:number,tickets?:number,items?:Drop[]}
 type Picture=(id:number)=>string
-type Inventory={experience:number,seals:number,books?:number,pieces?:number[],awakePieces?:number[],wild?:Record<string,number>}
+type Inventory={experience:number,seals:number,books?:number,pieces?:number[],awakePieces?:number[],wild?:Record<string,number>,pub?:{tickets:number}}
 export type BattleReport={
  won:boolean,scripted:boolean,retreat:boolean,caption:string,prompt:string,course?:number,recruit?:boolean,
  time:number,allies:Unit[],result:Result,inventory:Inventory & Roster,back:string,roadRewards?:import('./road-pay.ts').RoadPay

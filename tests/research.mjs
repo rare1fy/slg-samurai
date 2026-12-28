@@ -143,10 +143,12 @@ for(const [id,key,style,share,iron,base] of [
  assert.equal(researchPercent(a,key),2)
  a.levels.farm=a.levels.mill=1
  a.assigned.farm=a.assigned.mill=true
- assert.deepEqual(rates(a),{mill:key==='wood'?2.04:2,farm:key==='food'?2.04:2})
+ const workshopBase=156/3600
+ near(rates(a).mill,key==='wood'?workshopBase*1.02:workshopBase)
+ near(rates(a).farm,key==='food'?workshopBase*1.02:workshopBase)
  // The rice keeper extends storage. Research changes production, not the cap.
  const bare=capacity(a,'farm')
- assert.equal(bare,160)
+ assert.equal(bare,504)
  const protectedRice=Math.floor(bare*(1+keeper.bonus/100))
  a.campaign.workers=[i,other,hourly]
  assert.equal(capacity(a,'farm'),protectedRice)
@@ -157,16 +159,20 @@ for(const [id,key,style,share,iron,base] of [
  a.campaign.stored[i]=56
  tick(a,1)
  const perHour=(key==='iron'?168:156)*1.02
+ const siteRate=i===0?156*1.02/3600:2.04
+ const siteCap=i===0?504:180
  near(a.campaign.stored[hourly],56+perHour/3600)
- near(a.campaign.stored[i],58.04)
+ near(a.campaign.stored[i],56+siteRate)
  near(a.campaign.stored[other],2)
  tick(a,1)
- near(a.campaign.stored[i],60.08)
+ near(a.campaign.stored[i],56+2*siteRate)
  tick(a,3600)
  near(a.campaign.stored[hourly],56+perHour*3602/3600)
- assert.equal(a.campaign.stored[i],180)
+ if(i===0)near(a.campaign.stored[i],56+siteRate*3602)
+ else assert.equal(a.campaign.stored[i],siteCap)
  tick(a,10800)
  assert.equal(a.campaign.stored[hourly],504)
+ assert.equal(a.campaign.stored[i],siteCap)
  assert.equal(a.stockpile.farm,protectedRice)
  assert.equal(a.stockpile.mill,bare)
  act(a,'start-'+id+'-2')
@@ -302,7 +308,7 @@ act(all,'field-assign')
 assert.equal(saveManual(false,all,0),true)
 const restored=readManual(false).state
 tick(restored,10000)
-assert.equal(restored.research.field.stored,320)
+assert.equal(restored.research.field.stored,18080)
 act(restored,'field-collect')
-assert.equal(restored.stock.food,food+324)
+assert.equal(restored.stock.food,food+18084)
 console.log('PASS study: 26 disciplines, two queues, old saves, caps, hero snapshots, new field production and collection')

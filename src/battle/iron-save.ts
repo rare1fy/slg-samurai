@@ -20,7 +20,7 @@ export function restoreIronVictory(r:Roster,sim:Skirmish){
     !units.every((u,i)=>u&&u.id===i&&u.role===sim.units[i].role&&u.ally===sim.units[i].ally&&
      [u.x,u.z,u.hp,u.damage,u.taken].every(Number.isFinite))||
     units.some(u=>!u.ally&&u.hp>0)||!units.some(u=>u.ally&&u.hp>0)||
-    paid&&(!r.wins.includes(sim.options.stage)||![paid.xp,paid.seals].every(Number.isSafeInteger))){
+    paid&&(!r.wins.includes(sim.options.stage)||!Number.isSafeInteger(paid.xp)||paid.seals!==undefined&&!Number.isSafeInteger(paid.seals))){
   delete r.ironEnding
   return
  }

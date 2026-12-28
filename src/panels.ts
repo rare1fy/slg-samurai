@@ -4,7 +4,7 @@ import {contents} from '../art/edo-ui/runtime/supplies.ts'
 import {exercises} from './inspection'
 import {upgradePanel} from './upgrade.ts'
 import {ceremony,resources,prizeGrid} from './ceremony.ts'
-import {openingPay,bountyPay,firstGift,festivalPay} from './quest-payout.ts'
+import {openingPay,bountyReward,firstGift,festivalPay} from './quest-payout.ts'
 import {questBook} from './quest-book.ts'
 import {researchPanel} from './research'
 import {fieldPanel} from './field-actions'
@@ -123,9 +123,10 @@ export function panel(s:State,id:string,demo:boolean){
  if(id==='奉行令'&&b&&l){
   const icon=b.kind==='flag'?'city':b.kind==='reward'?'gift':b.kind==='explore'?'search':'quest'
   const art=b.actor&&busts[b.actor]?'<img class="edict-portrait" src="'+busts[b.actor]+'" alt="">':''
-  const result=b.title==='重燃烽火'?(l.branch==='confess'?'口供核对完毕 · 铜钱 +300':'找到藏起来的铁砂 · 铁砂 +100'):''
-  const detail=b.kind==='reward'?row('额外赏赐','勾玉 +'+bountyPay.jade,'gem'):b.kind==='second'||b.kind==='camp'?row('空闲人手',s.artisans,'ronin'):
-   b.id===64||b.id===108?row('收押凭证',l.credentials+' / 1','quest'):!b.id&&b.actor===170?row('增建拨款','铜钱 +850 · 木材 +180','coin'):result?fine(result):''
+  const result=b.title==='重燃烽火'?(l.branch==='confess'?'口供核对完毕':'已查明同伙行踪'):''
+  const rewardJade=b.kind==='reward'?bountyReward(b.index).jade:0
+  const detail=rewardJade?row('额外赏赐','勾玉 +'+rewardJade,'gem'):b.kind==='second'||b.kind==='camp'?row('空闲人手',s.artisans,'ronin'):
+   b.id===64||b.id===108?row('收押凭证',l.credentials+' / 1','quest'):result?fine(result):''
   return title(icon,b.title,'<div class="edict">'+art+intro(b.detail)+'</div>'+ (detail?card(detail):'')+
    '<div class="duty-receipt">'+button('任务簿','任务目录','alt','quest')+button('办妥-'+l.cursor,b.action||'接受任务','',icon)+'</div>')
  }
@@ -147,7 +148,7 @@ export function panel(s:State,id:string,demo:boolean){
   if(!p)return ''
   return title(chest?'gift':'sword',zones[p.area-1].name+' · '+p.label,
    card(row('目标',chest?'打开宝箱':p.kind==='loss'?'退出弥五郎的伏圈':p.kind==='boss'?'敌方头领':'击退守兵')+row('战力',forces(s),'sword'))+
-   fine(chest?'打开宝箱，拿到勾玉和铜钱。':'前排两人挡住敌人，后排三人从侧面进攻。')+
+   fine(chest?'打开宝箱，领取勾玉与补给。':'前排两人挡住敌人，后排三人从侧面进攻。')+
    button('进军-'+i,chest?'前去开箱':'出发迎战','','horse',!!s.campaign.moving))
  }
  if(id.startsWith('staff-')){

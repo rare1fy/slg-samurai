@@ -18,7 +18,7 @@ export function stats(r:Roster,id:number,force:number,study){
   ['const first=won&&','const first=won&&!o.drill&&'],
   ['const xp=won?','const xp=won&&o.drill?1200:won?'],
   ['const seals=first&&o.boss?1:0','const items=[],loot=Growth.spoils(r,o,won,first,items)'],
-  ['r.seals+=seals',''],['return {xp,seals,first}','return {xp,loot,items,first}'],
+  ['r.seals+=seals',''],['return {xp,seals,tickets,first}','return {xp,loot,items,tickets,first}'],
   ['Math.round(u.attack*2.65)','Math.round(u.attack*2.65*(u.ability??1))'],
   ['const allowed=available(stage)','const allowed=Growth.team(r,available(stage),stage)'],
   ['for(const id of available(stage))deploy(r,id)','for(const id of Growth.team(r,available(stage),stage))deploy(r,id)']

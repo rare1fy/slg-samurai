@@ -1,6 +1,6 @@
 import {fitSpeech} from './speech-fit.ts'
 import {trialLines,type TrialLine} from './trial-lines.ts'
-import {firstChapterPay} from './quest-payout.ts'
+import {firstChapterPay,mineVictoryPay,mineCollectPay} from './quest-payout.ts'
 import {escapeLine} from './lines.ts'
 import {fx} from './foley.ts'
 import {spokenLine,stopVoice} from './voice.ts'
@@ -72,7 +72,10 @@ export function caseAction(s:Player,act:string):boolean{
     case 'fight':
       if(act!=='victory'&&act!=='defeat')return false
       t.lost=act==='defeat'
-      if(!t.lost)t.phase='repair'
+      if(!t.lost){
+        t.phase='repair'
+        for(const [k,v] of Object.entries(mineVictoryPay))s.stock[k as keyof typeof mineVictoryPay]+=v
+      }
       if(t.mineStop==='formation')t.mineStop=t.lost?'battle':'cart'
       break
     case 'repair':
@@ -90,9 +93,7 @@ export function caseAction(s:Player,act:string):boolean{
     case 'collect':{
       if(act!=='collect')return false
       syncMineProgress(s)
-      s.stock.iron+=1000;s.stock.jade+=8
-      if(t.ruling==='escort')s.stock.wood+=30
-      else s.stock.food+=30
+      for(const [k,v] of Object.entries(mineCollectPay))s.stock[k as keyof typeof mineCollectPay]+=v
       t.phase='settled';t.done=true
       break
     }
@@ -165,7 +166,7 @@ function choices(t:CaseState,page:ReturnType<typeof currentPage>){
     case 'repair':return ['清理碎石，修复矿道和水轮。',controls('repair','build','修好铁山')]
     case 'recruit':return ['铁山复工还缺一位矿师。',controls('recruit','hero','招募金山井助')]
     case 'assign':return ['派他去铁山，就能持续产出铁砂。',controls('assign','quest','派往铁山')]
-    case 'collect':return ['铁砂 +1000　勾玉 +8　'+(t.ruling==='escort'?'木材':'稻米')+' +30',controls('collect','bag','收取首批铁砂')]
+    case 'collect':return ['铁砂 +1000',controls('collect','bag','收取首批铁砂')]
     case 'settled':return ['矿师已上工，可以在主城收取铁砂。',controls('exit','city','返回城中')]
   }
 }

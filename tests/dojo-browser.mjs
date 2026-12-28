@@ -4,7 +4,6 @@ import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright-core'
 import {dojoDoor,dojoEntry,dojoPads,dojoRack,dojoAisle} from '../src/dojo.ts'
 import {autoSlot} from '../src/saves.ts'
-import {shiftPay} from '../src/quest-payout.ts'
 
 // The preview owns an in-memory save. Read it to verify the actual debit,
 // hand-off and quest progression without mutating game state in this test.
@@ -82,7 +81,7 @@ try{
  // They cannot offset or inflate the cost of this construction pad.
  const shifts=paid.released-before.released
  assert.equal(paid.land.deskCoin??0,Math.min(4500,(before.land.deskCoin??0)+shifts*(30+10*before.levels.prison)))
- assert.equal(before.stock.coin+shiftPay.coin-paid.stock.coin,600)
+ assert.equal(before.stock.coin-paid.stock.coin,600)
  const bubble=()=>page.evaluate(()=>PXUI.node('muster_words').vars.v)
  const lines=new Set()
  for(let i=0;i<3;i++){

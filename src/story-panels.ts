@@ -6,7 +6,7 @@ import {sites} from './design.ts'
 import type {State} from './game.ts'
 import {researchPanel} from './research.ts'
 import {current,type Beat} from './land.ts'
-import {bountyPay} from './quest-payout.ts'
+import {bountyReward} from './quest-payout.ts'
 import {busts as faces} from './cast-art.ts'
 
 type Pict=(name:string,size?:number)=>string
@@ -28,7 +28,8 @@ export function wantedBoard(s:State,pict:Pict,beat?:Beat){
    '<b>'+o.role+' · '+o.name+'</b><small>据点 · '+o.place+'</small>'+pill+'</article>'
  }).join('')
  const tip=pursuitNote(caught)
- const notice=beat?'<p class="sp-lead">'+(beat.kind==='reward'?'本次讨捕 · 勾玉 +'+bountyPay.jade+'　':'')+beat.detail+'</p>':''
+ const rewardJade=beat?.kind==='reward'?bountyReward(beat.index).jade:0
+ const notice=beat?'<p class="sp-lead">'+(rewardJade?'本次讨捕 · 勾玉 +'+rewardJade+'　':'')+beat.detail+'</p>':''
  const foot=beat&&l
   ?'<div class="duty-receipt">'+btn('任务簿','任务目录','alt','quest',pict)+btn('办妥-'+l.cursor,beat.action||(beat.kind==='reward'?'盖印领赏':'领命出阵'),'',beat.kind==='reward'?'gift':'quest',pict)+'</div>'
   :'<div class="sp-actions">'+btn(caught>=outlaws.length?'战报':'令',caught>=outlaws.length?'查看战报':'前往当前追捕','','sword',pict)+btn('评星','领地功绩','alt','star',pict)+'</div>'

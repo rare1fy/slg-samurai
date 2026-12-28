@@ -32,11 +32,11 @@ export function init(r,demo=false){
  r.equipped=arr('equipped',v=>equipment.map((_,j)=>v?.[j]===true))
  r.awake=arr('awake',(v,i,q)=>q==='UR'&&r.stars[i]===10?num(v,0,capAwake):0)
  r.awakePieces=arr('awakePieces',(v,i,q)=>q==='UR'?(fresh&&demo?50:num(v)):0)
- r.pieces=arr('pieces',(v,i)=>fresh?(demo?[7,10,10,2,4,10][i]:[2,3,0,0,0,0][i]):num(v))
- r.wild=Object.fromEntries(['UR','SSR','SR'].map(q=>[q,fresh?(demo?24:2)+num(r.seals)*3:num(r.wild?.[q])]))
- r.books=fresh?(demo?1200:100):num(r.books)
+ r.pieces=arr('pieces',(v,i)=>fresh?(demo?[7,10,10,2,4,10][i]:0):num(v))
+ r.wild=Object.fromEntries(['UR','SSR','SR'].map(q=>[q,fresh?(demo?24:0)+num(r.seals)*3:num(r.wild?.[q])]))
+ r.books=fresh?(demo?1200:0):num(r.books)
  r.skills=arr('skills',(v,i)=>Array.from({length:count(i)},(_,j)=>num(v?.[j],1,limit(r,i,j))))
- r.experience=num(r.experience)
+ r.experience=fresh&&demo?Math.max(num(r.experience),500):num(r.experience)
  r.growthVersion=1
  r.seals=0
  return r
@@ -123,12 +123,16 @@ export function attributes(r,i,force,h,research={attack:0,defense:0}){
 export const specialFactor=u=>u.abilityReady===false?1:(u.ability??1)*(u.technique??1)
 // Compare effective durability and a mix of ordinary hits and automatic skills.
 // Enemy units have no training modifiers. The same function feeds both totals.
-export function rating(u){
+// Road encounters convert both sides' real HP and attack weights onto one shared score scale.
+export const roadScale=3.63
+const score=(u,scale)=>{
  const hp=u.max??u.hp
- return Math.round(hp*.15/(u.incoming??1)+u.attack*1.45*(.75+.25*specialFactor(u)))
+ return Math.round((hp*.15/(u.incoming??1)+u.attack*1.45*(.75+.25*specialFactor(u)))*scale)
 }
+export function rating(u){return score(u,1)}
+export function roadRating(u){return score(u,roadScale)}
 export function spoils(r,o,won,first,items=[]){
- if(!won)return ''
+ if(!won||o.road||!o.drill&&o.stage<=3)return ''
  const n=o.drill?30:first?6:3,books=o.drill?1200:first?300:100
  r.books+=books
  const target=o.drill?o.target:o.stage===0?5:(o.stage-1)%6

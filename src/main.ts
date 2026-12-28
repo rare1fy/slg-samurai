@@ -68,7 +68,8 @@ import './field-actions.css'
 import './shogun.css'
 import './upgrade.css'
 import {setStructure,setAward} from './pxui/ceremony'
-import {bountyPay,defensePay,firstGift,festivalPay,supplyPack,credit} from './quest-payout'
+import {bountyReward,defensePay,firstGift,festivalPay,supplyPack,credit} from './quest-payout'
+import {settleQuestXp,syncXpLedger} from './quest-xp'
 import {handleResearch} from './research'
 import {handleField} from './field-actions'
 import {handleDaily} from './daily-ui'
@@ -376,6 +377,7 @@ function refreshSlot(next?:State){
    else if(!l.defensePaid&&!l.done.includes(64)&&(s.trial.done||s.trial.mineStop==='chapter'||s.trial.mineStop==='rebuildPlan'||s.trial.mineStop==='town'||s.trial.mineStop==='wreck'||['recruit','assign','collect'].includes(s.trial.phase)))startDefenseClock(s.trial)
   }
  }
+ syncXpLedger(s,demo);settleQuestXp(s,demo)
  // Preserve paid materials, accepted testimony and the room on a legacy
  // east-west desk save. Move only the old footprints, once.
  if(s.scene==='room'&&s.land?.hall==='office'&&!s.land.officeRows){
@@ -581,7 +583,7 @@ function wolfBoard(){
   inBattle=false;clock=performance.now();lastStep=s.step
   const b=current(s)
   if(b)landGuide(b,true)
- })
+ },demo)
 }
 function tavern(part:'host'|'staff'|'draw'){
  if(inBattle)return
@@ -1021,6 +1023,7 @@ async function hearing(){
  const stage=await import('./battle').catch(resumeAfterLoadError)
  if(!stage)return
  openCase(play,s,settle=>{
+  settleQuestXp(s,demo)
   stage.openBattle(play,{title:'铁山 · 生擒朝仓义胤',stage:3,force:forces(s),boss:true,guided:true,demo,onCancel:()=>settle(false)},settle)
  },()=>{syncLand(s);save()},()=>{
   syncLand(s);lastStep=s.step
@@ -1047,7 +1050,7 @@ function battle(index=-1){
  if(inBattle)return
  if(index>=0&&!mayMarch(s,index))return
  const p=points[index],intro=index<0,loss=p?.kind==='loss'
- stopInput();close();inBattle=true;save()
+ stopInput();close();inBattle=true;settleQuestXp(s,demo);save()
  const restore=()=>{inBattle=false;clock=performance.now()}
  openBattle(play,{title:intro?task(s).title:zones[p.area-1].name+' · '+p.label,
   stage:intro?(s.step===16?1:2):battleStage(s.campaign,index),
@@ -1062,8 +1065,8 @@ function battle(index=-1){
     const prior=s.campaign.cleared
     const stock={...s.stock}
     const msg=resolvePoint(s,index,won)
+    syncLand(s,won);settleQuestXp(s,demo);lastStep=s.step
     if(won)px.harvest.settle(stock,s.stock)
-    syncLand(s);lastStep=s.step
     if(msg)note(s,msg)
     if(won&&p.label==='4-3'){
      px.notify('');cue('surrender')
@@ -1173,7 +1176,7 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   const i=Number(id.slice('finish-b-'.length)),msg=confirmDistrictBuild(s,i)
   if(!msg)return
   record(s,'build');fx(s.campaign.levels[i]>1?'upgrade':'buildDone')
-  note(s,msg);syncLand(s);lastStep=s.step;save()
+  note(s,msg);syncLand(s);settleQuestXp(s,demo);lastStep=s.step;save()
   finishedStructure('b-'+i,buildings[i].name,s.campaign.levels[i])
   return
  }
@@ -1181,6 +1184,7 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   if(s.scene!=='city')return
   const k=value as Lot,msg=confirmBuild(s,k)
   if(msg){
+   settleQuestXp(s,demo)
    fx(s.levels[k]>1?'upgrade':'buildDone');complete(msg);save()
    finishedStructure('l-'+k,lots[k].name,s.levels[k])
   }
@@ -1240,7 +1244,7 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
  const b=current(s)
  if(b?.id===84&&b.kind==='assign'&&(id==='staff-21'||id==='b-21')){tavern('staff');return}
  if(b?.kind==='summon'&&(id==='酒馆'||id.startsWith('ret-pub-hero'))){tavern('draw');return}
- if((id==='英雄'||id==='酒馆'||id==='ret-pub-hero')&&s.land?.done.includes(106)&&!s.land.done.includes(121)){
+ if((id==='英雄'||id==='酒馆'||id==='ret-pub-hero')&&s.land?.done.includes(57)&&!s.land.done.includes(121)){
   stopInput();close();inBattle=true;px.notify('');save()
   roadHouse(play,s,demo,id!=='英雄',()=>{inBattle=false;clock=performance.now();stopInput();save()})
   return
@@ -1257,13 +1261,17 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
    else fx(kind==='explore'?'fog':kind==='second'||kind==='camp'?'recruit':b?.id===129?'buildDone':'seal')
   }
   if(msg){
+   settleQuestXp(s,demo)
    if(b?.kind==='camp'&&s.land?.herdPending&&previous==='staff-13')s.land.heldDispatch=13
    if(b?.kind==='second'&&s.land&&previous==='staff-'+(b.lot??b.index)&&s.land.seconds.includes(previous.slice(6))){
     s.land.heldDispatch=b.lot==='mill'||b.lot==='farm'?b.lot:b.index
    }
    complete(note(s,msg))
    if((b?.kind==='second'||b?.kind==='camp')&&previous.startsWith('staff-')&&!s.dialogue&&!page)show(previous)
-   if(b?.kind==='reward'&&s.land?.rewards.includes(b.index!)&&!s.dialogue&&!page)showReceipt(bountyPay)
+   if(b?.kind==='reward'&&s.land?.rewards.includes(b.index!)&&!s.dialogue&&!page){
+    const reward=bountyReward(b.index)
+    if(Object.keys(reward).length)showReceipt(reward)
+   }
 
   }
   return
@@ -1835,7 +1843,7 @@ function frame(now:number){
    const msg=confirmDistrictBuild(s,i)
    if(msg){
     record(s,'build');fx(s.campaign.levels[i]>1?'upgrade':'buildDone');effect(s,districtAt(s,i),districtAt(s,i),'stamp','成')
-    syncLand(s);complete(msg)
+    syncLand(s);settleQuestXp(s,demo);complete(msg)
    }
   }
  }
@@ -1845,6 +1853,7 @@ function frame(now:number){
   const k=s.order.lot
   close()
   const result=confirmBuild(s,k)
+  settleQuestXp(s,demo)
   fx(k==='castle'?'upgrade':'buildDone')
   effect(s,lots[k].at,lots[k].at,'stamp','成')
   complete(result)

@@ -5,7 +5,7 @@ import {beats,current,openStory,syncLand} from '../src/land.ts'
 import {autoSlot,battleSlot} from '../src/saves.ts'
 import {createRoster} from '../src/battle/combat.ts'
 import {pubRecord} from '../src/retainer-pub.ts'
-import {bountyPay} from '../src/quest-payout.ts'
+import {bountyReward} from '../src/quest-payout.ts'
 import {init} from '../art/edo-ui/runtime/progression.mjs'
 
 const hooks=registerHooks({resolve(spec,ctx,next){
@@ -49,7 +49,7 @@ function reject(action){
  assert.deepEqual({s,slots},before)
 }
 step('next','host',84)
-assert.equal(s.stock.jade,save.stock.jade+bountyPay.jade)
+assert.equal(s.stock.jade,save.stock.jade+(bountyReward(1).jade??0))
 assert.deepEqual(s.land.rewards,[1])
 reject('next')
 step('confirm',undefined,84)

@@ -32,7 +32,8 @@ for(const id of ['马车贸易','秘密行动','瞭望','field-history','field-b
 assert.equal(s.field,undefined)
 const starting={...s.stock}
 assert.match(render('field-quote-2'),/field-send-2-1/)
-for(const id of ['send-4-1','send-0-1','send-1.5-1','send-2-99','send-abc-1'])act(id)
+const over='send-'+(Math.floor(s.stock.jade/3)+1)+'-1'
+for(const id of [over,'send-0-1','send-1.5-1','send-2-99','send-abc-1'])act(id)
 assert.deepEqual(s.stock,starting)
 act('send-2-1')
 act('send-2-1')
@@ -60,6 +61,7 @@ tick(s,100)
 act('receive-1')
 assert.equal(fieldStatus(s).trade,1)
 act('receive-2')
+s.stock.jade=1
 assert.match(render('马车贸易'),/勾玉不足/)
 
 const energy=s.energy

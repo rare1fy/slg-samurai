@@ -126,7 +126,7 @@ const saveAndLoad=r=>JSON.parse(JSON.stringify(roadSave(r)))
  const stage=battleStage(newCampaign(),index)
  assert.equal(stage,13)
  const o=challenge(stage),r=prepareRoad(createRoster(),stage)
- r.experience=50000
+ r.experience=1000000
  function train(id,target){
   for(let lv=roadLevel(r,id);lv<target;lv++){
    const xp=r.experience

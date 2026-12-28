@@ -94,7 +94,7 @@ function requirements(s:State,lot:Lot|undefined,index:number,level:number){
  if(trial)add(false,iconOf('sword')+'铁山审案','审案','前往')
  if(escort)add(false,iconOf('wanted')+'押送弥五郎','令','前往')
  if(lot!=='castle')add(!locked,iconOf('city')+'天守阁 Lv.'+(level+1),'l-castle','前往')
- const cost:Cost=lot?price(s,lot):districtCost(level)
+ const cost:Cost=lot?price(s,lot):districtCost(level,index)
  let missing=''
  for(const k of keys(cost)){
   const need=cost[k]||0

@@ -1,11 +1,11 @@
 import {relief} from './items.ts'
-import {openingPay,shiftPay,bountyPay} from './quest-payout.ts'
+import {openingPay,bountyReward,landQuestPay} from './quest-payout.ts'
 import {story,posts,lots,sites,type Lot,type Post} from './design.ts'
 import {itinerary,task,free,names,orderText,price,type Cost,type State} from './game.ts'
 import {mainQuestCount,beats,questIds,current,halls} from './land.ts'
 import {materials,tariff,type Tariff} from './deposit.ts'
 import {wingTask} from './wings.ts'
-import {nextPoint,zones,points,buildings} from './campaign.ts'
+import {nextPoint,zones,points,buildings,districtCost} from './campaign.ts'
 import {districtWork} from './districtStory.ts'
 import {taskHeader,dailyTasks,rewardTiles} from './daily-ui.ts'
 
@@ -39,8 +39,7 @@ export function questChapters(){
    45:'启用三间新牢房',64:'收押朝仓义胤',65:'救治两名轻伤员',67:'医师接诊',
    68:'安排候诊',94:'启用三间新牢房',108:'收押望月源十郎',111:'派两名守卫',113:'训练两名捕吏'
   }
-  const final=tasks[tasks.length-1]
-  const pay=final.kind==='hall'||final.kind==='post'?shiftPay:undefined
+  const pay=landQuestPay(id)
   entries.push({id,pay,title:title[id]||b.title,location:b.hall?halls[b.hall]:b.post?location(b.post):
    b.kind==='case'?'铁山':b.kind==='battle'?'战场':b.lot?location(b.lot):'城下'})
  }
@@ -100,9 +99,13 @@ export function directive(s:State):Directive{
    d.action=d.reward?'领奖':b.kind==='scene'||b.kind==='letter'?'查看':'前往'
    if(b.kind==='build'){
     const level=s.campaign.levels[b.index!]||0
-    d.cost={coin:50*(level+1),wood:20*(level+1)}
+    const cost=districtCost(level,b.index!)
+    if(Object.keys(cost).length)d.cost=cost as Tariff
    }
-   if(b.kind==='upgrade'&&b.lot)d.cost=price(s,b.lot) as Tariff
+   if(b.kind==='upgrade'&&b.lot){
+    const cost=price(s,b.lot)
+    if(Object.keys(cost).length)d.cost=cost as Tariff
+   }
   }
  }else if(free(s)){
   if(s.scene==='city'){
@@ -129,7 +132,10 @@ export function directive(s:State):Directive{
   }
  }else{
   d.hint=location(q.where)+' · '+(q.action==='defend'?'迎击赤鬼众':q.action==='assign'?'派人去干活':q.action==='collect'?'收取产出':'查看建筑')
-  if(q.action==='build'||q.action==='upgrade')d.cost=price(s,q.where as Lot) as Tariff
+  if(q.action==='build'||q.action==='upgrade'){
+   const cost=price(s,q.where as Lot)
+   if(Object.keys(cost).length)d.cost=cost as Tariff
+  }
  }
  if(d.cost&&d.paid){
   const a=materials(d.cost)
@@ -194,7 +200,7 @@ export function questBook(s:State,id:string,demo:boolean,busts:Record<number,str
   return '<li class="duty-row present" data-number="'+(index===undefined?'event':index+1)+'" aria-current="step">'+
    '<div class="duty-main"><span class="duty-num">'+(number||pict(d.reward?'gift':'quest'))+'</span>'+
    '<div class="duty-task"><b>'+d.title+' '+progress+'</b><span>'+d.hint+'</span>'+
-   payout(d.reward?bountyPay:pay)+'</div>'+
+   payout(d.reward?bountyReward(current(s)?.index):pay)+'</div>'+
    '<button class="duty-act'+(ready||guiding?' claim':'')+'" data-act="'+action+'" aria-label="'+label+' · '+d.title+'">'+label+' <i class="scene-next" aria-hidden="true"></i></button></div>'+
    '<div class="duty-now"><p>'+d.detail+'</p>'+route+bill+'</div></li>'
  }

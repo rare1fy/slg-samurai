@@ -68,8 +68,9 @@ export function shiftPost(s:State,key:string){
  }else{
   const speed=assigned?(lot?rates(s)[lot]:districtRate(s,+key,level,researchPercent)):0
   const cap=lot?capacity(s,lot):districtCapacity(level,+key,s)
-  const seconds=speed?Math.ceil(cap/speed):0
-  const time=seconds?(seconds>=60?Math.floor(seconds/60)+' 分 ':'')+seconds%60+' 秒':'—'
+  const minutes=speed?Math.floor(cap/speed/60+1e-8):0
+  const hours=Math.floor(minutes/60)
+  const time=minutes?[(hours?hours+' 小时':''),(minutes%60?minutes%60+' 分':'')].filter(Boolean).join(' '):'—'
   rows.push(['每小时产出','+'+(speed*3600).toLocaleString('zh-CN',{maximumFractionDigits:2})],['产满用时',time])
  }
  const action='办妥-'+(done?l.cursor-1:l.cursor)

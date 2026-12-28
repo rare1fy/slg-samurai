@@ -15,7 +15,8 @@ export type ManualSave=Snapshot|'empty'|'invalid'|'unavailable'
 export function validRoster(r:Roster|null):r is Roster{
  return !!r&&[r.levels,r.stars,r.slots,r.wins].every(Array.isArray)&&
   r.levels.length===heroes.length&&r.stars.length===heroes.length&&
-  [...r.levels,...r.stars,r.experience,r.seals].every(Number.isSafeInteger)
+  [...r.levels,...r.stars,r.experience,r.seals].every(Number.isSafeInteger)&&
+  (r.xpClaims===undefined||Array.isArray(r.xpClaims))
 }
 
 function validExpeditions(s:State){
@@ -51,7 +52,8 @@ function validState(s:State){
   wingIds.every(k=>Array.isArray(s.wings.rooms[k].services))&&
   (!s.order||keys(lots).includes(s.order.lot))&&validExpeditions(s)&&
   (s.scene!=='room'||!!l)&&(!l||keys(halls).includes(l.hall)&&(!l.active||!!beats[l.cursor])&&
-   [l.done,l.opened,l.seconds,l.members,l.prisoners,l.seals,l.bounties,l.rewards,l.trained,l.camp].every(Array.isArray))
+   [l.done,l.opened,l.seconds,l.members,l.prisoners,l.seals,l.bounties,l.rewards,l.trained,l.camp].every(Array.isArray)&&
+   (l.xpPaid===undefined||Array.isArray(l.xpPaid))&&(l.xpDue===undefined||Array.isArray(l.xpDue)))
 }
 
 export function readManual(demo:boolean):ManualSave{

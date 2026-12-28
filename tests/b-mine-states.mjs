@@ -28,7 +28,7 @@ function verifyAssets(){
  for(const {src,id} of nodes.values())if(src?.startsWith('assets/'))assert(existsSync('ui/'+src),id+' missing '+src)
 }
 for(const [page,tone,quantities,checks] of [
- ['tasks','gold',['5','500','300','300'],'✓✓✓✓'],
+ ['tasks','gold',['50','1,000','1,000'],'✓✓✓✓'],
  ['chapter','red',['75','2,000','2,000','2,000'],'✓✓！！'],
  ['defended','pine',['75','2,000','2,000','2,000'],'✓✓✓✓'],
  ['chapter','red',['75','2,000','2,000','2,000'],'✓✓！！']
@@ -39,7 +39,8 @@ for(const [page,tone,quantities,checks] of [
  assert.equal(hud('clock').visible,page==='chapter')
  assert.equal(hud('expiry').visible,page!=='tasks')
  if(page==='chapter')assert.match(hud('expiry').vars.v,/^\d\d:\d\d:\d\d$/)
- assert.deepEqual([0,1,2,3].map(i=>hud('amount_'+i).vars.v),quantities)
+ assert.deepEqual([0,1,2,3].map(i=>hud('gift_'+i).visible),[0,1,2,3].map(i=>i<quantities.length))
+ assert.deepEqual(quantities.map((_,i)=>hud('amount_'+i).vars.v),quantities)
  assert.equal([0,1,2,3].map(i=>hud('mark_'+i).vars.v).join(''),checks)
  hud('accept').tap()
  assert.equal(actions.pop(),'accept')

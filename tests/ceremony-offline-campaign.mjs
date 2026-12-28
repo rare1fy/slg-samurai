@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright-core'
 import {demonstration} from '../src/game.ts'
 import {mainQuestCount} from '../src/land.ts'
-import {auto,createRoster} from '../src/battle/combat.ts'
+import {auto,createRoster,stageXp} from '../src/battle/combat.ts'
 import {points,moveParty} from '../src/campaign.ts'
 import {autoSlot,battleSlot} from '../src/saves.ts'
 
@@ -48,7 +48,7 @@ async function test(file,stage,level,win){
   assert.equal(await result.locator('[data-battle=train]').count(),win?0:1)
   const before=await readArmy()
   assert.equal(before.wins.includes(stage),win)
-  assert.equal(before.experience-roster.experience,win?116+stage*5:24)
+  assert.equal(before.experience-roster.experience,win?stageXp(stage):24)
   const key=win?'victory':'defeat'
   await page.screenshot({path:out+'/'+key+'.png'})
   for(const tab of ['stats','taken','prizes']){

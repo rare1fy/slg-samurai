@@ -107,11 +107,11 @@ async function run(stage,level,won){
    await snap('win')
    const missing=await page.evaluate(()=>{
     const {img,assetMap}=PXUI._st
-    return Array.from({length:10},(_,i)=>PXUI.node('ceremony_win_prize_'+i+'_icon').src)
-     .filter(src=>!img.get(assetMap[src])?.ok)
+    return Array.from({length:10},(_,i)=>PXUI.node('ceremony_win_prize_'+i).visible?PXUI.node('ceremony_win_prize_'+i+'_icon').src:null)
+     .filter(src=>src&&!img.get(assetMap[src])?.ok)
    })
-   assert.deepEqual(missing,[],'all ten images should already be decoded before selecting prizes')
-   console.log('PASS 2-5 loaded all ten prize images before leaving damage stats')
+   assert.deepEqual(missing,[],'all visible prize images should already be decoded before selecting prizes')
+   console.log('PASS 2-5 loaded all visible prize images before leaving damage stats')
   }else if(won){
    assert.equal(await visible('next'),false)
    await blank()
@@ -180,18 +180,18 @@ async function run(stage,level,won){
     if(n('').visible)return [n('_label').vars.value,Number(String(n('_qty').vars.value).replaceAll(',',''))]
    }).filter(Boolean))
    const last=stage===12
-   const drops=[['修行经验',paid.experience-base.experience],
-    [last?'弥七专属碎片':'重信专属碎片',paid.pieces[last?5:3]-base.pieces[last?5:3]],
-    ['通用碎片',paid.wild.SR-base.wild.SR],['技能书',paid.books-base.books]]
-   if(last)drops.push(['重信碎片',paid.road.shards[3]-(base.road.shards?.[3]||0)])
-   assert.deepEqual(drops,last?[['修行经验',1104],['弥七专属碎片',6],['通用碎片',6],['技能书',300],['重信碎片',12]]:
-    [['修行经验',648],['重信专属碎片',6],['通用碎片',6],['技能书',300]])
-   const stock=last?[['铜钱',980],['稻米',380],['木材',380],['铁砂',300],['工匠',3]]:[['铜钱',180],['稻米',70],['木材',70]]
+   const drops=[['修行经验',paid.experience-base.experience]]
+   assert.equal(paid.books,base.books)
+   assert.deepEqual(paid.pieces,base.pieces)
+   assert.deepEqual(paid.wild,base.wild)
+   if(last)drops.push(['重信碎片',paid.road.shards[3]-(base.road.shards?.[3]||0)],['招募券',paid.pub.tickets-(base.pub?.tickets||0)])
+   assert.deepEqual(drops,last?[['修行经验',17000],['重信碎片',12],['招募券',1]]:[['修行经验',5000]])
+   const stock=last?[['勾玉',55],['稻米',5700],['木材',5700],['工匠',3]]:[['勾玉',50],['稻米',1700],['木材',1700]]
    assert.deepEqual(entries,[drops[0],...stock,...drops.slice(1)])
    for(const i of [1,entries.length-1]){
     await tap('prize_'+i)
     await pxScreen(page,'shared_prize')
-    assert.equal(await page.evaluate(()=>PXUI.node('prize_title').vars.v),entries[i].join(' × '))
+    assert.equal(await page.evaluate(()=>PXUI.node('prize_title').vars.v),entries[i][0]+' × '+entries[i][1].toLocaleString('zh-CN'))
     if(i===1)assert.match(await page.evaluate(()=>PXUI.node('prize_content').vars.v),/返回地图后到账/)
     await snap(i===1?'map-item':'last-item')
     await blank();await pxScreen(page,'shared_prize',false)
@@ -221,7 +221,7 @@ async function run(stage,level,won){
   if(ledger){
    const now=await city()
    const delta=key=>now.stock[key]-prior.stock[key]
-   const map=[['铜钱',delta('coin')],['稻米',delta('food')],['木材',delta('wood')],['铁砂',delta('iron')],['工匠',now.artisans-prior.artisans]].filter(([,n])=>n)
+   const map=[['勾玉',delta('jade')],['铜钱',delta('coin')],['稻米',delta('food')],['木材',delta('wood')],['铁砂',delta('iron')],['工匠',now.artisans-prior.artisans]].filter(([,n])=>n)
    assert.deepEqual(map,ledger.stock)
    writeFileSync(out+'/'+stage+'-ledger.json',JSON.stringify({...ledger,afterExit:{...now.stock,artisans:now.artisans},map},null,2))
    console.log('PASS',stage,'visible prizes matched both ledgers across exit',ledger.entries.length)
@@ -292,7 +292,7 @@ async function roadBranches(){
   assert.deepEqual(await army(),before)
   const ranks=()=>page.evaluate(()=>[0,1,2,3].flatMap(i=>{
    const k='road_deploy_unit'+i,h=PXUI.node(k),rank=PXUI.node(k+'_rank')
-   return h.visible&&rank.visible?[[h.ov.act,rank.vars.value]]:[]
+   return h.visible&&rank.visible?[[h.ov.act,rank.vars.count??rank.vars.value]]:[]
   }))
   assert.deepEqual(await ranks(),[])
   await snap('formation')
@@ -302,7 +302,7 @@ async function roadBranches(){
   await snap('tavern')
   assert.equal(await bt.count(),0)
   const start=await army()
-  const rewards=[[4,10],[-1,190],[170,1],[3,1],[-2,100]]
+  const rewards=[[4,10],[-1,5000],[170,1],[3,1],[-2,100]]
   assert.deepEqual(start.road.shards,{3:12})
   for(let i=0;i<5;i++){
    await tap(i?'road_card_draw':'road_house_draw')
@@ -327,7 +327,7 @@ async function roadBranches(){
   const claimed=await army()
   assert.deepEqual(claimed.road.shards,{3:13,4:10,170:1})
   assert.equal(claimed.books,start.books+100)
-  assert.equal(claimed.experience,start.experience+190)
+  assert.equal(claimed.experience,start.experience+5000)
   console.log('PASS 5 draws, no auto reveal or extra award.')
   await snap('book')
   await tap('road_card_team')
@@ -395,7 +395,7 @@ async function roadBranches(){
    await page.locator('#battle[data-phase=formation]').waitFor()
    await page.waitForTimeout(560)
    await pxScreen(page,'road_deploy')
-   assert.deepEqual(await ranks(),[['hero-3','★1']])
+   assert.deepEqual(await ranks(),[['hero-3',1]])
    const r=await army()
    assert.equal(r.road.marks[3],6)
    assert.equal(r.road.marks[4],5)

@@ -23,7 +23,7 @@ const s=demonstration()
 s.step=mainQuestCount;s.stock.jade=55;s.campaign.opened=0;s.guards=0
 const r=init(createRoster())
 Object.assign(r,{levels:[36,28,25,23,18,13],stars:[5,4,1,2,9,1],steps:[0,0,0,2,4,0],pieces:[12,22,4,0,60,10],
- slots:[1,4,0,3,-1],experience:26680,books:620,wild:{UR:0,SSR:18,SR:0},pub:pubRecord()})
+ slots:[1,4,0,3,-1],experience:26680,books:620,wild:{UR:0,SSR:18,SR:0},pub:pubRecord({tickets:10})})
 r.equipped[0]=[true,true,false,false]
 r.equipped[1]=[true,true,false,true];r.skills[1]=[4,4,2,2,1];r.awakePieces[4]=80
 r.pub.count.hero=11

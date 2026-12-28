@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
 import {start,task,free,order,confirmBuild,assign,collect,advance,finishPost,targetPost,forces,tick,price,enough} from '../src/game.ts'
 import {tariff,contribute,waiting,workDuration} from '../src/deposit.ts'
-import {zones,points,buildings,develop,confirmDistrictBuild,production,reveal,nextPoint,isChestOpen,moveParty,arrive,resolvePoint} from '../src/campaign.ts'
+import {zones,points,buildings,develop,confirmDistrictBuild,production,reveal,nextPoint,isChestOpen,moveParty,arrive,resolvePoint,districtCost,chestReward} from '../src/campaign.ts'
 import {inWave,districtWork,districtScenes} from '../src/districtStory.ts'
-import {Skirmish,createRoster,available,auto,stats,cost,strengthen,reward} from '../src/battle/combat.ts'
+import {Skirmish,createRoster,available,auto,stats,cost,stageXp,strengthen,reward} from '../src/battle/combat.ts'
 
 // Keep the actual case state transitions, excluding only the two client-only presentation imports.
 const hooks=registerHooks({
@@ -53,7 +53,7 @@ function fight(stage,title,boss=false,scriptedLoss=false){
   const result=reward(r,o,battle.result)
   assert.equal(result.first,!scriptedLoss)
   assert.equal(result.seals,boss&&!scriptedLoss?1:0)
-  assert.equal(result.xp,scriptedLoss?0:116+5*stage)
+  assert.equal(result.xp,scriptedLoss?0:stageXp(stage))
   history.push({stage,title,won:battle.result,force:o.force})
   verifyFunds()
   return battle.result
@@ -62,8 +62,8 @@ function fight(stage,title,boss=false,scriptedLoss=false){
 function build(lot){
   const lv=s.levels[lot]
   const need=price(s,lot)
-  for(let n=0;n<12&&!enough(s,need);n++){
-    tick(s,60)
+  for(let n=0;n<150&&!enough(s,need);n++){
+    tick(s,12000)
     collect(s,'mill');collect(s,'farm')
     for(const id of c.workers)develop(s,id,'入库')
   }
@@ -152,8 +152,8 @@ function visit(i){
   if(p.kind==='chest'){
     assert.ok(isChestOpen(c,i))
     resolvePoint(s,i,true)
-    assert.equal(s.stock.jade-before.jade,25)
-    assert.equal(s.stock.coin-before.coin,250)
+    assert.equal(s.stock.jade-before.jade,chestReward(i).jade)
+    assert.equal(s.stock.coin-before.coin,chestReward(i).coin||0)
     assert.equal(c.cleared,prior)
     assert.equal(isChestOpen(c,i),false)
     chests.push(p.area)
@@ -197,7 +197,8 @@ for(const [index,zone] of zones.entries()){
   assert.equal(districtWork(c),area<=5?id:-1)
   const workers=s.artisans
   assert.ok(workers>0)
-  const paid={...s.stock,wood:s.stock.wood-20,coin:s.stock.coin-50}
+  const cost0=districtCost(0,id),paid={...s.stock}
+  for(const [k,n] of Object.entries(cost0))paid[k]-=n
   assert.ok(develop(s,id,'修建'))
   assert.deepEqual(c.ready,[id])
   assert.equal(c.levels[id],undefined)
@@ -217,7 +218,7 @@ for(const [index,zone] of zones.entries()){
   assert.ok(c.workers.includes(id))
   assert.equal(s.artisans,workers-1)
   const old=c.stored[id]
-  tick(s,12)
+  tick(s,30)
   assert.ok(c.stored[id]>old)
   gather(id);gather(0)
   for(const k of ['mill','farm'])assert.ok(collect(s,k))

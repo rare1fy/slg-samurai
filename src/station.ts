@@ -23,12 +23,12 @@ export const wardAdmission=(s:State)=>s.land?.done.includes(66)&&s.land.clinicAt
 export function bankShift(s:State,n:number,amount:number){
  const l=s.land
  if(!l?.done.includes(43))return false
- const onsite=paymentRoom(s)
+ const onsite=paymentRoom(s),hold=onsite||l.active
  l.cellCoins??=doorCoins.map(()=>0)
  const fill=(j:number,delta:number,cap:number)=>l.cellCoins![j]=Math.min(cap,(l.cellCoins![j]||0)+delta)
  for(let i=0;i<n;i++){
   const ticket=s.released+i
-  l.deskCoin=Math.min(4500,(l.deskCoin||0)+(onsite?amount:0)+30)
+  l.deskCoin=Math.min(4500,(l.deskCoin||0)+(hold?amount:0)+30)
   fill(ticket%6,10,90)
   fill(6+ticket%2,100,1200)
   fill(8,50,4500)
@@ -37,7 +37,7 @@ export function bankShift(s:State,n:number,amount:number){
   if(l.done.includes(96))fill(13+ticket%3,10,90)
   if(l.done.includes(97))fill(16,40,350)
  }
- return onsite
+ return hold
 }
 export function takeCash(s:State,p:Point){
  const l=s.land

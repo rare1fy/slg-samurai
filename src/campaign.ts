@@ -1,6 +1,7 @@
 import {axis,cityAt,siteAt,siteYaw} from './city-plan.ts'
-import {distance, type Point} from './design.ts'
-import type {State} from './game.ts'
+import {distance,keys,type Point} from './design.ts'
+import type {Cost,State} from './game.ts'
+import {grantOnce,syncEconomy} from './quest-payout.ts'
 import {worker,appointment,type Worker} from './workers.ts'
 import {current} from './landRoute.ts'
 
@@ -142,6 +143,32 @@ export function arrive(c:Campaign,dt:number){
  c.arrival=m.index
  return m.index
 }
+export function chestReward(i:number):Cost{
+ if(points[i]?.kind!=='chest')return {}
+ if(i===2)return {jade:200}
+ if(i===8)return {jade:210}
+ return {jade:25,coin:250}
+}
+const battleRss:Record<number,number>={
+ 0:1700,1:2200,3:2700,4:3200,
+ 5:3700,6:4200,7:4700,9:5200,10:5700,
+ 11:6200,
+}
+// Pure combat spoils shown in map preview and battle reports.
+// Quest completion resources (1000 food/wood/iron) settle separately via grantOnce.
+export function pointReward(i:number,last=false):Cost{
+ const p=points[i]
+ if(!p||p.kind==='loss')return {}
+ if(p.kind==='chest')return chestReward(i)
+ const rss=battleRss[i]
+ if(rss===undefined){
+  const out:Cost={wood:last?380:70,food:last?380:70,coin:last?980:180}
+  if(last)out.iron=300
+  return out
+ }
+ const jade=50+5*(p.area-1)
+ return {jade,food:rss,wood:rss}
+}
 export function resolvePoint(s:State,i:number,won:boolean){
  const c=s.campaign,p=points[i]
  if(!p||c.won.includes(i)||!mayMarch(s,i))return ''
@@ -150,16 +177,25 @@ export function resolvePoint(s:State,i:number,won:boolean){
  if(s.land?.active&&(c.moving||c.arrival!==i||distance(c.party,p.at)>.001))return ''
  delete c.arrival
  if(isChestOpen(c,i)){
-  c.won.push(i);s.stock.jade+=25;s.stock.coin+=250
-  return '秘藏 · 勾玉 +25　铜钱 +250'
+  syncEconomy(s)
+  c.won.push(i)
+  const pay=chestReward(i)
+  s.stock.jade+=pay.jade||0
+  s.stock.coin+=pay.coin||0
+  return '秘藏 · 勾玉 +'+(pay.jade||0)+(pay.coin?'　铜钱 +'+pay.coin:'')
  }
  if(!won&&p.kind!=='loss')return '整备家臣后可再战'
+ syncEconomy(s)
  c.won.push(i)
  if(p.kind==='loss')return '伏兵断后，绕道西侧'
- const last=nextPoint(c)<0
- s.stock.wood+=last?380:70;s.stock.food+=last?380:70;s.stock.coin+=last?980:180
- if(last){c.cleared=c.opened;s.artisans+=3;s.stock.iron+=300}
- return last?zones[p.area-1].name+'收复 · 工匠 +3':p.label+' 突破 · 木材、稻米 +70'
+ const last=nextPoint(c)<0,pay=pointReward(i,last)
+ s.stock.jade+=pay.jade||0
+ s.stock.coin+=pay.coin||0
+ s.stock.iron+=pay.iron||0
+ s.stock.wood+=pay.wood||0
+ s.stock.food+=pay.food||0
+ if(last){c.cleared=c.opened;s.artisans+=3}
+ return last?zones[p.area-1].name+'收复 · 工匠 +3':pay.jade?p.label+' 突破 · 勾玉 +'+pay.jade+'、粮木 +'+(pay.food||0):p.label+' 突破 · 木材、稻米 +'+(pay.wood||0)
 }
 export function production(i:number){
  const b=buildings[i]
@@ -172,7 +208,31 @@ export function guidedDistrictTime(s:State,i:number){
  const b=current(s)
  return b?.kind==='build'&&b.index===i&&b.id>=71&&b.id<=73&&s.campaign.levels[i]===b.level!-1?5:guidedGateTime(s,i)
 }
-export const districtCost=(level:number)=>({coin:50*(level+1),wood:20*(level+1)})
+export function workshopHourly(level:number,workers=1){
+ if(!level)return 0
+ const base=level===1?144:2190*(level-1)
+ return Math.round(base*(1+.085*workers))
+}
+export function workshopCapacity(level:number){
+ return level<=0?0:level===1?504:18080*(level-1)
+}
+const priorDistrictCost=(level:number):Cost=>({coin:50*(level+1),wood:20*(level+1)})
+export function districtCost(level:number,index=-1):Cost{
+ const b=buildings[index]
+ if(b&&b.area>=3||level>=5)return priorDistrictCost(level)
+ if(level<=0)return {}
+ if(index===6||b?.style==='defense'){
+  if(level===1)return {iron:160,wood:320}
+  if(level===2)return {iron:260,wood:510}
+  if(level===3)return {iron:420,wood:820}
+  return {iron:670,wood:1300}
+ }
+ if(index===0||b?.style==='iron')return {food:135*level*level,wood:135*level*level}
+ if(index===4||b?.style==='warehouse')return {food:228*level*level,wood:73*level*level}
+ if(b?.style==='lumber')return {food:Math.round(225*3**(level-1)),wood:Math.round(66*3**(level-1))}
+ if(b?.style==='farm')return {food:Math.round(73*3**(level-1)),wood:Math.round(225*3**(level-1))}
+ return {food:135*level,wood:135*level}
+}
 // New trades are shown on the receipt in this order. Only these three
 // worksites quote hourly output. Their level-one bins hold 504 units.
 export const fieldTrades=[
@@ -192,13 +252,14 @@ export function warehouseProtection(s:State,site:number){
  return bonus*(site===4&&s.land?.seconds.includes('4')?2:1)
 }
 export function districtCapacity(level:number,i=-1,s?:State){
- const base=(tradeAt(i)?504:180)*level
+ const base=i===0?workshopCapacity(level):(tradeAt(i)?504:180)*level
  return i===0&&s?Math.floor(base*(1+warehouseProtection(s,5)/100)):base
 }
 type ProductionBonus=(s:State,material:ReturnType<typeof production>)=>number
 export function districtRate(s:State,i:number,level:number,bonusPercent?:ProductionBonus){
  const workers=assistants[i]&&s.land?.seconds?.includes(String(i))?2:1
  const bonus=bonusPercent?.(s,production(i))??0
+ if(i===0)return (workshopHourly(level,workers)/3600)*(1+bonus/100)
  const trade=tradeAt(i)
  const rate=trade?Math.round(144*(1+trade.bonus/100))/3600:2
  return level*rate*workers*(1+bonus/100)
@@ -225,9 +286,10 @@ export function develop(s:State,i:number,op:string){
   if(i===0&&s.trial&&!s.trial.done&&!lv)return '先抓住铁山的朝仓义胤'
   if(i===24&&!lv&&s.land?.active&&!s.land.done.includes(127))return '先签发堀田弥五郎的押解状'
   if(lv>=s.levels.castle)return '请先升级天守阁'
-  const cost=districtCost(lv)
-  if(s.stock.wood<cost.wood||s.stock.coin<cost.coin)return '请先收取木材和铜钱'
-  s.stock.wood-=cost.wood;s.stock.coin-=cost.coin
+  const cost=districtCost(lv,i)
+  if(!keys(cost).every(k=>s.stock[k]>=cost[k]!))return '材料不足，请先收集资源'
+  syncEconomy(s)
+  for(const k of keys(cost))s.stock[k]-=cost[k]!
   c.ready??=[]
   c.ready.push(i)
   return b.name+' · 待确认'
@@ -235,9 +297,12 @@ export function develop(s:State,i:number,op:string){
  if(!lv)return ''
  if(op==='入驻'&&!c.workers.includes(i)){
   if(s.artisans<1)return '收复下一片街区可招募工匠'
+  syncEconomy(s)
   c.workers.push(i);s.artisans--
-  if(tradeAt(i))c.stored[i]??=0
+  if(tradeAt(i)||i===0)c.stored[i]??=0
   else c.stored[i]=10
+  const assignQuest:Partial<Record<number,number>>={4:53,21:84,15:90,18:91,1:92}
+  if(assignQuest[i])grantOnce(s,assignQuest[i]!)
   return b.name+' · '+appointment(b.staff)+'入驻'
  }
  if(op==='召回'&&c.workers.includes(i)){
@@ -256,7 +321,12 @@ export function confirmDistrictBuild(s:State,i:number){
  const c=s.campaign,b=buildings[i]
  if(!b||s.step<38||b.area>c.cleared||!c.ready?.includes(i))return ''
  c.ready=c.ready.filter(id=>id!==i)
- if(!c.fixed.includes(i))c.fixed.push(i)
+ const first=!c.fixed.includes(i)
+ if(first)c.fixed.push(i)
  c.levels[i]=(c.levels[i]||0)+1
+ if(first){
+  const buildQuest:Partial<Record<number,number>>={15:86,18:87,1:88,22:107}
+  if(buildQuest[i])grantOnce(s,buildQuest[i]!)
+ }
  return b.name+' · 升至 '+c.levels[i]+' 级'
 }

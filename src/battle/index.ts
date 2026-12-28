@@ -2,7 +2,8 @@ import {fitSpeech} from '../speech-fit.ts'
 import {acting} from '../expressions'
 import {frameGate} from '../engine/frame-budget'
 import {battlePortrait} from '../engine/portraits'
-import {roadSave,prepareRoad,roadParty,roadLevel,roadCap} from './road'
+import {roadSave,prepareRoad,roadParty,roadLevel,roadLevelCap} from './road'
+import {roadRating} from '../../art/edo-ui/runtime/progression.mjs'
 import {roadCourse} from '../road-house'
 import './road.css'
 import {hand} from '../feedback.js'
@@ -91,7 +92,7 @@ function read(o:Challenge){
 
 type Phase='formation'|'fighting'|'won'|'lost'
 const button=(key:string,label:string,style='',blocked=false)=>`<button type="button" data-battle="${key}" class="${style}" ${blocked?'disabled':''}>${label}</button>`
-const total=(units:Unit[])=>units.reduce((n,u)=>n+power(u.max,u.attack),0)
+const total=(units:Unit[],road=false)=>units.reduce((n,u)=>n+(road?roadRating(u):power(u.max,u.attack)),0)
 const percent=(value:number)=>Math.max(0,Math.min(100,value*100))+'%'
 
 export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>void){
@@ -139,7 +140,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  const team=iron?ironHeroes:o.road?roadParty(o.stage):owned
  const level=(id:number)=>roadLevel(roster,id)
  const maxLevel=25
- const levelLimit=o.road?roadCap(o.stage):maxLevel
+ const levelLimit=o.road?roadLevelCap(o):maxLevel
  let sim:Skirmish,allies:Unit[],foes:Unit[],phase:Phase='formation',selected=-1,training=-1,roleFilter:'all'|'front'|'back'='all'
  let buffOpen=false,allyPower=0,foePower=0,suppressClick=false
  type DragState={kind:'slot'|'hero',index:number,heroId:number,x:number,y:number,active:boolean,over:number,pointerId:number,ghost?:HTMLElement}
@@ -183,7 +184,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  function mark(next:Phase){layer.dataset.phase=phase=next}
  function totals(){
   allies=sim.units.filter(u=>u.ally);foes=sim.units.filter(u=>!u.ally)
-  const allyPow=total(allies),foePow=total(foes)
+  const allyPow=total(allies,!!o.road),foePow=total(foes,!!o.road)
   allyPower=allyPow;foePower=foePow
   el('.bt-side-ally span').textContent='我方  '+allyPow
   el('.bt-side-foe span').textContent='敌方  '+foePow

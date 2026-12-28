@@ -43,7 +43,7 @@ function catalog(s:State,id:string,pict:Icon){
   if(b.area>s.campaign.cleared||economic!==['farm','lumber','warehouse','iron','merchant'].includes(b.style))return ''
   const lv=s.campaign.levels[i]||0,done=s.campaign.ready?.includes(i),escort=!lv&&i===24&&!!s.land?.active&&!s.land.done.includes(127)
   const locked=lv>=s.levels.castle||escort
-  return card('b-'+i,b.name,iconByStyle[b.style]||'city',lv,done?'待确认':lv>=maxLotLevel('castle')?'已满级':locked?(escort?'需先押送':'需升级天守阁'):lv?'升级':'修复',done||locked?{}:districtCost(lv))
+  return card('b-'+i,b.name,iconByStyle[b.style]||'city',lv,done?'待确认':lv>=maxLotLevel('castle')?'已满级':locked?(escort?'需先押送':'需升级天守阁'):lv?'升级':'修复',done||locked?{}:districtCost(lv,i))
  })
  return '<div class="works-tray">'+bar('建造')+'<div class="works-scroll">'+local.join('')+wards.join('')+'</div><div class="works-nav">'+
   button('建造','城内',economic?'':'is-current')+button('营造-生产','生产',economic?'is-current':'')+button('职人名册','职人名册','works-staff')+'</div></div>'

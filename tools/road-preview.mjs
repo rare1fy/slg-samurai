@@ -50,24 +50,24 @@ function sample(id){
  if(id===106)s.seen.push('recover')
  if(id===100)c.party=[-4.4,37.65]
  const r=initGrowth(createRoster())
- r.experience=6000
+ r.experience=l.done.includes(105)?16550:l.done.includes(99)?63750:10000
  r.wins=[1,2,3,...c.won.map((_,i)=>i+4)]
  r.road={slots:l.done.includes(81)?[3,l.done.includes(100)?4:-1,-1,170,-1]:[3,-1,170,-1,-1],aya:l.done.includes(100)?15:l.done.includes(83)?10:l.done.includes(81)?6:1}
  r.levels[3]=l.done.includes(100)?15:l.done.includes(82)?8:1
  if(l.done.includes(100))r.levels[4]=15
  if(l.done.includes(106)){
-  r.road.hunter=15;r.road.shards={[wolfShards.hero]:wolfShards.amount};r.experience=460
-  r.books=0;r.pub={tickets:6,count:{hero:1,worker:0},next:{hero:Date.now()+36000000,worker:0}}
+  r.road.hunter=17;r.road.shards={[wolfShards.hero]:wolfShards.amount};r.experience=9200
+  r.books=0;r.pub={tickets:6,count:{hero:1,worker:0},claimed:{hero:0,worker:0},offerDay:0,next:{hero:Date.now()+36000000,worker:0}}
  }
  return [s,r]
 }
 const waypoints={gate:-1,road:80,rescue:83,inn:84,worker:89,expand:93,flag:99,tower:100,clinic:'rescue',wolf:106,trial:'wolf',beacon:107,escort:'return',riders:110,pasture:111,ranch:'ranch',drill:112,weights:113,castle:117,area3:-3,blockade:118,fair:118,camp:118,squad:118,patrol:118}
 const scenes=Object.fromEntries(Object.entries(waypoints).map(([k,id])=>[k,sample(id)]))
-// At the first roadblock the hunter is still Lv.13. Leave the two
+// At the first roadblock the hunter is still Lv.13. Leave the four
 // unspent levels in the same XP pool for the player's manual upgrades.
 const roadblock=scenes.blockade[1]
 roadblock.road.hunter=13
-roadblock.experience+=cost(13)+cost(14)
+roadblock.experience+=cost(13)+cost(14)+cost(15)+cost(16)
 const script='<script>(()=>{const list='+JSON.stringify(scenes).replaceAll('<','\\u003c')+';const k=location.hash.slice(1);const [s,r]=Object.hasOwn(list,k)?list[k]:list.gate;s.saved=Date.now();if(["fair","camp","squad","patrol"].includes(k)){s.seen.push("p3-0");s.land.campIncomeAt=s.saved-1604000;document.documentElement.dataset.rehearsal=k}const mem=new Map([["'+autoSlot(false)+'",JSON.stringify(s)],["'+battleSlot(false)+'",JSON.stringify(r)]]);Object.defineProperty(window,"localStorage",{value:{get length(){return mem.size},getItem:k=>mem.get(String(k))??null,key:i=>[...mem.keys()][i]??null,setItem:(k,v)=>mem.set(String(k),String(v)),removeItem:k=>mem.delete(String(k)),clear:()=>mem.clear()}});addEventListener("hashchange",()=>location.reload())})()</script>'
 const source=readFileSync('dist/index.html','utf8')
 writeFileSync('dist/城外试玩.html',source.replace('<head>',()=>'<head>'+script).replace('<title>Samurai War</title>','<title>城外 · 独立试玩</title>'))

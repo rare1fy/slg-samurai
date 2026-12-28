@@ -1,6 +1,6 @@
 import {dojoDoor,dojoPads,dojoRack,dojoDrillTime,dojoTakeTime} from './dojo.ts'
-import {medicine,patient,cabinet} from './station.ts'
-import {credit,shiftPay,bountyPay} from './quest-payout.ts'
+import {bankShift,medicine,patient,cabinet} from './station.ts'
+import {credit,bountyReward,bountyXp,grantOnce,queueXpClaim,syncEconomy} from './quest-payout.ts'
 import {story,lots,posts,type Point,type Post,type Lot,type Task} from './design.ts'
 import {buildings,horseCampAt,campGate,points,zones,develop,reveal,postsTaken} from './campaign.ts'
 import type {State} from './game.ts'
@@ -21,7 +21,7 @@ export type LandState={
  wolfPanel?:'receipt'|'hearing'|'checking',wolfMarks?:number,
  wolfVisit?:{phase:'offer'|'card'|'order'|'home',line:number},
  fair?:{day:number,used:number[],points:number,tickets:number,record?:number[][]},
- active:boolean,survey?:number,rallied?:boolean,defended?:boolean,cursor:number,hall:Hall,done:number[],counts:Record<number,number>,opened:number[],
+ active:boolean,survey?:number,rallied?:boolean,defended?:boolean,cursor:number,hall:Hall,done:number[],paid?:number[],xpPaid?:string[],xpDue?:string[],counts:Record<number,number>,opened:number[],
  seconds:string[],members:number[],credentials:number,prisoners:number[],branch?:'confess'|'track',wolfEvidence?:number,rioters?:number,rioterIds?:number[],weights?:number,dojoChangeAt?:number,briefing?:boolean,wolfOffice?:boolean,herdPending?:boolean,
  seals:number[],bounties:number[],rewards:number[],trained:number[],camp:number[],wounded:number,
  townVisit?:number,stationVisit?:number,worldVisit?:number,heldDispatch?:number|'mill'|'farm',workerCard?:number,officeRows?:boolean,clerkAt?:number[],
@@ -263,14 +263,17 @@ export function landTask(b:Beat):Task{
   where:b.lot||b.post||'prison',action:b.kind==='upgrade'?'upgrade':'land-'+b.kind,detail:b.detail,count:beats.filter(q=>q.id===b.id).length}
 }
 export function openStory(s:State){
+ syncEconomy(s)
  if(s.land&&!s.land.active&&s.land.cursor===oldEnd&&s.land.done.includes(123))s.land.active=true
  if(s.land||s.step!==story.length)return
  s.land={active:true,cursor:0,hall:'east',done:[],counts:{},opened:[],seconds:[],members:[],credentials:0,prisoners:[],
-  seals:[],bounties:[],rewards:[],trained:[0,0,0],camp:[],wounded:0}
+  seals:[],bounties:[],rewards:[],trained:[0,0,0],camp:[],wounded:0,
+  ...(!s.trial?.done&&!s.campaign.won.length&&s.levels.castle<3?{xpPaid:[]}:{})
+ }
  s.leg=0;s.progress=0;s.workTime=0;s.escorting=false;s.deposit=newDeposit()
  syncLand(s)
 }
-function complete(s:State,b:Beat,pay=true){
+function complete(s:State,b:Beat){
  const l=s.land!
  if(b!==current(s))return ''
  l.cursor++
@@ -279,8 +282,6 @@ function complete(s:State,b:Beat,pay=true){
   if(!b.part){
    l.done.push(b.id)
    s.step=story.length+l.done.length
-   // Daily stipends for new work, never pay again for a completed mine or a pre-cleared battle.
-   if(pay&&b.id!==67&&b.id!==68&&['hall','post'].includes(b.kind))credit(s,shiftPay)
   }
  }
  s.leg=0;s.progress=b.part?l.counts[b.id]:0;s.workTime=0;s.deposit=newDeposit()
@@ -288,7 +289,8 @@ function complete(s:State,b:Beat,pay=true){
  return b.title+'　已完成'
 }
 // Reconcile confirmed progress on play and when loading saves. Never simulate player input.
-export function syncLand(s:State){
+export function syncLand(s:State,payQuests=false){
+ syncEconomy(s)
  let msg=''
  for(let b=current(s);b;b=current(s)){
   const c=s.campaign
@@ -307,6 +309,7 @@ export function syncLand(s:State){
    b.kind==='battle'?(b.id>=80&&b.id<=82?postsTaken(c)>=b.id-79:b.index!>=5&&b.index!<=7?postsTaken(c,2)>=b.index!-4:c.won.includes(b.index!)):
    b.kind==='explore'?c.opened>=b.index!:false
   if(!done)break
+  if(payQuests&&b.kind==='battle'&&b.id)grantOnce(s,b.id)
   if(b.id===105&&!c.won.includes(10))c.waitingWave='206'
   if(b.id===118&&!c.won.includes(12))c.waitingWave='302'
   msg=complete(s,b)
@@ -415,7 +418,7 @@ export function landRoom(s:State,b:Beat){
    // their equipment. Keep the saved quest indices stable for existing slots.
    if(!b.part){
     const msg=complete(s,b)
-    while(current(s)?.hall==='dojo')complete(s,current(s)!,false)
+    while(current(s)?.hall==='dojo')complete(s,current(s)!)
     syncLand(s);return msg
    }
    break
@@ -432,8 +435,6 @@ export function landSceneEnd(s:State,id:string,result:string,rioterIds?:number[]
   if(result!=='track'&&result!=='confess')return ''
   delete l.wolfPanel;delete l.wolfMarks
   l.branch=result
-  if(result==='track')s.stock.iron+=100
-  else s.stock.coin+=300
  }
  if(id==='heir'){delete l.rallied;delete l.defended}
  if(id==='rescue'){l.wounded=1;l.clinicAt=s.clock}
@@ -461,10 +462,16 @@ export function landAct(s:State,cursor:number){
    if(b.id===127)l.prisoners.push(126)
    if(b.index===undefined&&b.actor===144)s.festival=60
    if(!b.id&&(b.actor===133||b.actor===166))l.credentials++
-   if(!b.id&&b.actor===170){if(!l.members.includes(170))l.members.push(170);s.stock.coin+=850;s.stock.wood+=180}
+   if(!b.id&&b.actor===170){
+    if(!l.members.includes(170))l.members.push(170)
+    // The mine chapter pauses the city tick while the magistrate is away;
+    // settle the station's away-shifts onto its physical desk piles for manual pickup.
+    bankShift(s,16,10*s.levels.prison)
+   }
    if(b.id===64||b.id===108){
     if(!l.credentials||!l.prisoners.includes(b.actor!))return ''
-    l.credentials--;s.stock.coin+=550;s.stock.wood+=140
+    l.credentials--
+    bankShift(s,16,10*s.levels.prison)
    }
    break
   case 'summon':l.members.push(b.actor!);break
@@ -488,6 +495,7 @@ export function landAct(s:State,cursor:number){
    for(const n of [13,14])if(!l.camp.includes(n))l.camp.push(n)
    // Retain the second cursor for saves already between the two assignments.
    if(i===13)complete(s,b)
+   grantOnce(s,111)
    l.herdPending=true
    return next(s,current(s)!)
   }
@@ -500,9 +508,16 @@ export function landAct(s:State,cursor:number){
    if(b.before==='recover'&&!l.members.includes(153))l.members.push(153)
    if(!l.bounties.includes(i))l.bounties.push(i)
    break
-  case 'reward':l.rewards.push(i);credit(s,bountyPay);break
+  case 'reward':{
+   if(l.rewards.includes(i))return ''
+   l.rewards.push(i)
+   credit(s,bountyReward(i))
+   if(bountyXp(i)>0)queueXpClaim(s,'bounty'+i)
+   break
+  }
   case 'flag':
    if(c.cleared<i)return ''
+   if(i===1)grantOnce(s,99)
    if(i===4&&!l.members.includes(151))l.members.push(151)
    if(i===5&&!l.members.includes(158))l.members.push(158)
    if(i===11)l.prisoners.push(156)

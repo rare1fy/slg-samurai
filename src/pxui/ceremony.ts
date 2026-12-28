@@ -12,7 +12,8 @@ import { rates, workerReward, type Cost, type State } from '../game.ts'
 import { worker, millHand, riceHand, appointment } from '../workers.ts'
 import { contracts, workerPortrait, mineRate } from '../worker-shifts.ts'
 import { itemNumber, resources, type Prize } from '../items.ts'
-import { bountyPay, defensePay, festivalPay, firstChapterPay, firstGift, openingPay, supplyPack } from '../quest-payout.ts'
+import { bountyPay, bountyXp, defensePay, festivalPay, firstChapterPay, firstGift, mineCollectPay, openingPay, supplyPack } from '../quest-payout.ts'
+import { readRosterXp } from '../quest-xp.ts'
 import { gainRows } from '../upgrade.ts'
 import { fx } from '../foley.ts'
 
@@ -165,12 +166,12 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
     return ['ceremony_' + area]
   }
 
-  function reward(title: string, pay: Cost, next?: string, buttons: Button[] = [], note = '', bonus: Prize[] = []) {
+  function reward(title: string, pay: Cost, next?: string, buttons: Button[] = [], note = '', bonus: Prize[] = [], after: Prize[] = []) {
     const { value, show, footer, prizes } = handles('reward')
     value('title', title)
     value('note', note)
     show('note', !!note)
-    const items=[...bonus,...resources(pay)]
+    const items=[...bonus,...resources(pay),...after]
     prizes(items)
     if(next)remember?.('reward',items)
     footer(buttons, next)
@@ -265,14 +266,18 @@ export function bindCeremony(ui: any, act: (id: string) => void, preview: (item:
     return ['ceremony_hire']
   }
 
-  return (s: State, id: string, _demo: boolean, _html = ''): string[] | undefined => {
+  return (s: State, id: string, demo: boolean, _html = ''): string[] | undefined => {
     if (id === '战斗胜利' || id === '战斗失败') return activeReport && battle(activeReport)
     if (id === '回报' && award) return reward('恭喜获得', award.pay, award.go, [], '', award.bonus)
     if (id === '铁山招工' || id === '矿师入职') return hire(s, id)
-    if (id === '讨捕领赏') return reward('讨捕之赏', bountyPay, 'continue')
+    if (id === '讨捕领赏') {
+      const xp = bountyXp(2)
+      const extra: Prize[] = xp ? [{ name: '修行经验', amount: xp, art: 'assets/star.webp', tone: 'green', description: '用于提升家臣等级。', owned: readRosterXp(demo) }] : []
+      return reward('讨捕之赏', bountyPay, 'continue', [], '', [], extra)
+    }
     if (id === '守城章赏') return reward('恭喜获得', defensePay, 'continue')
     if (id === '铁山章赏') return reward('恭喜获得', firstChapterPay, 'continue')
-    if (id === '铁山入库') return reward('恭喜获得', {iron:1000,jade:8,[s.trial?.ruling==='decoy'?'food':'wood']:30}, 'exit')
+    if (id === '铁山入库') return reward('恭喜获得', mineCollectPay, 'exit')
     if (id === '入库单-gift') return reward('恭喜获得', firstGift, '关')
     const supply = /^入库单-(\d+)(-l-\w+)?$/.exec(id)
     if (supply) return reward('恭喜获得', supplyPack(+supply[1]), supply[2]?.slice(1) || '背包')

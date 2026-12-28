@@ -78,12 +78,17 @@ export function bindMine(ui:any,act:(id:string)=>void,state:()=>State){
    const cast=first?firstCast:won?[155,133,176]:defenseCast
    cast.forEach((role,i)=>picture('cast_'+i,busts[role]))
    show('board_hand',intro||won)
-   resources(first?firstChapterPay:defensePay).forEach(({stock:k,amount,tone},i)=>{
+   const rewards=resources(first?firstChapterPay:defensePay)
+   for(let i=0;i<4;i++){
+    const item=rewards[i]
+    show('gift_'+i,!!item)
+    if(!item)continue
+    const {stock:k,amount,tone}=item
     node('gift_'+i).set({frame:first?'item_'+(k==='coin'?'gold':tone==='silver'?'green':tone):''})
     show('tile_'+i,!first)
     picture('item_'+i,'assets/'+(first?'':'b-icon-')+(k==='jade'?'gem':k)+'.webp')
     value('amount_'+i,amount!.toLocaleString('zh-CN'))
-   })
+   }
    const rows=first?['重信入队','守住稻田','审问佐助','招募关口绫']:['升级天守阁','扩建奉行所','听取急报','保卫奉行所']
    rows.forEach((r,i)=>{
     const complete=id==='defended'||finished[i]

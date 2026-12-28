@@ -2,7 +2,7 @@ import {researchPercent} from './research.ts'
 import {buildings} from './campaign.ts'
 import type {Message} from './messages.ts'
 import type {State,Cost} from './game.ts'
-import {credit,festivalPay,shiftPay,bountyPay,supplyPack} from './quest-payout.ts'
+import {credit,festivalPay,shiftPay,supplyPack} from './quest-payout.ts'
 
 // UTC boundaries are stable across local time-zone changes. The offline build
 // keeps a ledger in the same save as the resource transactions.
@@ -25,7 +25,7 @@ export type Civic={
  away?:{coin:number,food:number,wood:number,herb:number,seconds:number},stars?:string[],
  banner?:number,shieldUntil?:number,unseen?:string[],mail?:number,messages?:Message[],unread?:number
 }
-export const chests:Cost[]=[{coin:100},supplyPack(1),festivalPay,{iron:50,wood:60},bountyPay]
+export const chests:Cost[]=[{coin:100},supplyPack(1),festivalPay,{iron:50,wood:60},{jade:10}]
 export const dayOf=(now=Date.now())=>Math.floor(now/86400000)
 export function ledger(s:State,day=dayOf()):Ledger{
  const old=s.civic?.daily

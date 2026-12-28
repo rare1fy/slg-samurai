@@ -1,6 +1,6 @@
 import {readRetainers} from './retainers'
 import {type State,forces} from './game'
-import {roadParty,roadLevel,roadLabels,roadTrain,roadCap,promote,learnRoad,roadSkillLevel} from './battle/road'
+import {roadParty,roadLevel,roadLabels,roadTrain,roadLevelCap,promote,learnRoad,roadSkillLevel} from './battle/road'
 import {cost,roadMerit,type Challenge,type Roster} from './battle/combat'
 import {lesson} from './battle/lessons'
 import {replaceProgress} from './saves'
@@ -11,15 +11,16 @@ import {fx} from './foley'
 
 type TownRoster=NonNullable<ReturnType<typeof readRetainers>>
 type House={roster:TownRoster,jade:number,inn:boolean,shadow:boolean}
-const draws=[[4,10],[-1,190],[170,1],[3,1],[-2,100],[3,4]]
+const draws=[[4,10],[-1,5000],[170,1],[3,1],[-2,100],[4,2]]
 
 export function roadHouse(_host:HTMLElement,s:State,demo:boolean,draw:boolean,done:()=>void){
  const roster=readRetainers(demo)
  if(!roster||!s.land){done();return}
  const stage=s.levels.castle>=5?13:s.land.members.includes(153)?12:s.land.members.includes(142)?8:7
- const o:Challenge={stage,force:forces(s),study:battleResearch(s),boss:false,title:'赤松家臣',road:true}
+ const levelCap=s.levels.castle>=5?25:s.levels.castle>=4?15:10
+ const o:Challenge={stage,levelCap,force:forces(s),study:battleResearch(s),boss:false,title:'赤松家臣',road:true}
  const house={roster,jade:s.stock.jade,inn:s.land.done.includes(85),shadow:s.land.done.includes(106)}
- return menu(roster,o,roadParty(stage),-1,()=>replaceProgress(demo,s,roster),done,house,draw)
+ return menu(roster,o,roadParty(stage),-1,()=>replaceProgress(demo,s,roster),done,house,draw&&house.inn)
 }
 
 export function roadCourse(r:Roster,o:Challenge,team:number[],id:number,persist:()=>void,done:()=>void){
@@ -70,7 +71,7 @@ function menu(r:Roster,o:Challenge,team:number[],id:number,persist:()=>boolean,d
    const {h}=roadLabels(r,o,id)
    tip={title:'习得新招式',name:h.skill,message:h.description}
   }
-  return save()&&!tip&&(!guide||!!required())&&roadLevel(r,id)<roadCap(o.stage)
+  return save()&&!tip&&(!guide||!!required())&&roadLevel(r,id)<roadLevelCap(o)
  }
  // During the first lessons, let the player read the change before
  // repeating. A held button still stops at the current lesson goal.

@@ -52,9 +52,9 @@ try{
  const roster=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
  const exits=()=>page.evaluate(()=>window.exits)
  const phase=value=>page.locator('#battle[data-phase="'+value+'"]').waitFor({timeout:150000})
- const enter=async(stage,level,guided)=>{
-  const p=stages[stage-4],loss=p.kind==='loss'
-  const opts={stage,force:205,guided,scriptedLoss:loss,boss:loss||p.kind==='boss',title:zones[p.area-1].name+' · '+p.label}
+ const enter=async(stage,level,guided,legacyRetreat=false)=>{
+  const p=stages[stage-4],loss=legacyRetreat||p.kind==='loss'
+  const opts={stage,road:stage===13&&!loss,force:205,guided,scriptedLoss:loss,boss:loss||p.kind==='boss',title:zones[p.area-1].name+' · '+p.label}
   const r=init(createRoster())
   r.levels.fill(level)
   auto(r,stage)
@@ -153,18 +153,18 @@ try{
   assert.deepEqual(await exits(),[won])
   assert.deepEqual(await roster(),paid)
  }
- // Stage seven is a first boss clear with the production fragment rewards.
+ // Test the generic (non-road) boss receipt separately from the campaign report.
  await enter(7,8,true)
- const win=await fight(true,151)
+ const win=await fight(true,9500)
  const expected=structuredClone(win.before)
- expected.experience+=151
+ expected.experience+=9500
  expected.wins.push(7)
  expected.pieces[0]+=6
  expected.wild.UR+=6
  expected.books+=300
  assert.deepEqual(win.paid,expected)
  const amounts=await report.locator('.prize-frame strong').allTextContents()
- assert.deepEqual(amounts.map(Number).sort((a,b)=>a-b),[6,6,151,300])
+ assert.deepEqual(amounts.map(s=>Number(s.replaceAll(',',''))).sort((a,b)=>a-b),[6,6,300,9500])
  await capture('victory')
  await tabs(win.paid,true)
  await confirm(true,win.paid)
@@ -181,6 +181,8 @@ try{
  await phase('formation')
  assert.deepEqual(await roster(),loss.paid)
  assert.deepEqual(await exits(),[])
+ // Let the existing double-tap guard expire before issuing a new attack.
+ await page.waitForTimeout(450)
  const again=await fight(false,24)
  assert.deepEqual(again.paid,{...loss.paid,experience:loss.paid.experience+24})
  await tap('train')
@@ -193,8 +195,16 @@ try{
  assert.deepEqual(await roster(),again.paid)
  assert.deepEqual(await exits(),[false])
 
- // The story retreat must be able to advance without opening the dojo.
- const withdrawal=await enter(13,5,true)
+ // The current Area 3 checkpoint allows retries. Losing gives no XP.
+ const entrance=await enter(13,5,true)
+ assert.equal(entrance.scriptedLoss,false)
+ const ambush=await fight(false,0)
+ assert.deepEqual(ambush.paid.wins,ambush.before.wins)
+ assert.equal(await button('retry').count(),1)
+ await confirm(false,ambush.paid)
+
+ // The separate legacy retreat report remains readable on older scenarios.
+ const withdrawal=await enter(13,5,true,true)
  assert.equal(withdrawal.scriptedLoss,true)
  const retreat=await fight(false,0)
  assert.deepEqual(retreat.before,retreat.paid)

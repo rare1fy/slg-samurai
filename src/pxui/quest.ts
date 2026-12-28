@@ -6,7 +6,7 @@ import {current,mainQuestCount,type Beat} from '../land.ts'
 import {pending} from '../civic.ts'
 import {materials} from '../deposit.ts'
 import {timedNotice,wantedClock,pursuitStatus} from '../field-status.ts'
-import {bountyPay} from '../quest-payout.ts'
+import {bountyReward} from '../quest-payout.ts'
 import {resources,type Prize} from '../items.ts'
 
 const chapters=questChapters()
@@ -175,7 +175,7 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
   value('home',active?'章节一览':'回到当前')
 
   const extra=demo||s.scene==='wing'||currentIndex<0||current(s)?.id===0
-  const live=(index?:number,pay?:Cost):QuestRow=>({index,pay:d.reward?bountyPay:pay,title:d.title,hint:d.hint,live:true})
+  const live=(index?:number,pay?:Cost):QuestRow=>({index,pay:d.reward?bountyReward(current(s)?.index):pay,title:d.title,hint:d.hint,live:true})
   const items=chapter.items.map((item,i)=>{
    const index=chapter.start+i
    return index===s.step&&!extra?live(index,item.pay):{index,title:item.title,hint:item.location,pay:item.pay,live:false}
@@ -201,9 +201,9 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
   show('order_urgent',urgent)
   picture('order_actor','agent-'+(b.actor||132))
   value('order_detail',b.detail)
-  const result=b.title==='重燃烽火'?(l.branch==='confess'?'口供核对完毕 · 铜钱 +300':'找到藏起来的铁砂 · 铁砂 +100'):''
+  const result=b.title==='重燃烽火'?(l.branch==='confess'?'口供核对完毕':'已查明同伙行踪'):''
   const summary=b.kind==='second'||b.kind==='camp'?'空闲人手　'+s.artisans+' 人':
-   b.id===64||b.id===108?'收押凭证　'+l.credentials+' / 1':!b.id&&b.actor===170?'增建拨款　铜钱 +850 · 木材 +180':result
+   b.id===64||b.id===108?'收押凭证　'+l.credentials+' / 1':result
   show('order_result',!!summary)
   value('order_result',summary)
   value('order_accept',b.action||(urgent?'火速驰援':'接受任务'))
@@ -226,7 +226,8 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
   value('caught','已平定 '+caught+' / 6')
   value('reward_count',caught+' / 6')
   node('wanted_track').set({value:caught,max:6})
-  value('notice',b?.kind==='reward'?'本次讨捕 · 勾玉 +'+bountyPay.jade+'　'+b.detail:b?.detail||'')
+  const rewardJade=b?.kind==='reward'?bountyReward(b.index).jade:0
+  value('notice',rewardJade?'本次讨捕 · 勾玉 +'+rewardJade+'　'+b!.detail:b?.detail||'')
   show('notice',!!b?.detail)
   // Keep both footer actions clear of the cards on short devices and in timed mode.
   const safe=ui.platform.safeArea(),top=b?.detail?139:111
