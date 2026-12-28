@@ -104,6 +104,7 @@ export function directive(s:State):Directive{
    const c=s.campaign,n=nextPoint(c),work=districtWork(c)
    if(!s.trial?.done&&!c.opened)return {...d,title:'佐助落网',hint:'铁山 · 审案',detail:'核对人相书和铅弹，审理黑田佐助一案。',progress:'卷一',fraction:0}
    if(work>=0)return {...d,title:'修复'+buildings[work].name,hint:'修好后就能开工',detail:'备好铜钱和木材，把建筑修好。',progress:'0/1',fraction:0}
+   if(c.cleared>=zones.length)return {...d,title:'全部街区已收复',hint:'赤松与银川 · 查看战报',detail:'十一片街区已全部收复，银川重归清流。',action:'战报',progress:c.cleared+'/'+zones.length,fraction:1}
    return {...d,title:n>=0?'追击 · '+points[n].label:zones[c.cleared]?.name||'全部街区已收复',hint:'查看下一片街区',detail:'赶走敌人，夺回下一个街区。',progress:c.cleared+'/'+zones.length,fraction:c.cleared/zones.length}
   }
   if(s.march)return {...d,title:'出阵'+sites[s.march.site].name,hint:'行军中',progress:Math.ceil(s.march.left)+'秒',fraction:0}

@@ -103,7 +103,7 @@ function setting(root:T.Group,id:LandId){
  meadow(root,0,-10,120,131,811)
  const b=new Carpenter(1110)
  horizon(b,0,-12,46)
- const farm=id==='ranch'
+ const farm=id==='ranch'||id==='cart'
  avenue(b,[.45,14],[.45,-27],farm?3.3:7.75,.025)
  avenue(b,[-16,0],[16,0],farm?2.55:5.45,.031)
  if(!farm){
@@ -196,7 +196,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
  const root=new T.Group(),scene=new T.Scene(),camera=new T.PerspectiveCamera(37.85,1,.08,169)
  const inside=id==='wolf',dusk=id==='heir'||id==='return'||id==='rescue'
  const route=id==='escort'||id==='return'||id.startsWith('receipt')
- const usesCity=!!city&&(id==='heir'||route)
+ const usesCity=!!city&&(id==='heir'||route||id==='cart')
  const cityParent=usesCity?city.root.parent:null,cityVisible=usesCity?city.root.visible:false
  const routeEnv=route&&usesCity?new T.Group():undefined
  const outbreakRoot=id==='heir'&&usesCity?new T.Group():undefined
@@ -216,7 +216,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
  if(routeEnv){
   scene.add(routeEnv)
   escortRoute(routeEnv)
- }else if(id!=='river'&&id!=='ranch'&&!(id==='heir'&&usesCity)){
+ }else if(id!=='river'&&id!=='ranch'&&!((id==='heir'||id==='cart')&&usesCity)){
   setting(root,id)
  }
  if(outbreakRoot){
@@ -245,7 +245,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
  let frame:Frame,captured:(()=>number[])|undefined
  const at=vec(),eye=vec(),focus=vec(),atLocal=vec(),eyeLocal=vec()
  let shot:Shot=[0,.7,0,11,28,9]
- let mode:'city'|'route'|'alarm'=id==='heir'&&usesCity?'city':'route'
+ let mode:'city'|'route'|'alarm'=(id==='heir'||id==='cart')&&usesCity?'city':'route'
  let activeSpace:T.Object3D=root
  const [westGateX,westGateZ]=landmarks[600]
  const [siegeAnchorX,siegeAnchorZ]=cityAt(westGateX+8.3,westGateZ)
@@ -285,9 +285,17 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
    activeSpace=root
    return
   }
+  if(id==='cart'&&usesCity){
+   city.root.visible=true
+   root.position.set(-15.3,0,42.5)
+   root.rotation.y=pi/2-.32
+   root.scale.setScalar(cityUnit)
+   activeSpace=root
+   return
+  }
   activeSpace=root
  }
- if(id==='heir'&&usesCity)setBackdrop('city')
+ if((id==='heir'||id==='cart')&&usesCity)setBackdrop('city')
  const fx:ReturnType<typeof fire>[]=[]
  const blaze=(x:number,z:number,y=0)=>{
   const flame=fire(root,x,z,y);fx.push(flame);return flame.body
@@ -313,7 +321,8 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
  }
 
  if(id==='river'){
-  const flow=riverEnding(root,hero,focus)
+  scene.fog=new T.Fog(scene.background,32,92)
+  const flow=riverEnding(root,hero,focus,speakers)
   frame=(s,u,t)=>{shot=flow(s,u,t)}
  }else if(id==='heir'){
   scene.background=new T.Color(0x243553)
@@ -834,6 +843,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
     if(scene.fog instanceof T.Fog){
      if(id==='heir'){scene.fog.near=30*k;scene.fog.far=(onCity?96:59)*k}
      else if(route){scene.fog.near=(onCity?45:30)*k;scene.fog.far=(onCity?165:98)*k}
+     else if(id==='cart'&&onCity){scene.fog.near=45*k;scene.fog.far=165*k}
     }
    }
    if(id==='ranch'){

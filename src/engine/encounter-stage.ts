@@ -1,4 +1,4 @@
-import {points,zones,isChestOpen,mayMarch,nextPoint,campGate,horseCampAt} from '../campaign.ts'
+import {buildings,points,zones,isChestOpen,mayMarch,nextPoint,campGate,horseCampAt,rescueAt} from '../campaign.ts'
 import {axis,cityAt,cityWidth} from '../city-plan.ts'
 import {distance,type Point} from '../design.ts'
 import {inWave} from '../districtStory.ts'
@@ -165,6 +165,35 @@ export class EncounterStage{
   }
   if(beat?.kind==='flag'&&beat.at&&!s.dialogue&&
     (this.flag||distance(goal,beat.at)<.01))return {at:beat.at,scale:1.22}
+  if(c.moving&&s.dialogue&&c.opened>=4&&c.opened<=5){
+   const [x,z]=c.moving.to,offset=cityWidth*.14
+   return {at:[x-offset,z+offset],scale:1}
+  }
+  if(!c.moving&&s.dialogue&&c.opened>=4&&c.opened<=5){
+   const focus:Record<string,Point>={
+    surrender:points[19].at,'b4-3':rescueAt,alliance:buildings[24].at,
+    fences:zones[3].at,downstream:zones[3].at,'b5-4':buildings[25].at
+   }
+   const at=focus[s.dialogue]
+   if(at){
+    const offset=cityWidth*.14
+    return {at:[at[0]-offset,at[1]+offset],scale:1}
+   }
+  }
+  if(s.dialogue){
+   if(c.moving&&points[c.moving.index]?.area>=6&&s.dialogue==='p'+points[c.moving.index].label){
+    const [x,z]=points[c.moving.index].at,offset=cityWidth*.2
+    return {at:[x-offset,z+offset],scale:1}
+   }
+   const post=/^b(\d+)-/.exec(s.dialogue),postArea=post?Number(post[1]):0
+   if(postArea>=6){
+    const landmark=buildings.find(b=>b.area===postArea)
+    if(landmark){
+     const [x,z]=landmark.at,offset=cityWidth*.18
+     return {at:[x-offset,z+offset],scale:1}
+    }
+   }
+  }
   if(c.moving||this.crossing||this.returning||s.dialogue==='guide')return {at:this.rider,scale:1}
   if(c.opened===2&&(s.dialogue==='tower'||beat?.kind==='bounty'&&beat.before==='tower'))
    return {at:[-5.07,42.92],scale:1.32}
@@ -189,8 +218,21 @@ export class EncounterStage{
    const pan=(Math.min(0,left+span)+Math.max(0,right-span))*Math.SQRT1_2
    return {at:[x+pan,z+pan],scale:1.04}
   }
-  if(c.won.some(i=>points[i].area===c.opened))
+  if(c.won.some(i=>points[i].area===c.opened)){
+   if(c.opened>=6){
+    const [x,z]=this.rider,span=cityWidth*1.04*.3
+    let left=0,right=0
+    for(let i=0;i<points.length;i++){
+     if(points[i].area!==c.opened||!encounterState(s,i,this))continue
+     const [u,v]=points[i].at
+     const delta=(u-x+v-z)*Math.SQRT1_2
+     left=Math.min(left,delta);right=Math.max(right,delta)
+    }
+    const pan=(Math.min(0,left+span)+Math.max(0,right-span))*Math.SQRT1_2
+    return {at:[x+pan,z+pan],scale:1.04}
+   }
    return {at:this.rider,scale:1.04}
+  }
   return null
  }
 }

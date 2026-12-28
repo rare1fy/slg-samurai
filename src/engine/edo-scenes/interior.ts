@@ -1,7 +1,8 @@
 import {Carpenter} from './joinery'
 import {wall as parapet} from './landscape'
 import {Group, MathUtils, Vector3, CanvasTexture, BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial, SRGBColorSpace} from 'three'
-import {box, cyl, group, bake, rng} from '../kit'
+import {box, cyl, group, bake, rng, shade} from '../kit'
+import {buildHorse} from '../horse'
 import {floorPanels} from './floor-panels'
 import type {Builder, Shot, Actor} from './stage'
 
@@ -673,28 +674,7 @@ function stable(g:G){
  boards(g,11.881,27.341,15.592,8.338,.012)
  const left=r.stable1[0]-2.171,right=19.669,back=23.264
  wall(g,(left+right)/2,back,right-left,2.183,0,false)
- for(const [i,[x,z]] of [r.stable1,r.stable2,r.stable3].entries()){
-  const p=group(g,x,.037,z,-.224)
-  const c=[0xa96139,0x51424a,0xd0b391][i]
-  // A block-cut stable pony, separate from the animated pursuit horse.
-  b(p,c,0,1.055,0,.687,.756,1.678)
-  for(const s of [-1,1])for(const t of [-1,1]){
-   b(p,c,.239*s,.512,.687*t,.194,.871,.222)
-   b(p,iron,.239*s,.127,.687*t,.2,.175,.24)
-  }
-  b(p,ink,0,.968,-.934,.181,1.021,.181).rotation.x=.27
-  b(p,c,0,1.572,.721,.499,.97,.494).rotation.x=.345
-  b(p,ink,0,1.773,.522,.196,.764,.179).rotation.x=.345
-  b(p,c,0,2.028,1.007,.519,.534,.842).rotation.x=.15
-  b(p,red,0,1.991,1.24,.536,.539,.1).rotation.x=.15
-  for(const s of [-1,1]){
-   b(p,iron,s*.258,2.067,.968,.056,.117,.11)
-   b(p,c,s*.175,2.36,.723,.096,.256,.156)
-   b(p,ink,s*.122,1.92,1.435,.065,.064,.044)
-  }
-  b(p,[red,teal,blue][i],0,1.241,-.15,.771,.46,.876)
-  b(p,amber,0,1.386,-.15,.776,.059,.88)
-  b(p,cedar,0,1.514,-.178,.684,.149,.626)
+ for(const [x] of [r.stable1,r.stable2,r.stable3]){
   for(const s of [-1,1]){
    screen(g,x+s*2.171,(27.093+back)/2,27.093-back,.962,side)
    post(g,x+s*2.171,27.093,1.661)
@@ -705,6 +685,51 @@ function stable(g:G){
   for(let k=0;k<16;k++)b(trough,k%2?0xd0ad74:0xbf9357,(k%4-1.5)*.446,.04+Math.floor(k/4)*.074,0,.376,.08,.509).rotation.y=.196*Math.sin(k)
   b(g,chestnut,x-1.52,.364,26.422,.685,.728,.724)
  }
+}
+// Mount the three stall horses outside the room mesh bake so each buildHorse rig
+// keeps its articulated joints, actor outline tag and soft contact shadow intact.
+function stableHorses(parent:G){
+ const herd=group(parent)
+ herd.name='马厩骏马'
+ herd.userData.noCut=true
+ const specs=[
+  {at:r.stable1,dx:.14,dz:.52,yaw:-.15,scale:1.12,coat:0xa0532e,mane:0x351e1e,cloth:red,seed:0,look:.22,nod:-.02,
+   stance:[.06,-.03,-.05,.04]},
+  {at:r.stable2,dx:.38,dz:.46,yaw:-.10,scale:1.15,coat:0x3a343e,mane:0x18151d,cloth:teal,seed:1,look:-.16,nod:.14,
+   stance:[-.04,.05,.06,-.04]},
+  {at:r.stable3,dx:.12,dz:.56,yaw:.16,scale:1.09,coat:0xd4be9c,mane:0x624a3c,cloth:blue,seed:2,look:-.08,nod:.30,
+   stance:[.05,.01,-.03,-.06]}
+ ] as const
+ const upper=.456,lower=.397
+ const mounts=specs.map((spec,i)=>{
+  const body=group(herd,spec.at[0]+spec.dx,.012,spec.at[1]+spec.dz,spec.yaw)
+  body.name=`马厩马${i+1}`
+  body.scale.setScalar(spec.scale)
+  body.userData.noCut=true
+  const trunk=group(body)
+  const rig=buildHorse(body,trunk,{coat:spec.coat,mane:spec.mane,cloth:spec.cloth,seed:spec.seed})
+  if(typeof document!=='undefined')shade(body,0,0,1.42,2.52,.009,.36)
+  // Plant all four hooves flat on the stall floor (y=0 in horse space) with natural stance offsets.
+  for(const {s,d,hip,shin,foot} of rig.legs){
+   const dz=spec.stance[(d>0?0:2)+(s<0?0:1)]
+   const drop=Math.min(.851,Math.sqrt((upper+lower-.001)**2-dz*dz))
+   hip.position.y=drop+.064
+   const knee=d*Math.acos(MathUtils.clamp((drop*drop+dz*dz-upper*upper-lower*lower)/(2*upper*lower),-1,1))
+   hip.rotation.x=-Math.atan2(dz,drop)-Math.atan2(lower*Math.sin(knee),upper+lower*Math.cos(knee))
+   shin.rotation.x=knee
+   foot.rotation.x=-hip.rotation.x-shin.rotation.x
+  }
+  return {trunk,rig,spec}
+ })
+ function pose(t:number){
+  for(const {trunk,rig,spec} of mounts){
+   trunk.position.y=.009*Math.sin(t*2.63+spec.seed)
+   trunk.rotation.x=0
+   rig.breathe(t,0,0,spec.look,spec.nod)
+  }
+ }
+ pose(0)
+ return pose
 }
 // An emergency store by the registration desk and two resupply points on
 // the guard walk. Blackened iron straps, sealed orders and bundled arrows.
@@ -1044,7 +1069,8 @@ export const interior:Builder=(root,actor)=>{
  baked(root,'道场',dojo)
  baked(root,'弓场',range)
  baked(root,'医馆',clinic)
- baked(root,'马厩',stable)
+ const stableBay=baked(root,'马厩',stable)
+ const poseHorses=stableHorses(stableBay)
  yard(root)
  nameplates(root)
  const hero=cast(root,actor)
@@ -1072,6 +1098,7 @@ export const interior:Builder=(root,actor)=>{
  ]
  function select(i:number){
   open(i===7||i===12?1:0)
+  poseHorses(0)
   const [x,y,z]=shots[i].at
   if(i===7)hero.position.set(1.648,.102,-11.99)
   else if(i===12)hero.position.set(r.spawn[0],.09098,r.spawn[1])
@@ -1082,6 +1109,7 @@ export const interior:Builder=(root,actor)=>{
  return {shots,select,duration:end+.63,shadow:17,sky:0x849c9a,
   frame(t){
    open(MathUtils.smoothstep(t,pan+.105,pan+.695))
+   poseHorses(t)
    const u=progress(t-start)
    hero.position.set(r.spawn[0]+dx*u,.09098,r.spawn[1]+dz*u)
    hero.rotation.y=MathUtils.lerp(-1.159,Math.atan2(dx,dz),MathUtils.smoothstep(t,start-.113,start))

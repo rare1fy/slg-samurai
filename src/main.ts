@@ -404,7 +404,7 @@ function refreshSlot(next?:State){
  if(!s.dialogue&&!current(s)&&workerReward(s)===2)show('招工')
  if(s.land?.heldDispatch!==undefined&&s.scene==='city'){
   const i=s.land.heldDispatch
-  const at=i===13&&!s.land.herdPending?undefined:typeof i==='number'?s.campaign.workers.includes(i)&&buildings[i]&&districtAt(s,i):s.land.seconds.includes(i)&&lots[i]?.at
+  const at=!s.land.active?undefined:i===13&&!s.land.herdPending?undefined:typeof i==='number'?s.campaign.workers.includes(i)&&s.campaign.levels[i]&&buildings[i]&&districtAt(s,i):s.land.seconds.includes(i)&&lots[i]?.at
   if(at){view.cityAim(at,.95);show('staff-'+i)}
   else delete s.land.heldDispatch
  }
@@ -418,7 +418,7 @@ function finishRaid(){
  if(replay){stopSounds();stopInput();s=replay;replay=null;return}
  if(s.incident?.rescue){
   delete s.incident;stopSounds();stopInput();s.artisans++;note(s,'已救下营造匠师三桥绢，工匠 +1')
-  view.cityAim(scenes['b4-3'].look,.89);cue('b4-3');save();return
+  view.cityAim(rescueAt,.89);cue('b4-3');save();return
  }
  if(s.incident?.bridge){
   delete s.incident;stopSounds();stopInput();s.hero++
@@ -637,7 +637,7 @@ function landGuide(b:Beat,fromBoard=false){
   const fromOffice=id==='heir'&&s.scene==='room'&&s.land?.hall==='office'
   if(fromOffice)view.cityAim(buildings[6].at,.96)
   stopInput();close();inBattle=true;px.notify('');save()
-  const town=['heir','escort','return','receipt','receiptWolf'].includes(id)?()=>view.cityForOpening(s):undefined
+  const town=['heir','escort','return','receipt','receiptWolf','cart'].includes(id)?()=>view.cityForOpening(s):undefined
   openLandScene(play,id,(result,rioterIds)=>{
    if(current(s)!==b)return
    inBattle=false;redrawScene=true;clock=performance.now()
@@ -1244,7 +1244,7 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
    if(kind==='reward'){soundEffect('S02',.47);fx('decree')}
    else if(kind==='flag'||kind==='summon')soundEffect('S02',.47)
    else if(kind==='bounty')fx('stampHeavy')
-   else fx(kind==='explore'?'fog':kind==='second'||kind==='camp'?'recruit':'seal')
+   else fx(kind==='explore'?'fog':kind==='second'||kind==='camp'?'recruit':b?.id===129?'buildDone':'seal')
   }
   if(msg){
    if(b?.kind==='camp'&&s.land?.herdPending&&previous==='staff-13')s.land.heldDispatch=13
@@ -1265,7 +1265,8 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   if(id==='b-21'&&b.kind==='summon'){selectBuilding(id);return}
   if(b.kind==='camp'&&(id==='b-13'||id==='b-14')){show('staff-13');return}
   if(id==='b-'+b.index&&guidedSite(b)){act('修建-'+b.index);return}
-  if(id.startsWith('入驻-')&&(b.kind!=='assign'||b.index!==+value)||id.startsWith('召回-')&&[0,4,13,14].includes(+value)){
+  const freeAssign=!!s.land?.done.includes(138)&&b.kind!=='assign'&&s.artisans>1
+  if(id.startsWith('入驻-')&&!freeAssign&&(b.kind!=='assign'||b.index!==+value)||id.startsWith('召回-')&&[0,4,13,14].includes(+value)){
    fx('uiDeny');toast('任务期间，请按工牌派人驻守');return
   }
  }
@@ -1376,7 +1377,8 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   else{fx('uiDeny');toast(m)}
   syncLand(s);lastStep=s.step
   if(m)note(s,m)
-  if(id.startsWith('入驻-')&&c.workers.length>workers&&[3,4,5,15,18,1].includes(i)&&previous==='staff-'+i){
+  const storyAssign=b?.kind==='assign'&&b.index===i
+  if(id.startsWith('入驻-')&&c.workers.length>workers&&([3,4,5,15,18,1].includes(i)||storyAssign)&&previous==='staff-'+i){
    if(s.land?.active)s.land.heldDispatch=i
    show(previous)
   }
@@ -1728,7 +1730,10 @@ window.addEventListener('keydown',e=>{
   if(page)fx('uiBack')
   if(page.startsWith('囊-')&&page.split('-')[2]){show(page.split('-').slice(0,2).join('-'));return}
   if(page.startsWith('总览-')){show('囊-'+page.split('-')[1]);return}
-  close();return
+  const staff=page.startsWith('staff-')
+  close()
+  if(staff)save()
+  return
  }
  if(page.startsWith('任务簿')&&key===' '&&!e.repeat&&!action(e)){e.preventDefault();act('令');return}
  if(page)return

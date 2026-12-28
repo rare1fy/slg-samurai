@@ -104,7 +104,7 @@ function arrest(id:number,name:string,actor:number){
  add(id,'letter','交上收押凭证',name+'已押入黑壁狱。交回狱方签押的收据，回所复命。',{actor,action:'交凭证',hall:'office'})
 }
 function bounty(area:number,caption:string){
- add(0,'bounty','讨捕状 · '+zones[area-1].name,caption,{index:area,action:'领命出阵',at:zones[area-1].at})
+ add(0,'bounty','讨捕状 · '+zones[area-1].name,caption,{index:area,action:'领命出阵',at:zones[area-1].at,...(area>=4?{delay:1.25}:{})})
 }
 function fight(id:number,index:number){
  const p=points[index]

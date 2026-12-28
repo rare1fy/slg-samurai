@@ -16,13 +16,13 @@ export const acting={
  rally:src(()=>new URL('../art/edo-cast/expressions/ine-rally.webp',import.meta.url).href)
 }
 const pleased=new Set(['trial_offer','festival','b2-5','pasture','roadblock','fences','downstream','b8-4'])
-const urgent=new Set(['trial_bridge','trial_tunnel','guide','p1-4','p8-1'])
+const urgent=new Set(['trial_bridge','trial_tunnel','guide','p1-4','p4-1','p5-4','p8-1'])
 // The two halves of a conversation can change in tone while the speaker
 // stays put. Match the exact beat and speaker, never Chinese punctuation.
 export const officeActs={
  lord:{
-  inquiry:['3_2','9_1','11_0','11_2','14_0','14_2','15_5','16_1','17_0','shortage_0'],
-  command:['2_1','3_1','6_6','15_1','15_3','mill_1','32_6','37_1','p3-0_7','p3-0_9']
+  inquiry:['3_2','9_1','11_0','11_2','14_0','14_2','15_5','16_1','17_0','shortage_0','p5-1_1','b5-4_3'],
+  command:['2_1','3_1','6_6','15_1','15_3','mill_1','32_6','37_1','p3-0_7','p3-0_9','p4-3_1','p4-3_3','b4-3_4','downstream_1','b5-4_1']
  },
  elder:{
   alarmed:['7_2','15_2','shortage_1','32_5'],

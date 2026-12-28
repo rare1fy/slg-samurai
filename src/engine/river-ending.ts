@@ -162,11 +162,12 @@ function current(root:T.Group){
  }
 }
 
-export function riverEnding(root:T.Group,hero:Person,focus:T.Vector3){
+export function riverEnding(root:T.Group,hero:Person,focus:T.Vector3,cast?:Person[]){
  valley(root)
  const breakDam=timber(root),flow=current(root)
  const engineer=new Person(root,'151',1,.82),scout=new Person(root,'158',1,.34)
  const neighbours=[new Person(root,'111',1,.1),new Person(root,'116',1,.7)]
+ cast?.push(engineer,scout,...neighbours)
  for(const p of [engineer,scout,...neighbours])p.root.traverse(node=>{if(node instanceof T.Mesh&&!node.material.transparent)node.castShadow=true})
  focus.set(0,2.09,.64)
  return (step:string,u:number,t:number):Shot=>{
@@ -177,8 +178,8 @@ export function riverEnding(root:T.Group,hero:Person,focus:T.Vector3){
   hero.nodes.Arm_R.rotation.x-=signal*1.97
   hero.nodes.Forearm_R.rotation.x-=signal*.43
   engineer.pose(-4.43,2.88,2.12+look*.49,t,0,0,bank)
-  scout.pose(-5.13,-1.07,1.54+look*1.19,t,0,0,bank)
-  if(step==='banks')(u<.5?engineer:scout).reply((u%.5)*3.5)
+  scout.pose(-5.28,-1.45,1.42+look*1.25,t,0,0,bank)
+  if(step==='banks'&&u>=.08&&u<=.9)scout.reply((u-.08)*3.5)
   // Once the crest passes the high bridge the villagers run out and wave.
   neighbours.forEach((person,i)=>{
    const walk=ease(3.25+i*.13,5.09+i*.13,elapsed),wave=ease(.86,1,walk)

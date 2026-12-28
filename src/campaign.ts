@@ -10,8 +10,8 @@ export const zones:{name:string,at:Point,gate:number}[]=[
  {name:'刀锻冶坊',at:[-18,43],gate:5},{name:'盟约堂',at:[-18,31],gate:5},
  {name:'足轻营',at:[-32,29],gate:6},{name:'大练兵场',at:[-32,38],gate:6},
  {name:'药师谷',at:[-32,47],gate:7},{name:'牧马原',at:[-32,57],gate:7},
- {name:'河畔草场',at:[-32,66],gate:8},{name:'学问所',at:[-18,65],gate:8},
- {name:'银川问屋',at:[-5,66],gate:8}
+ {name:'河畔草场',at:[-32,66],gate:8},{name:'学问所',at:[-20,66.2],gate:8},
+ {name:'银川问屋',at:[-6.8,66.8],gate:8}
 ]
 // Keep this order stable for saves. Inner sites use a plan ID, wards use campaign coordinates.
 type Place=[string,string,number,Worker]|[string,string,number,number,Worker,number]
@@ -40,11 +40,11 @@ const places:Place[]=[
  ['赤松酒屋','camp',1,36,worker('148','掌柜'),1],
  ['烽火楼','radar',-2,47,worker('157'),2],
  ['刀锻冶','equip',-22,41,worker('175','刀匠'),3],
- ['盟约堂','alliance',-21,27,worker('170'),4],
- ['足轻长屋','barracks',-30,27,worker('169'),5],
+ ['盟约堂','alliance',-22.2,29.6,worker('170'),4],
+ ['足轻长屋','barracks',-28.2,28.6,worker('169'),5],
  ['大练兵场','training',-27,41,worker('154','教头'),6],
  ['药师寮','clinic',-27,47,worker('114','药草师'),7],
- ['御马牧','ranch',-32,56,worker('121'),8],
+ ['御马牧','ranch',-27,56.2,worker('121'),8],
  ['河畔牧场','ranch',-36,66,worker('121','牧人'),9],
  ['学问所','institute',-15,64,worker('130','塾师'),10],
  ['番所','archive',-2,64,worker('158','哨长'),11]
@@ -59,6 +59,7 @@ export const buildings=places.map(place=>{
 })
 export const horseCampAt:Point[]=[[.65,43.4],[.65,39.3]]
 export const campGate:Point=[-10,43.2]
+export const rescueAt:Point=[-17.8,31.8]
 export const districtAt=(s:State,i:number):Point=>(i===13||i===14)&&s.land?.seals.includes(2)?horseCampAt[i-13]:buildings[i].at
 export const assistants:Partial<Record<number,Worker>>={0:worker('119'),4:worker('123')}
 type Kind='battle'|'boss'|'chest'|'loss'
@@ -69,14 +70,14 @@ const paths:Mark[][]=[
  [[-8.4,29.25],[1,30],[-1,34,'chest'],[-4,33],[-8,34,'boss']],
  [[-5,42],[-9,39],[-1,41],[-8,42,'chest'],[-9,46,'boss'],[-4,39,'boss']],
  [[-14.9,42.96],[-21,46],[-15,44],[-16,40,'boss'],[-13,39,'chest']],
- [[-14,33],[-14,29],[-18,31,'chest'],[-21,34,'boss']],
+ [[-14,33],[-14,29],[-15.4,31.6,'chest'],[-21,34,'boss']],
  [[-27,31],[-30,31],[-33,31],[-33,29,'chest'],[-36,29,'boss']],
  [[-29,36],[-37,36],[-33,38],[-34,41,'chest'],[-36,39,'boss']],
  [[-37,46],[-30,45],[-31,49],[-34,48,'chest'],[-37,48,'boss']],
  [[-37,54],[-34,58],[-33,54],[-37,58,'chest'],[-30,58,'boss']],
  [[-39.2,68.2],[-33,69],[-30,67],[-33,65,'chest'],[-28,65,'boss']],
- [[-21,67],[-17,67],[-22,64],[-21,65,'chest'],[-19,64,'boss']],
- [[-9,67],[-6,69],[-7,64],[0,69,'chest'],[-3,67,'boss']]
+ [[-21,67],[-17,67],[-22,64],[-23.2,66,'chest'],[-19,64,'boss']],
+ [[-9,67],[-6,69],[-7,64],[-5.5,69.2,'chest'],[-3,67,'boss']]
 ]
 // Leave the saved array positions alone. The walk grid also counts entrances,
 // exits and non-interactive stops, including the trial between 304 and its chest.

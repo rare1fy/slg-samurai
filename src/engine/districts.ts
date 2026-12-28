@@ -77,7 +77,7 @@ export const opponents:Record<string,Role>={
  '7-1':'159','7-2':'155','7-3':'160','7-4':'162',
  '8-1':'159','8-2':'162','8-3':'160','8-4':'163',
  '9-1':'159','9-2':'127','9-3':'174','9-4':'131',
- '10-1':'165','10-2':'159','10-3':'160','10-4':'boss',
+ '10-1':'165','10-2':'159','10-3':'160','10-4':'165',
  '11-1':'160','11-2':'127','11-3':'165','11-4':'156'
 }
 for(const {label,role} of Object.values(commanders))opponents[label]=role
@@ -318,11 +318,11 @@ function ward(root:G,n:number){
   [[-10.77,27.45,.43,0],[-10.72,28.17,.32,3],[-.12,27.86,.59,4],[-6.15,35.68,.46,0],[-6.99,35.53,.29,4]],
   [[-10.74,38.59,.39,3],[2.58,45.57,.61,0],[-5.7,49.31,.66,4]],
   [[-23.84,45.36,.69,0],[-12.81,49.72,.54,2],[-19.3,49.63,.45,4]],
-  [[-21.86,31.36,.56,3],[-15.3,35.62,.69,0],[-16.63,27.51,.55,4]],
-  [[-38.46,32.82,.69,0],[-26.98,27.95,.49,4],[-35.12,32.84,.45,3]],
+  [[-23.8,34.4,.56,3],[-12.2,35.8,.62,0],[-16.63,27.51,.55,4]],
+  [[-38.46,32.82,.69,0],[-25.7,27.6,.49,4],[-35.12,32.84,.45,3]],
   [[-39.31,38.1,.83,4],[-31.04,41.5,.64,0],[-32.01,35.17,.44,0]],
   [[-39.28,49.01,.58,4],[-34.11,44.37,.57,2],[-27.52,50.63,.73,0]],
-  [[-37.45,51.45,.61,3],[-27.03,57.56,.63,4],[-35.91,60.73,.65,0]],
+  [[-37.45,51.45,.61,3],[-27.4,52.2,.63,4],[-35.91,60.73,.65,0]],
   [[-38.7,62.48,.66,0],[-29.39,71.44,.86,4],[-30.8,62.38,.48,0]],
   [[-22.36,69.12,.78,3],[-15.66,69.4,.69,0],[-17.43,61.35,.54,4]],
   [[-10.18,62.32,.61,3],[-1.24,71.1,.58,0],[2.9,65.5,.72,4]]
@@ -346,6 +346,43 @@ function ward(root:G,n:number){
  const decor=n%2?ration:stockade
  if(n!==1)kit.at(w/2-1.31,0,-d/2+.98,.25,()=>decor(kit),.305)
  kit.flush(town,zones[n].name+' · 边界')
+ // The iron-tipped palisade and the re-opened pasture share the same
+ // footprints. A restored save shows the finished fence without playing FX.
+ let ironWorks:G|undefined,woodPasture:G|undefined,fencesDone:boolean|undefined,rebuiltAt=-10
+ const fenceRuns:readonly [[number,number],[number,number],number][]=[
+  [[2.4,-3.8],[6.2,-3.8],4],[[6.2,-3.1],[6.2,2.9],6],[[-5.4,4.6],[-1.6,4.6],4]
+ ]
+ if(n===3){
+  const iron=new Carpenter(574),pasture=new Carpenter(575)
+  for(const [[ax,az],[bx,bz],posts] of fenceRuns){
+   const nx=az===bz?0:1,nz=1-nx,rope=0xc19c62
+   // Timber uprights with black forgings and a low diagonal brace. Break
+   // up the silhouette with uneven points between the supports.
+   for(let j=0;j<=posts*2;j++){
+    const f=j/(posts*2),px=ax+(bx-ax)*f,pz=az+(bz-az)*f
+    if(j%4===0){
+     iron.box(beam,px,.55,pz,.22,1.1,.22)
+     iron.box(ink,px,1.04,pz,.26,.16,.26)
+     iron.box(wood,px,1.14,pz,.2,.055,.2)
+     iron.bar(wood,[px,.77,pz],[px+.52*nx,.04,pz+.52*nz],.132,true)
+     for(const h of [.38,.77])iron.rod(rope,px,h,pz,.16,.077)
+     pasture.rod(wood,px,.432,pz,.099,.864,true)
+     pasture.rod(cedar,px,.869,pz,.068,.02)
+     for(const h of [.28,.65])pasture.rod(rope,px,h,pz,.118,.084)
+    }else{
+     const h=(j%2?.75:.9)+.05*Math.sin(7*j+ax)
+     iron.box(0x3a3331,px,h/2,pz,.119,h,.119)
+     iron.box(ink,px,h+.04,pz,.16,.12,.16)
+     iron.box(0x45414a,px,h+.147,pz,.153,.153,.153,0,nz*pi/4,nx*pi/4)
+    }
+   }
+   for(const h of [.38,.77])iron.bar(wood,[ax-.098*nx,h,az-.098*nz],[bx-.098*nx,h,bz-.098*nz],.123,true)
+   for(const h of [.28,.65])pasture.bar(cedar,[ax-.06*nx,h,az-.06*nz],[bx-.06*nx,h,bz-.06*nz],.066)
+  }
+  ironWorks=iron.flush(town,'河畔工地 · 黑铁栏')
+  woodPasture=pasture.flush(town,'河畔牧场 · 木栅')
+  woodPasture.visible=false
+ }
  const landColor=districtWash(town,w,d),road=n<=1?crossingGate(root,n):null
  let pole:ReturnType<typeof claimFlag>|undefined
  let wasOpen:boolean|undefined,shownAt=-10
@@ -356,6 +393,19 @@ function ward(root:G,n:number){
   wasOpen=open
   const elapsed=t-shownAt,fade=open?clamp(elapsed/.79):0
   wardAir.wardDensity.value[n]=1-fade
+  if(ironWorks&&woodPasture){
+   const rebuilt=!!s.land?.done.includes(129)
+   if(fencesDone===false&&rebuilt)rebuiltAt=t
+   const fenceAge=t-rebuiltAt
+   fencesDone=rebuilt
+   ironWorks.visible=open&&!rebuilt
+   woodPasture.visible=open&&rebuilt
+   if(rebuilt&&fenceAge<1.1){
+    for(const [[ax,az],[bx,bz]] of fenceRuns){
+     fx.upgradeBurst(x+(ax+bx)/2,.12,z+(az+bz)/2,fenceAge,2.1,0xffe494)
+    }
+   }
+  }
   const beat=current(s),sealed=!!s.land?.seals.includes(n+1)
   const raising=stage?.flag?.area===n+1
   const ready=beat?.kind==='flag'&&beat.index===n+1&&!s.dialogue&&!sealed
@@ -542,7 +592,7 @@ export function districts(root:G){
  let west:ReturnType<typeof horseCamp>|undefined
  const signals=new BrushFX(root,2200)
  let heading=0
- return (s:State,t:number,dt=.016,stage?:EncounterStage,who?:string,mineRepair?:number)=>{
+ return (s:State,t:number,dt=.016,stage?:EncounterStage,who?:string,mineRepair?:number,film=false)=>{
   wagon(s.incident?.rescue?s.incident.time:-1,!!s.incident?.command)
   places(s,t,dt,mineRepair)
   const c=s.campaign,next=nextPoint(c)
@@ -561,14 +611,14 @@ export function districts(root:G){
   speaker=west?.(s,t,signals,stage,who)??speaker
   pasture.visible=c.opened>=8
   if(pasture.visible)horses.forEach((draw,i)=>{
-   const v=t*.43+i*pi
-   draw(-32+Math.cos(v)*3.46,56+Math.sin(v)*3.68,-v,t,.467)
+   const v=t*.43+i*pi,rx=1.4,rz=1.05
+   draw(-35.2+Math.cos(v)*rx,55.8+Math.sin(v)*rz,Math.atan2(-rx*Math.sin(v),rz*Math.cos(v)),t,.467)
   })
   // The checkpoint remains occupied after a failed sortie. Its map icon
   // stays interactive, and a retry sends the rider in from the gate again.
   const regroup=c.opened===3&&!c.moving&&!c.won.includes(11)&&
    Math.hypot(c.party[0]-points[11].at[0],c.party[1]-points[11].at[1])<.01
-  grounds.visible=c.opened>0&&!s.incident?.rescue&&!regroup
+  grounds.visible=!film&&c.opened>0&&!s.incident?.rescue&&!regroup
   if(!grounds.visible){signals.end();return}
   const m=c.moving,a=stage?.rider??c.party,route=stage?stage.route:m?.to
   const b=route??(next>=0?points[next].at:a)

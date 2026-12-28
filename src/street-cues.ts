@@ -40,8 +40,8 @@ export function streetCues(id:LandId){
   call('decoy',2,.17,1.83,'他上车了！')
   call('reveal',2,1.21,1.83,'空甲！追到河边去！')
  }else if(id==='river'){
-  call('banks',0,.52,2.31,'乡亲们都撤了。')
-  call('flow',0,3.8,1.94,'通水了！')
+  call('banks',2,.35,2.75,'乡亲们都撤了。',4,5)
+  call('flow',3,3.8,1.94,'通水了！',0,6)
  }
  return lines
 }

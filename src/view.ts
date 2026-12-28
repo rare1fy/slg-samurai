@@ -875,7 +875,7 @@ function town(root:T.Group){
   veteran.root.visible=senior.root.visible=false
   landscape(t)
   castleShield(s)
-  const outdoorVoice=drawDistricts(s,t,dt,encounter,s.dialogue&&s.phase!=='enter'?scenes[s.dialogue]?.lines[s.line]?.[0]:undefined,chapter?.repair)
+  const outdoorVoice=drawDistricts(s,t,dt,encounter,s.dialogue&&s.phase!=='enter'?scenes[s.dialogue]?.lines[s.line]?.[0]:undefined,chapter?.repair,film)
   plots.forEach(fn=>fn(s,dt));frame.visible=s.levels.mill>0
   townFx.begin()
   for(let k=townBursts.length-1;k>=0;k--){

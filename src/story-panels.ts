@@ -31,7 +31,7 @@ export function wantedBoard(s:State,pict:Pict,beat?:Beat){
  const notice=beat?'<p class="sp-lead">'+(beat.kind==='reward'?'本次讨捕 · 勾玉 +'+bountyPay.jade+'　':'')+beat.detail+'</p>':''
  const foot=beat&&l
   ?'<div class="duty-receipt">'+btn('任务簿','任务目录','alt','quest',pict)+btn('办妥-'+l.cursor,beat.action||(beat.kind==='reward'?'盖印领赏':'领命出阵'),'',beat.kind==='reward'?'gift':'quest',pict)+'</div>'
-  :'<div class="sp-actions">'+btn('令','前往当前追捕','','sword',pict)+btn('评星','领地功绩','alt','star',pict)+'</div>'
+  :'<div class="sp-actions">'+btn('令',caught>=outlaws.length?'查看战报':'前往当前追捕','','sword',pict)+btn('评星','领地功绩','alt','star',pict)+'</div>'
  return header(pict,'quest','赤鬼众人相书')+
   '<div class="sp-view">'+
   '<div class="sp-meta"><span>奉行所案簿（黑田佐助：'+(scarDone?'已收押':'待审')+'）</span><em>已平定 '+caught+' / 6</em></div>'+

@@ -58,7 +58,7 @@ export function gestureRenderer(canvas:HTMLCanvasElement){
   const y=target?(target.y+target.h*.5)*k:y0+.26*h
   // Keep the tavern guide off the ticket balance, cooldown and assignment state.
   const sx=x+side+13*k>canvas.width||d.id==='inn_draw_hint'?-1:1
-  const sy=y+side+13*k>canvas.height||d.id==='mine_finger'||/^(inn_close_hint|inn_exit_hint|mine_board_hand|road_deploy_dispatch_hand|building_dispatch_hand|road_profile_hand)$/.test(d.id)?-1:1
+  const sy=y+side+13*k>canvas.height||d.id==='mine_finger'||/^(inn_close_hint|inn_exit_hint|mine_board_hand|road_deploy_dispatch_hand|building_dispatch_hand|building_dispatch_close_hand|road_profile_hand)$/.test(d.id)?-1:1
   const still=reduced.matches,t=still?.4:time%1
   const press=ease((t-.38)/.22)-ease((t-.68)/.32)
   const hit=still?0:Math.max(0,1-Math.abs(t-.605)*6.6)

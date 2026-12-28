@@ -76,7 +76,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
  let paused=false
  const view=landStage(get<HTMLCanvasElement>('canvas'),scene,scene==='ranch'?chase:undefined,evidence?.town?.())
  let index=0,step='',duration=0,age=0,time=0,phase=0,result='done'
- let raf=0,last=0,done=false,checking=false
+ let raf=0,last=0,done=false,checking=false,riverFlowSpoken=false
  let verified=evidence?.verified??0,pieces=evidence?.marks??0
  const good=()=>chase.nearest()!==-1&&chase.cooldown<=0
  let moving:ReturnType<typeof landMotion>='still'
@@ -133,6 +133,10 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   seal.textContent=step==='sentence'?'判':step==='miss'?'失':step==='caught'?'得':'记'
   const id=take(step,result)
   if(!siege)stopVoice('land')
+  if(scene==='river'){
+   if(step==='banks')speak('land','river_banks')
+   else if(step==='open'){prepareVoice('land','river_flow');riverFlowSpoken=false}
+  }
   if(scene==='escort'&&step==='brief')prepareVoice('land','escort_brief_0')
   if(scene==='ranch'&&step==='homeRide')prepareVoice('land','riot_1')
   if(scene==='ranch'){
@@ -248,6 +252,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
    if(before<1.85&&age>=1.85)fx('alert',.54)
   }
   if(step==='flow'&&age>.45&&age<4.5)fx('water',.28)
+  if(scene==='river'&&step==='flow'&&!riverFlowSpoken&&age>=1.25){riverFlowSpoken=true;speak('land','river_flow')}
   if(step==='handoff'&&age-dt<1.48&&age>=1.48)fx('stampHeavy')
   if(step==='board'&&before<2.25&&age>=2.25)soundEffect('latch',.45)
   if(scene==='ranch'){
@@ -269,6 +274,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   if(siege)sayDueLine()
   if(duration&&age>=duration){
    if(step==='warning'&&voicePending('land','riot_1'))draw(dt)
+   else if(scene==='river'&&voicePending('land'))draw(dt)
    else if(siege&&index===beats.length-1&&(spoken<calls.length||voicePending('land')))draw(dt)
    else next()
    return

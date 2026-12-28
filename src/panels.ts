@@ -186,11 +186,12 @@ export function panel(s:State,id:string,demo:boolean){
    return title('ronin',site.name+'　'+c.levels[i]+' 级',card(row('在岗库管',worker?'1 / 4':'0 / 4')+
     row(worker?'已入岗':'候选',site.staff.fullName)+'<div class="join-slots">'+slots+'</div>')+button('入驻-'+i,worker?'已派遣':'派遣','',undefined,worker))
   }
+  const heldStory=worker&&l?.heldDispatch===i
   const item=production(i)
   return title('ronin',site.name+' · 派工',card(row(worker?'在岗':'候选',appointment(site.staff),'ronin')+
    (l?.seconds.includes(key)?row('第二班',i===0?'岩井石松':'益田萩'):'')+row('空闲工匠',s.artisans+' 人')+
    row(names[item]+'库存',Math.floor(c.stored[i]||0)+' / '+c.levels[i]*180))+
-   button((worker?'召回-':'入驻-')+i,worker?'召回':'派工','sub','ronin'))
+   (heldStory?button('入驻-'+i,'已派遣','sub','ronin',true):button((worker?'召回-':'入驻-')+i,worker?'召回':'派工','sub','ronin')))
  }
  if(id.startsWith('l-')||id.startsWith('b-'))return upgradePanel(s,id)
  if(id==='头像')return title('portrait','赤松奉行所',

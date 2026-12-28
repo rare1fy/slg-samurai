@@ -402,7 +402,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
  let pendingCamp:{state:State,rows:[string,string][],power:number}|undefined
  function service(s:State,id:string,opening=false){
   const rows:[string,string][]=[]
-  let guideFarm=false,settled=false
+  let guideFarm=false,settled=false,heldStory=false
   let title='',art='',name='',note='',action='',caption='',blocked=false,occupied=false,dispatch=false
   let posts:Worker[]|undefined
   show('dispatch_gain',false)
@@ -497,10 +497,15 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
      rows.push([site.resource+'保护','+'+(seated?warehouseProtection(s,i):0)+'%'],['在岗库管',seated?'1 / 4':'0 / 4'])
      posts=seated?[b.staff]:[];action='入驻-'+i;caption=occupied?'已派遣':'派遣';blocked=occupied
     }else{
+     heldStory=occupied&&s.land?.heldDispatch===i
      rows.push([occupied?'在岗':'候选',appointment(b.staff)])
      if(s.land?.seconds.includes(k))rows.push(['第二班',i===0?'岩井石松':'益田萩'])
      rows.push(['空闲工匠',s.artisans+' 人'],[names[production(i)]+'库存',Math.floor(s.campaign.stored[i]||0)+' / '+districtCapacity(level,i,s)])
-     action=(occupied?'召回-':'入驻-')+i;caption=occupied?'召回':'派工'
+     if(heldStory){
+      settled=true;blocked=true;action='入驻-'+i;caption='已派遣'
+     }else{
+      action=(occupied?'召回-':'入驻-')+i;caption=occupied?'召回':'派工'
+     }
     }
    }
   }else if(!free(s))return false
@@ -531,9 +536,11 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
 
   // Guided dispatch is dismissed explicitly. A second finger or a stray tap
   // on the dimmer must never start a first delivery.
-  tap('service_out',guideFarm?()=>{}:'关')
-  show('service_head',!dispatch)
-  show('dispatch_head',dispatch)
+  tap('service_out',guideFarm||heldStory?()=>{}:'关')
+  const closeGuided=dispatch||heldStory
+  show('service_head',!closeGuided)
+  // Keep the close gesture fully visible above the summary illustration.
+  node('dispatch_head').set({visible:closeGuided,z:1})
   show('dispatch_scene',dispatch)
   if(dispatch){
    picture('dispatch_icon',art)
@@ -543,9 +550,12 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    value('dispatch_count',(posts?.length??0)+' / 4')
    tap('dispatch_close','关',id!=='staff-13'||!blocked||settled)
    name=''
+  }else if(heldStory){
+   value('dispatch_name',title)
+   tap('dispatch_close','关',true)
   }
   show('dispatch_hand',guideFarm&&!blocked)
-  show('dispatch_close_hand',guideFarm&&blocked&&settled)
+  show('dispatch_close_hand',guideFarm&&blocked&&settled||heldStory)
   value('service_heading',title)
   show('summary',!!name)
   if(name){
@@ -587,7 +597,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   if(note)value('service_note',note)
   show('service_action',!!action)
   show('service_gem',action.startsWith('quick-'))
-  const held=dispatch&&blocked
+  const held=closeGuided&&blocked
   show('service_go',!held)
   show('assigned_strip',held)
   if(held)value('assigned_caption',caption)

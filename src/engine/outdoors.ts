@@ -170,7 +170,7 @@ export function city(p:Group){
  for(let i=0;i<4;i++)flank(p,-30,21-i*14,pi/2,9,322+i,true)
  for(let i=0;i<4;i++)flank(p,-37+i*15,-23,0,9,502+i)
  for(let i=0;i<3;i++)flank(p,18,-19+i*15,-pi/2,9,400+i)
- for(let i=0;i<4;i++)flank(p,-41.6,69-i*15,pi/2,9,614+i)
+ for(let i=0;i<4;i++)flank(p,-44,69-i*15,pi/2,9,614+i)
  for(let i=0;i<3;i++)flank(p,6,28+i*15,-pi/2,9,712+i)
  return (t:number)=>{for(const step of embers)step(t)}
 }

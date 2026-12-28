@@ -255,4 +255,39 @@ for(const i of [15,18,1]){
  assert.equal(expansion.stock[material],before+504)
  assert.equal(expansion.campaign.stored[i],0)
 }
+// These assignments use a building summary, not the four worker slots.
+// With the next flag pending a reload must retain the close-only sheet.
+for(const [id,site,area] of [[137,25,5],[164,29,9]]){
+ const s=storyAt(id),page='staff-'+site
+ s.scene='city'
+ s.artisans=1
+ s.campaign.opened=s.campaign.cleared=area
+ s.campaign.levels[site]=1
+ assert.equal(current(s).index,site)
+ const go=node('building_service_go')
+ assert.deepEqual(building.panel(s,page,false),['building_service'])
+ assert.equal(go.act,'入驻-'+site)
+ assert(develop(s,site,'入驻'))
+ assert.equal(develop(s,site,'入驻'),'')
+ syncLand(s)
+ assert.equal(current(s).id,id+1)
+ s.land.heldDispatch=site
+ const reloaded=JSON.parse(JSON.stringify(s))
+ for(const held of [s,reloaded]){
+  assert.deepEqual(building.panel(held,page,false),['building_service'])
+  assert.equal(held.artisans,0)
+  assert.equal(held.campaign.workers.filter(i=>i===site).length,1)
+  assert(!go.visible&&go.disabled)
+  assert(node('building_assigned_strip').visible)
+  assert(node('building_dispatch_close_hand').visible)
+  assert(!node('building_dispatch_close').disabled)
+  assert(!panel(held,page,false).includes('召回-'+site))
+ }
+ delete reloaded.land.heldDispatch
+ assert.deepEqual(building.panel(reloaded,page,false),['building_service'])
+ assert(go.visible&&!go.disabled)
+ assert.equal(go.act,'召回-'+site)
+ assert(!node('building_dispatch_close_hand').visible)
+ assert(!node('building_assigned_strip').visible)
+}
 console.log('Workers: release fees, restored claims, four shifts, three new production sites, capacities and double taps passed')

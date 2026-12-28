@@ -41,7 +41,7 @@ export function cityGuidance(s:State){
  const l=s.land
  if(s.scene!=='city'||!l?.active||l.done.includes(119))return 'free'
  if(l.done.includes(57)||l.done.includes(79))return 'hero'
- if(s.trial?.defenseUntil&&!l.done.includes(64))return 'chapter'
+ if((!s.trial?.done||s.trial.defenseUntil)&&!l.done.includes(64))return 'chapter'
  return 'free'
 }
 export function timedNotice(s:State,now=Date.now()){
