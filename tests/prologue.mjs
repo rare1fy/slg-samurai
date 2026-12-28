@@ -3,7 +3,7 @@ import {chromium} from 'playwright-core'
 import {build} from 'esbuild'
 import {readFileSync,mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {openingLines,farewell,gateTalk} from '../src/prologue-lines.ts'
+import {openingLines,pursuit,farewell,gateTalk} from '../src/prologue-lines.ts'
 
 const capture=process.argv.includes('--capture')
 const voice=process.argv.includes('--voice')
@@ -12,11 +12,11 @@ const plugins=[{
  name:'test-clock',
  setup(api){
   // Only substitute the timestep in the throwaway bundle, never in src/.
-  if(fast)api.onLoad({filter:/prologue\.ts$/},({path})=>({
-   loader:'ts',contents:readFileSync(path,'utf8').replace(/let dt=reset\?0:.*/, 'let dt=reset?0:'+(voice?'.25':'.65'))
+  if(fast&&!voice)api.onLoad({filter:/prologue\.ts$/},({path})=>({
+   loader:'ts',contents:readFileSync(path,'utf8').replace(/let dt=reset\?0:.*/, 'let dt=reset?0:.65')
   }))
   if(voice)api.onLoad({filter:/audio-bank\.ts$/},()=>{
-   const entries=['rice_help','rice_halt','rice_caught'].map(id=>[
+   const entries=pursuit.map(({id})=>[
     'akamatsu/ja/'+id,'data:audio/ogg;base64,'+readFileSync('src/audio/akamatsu/ja/'+id+'.ogg','base64')
    ])
    return {loader:'ts',contents:'export const bank='+JSON.stringify(Object.fromEntries(entries))}
@@ -60,7 +60,7 @@ const entry=`
 `
 const result=await build({stdin:{contents:entry,resolveDir:process.cwd()},bundle:true,write:false,
  plugins,loader:{'.css':'empty','.png':'dataurl','.mp3':'empty'},logLevel:'silent'})
-const b=await chromium.launch({channel:'chrome',args:['--mute-audio','--autoplay-policy=no-user-gesture-required','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const b=await chromium.launch({channel:'chrome',args:['--mute-audio','--autoplay-policy=no-user-gesture-required',...(voice?['--enable-gpu']:['--use-angle=swiftshader','--enable-unsafe-swiftshader'])]})
 try{
  const p=await b.newPage({viewport:{width:360,height:640},hasTouch:true})
  p.setDefaultTimeout(120000)
@@ -68,7 +68,7 @@ try{
  p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
  await p.setContent('<!doctype html><meta charset=utf-8><main id="play"><div id="speech" hidden></div></main>')
  if(voice)await p.evaluate(light=>{
-  // Exercise the real decoder on a faster animation clock. Rasterization
+  // Audio tests always use real time, including with --fast. Rasterization
   // is the only part omitted in this timing test.
   if(light)for(const gl of [WebGLRenderingContext,WebGL2RenderingContext]){
    for(const op of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
@@ -79,7 +79,7 @@ try{
   const play=HTMLMediaElement.prototype.play
   HTMLMediaElement.prototype.play=function(...args){
    if(this.dataset.voice){
-    const take={id:this.dataset.voice,start:performance.now()}
+    const take={id:this.dataset.voice,language:this.dataset.language,start:performance.now()}
     window.takes.push(take)
     this.addEventListener('ended',()=>{take.end=performance.now()},{once:true})
    }
@@ -164,7 +164,12 @@ try{
  }
  if(voice){
   const takes=await p.evaluate(()=>window.takes)
-  assert.deepEqual(takes,[],'Old opening takes must not play over new dialogue')
+  assert.deepEqual(takes.map(t=>t.id),pursuit.map(line=>line.id),'Expected each current chase take exactly once')
+  for(const [i,take] of takes.entries()){
+   assert.equal(take.language,'ja')
+   assert.ok(take.end>take.start,'Interrupted recording '+take.id)
+   if(i)assert.ok(take.start>=takes[i-1].end,'Overlapping recording '+take.id)
+  }
  }
  assert.equal(await p.evaluate(()=>arrivalBubbles),7)
  assert.equal(await p.locator('.street-talk').count(),0)
