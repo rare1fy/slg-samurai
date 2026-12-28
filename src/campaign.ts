@@ -45,9 +45,9 @@ const places:Place[]=[
  ['大练兵场','training',-27,41,worker('154','教头'),6],
  ['药师寮','clinic',-27,47,worker('114','药草师'),7],
  ['御马牧','ranch',-27,56.2,worker('121'),8],
- ['河畔牧场','ranch',-36,66,worker('121','牧人'),9],
+ ['河畔牧场','ranch',-36,66,worker('161','牧人'),9],
  ['学问所','institute',-15,64,worker('130','塾师'),10],
- ['番所','archive',-2,64,worker('158','哨长'),11]
+ ['番所','archive',-2,64,worker('151'),11]
 ]
 export const buildings=places.map(place=>{
  if(place.length===4){
@@ -223,6 +223,7 @@ export function develop(s:State,i:number,op:string){
  if(i===0&&s.trial&&!s.trial.done&&['recruit','assign','collect'].includes(s.trial.phase))return ''
  if(op==='修建'){
   if(i===0&&s.trial&&!s.trial.done&&!lv)return '先抓住铁山的朝仓义胤'
+  if(i===24&&!lv&&s.land?.active&&!s.land.done.includes(127))return '先签发堀田弥五郎的押解状'
   if(lv>=s.levels.castle)return '请先升级天守阁'
   const cost=districtCost(lv)
   if(s.stock.wood<cost.wood||s.stock.coin<cost.coin)return '请先收取木材和铜钱'

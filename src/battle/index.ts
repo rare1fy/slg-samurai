@@ -42,6 +42,8 @@ import {wolfTalk} from './wolf-talk'
 import {fx as playCue,stopFx} from '../foley'
 import {BattleSounds} from './sounds'
 import {farmLines,fieldLettersPerSecond,victoryDialogue} from './victory-dialogue'
+import {dialogue as localizeLine} from '../lines.ts'
+import {speak as speakVoice,stopVoice} from '../voice.ts'
 import {holdIronVictory,payIronVictory,restoreIronVictory} from './iron-save'
 import {lesson,quickDeploy,confirmDeployment,formationRules,takeLesson} from './lessons'
 import {battleSlot as slot,validRoster} from '../saves'
@@ -167,6 +169,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   if(closed)return
   speech?.close()
   wolfLine?.remove()
+  stopVoice('land')
   cancelTraining();leaveReport();clearAction();clearDeploy()
   closed=true;cancelAnimationFrame(raf);persist()
   stopFx('battle')
@@ -418,7 +421,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    numbers.clear();sim.events=[];heads.hidden=true;deck.hidden=true;el('.bt-top').hidden=true
    const resumeAction=hud
    clearAction()
-   field.speak(arakiId,clock)
+   field.speak(arakiId,clock,false,'wolf_battle_0')
    wolfLine=wolfTalk(parent,()=>{
     wolfLine=undefined
     if(resumeAction)hud=showAction()
@@ -428,6 +431,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    return
   }
   clearAction()
+  speakVoice('land','signal_araki_0')
   modal.innerHTML=`<div class="bt-signal">
    <img alt="荒木甚内封住山口" draggable="false">
    <div><small>烽火台　荒木甚内</small><strong>退路归我。</strong>
@@ -470,8 +474,8 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  let callIndex=0,callTime=0,callDuration=0,dialogue=''
  const farm=o.stage===2&&!!o.guided&&!o.road&&!o.drill
  let speech:ReturnType<typeof victoryDialogue>|undefined
- let fieldLines:readonly Line[]=iron?[[173,'朝仓义胤','敢绑我？赤鬼众会踏平赤松！']] as const:farm?farmLines:
-  o.road&&o.stage===8?[[141,'景久','烽火台还没点亮。'],[138,'重信','源十郎在背后守着。'],[141,'景久','先救人！']] as const:[]
+ let fieldLines:readonly Line[]=iron?[[173,'朝仓义胤','敢绑我？赤鬼众会踏平赤松！','iron_victory_0']] as const:farm?farmLines:
+  o.road&&o.stage===8?[[141,'景久','烽火台还没点亮。','road8_0'],[138,'重信','源十郎在背后守着。','road8_1'],[141,'景久','先救人！','road8_2']] as const:[]
  const call=document.createElement('button')
  call.className='bt-exchange '+(rescue?'sake-exchange':iron?'iron-exchange':'farm-exchange');call.hidden=true;layer.append(call)
  function followSpeaker(bubble:HTMLElement,id:number){
@@ -491,23 +495,30 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   clearAction()
   speech?.close();speech=undefined
   if(!o.guided&&!rescue||!sim.result||callIndex===fieldLines.length){call.hidden=true;call.replaceChildren();showReport();return}
-  const [id,name,text]=fieldLines[callIndex++]
+  const [id,name,raw,cue]=fieldLines[callIndex++]
+  const nextCue=fieldLines[callIndex]?.[3]
+  const text=cue?localizeLine(cue,raw):raw
   heads.replaceChildren();numbers.clear();deck.hidden=true
   if(iron||farm){
    el('.bt-top').hidden=true
    if(iron){holdIronVictory(roster,sim);persist()}
-   speech=victoryDialogue(farm,callIndex-1,text)
+  }
+  if(iron||farm||cue){
+   const autoSeconds=farm?undefined:iron?Infinity:rescue?1.58+text.length/fieldLettersPerSecond:1.92
+   speech=victoryDialogue(farm,callIndex-1,text,cue,nextCue,autoSeconds)
    call.dataset.ready='no'
   }
   call.hidden=false;callTime=0
   call.dataset.side=(rescue?id===rescue:id===138||id===173||farm&&id===139)?'right':'left'
   call.dataset.speaker=String(id)
+  if(cue)call.dataset.cue=cue
+  else delete call.dataset.cue
   callDuration=rescue?1.58+text.length/fieldLettersPerSecond:1.92
   dialogue=text
-  call.innerHTML='<img alt=""><strong>'+name+'</strong><span>'+(rescue?'':text)+'</span>'+
+  call.innerHTML='<img alt=""><strong>'+name+'</strong><span>'+(rescue||speech?'':text)+'</span>'+
    '<i class="bt-speaking" aria-hidden="true"><i></i><i></i><i></i></i>'
   call.querySelector('img')!.src=id===hunter&&rescue===hunter?acting.wounded:iron&&id===173?busts[133]:busts[id]
-  field.speak(id,clock,farm)
+  field.speak(id,clock,farm,cue)
   if(rescue||speech)typeLine()
   else fitSpeech(call.querySelector('span')!,text)
   followSpeaker(call.querySelector<HTMLElement>('.bt-speaking')!,id)
@@ -592,6 +603,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   if(key==='exit'){close(true);return}
   if(key==='recruit'&&phase==='lost'&&o.onRecruit){close(false);o.onRecruit();return}
   if(key==='continue'){
+   stopVoice('land')
    playCue('uiConfirm')
    modal.hidden=true
    if(skipAfterSignal||sim.result!==null)skipFight()

@@ -87,10 +87,12 @@ function requirements(s:State,lot:Lot|undefined,index:number,level:number){
   list.push({ok,html:'<div class="upgrade-need'+(ok?'':' missing')+'">'+what+status+'</div>'})
  }
  const trial=index===0&&!level&&s.trial&&!s.trial.done
+ const escort=index===24&&!level&&!!s.land?.active&&!s.land.done.includes(127)
  const prereqs=lot==='castle'?castlePrerequisites(s):[]
  const locked=lot==='castle'?prereqs.some(row=>!row.ok):level>=s.levels.castle
  for(const row of prereqs)add(row.ok,iconOf(row.icon)+row.title,row.link,'前往')
  if(trial)add(false,iconOf('sword')+'铁山审案','审案','前往')
+ if(escort)add(false,iconOf('wanted')+'押送弥五郎','令','前往')
  if(lot!=='castle')add(!locked,iconOf('city')+'天守阁 Lv.'+(level+1),'l-castle','前往')
  const cost:Cost=lot?price(s,lot):districtCost(level)
  let missing=''
@@ -103,7 +105,7 @@ function requirements(s:State,lot:Lot|undefined,index:number,level:number){
   add(have>=need,iconOf(k)+names[k]+'<span><strong>'+format(have)+'</strong> / '+format(need)+'</span>',action,'获取')
  }
  if(!prereqs.length)list.sort((a,b)=>Number(a.ok)-Number(b.ok))
- return {locked:trial||locked,missing,html:'<div class="upgrade-requirements">'+list.map(a=>a.html).join('')+'</div>'}
+ return {locked:trial||escort||locked,missing,html:'<div class="upgrade-requirements">'+list.map(a=>a.html).join('')+'</div>'}
 }
 
 const seconds=(t:number)=>format(t)+' 秒'

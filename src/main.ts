@@ -292,6 +292,9 @@ function scene(kind:Scene){
   if(kind==='prison'&&prev==='city'&&b&&!b.hall&&b.kind!=='post'){
    s.land.stationVisit=s.land.cursor
   }else if(kind!=='prison')delete s.land.stationVisit
+  if(kind==='world'&&prev==='city'&&b&&!b.hall&&b.kind!=='post'){
+   s.land.worldVisit=s.land.cursor
+  }else if(kind!=='world')delete s.land.worldVisit
  }
  if(prev!==kind){
   fx(kind==='city'||kind==='world'?'map':'uiOpen')
@@ -484,6 +487,7 @@ function line(skip=false){
  }
  // The second hearing ends on the same pad as the workshop pickup.
  if(done==='workers'||done==='14')pausedPost=false
+ view?.syncDots(s.phase!=='enter'&&!transitionLeft&&s.dialogue?scenes[s.dialogue]?.lines[s.line]?.[0]??'':'')
  save()
 }
 watchDialogue(line)
@@ -745,6 +749,9 @@ function presentLand(dt:number){
  if(s.scene==='prison'&&s.land?.stationVisit===cursor&&!b.hall&&b.kind!=='post'){
   presented=pending=cursor;delay=0;return
  }
+ if(s.scene==='world'&&s.land?.worldVisit===cursor&&!b.hall&&b.kind!=='post'){
+  presented=pending=cursor;delay=0;return
+ }
  // A victory is saved before the cart rolls in. Older saves still have
  // the pre-battle 'gifts' marker here. Resume the cart, never the reward.
  // Exiting court or cancelling a battle does not enter the repair phase.
@@ -858,6 +865,8 @@ function updateRoom(dt:number){
  const locked=(treating||b.id===60||b.id===113&&!!s.land?.weights)&&(s.workTime>0||distance(p,at)<.89)
  if(locked&&treating&&touch)stopInput()
  if(b.transfer==='report'&&!s.workTime)prepareVoice('land',b.actor===133?'report_clinic_0':'report_dojo_0')
+ if(stop==='warden'&&!s.workTime)prepareVoice('land','blackwall_chief_0')
+ if(b.transfer==='warden'&&!s.workTime)prepareVoice('land',b.actor===133?'blackwall_envoy_heir':'blackwall_envoy_wolf')
  if(locked||b.transfer==='warden'||b.transfer==='report'){
   const d=distance(p,at)
   if(d>.01){const f=Math.min(1,dt*3.6/d);p[0]+=(at[0]-p[0])*f;p[1]+=(at[1]-p[1])*f;return}
@@ -892,10 +901,11 @@ function updateRoom(dt:number){
  }else{
   const duration=target.seconds||1,before=s.workTime/duration
   s.workTime+=dt;charge=s.workTime/duration
-  // Pause the handoff at the offered scroll. Old saves with a pending
-  // claim on the return journey have already played both lines.
+  // Pause the handoff at the offered scroll. Wait for the envoy's spoken take
+  // to finish naturally before interrupting with the merit scroll panel.
   if(b.transfer==='warden'&&b.actor===133&&!s.land!.commendationReply&&s.workTime>=envoyReplyAt){
    s.workTime=envoyReplyAt
+   if(voicePending('land','blackwall_envoy_heir'))return
    stopInput();charge=0;px.notify('')
    s.land!.commendationClaim='heir'
    redrawScene=true;save();show('奉书-领');return
@@ -904,7 +914,7 @@ function updateRoom(dt:number){
   else if(b.hall!=='blackwall')roomWork(b.hall,before,charge,b.id===113&&!s.land?.weights)
   else if(before===0)fx(stop?stop==='warden'?'page':'bolt':b.transfer==='scan'?'alert':b.transfer==='warden'?'page':'bolt')
   if(charge<1)return
-  if(b.transfer==='report'&&voicePending('land',b.actor===133?'report_clinic_2':'report_dojo_2')){
+  if((b.transfer==='report'||stop==='warden'||b.transfer==='warden')&&voicePending('land')){
    s.workTime=duration;charge=1;return
   }
  }
@@ -1176,7 +1186,7 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   }
   return
  }
- if((id==='烽火侦察'||id==='瞭望')&&s.land?.active&&s.land.done.includes(108)&&s.levels.castle<6){
+ if(id==='烽火侦察'&&s.land?.active&&s.land.done.includes(108)&&s.levels.castle<6){
   stopInput();close();inBattle=true;px.notify('');save()
   showBeaconDesk(play,()=>{inBattle=false;clock=performance.now();stopInput()},true)
   return
@@ -1265,7 +1275,7 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   if(id==='b-21'&&b.kind==='summon'){selectBuilding(id);return}
   if(b.kind==='camp'&&(id==='b-13'||id==='b-14')){show('staff-13');return}
   if(id==='b-'+b.index&&guidedSite(b)){act('修建-'+b.index);return}
-  const freeAssign=!!s.land?.done.includes(138)&&b.kind!=='assign'&&s.artisans>1
+  const freeAssign=!!s.land?.done.includes(138)&&b.kind!=='assign'&&s.artisans>(s.land.done.includes(164)?0:1)
   if(id.startsWith('入驻-')&&!freeAssign&&(b.kind!=='assign'||b.index!==+value)||id.startsWith('召回-')&&[0,4,13,14].includes(+value)){
    fx('uiDeny');toast('任务期间，请按工牌派人驻守');return
   }
@@ -1900,6 +1910,7 @@ function frame(now:number){
  play.dataset.talk=s.phase!=='enter'&&!transitionLeft?s.dialogue:'';play.dataset.leg=String(s.leg)
  play.dataset.phase=s.incident?.rescue?'rescue':s.incident?.bridge?'bridge':s.incident?'raid':s.office?'handover':s.dialogue?s.phase:page?'menu':'play'
  play.dataset.line=String(s.line)
+ view.syncDots(s.phase!=='enter'&&!transitionLeft&&!px.harvest.holding&&s.dialogue?scenes[s.dialogue]?.lines[s.line]?.[0]??'':'')
  const selecting=page==='clover'||px.closing
  const talkingInPrison=s.land?.hall==='blackwall'&&s.scene==='room'&&s.workTime>0&&(s.land.prisonStop==='warden'||current(s)?.transfer==='warden')
  const returning=s.scene==='room'&&current(s)?.transfer==='report'

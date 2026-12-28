@@ -1230,9 +1230,15 @@ export class View{
   this.street.visible=false
   this.scene.background=new T.Color(0x849c9a)
   this.prisonSpeech=portraitSpeech(canvas)
-  this.dots=speakingDots(canvas)
+  const story=document.getElementById('story')
+  this.dots=speakingDots(canvas,()=>{
+   if(!story||story.hidden)return null
+   const bust=story.querySelector<HTMLElement>('#edo-bust[src]')
+   return bust&&bust.offsetWidth>0&&bust.offsetHeight>0?bust:story.querySelector<HTMLElement>('.story-card')
+  })
   this.resize()
  }
+ syncDots(expectedRole?:string){this.dots.sync(expectedRole)}
  resize(){
   syncStage(this.canvas.parentElement??this.canvas)
   const h=stage.h,aspect=W/h
@@ -1564,14 +1570,14 @@ export class View{
   const clinic=current(s)?.actor===133
   this.prisonSpeech(cam,s.workTime,!speaking?[]:report?[
    [0,139,this.root.prison.getObjectByName('office-elder'),'大场源藏',clinic?'大人，伤员还在等大夫！':'大人，牢里又闹起来了。',clinic?'report_clinic_0':'report_dojo_0'],
-   [2.55,141,this.warden?.head,'赤松景久',clinic?'老中奉书到了，准建疗伤所。':'江户已准我们开设道场。'],
+   [2.55,141,this.warden?.head,'赤松景久',clinic?'老中奉书到了，准建疗伤所。':'江户已准我们开设道场。',clinic?'report_clinic_1':'report_dojo_1'],
    [5.01,139,this.root.prison.getObjectByName('office-elder'),'大场源藏',clinic?'我这就去请大夫！':'明早就叫捕吏来操练！',clinic?'report_clinic_2':'report_dojo_2']
   ]:chief?[
-   [0,141,this.keep.getObjectByName('lord'),'赤松景久','奉命押解重犯。'],
-   [2.01,150,this.keep.getObjectByName('warden'),'典狱长','北门开了。送去右手边的专牢。']
+   [0,141,this.keep.getObjectByName('lord'),'赤松景久','奉命押解重犯。','blackwall_chief_0'],
+   [2.01,150,this.keep.getObjectByName('warden'),'典狱长','北门开了。送去右手边的专牢。','blackwall_chief_1']
   ]:[
-   [0,140,this.keep.getObjectByName('envoy'),'风间铃',clinic?'少主已收押。请接老中奉书！':'烽火楼已收复。请接老中奉书！'],
-   [envoyReplyAt,141,this.keep.getObjectByName('lord'),'赤松景久','替赤松百姓谢过了。']
+   [0,140,this.keep.getObjectByName('envoy'),'风间铃',clinic?'少主已收押。请接老中奉书！':'烽火楼已收复。请接老中奉书！',clinic?'blackwall_envoy_heir':'blackwall_envoy_wolf'],
+   [envoyReplyAt,141,this.keep.getObjectByName('lord'),'赤松景久','替赤松百姓谢过了。','blackwall_envoy_reply']
   ])
   this.canvas.parentElement?.toggleAttribute('data-keep-talk',speaking)
   this.dots(cam,this.speaker,s.phase==='enter'?'':line?.[0],s.lineTime)

@@ -72,6 +72,11 @@ export function directive(s:State):Directive{
   return {...d,title:lots[a.lot].name+'营造中',hint:'等待工匠完工',action:'查看',progress:Math.ceil(a.left)+'秒',fraction:1-a.left/a.time}
  }
  if(b){
+  if(b.kind==='build'&&b.index!==undefined&&s.campaign.ready?.includes(b.index)){
+   const wait=s.warehouseAt!==undefined?Math.max(0,s.warehouseAt-s.clock):0
+   if(wait>0)return {...d,title:buildings[b.index].name+'营造中',hint:'等待工匠完工',action:'查看',progress:Math.ceil(wait)+'秒',fraction:1-Math.min(1,wait/5)}
+   return {...d,title:buildings[b.index].name+'已完工',hint:'点建筑上方的锤子',action:'前往',progress:'待确认',fraction:1}
+  }
   const part=b.id?beats.filter(v=>v.id===b.id):[]
   const count=part.length,at=s.land?.counts[b.id]||0
   if(count>1){

@@ -40,7 +40,14 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
  const take=(name:string,decision='')=>takeName(scene,name,decision)
  // A comic portrait can replace the head label, and a shout can cross a cut.
  // The camera continues in real time while the previous recording finishes.
- const calls=siege?beats.flatMap(([step],beat)=>siegeLines.filter(c=>c.step===step).map(c=>({beat,at:c.at,id:c.id}))):[]
+ const siegeExtra:Record<string,{at:number,id:string}[]>={
+  timber:[{at:2.52,id:'gate_timber_3'}],
+  arrest:[{at:1.54,id:'gate_arrest_137'}]
+ }
+ const calls=siege?beats.flatMap(([step],beat)=>[
+  ...siegeLines.filter(c=>c.step===step).map(c=>({beat,at:c.at,id:c.id})),
+  ...(siegeExtra[step]??[]).map(c=>({beat,at:c.at,id:c.id}))
+ ].sort((a,b)=>a.at-b.at)):[]
  let spoken=0
  if(calls[0])prepareVoice('land',calls[0].id)
  function sayDueLine(){
@@ -274,7 +281,8 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   if(siege)sayDueLine()
   if(duration&&age>=duration){
    if(step==='warning'&&voicePending('land','riot_1'))draw(dt)
-   else if(scene==='river'&&voicePending('land'))draw(dt)
+   else if(step==='brief'&&voicePending('land'))draw(dt)
+   else if((scene==='river'||scene==='wolf'||scene==='rescue'||scene==='cart'||scene==='ranch'&&step==='order')&&voicePending('land'))draw(dt)
    else if(siege&&index===beats.length-1&&(spoken<calls.length||voicePending('land')))draw(dt)
    else next()
    return

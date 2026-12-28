@@ -1,10 +1,11 @@
 import * as T from 'three'
 import {bake,box,cyl,group,pi,put,rng,shade,torus} from '../engine/kit'
+import {paperHand} from './hands'
 import {fx} from '../foley'
 import type {Stage,Activity} from './types'
 
 type Brush=CanvasRenderingContext2D
-const indigo=0x213e51,brass=0xe6b660,lacquer=0x502622
+const brass=0xe6b660,lacquer=0x502622
 const tableZ=-1.38,slipZ=1.39,enlarge=1.76/.86
 
 // The scene print and its copy share the same ridges, including the little
@@ -121,21 +122,6 @@ export function writingDesk(desk:T.Group){
  cyl(brush,0x221a1a,0,1.16,0,.012,.45,.125)
 }
 
-// The thumb pinches the lower corner of a slip while the other fingers
-// support it from underneath. The sleeve points back towards the viewer.
-export function handModel(hand:T.Group){
- const skin=0xf1ad7a
- box(hand,skin,.18,-.055,.29,.42,.22,.51,.095)
- for(let i=0;i<3;i++)box(hand,skin,.038+i*.134,-.086,.046,.13,.15,.32,.054)
- box(hand,0xffbf8a,0,.085,.12,.17,.157,.38,.074).rotation.y=.24
- box(hand,0xffd6ac,-.024,.164,.018,.11,.009,.114,.004).rotation.y=.24
- box(hand,0xf5edcf,.21,-.046,.582,.49,.31,.176)
- const sleeve=group(hand,.21,-.06,.62)
- sleeve.rotation.x=-.072
- box(sleeve,indigo,0,0,3.75,.64,.408,7.5,.075)
- for(const z of [.09,.18])box(sleeve,brass,0,0,z,.65,.42,.035,.017)
-}
-
 export function prints({root,scene,camera,hint,progress,finish}:Stage):Activity{
  scene.background=new T.Color(0x5b352c)
  camera.position.set(0,8,3.35)
@@ -165,7 +151,10 @@ export function prints({root,scene,camera,hint,progress,finish}:Stage):Activity{
   return part
  }
  solid(writingDesk)
- const hand=solid(handModel)
+ const hand=group(root)
+ const fingers=paperHand(hand,.42)
+ fingers.rotation.x=-pi/2
+ owned.push(fingers.geometry)
  const answer=Math.floor(Math.random()*3)
  const target=group(root,0,.118,tableZ)
  layer(target,3.14,2.8,736,656,c=>paper(c,'庄门指印'),0,0)
@@ -184,6 +173,8 @@ export function prints({root,scene,camera,hint,progress,finish}:Stage):Activity{
   const card=group(root)
   card.position.copy(home)
   const back=layer(card,1.06,1.47,384,532,c=>paper(c,name),0,0)
+  // Keep the outline pass from tracing supporting fingers through paper.
+  back.material.depthWrite=true
   const print=layer(card,.86,1.007,512,600,c=>fingerprint(c,i,true),.002,-.09)
   const shadow=shade(root,home.x+.04,home.z-.025,1.7,2.04,.06,.72)
   return {card,home,back,print,shadow,rejected:false}
@@ -191,7 +182,7 @@ export function prints({root,scene,camera,hint,progress,finish}:Stage):Activity{
  const ray=new T.Raycaster(),desk=new T.Plane(new T.Vector3(0,1,0),-.105)
  const cursor=new T.Vector3()
  const explain='把纹路相同的朱印拖到墨印上'
- const rest=new T.Vector3(1.24,.207,2.4)
+ const rest=new T.Vector3(1.24,.31,2.4)
  const targetPosition=new T.Vector3(0,.124,tableZ+.09*enlarge)
  hand.position.copy(rest)
  let held=-1,aligned=false,won=false,warning=0,aspect=0
@@ -245,14 +236,16 @@ export function prints({root,scene,camera,hint,progress,finish}:Stage):Activity{
    print.material.opacity=rejected&&!moving?.37:1
    back.renderOrder=moving?4:2;print.renderOrder=moving?5:3
    shadow.visible=!moving
-   if(moving){
-    hand.position.set(card.position.x+.405*card.scale.x,locked?.321:.395,card.position.z+.55*card.scale.x)
-    hand.rotation.y=T.MathUtils.clamp(.35-.27*card.position.x,.05,.78)
+   if(moving&&!locked){
+    hand.position.set(card.position.x+.53*card.scale.x,card.position.y,card.position.z+.55*card.scale.x)
+    hand.rotation.y=T.MathUtils.clamp(-.15*card.position.x,-.22,.22)
    }
   })
   if(won)seal.scale.setScalar(T.MathUtils.lerp(seal.scale.x,.52,k))
-  if(held<0){
-   rest.y=.21+.02*Math.sin(time*2.4)
+  // The print spreads flat automatically as soon as it snaps into place.
+  // Release the corner so the wrist clears the roller and the ink stays visible.
+  if(held<0||aligned){
+   rest.y=.31+.02*Math.sin(time*2.4)
    hand.position.lerp(rest,k)
    hand.rotation.y=T.MathUtils.lerp(hand.rotation.y,.32,k)
   }

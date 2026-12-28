@@ -18,7 +18,11 @@ for(const {role,fullName} of sources){
  assert(a.every(n=>n===fullName))
  a.push(fullName);people.set(role,a)
 }
-assert.deepEqual([...people].filter(([id,v])=>v.length>1).map(([id,v])=>[id,v.length]).sort(),[['114',2],['121',2],['158',2]])
+// The current roster uses two tabs and recycled rows. Only clinic healer 114
+// legitimately serves two non-simultaneous clinic posts (wing clinic + 药师寮);
+// all 32 city district buildings must have distinct workers.
+assert.equal(new Set(buildings.map(b=>b.staff.role)).size,buildings.length)
+assert.deepEqual([...people].filter(([id,v])=>v.length>1).map(([id,v])=>[id,v.length]).sort(),[['114',2]])
 assert.equal(new Set(sources.map(p=>p.fullName)).size,people.size)
 const game=demonstration()
 game.step=mainQuestCount;game.campaign.cleared=10

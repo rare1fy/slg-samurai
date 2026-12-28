@@ -13,7 +13,9 @@ const contact={blade:[.65,140],mud:[.56,220],wood:[.42,200],latch:[.48,200]} as 
 const arrival={
  arrivalCrowd:[.25,500],arrivalHorse:[.54,400],arrivalGate:[.59,400],
  arrival_murmur_136:[.55,400],arrival_murmur_108:[.64,400],
- arrival_murmur_106:[.66,400],arrival_murmur_164:[.58,400]
+ arrival_murmur_106:[.66,400],arrival_murmur_164:[.58,400],
+ roadside_heir_0:[.58,400],roadside_heir_1:[.58,400],roadside_heir_2:[.58,400],
+ roadside_wolf_0:[.58,400],roadside_wolf_1:[.58,400],roadside_wolf_2:[.58,400]
 } as const
 const cues={
  ...contact,...arrival,
@@ -29,7 +31,7 @@ const cues={
 } as const
 export type FxName=keyof typeof cues
 function soundKey(name:FxName){
- if(name.startsWith('arrival_murmur_'))return 'akamatsu/ja/'+name
+ if(name.startsWith('arrival_murmur_')||name.startsWith('roadside_'))return 'akamatsu/ja/'+name
  return name in contact||name in arrival?name:'fx/'+name
 }
 type Voice={name:FxName,source?:AudioBufferSourceNode}
@@ -166,7 +168,7 @@ export function fx(name:FxName,gain:number=cues[name][0],cooldownMs:number=cues[
  if(!bank[key])return
  // Bystanders already sit behind the lead dialogue. Keep their voices out
  // of the effects ducking bus so a simultaneous shout doesn't mute them.
- const context=ctx,out=name.startsWith('arrival_murmur_')?ctx.destination:bus
+ const context=ctx,out=name.startsWith('arrival_murmur_')||name.startsWith('roadside_')?ctx.destination:bus
  // Count pending decodes too. Skip and mute can cancel them before they start.
  if(active.size>=6)retire(active.values().next().value!)
  const voice:Voice={name}

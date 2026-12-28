@@ -41,10 +41,12 @@ function site(s:State,id:string):Site|undefined{
 
 function requirements(s:State,{lot,index,level}:Site){
  const trial=index===0&&!level&&s.trial&&!s.trial.done
+ const escort=index===24&&!level&&!!s.land?.active&&!s.land.done.includes(127)
  const capped=lot!=='castle'&&level>=s.levels.castle
  const prereqs=lot==='castle'?castlePrerequisites(s):[]
  const rows:Need[]=prereqs.map(({ok,icon,title,link})=>({ok,icon,title,link,caption:'前往',qty:''}))
  if(trial)rows.push({ok:false,icon:'sword',title:'铁山审案',qty:'',link:'审案',caption:'前往'})
+ if(escort)rows.push({ok:false,icon:'wanted',title:'押送弥五郎',qty:'',link:'令',caption:'前往'})
  if(lot!=='castle')rows.push({ok:!capped,icon:'city',title:'天守阁 '+(level+1)+'级',qty:'',link:'l-castle',caption:'前往'})
  const cost:Cost=lot?price(s,lot):districtCost(level)
  let missing=''
@@ -56,7 +58,7 @@ function requirements(s:State,{lot,index,level}:Site){
   rows.push({ok:have>=need,icon:key,title:names[key],qty:format(have)+' / '+format(need),link,caption:'获取'})
  }
  if(!prereqs.length)rows.sort((a,b)=>Number(a.ok)-Number(b.ok))
- return {rows,missing,locked:!!trial||capped||prereqs.some(row=>!row.ok)}
+ return {rows,missing,locked:!!trial||escort||capped||prereqs.some(row=>!row.ok)}
 }
 
 export function bindBuilding(ui:any,act:(id:string)=>void){
@@ -316,8 +318,9 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    if(economic!==['farm','lumber','warehouse','iron','merchant'].includes(style))return
    const action='b-'+i,b=site(s,action)
    if(!b)return
-   const ready=s.campaign.ready?.includes(i),locked=b.level>=s.levels.castle
-   const status=ready?'待确认':b.level>=maxLotLevel('castle')?'已满级':locked?'需升级天守阁':b.level?'升级':'修复'
+   const ready=s.campaign.ready?.includes(i),escort=!b.level&&i===24&&!!s.land?.active&&!s.land.done.includes(127)
+   const locked=b.level>=s.levels.castle||escort
+   const status=ready?'待确认':b.level>=maxLotLevel('castle')?'已满级':locked?(escort?'需先押送':'需升级天守阁'):b.level?'升级':'修复'
    cards.push({id:action,b,status,cost:ready||locked?{}:districtCost(b.level)})
   })
   drawLots(id,cards,(k,entry)=>{
@@ -327,7 +330,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    value(k+'_name',b.name)
    value(k+'_status',(b.level?(detailed?'Lv.'+b.level:b.level+'级')+'　':'')+status)
    if(detailed){
-    const order=s.order?.lot===b.lot?s.order:undefined,locked=status==='需升级天守阁'
+    const order=s.order?.lot===b.lot?s.order:undefined,locked=status==='需升级天守阁'||status==='需先押送'
     const ready=status==='待确认'
     node(k+'_status').set({color:locked?'#735438':ready?'#885016':'#a6321b'})
     node(k+'_progress').set({visible:!!order||ready,value:order?100*(1-order.left/Math.max(order.time,.01)):100})
@@ -368,7 +371,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    add('稻田',riceHead,'负责人','l-farm')
    add('稻田',riceHand,s.assigned.farm?'在岗':'待安排','l-farm')
    for(const post of shifts)if(s.land?.seconds.includes(post.key))add(post.name,post.second,'第二班')
-   for(const id of s.land?.members||[])add('奉行所',worker(String(id) as Worker['role'],id===153?'猎户':id===142?'家臣':'押运头领'),'战力 +8')
+   for(const id of s.land?.members||[])add('奉行所',worker(String(id) as Worker['role'],id===153?'猎户':id===142?'家臣':undefined),'战力 +8')
    if(!s.land)for(const k of wingIds)add(wingNames[k],attendants[k],['待聘','在岗','领班'][s.wings.rooms[k].staff])
   }
   value('book_town','街区　'+c.workers.length+' / '+buildings.length)

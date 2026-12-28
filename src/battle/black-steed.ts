@@ -28,7 +28,7 @@ export function blackSteed(root:T.Group,rider:Person){
   return {stroke,side}
  })
  const feet=rider.root.children.filter(o=>o instanceof T.Mesh)
- function draw(u:Unit,time:number,t:number,tail:number,speaking:boolean){
+ function draw(u:Unit,time:number,t:number,tail:number,speaking:boolean,opening?:number){
   const landing=ease(tail,.17,.83),spring=Math.sin(pi*landing)
   const halt=ease(time,challengeAt-.29,challengeAt)-ease(time,challengeAt,challengeAt+.12)
   const brake=ease(time,takeWolf-.24,takeWolf+.07)
@@ -75,7 +75,7 @@ export function blackSteed(root:T.Group,rider:Person){
   const slash=Math.sin(pi*cut)
   n.Torso.rotation.set(.21*gait-.16*halt+.27*spring+.24*landing,-.35*lift+.73*slash,.21*spring)
   rider.head.rotation.set(-.08*gait+.29*landing,.18*Math.sin(t*3)+.38*halt,0)
-  if(speaking){rider.face('talk',t);rider.head.rotation.x+=.091*Math.sin(6.3*t)}
+  if(speaking){rider.face('talk',t,opening);rider.head.rotation.x+=.091*Math.sin(6.3*t)}
   if(landing<.4)rider.reach('L',hand.set(.24,1.49,.167),trunk)
   else rider.reach('L',hand.set(.17,.01,.49))
   rider.reach('R',hand.set(-.44+.41*slash,.18+.37*lift-.49*cut,.2+.36*slash))

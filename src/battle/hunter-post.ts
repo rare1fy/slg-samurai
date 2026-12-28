@@ -42,7 +42,7 @@ export function hunterPost(root:T.Group){
  cyl(rope,0xd89947,.069,-.155,.70,.038,.34).rotation.z=.28
  bake(rope)
  const hand=new T.Vector3()
- function draw(t:number,age:number,voice:number,voiceAt:number){
+ function draw(t:number,age:number,voice:number,voiceAt:number,opening?:number){
   const loose=ease(age,knotAt-.17,knotAt+.16)
   const fall=ease(age,knotAt-.02,knotAt+.48)
   const stand=ease(age,knotAt+.26,knotAt+1.36)
@@ -63,9 +63,9 @@ export function hunterPost(root:T.Group){
    owner.reach('R',hand.set(-.186,-.13,.255))
   }
   if(voice===hunter){
-   if(age<knotAt)owner.reply(t-voiceAt)
+   if(age<knotAt)owner.reply(t-voiceAt,opening)
    else {
-    owner.face('talk',t-voiceAt)
+    owner.face('talk',t-voiceAt,opening)
     owner.head.rotation.x+=.09*Math.sin((t-voiceAt)*6)
    }
   }

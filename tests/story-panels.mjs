@@ -62,6 +62,8 @@ const after=structuredClone(s)
 after.land.done.push(64)
 after.campaign.won=points.map((_,i)=>i)
 assert.deepEqual(outlaws.map(o=>pursuitStatus(after,o).status),['已擒获','已擒获','已擒获','已击退','已击退','已逐出赤松'])
+const clearedBoard=storyPanel(after,'缉捕',pict)
+assert.ok(clearedBoard&&clearedBoard.includes('data-act="战报"')&&clearedBoard.includes('查看战报'))
 
 for(const {actor,name} of custodyRegister){
  assert.ok(beacon.includes(name))

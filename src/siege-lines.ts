@@ -36,3 +36,8 @@ export const siegeLines=[
  call('routed','rout',1.88,1.71,0,'即刻押少主上黑壁狱！','押少主上路！',-12,7)
 ]
 export type SiegeLine=typeof siegeLines[number]
+export const legacySiegeTake:Record<string,string>=Object.fromEntries(
+ Object.keys(siegeGroups).flatMap(group=>
+  siegeLines.filter(c=>c.group===group).map((c,i)=>[group+'_'+i,c.id])
+ )
+)

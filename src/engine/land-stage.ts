@@ -15,7 +15,7 @@ import {group} from './kit'
 import {BrushFX} from './brush-fx'
 import {fire as flame} from './fire'
 import {Person,type Role} from './people'
-import {handModel} from '../inspection/prints'
+import {reachHand} from '../inspection/hands'
 import {roadside} from './roadside'
 import {Carpenter,blue,ink,paper,gold,beam,wood,red,pine,sides,ease,pi} from './edo-scenes/joinery'
 import {avenue,meadow,horizon,gate,gateJoint,wallRun,forestEdge} from './edo-scenes/landscape'
@@ -194,6 +194,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
  renderer.setPixelRatio(Math.min(devicePixelRatio,id==='heir'?1.5:1.75))
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  const root=new T.Group(),scene=new T.Scene(),camera=new T.PerspectiveCamera(37.85,1,.08,169)
+ const handMeshes:T.BufferGeometry[]=[]
  const inside=id==='wolf',dusk=id==='heir'||id==='return'||id==='rescue'
  const route=id==='escort'||id==='return'||id.startsWith('receipt')
  const usesCity=!!city&&(id==='heir'||route||id==='cart')
@@ -450,13 +451,16 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
   const elder=id==='escort'?player('139'):undefined
   voices.push(
    [.99,139,elder?.head,'大场源藏','囚车到了。少主得送去黑壁狱。','escort_brief_0'],
-   [3.83,141,hero.head,'赤松景久','我亲自押送。绫，随我来。'],
-   [6.61,170,aya.head,'关口绫','是！前路交给我。'],
-   [8.88,141,hero.head,'赤松景久','源藏，镇子交给你了。'],
+   [3.83,141,hero.head,'赤松景久','我亲自押送。绫，随我来。','escort_brief_1'],
+   [6.61,170,aya.head,'关口绫','是！前路交给我。','escort_brief_2'],
+   [8.88,141,hero.head,'赤松景久','源藏，镇子交给你了。','escort_brief_3'],
    [11.41,139,elder?.head,'大场源藏','放心，街坊们都在。','escort_brief_4'],
-   [13.76,133,suspect.head,'朝仓义胤','你们等着，我还会回来！']
+   [13.76,133,suspect.head,'朝仓义胤','你们等着，我还会回来！','escort_brief_5']
   )
-  travel.push([3.25,170,aya.head,'关口绫','那条河边，我小时候常去钓鱼。'],[7.1,141,hero.head,'赤松景久','等收回这片地，咱们再去。'])
+  travel.push(
+   [3.25,170,aya.head,'关口绫','那条河边，我小时候常去钓鱼。','escort_travel_0'],
+   [7.1,141,hero.head,'赤松景久','等收回这片地，咱们再去。','escort_travel_1']
+  )
   const {van,pony,drive}=caravan(true)
   marks.push({at:2.25,word:'咔哒!',point:van.hatch,dx:0,dy:-13,angle:-26,size:7.6,span:.63})
   const board=boarding(van)
@@ -652,10 +656,14 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
   handle.flush(seal,'奉行印')
   // The seal and writing hand share a transform through contact. The
   // opposite palm rests by the near edge of the warrant.
-  const grip=group(seal,.04,.335,.031,pi+.32)
-  handModel(grip);grip.scale.setScalar(.51)
-  const rest=group(root,.32,.879,-.022,pi-.41)
-  handModel(rest);rest.scale.set(-.54,.54,.54)
+  const grip=group(seal,0,.387,.017,pi+.32)
+  const right=reachHand(grip,.263,'seal')
+  right.rotation.x=-pi/2
+  const rest=group(root,.223,.855,.04,pi-.41)
+  const left=reachHand(rest,.257,'flat')
+  left.scale.x*=-1
+  left.rotation.x=-pi/2
+  handMeshes.push(left.geometry,right.geometry)
   const shoulder=new T.Vector3(-.205,.159,-.017)
   marks.push({at:.395,word:'咚!',point:sign,dx:-10,dy:-12,angle:-24,size:9.2,span:.74})
   hero.root.visible=false
@@ -675,8 +683,8 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
    if(first||s==='testimony'&&u>.44)guard.reply(t)
    if(s==='testimony'&&u<.43)wolf.reply(t)
    guard.reach('R',shoulder,wolf.nodes.Torso)
-   rest.position.y=.879+.011*Math.sin(t*4)
-   rest.position.z=-.022-.48*leave
+   rest.position.y=.855+.003*Math.sin(t*4)
+   rest.position.z=.04-.48*leave
    // Stay in front of the hanging crest at z=-3.46 throughout the push
    // and the pullback. A longer lens path crossed the shoji at both ends.
    shot=first?[0,1.1,1.39,4.53-.61*u,13,181]:last?[-d*.958,1.08,1.8+.15*leave,4.16-.17*leave,18,177]:[-.03,1.14,1.54,4.63,11,181]
@@ -899,6 +907,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit,ci
     cityParent?.add(city.root)
    }
    sfxMarks.dispose();crowd?.dispose();bubbles?.dispose()
+   for(const geometry of handMeshes)geometry.dispose()
    const clean=(g?:T.Group)=>{
     g?.traverse(o=>{
      if(o instanceof T.InstancedMesh)o.dispose()

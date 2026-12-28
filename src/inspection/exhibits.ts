@@ -1,18 +1,21 @@
 import * as T from 'three'
 import {bake,group} from '../engine/kit'
-import {writingDesk,handModel,fingerprint} from './prints'
+import {fingertipHand} from './hands'
+import {writingDesk,fingerprint} from './prints'
 import {silverStreet} from './silver-street'
 import {fx} from '../foley'
 import {fortChief} from '../edo-records'
 import type {Activity,Stage} from './types'
 
 // Both pieces of evidence stay on the same desk and use the camera ray to
-// locate the thumb. A stroke must actually cross each marked ridge.
+// locate the index fingertip. A stroke must actually cross each marked ridge.
 export type ExhibitSave={mask:number,note:(mask:number)=>void}
 export function exhibits({root,scene,camera,hint,progress,finish,host}:Stage,second=false,saved?:ExhibitSave):Activity{
  scene.background=new T.Color(0x5b352c)
  const desk=group(root),hand=group(root)
- writingDesk(desk);handModel(hand)
+ writingDesk(desk)
+ const finger=fingertipHand(hand,.455,'point')
+ hand.rotation.set(-Math.PI/2-.254,.26,0,'YXZ')
  const paper=document.createElement('canvas')
  paper.width=810;paper.height=1080
  const ink=paper.getContext('2d')!
@@ -23,7 +26,7 @@ export function exhibits({root,scene,camera,hint,progress,finish,host}:Stage,sec
  const page=new T.Mesh(geo,mat)
  page.position.set(0,.34,-.14);page.rotation.x=-Math.PI/2
  root.add(page)
- const resources=[geo,mat,sheet,bake(desk).geometry,bake(hand).geometry]
+ const resources=[geo,mat,sheet,bake(desk).geometry,finger.geometry]
  const grain=document.createElement('canvas')
  grain.width=810;grain.height=1080
  const g=grain.getContext('2d')!
@@ -37,7 +40,8 @@ export function exhibits({root,scene,camera,hint,progress,finish,host}:Stage,sec
  const print=document.createElement('canvas')
  print.width=512;print.height=600
  fingerprint(print.getContext('2d')!,1,false)
- const target=new T.Vector3(.69,.56,2.05)
+ const target=new T.Vector3(.86,.51,1.75)
+ hand.position.copy(target)
  let aspect=-1,start=-1,drag=0,run=-1,lastX=-1,lastY=-1,done=false,zoom=0,press=false,canPlay=false
  const clues=[[505,404],[683,484],[649,588],[524,629]]
  const marks=new Set<number>()
@@ -130,7 +134,7 @@ export function exhibits({root,scene,camera,hint,progress,finish,host}:Stage,sec
    if(Math.hypot(lastX+dx*u-a,lastY+dy*u-b)>62)continue
    marks.add(i);mask|=1<<i;saved?.note(mask);fx('cardSet');progress(marks.size,4)
   }
-  if(marks.size===4){done=true;fx('seal');finish('四处纹路吻合')}
+  if(marks.size===4){press=false;done=true;fx('seal');finish('四处纹路吻合')}
   draw()
  }
  function pointer(action:'down'|'move'|'up'|'cancel',x:number,y:number){
@@ -140,6 +144,7 @@ export function exhibits({root,scene,camera,hint,progress,finish,host}:Stage,sec
   const uv=ray.intersectObject(page)[0]?.uv
   const px=(uv?.x??-1)*810,py=(1-(uv?.y??-1))*1080
   const onSeal=py>=825&&py<=951&&px>=212&&px<=598
+  if(uv)target.set((uv.x-.5)*3.4,page.position.y,(.5-uv.y)*4.53+page.position.z)
   if(action==='down'){
    canPlay=drag===1&&onSeal
    start=py+drag*620;lastX=px;lastY=py;press=!!uv
@@ -147,7 +152,6 @@ export function exhibits({root,scene,camera,hint,progress,finish,host}:Stage,sec
   }
   if(!press)return
   if(uv){
-   target.set((uv.x-.5)*3.4+.38,.59,(.5-uv.y)*4.53+.52)
    if(second)check(px,py)
    else if(drag<1){
     drag=T.MathUtils.clamp((start-py)/620,0,1)
@@ -179,7 +183,10 @@ export function exhibits({root,scene,camera,hint,progress,finish,host}:Stage,sec
    camera.fov=T.MathUtils.radToDeg(2*Math.atan(2.15/(Math.min(.61,aspect)*8)))
    camera.updateProjectionMatrix();camera.updateMatrixWorld()
   }
-  if(!press){target.set(1.24,.58+Math.sin(time*2)*.04,2.15)}
-  hand.position.lerp(target,1-Math.exp(-dt*19));hand.rotation.y=.2
+  if(!press){target.set(.86,.51+Math.sin(time*2)*.027,1.75)}
+  const follow=1-Math.exp(-dt*(press?38:18))
+  hand.position.lerp(target,follow)
+  const curl=finger.morphTargetInfluences!
+  curl[0]=T.MathUtils.lerp(curl[0],Number(press),follow)
  },dispose(){street?.dispose();for(const r of resources)r.dispose()}}
 }

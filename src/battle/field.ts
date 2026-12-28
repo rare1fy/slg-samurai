@@ -23,6 +23,8 @@ import {blackSteed} from './black-steed'
 import {warCart} from './war-cart'
 import {dropStaff} from './wolf-disarm'
 import {ids as castIds} from '../../art/edo-cast/roster.js'
+import {aperture} from '../articulation'
+import {voiceClock} from '../voice.ts'
 
 // The plaster meets the back half of each round gatepost. Both side
 // walls begin on that same line and terminate inside the rear barracks.
@@ -194,7 +196,8 @@ export class Field {
  private cart?:ReturnType<typeof warCart>
  private driver?:Unit
  private ridingLine=false
- private farmTalk?:{speaker:number,at:number,start:number}
+ private voiceCue=''
+ private farmTalk?:{speaker:number,at:number,start:number,cue?:string}
  portraits:string[]
  constructor(canvas:HTMLCanvasElement,boss:boolean,iron=false,rescue:RescueTarget=0,private wolf=false,private road=false,site?:BattleSite){
   this.iron=iron
@@ -361,14 +364,15 @@ export class Field {
   this.rigs.clear();this.actors.clear()
   this.motion.reset()
   this.effects.reset()
-  this.endedAt=undefined;this.farmTalk=undefined
+  this.endedAt=undefined;this.farmTalk=undefined;this.voiceCue=''
   this.rescue?.speak(-1,0)
   this.hitAge=1;this.positionCamera(0,true)
  }
- speak(id:number,t:number,farm=false){
-  this.rescue?.speak(id,t)
+ speak(id:number,t:number,farm=false,cue=''){
+  this.voiceCue=cue
+  this.rescue?.speak(id,t,cue)
   this.ridingLine=id===arakiId
-  if(farm)this.farmTalk={speaker:id,at:t,start:this.farmTalk?.start??t}
+  if(farm)this.farmTalk={speaker:id,at:t,start:this.farmTalk?.start??t,cue}
  }
  speakerHead(id:number){
   if(id===this.rescue?.id)return this.headPosition(this.rescue.owner.head)
@@ -430,7 +434,8 @@ export class Field {
    }
    if(u.hero===arakiId){
     this.horse??=blackSteed(this.actors,rig.actor)
-    this.horse.draw(rig.body,time,t,tail,this.ridingLine)
+    const opening=this.ridingLine&&this.voiceCue?aperture(this.voiceCue,voiceClock(this.voiceCue,'land')):undefined
+    this.horse.draw(rig.body,time,t,tail,this.ridingLine,opening)
    }else if(u.role==='166'&&!u.hp&&wolfRoad(sim.options)){
     const captive=rig.actor
     this.wolfDrop.set(rig.body.x,1.35,rig.body.z)
@@ -442,8 +447,9 @@ export class Field {
    }else if(this.farmTalk&&sim.result&&u.ally&&u.hp&&(u.role==='lord'||u.role==='ronin')){
     const role=u.role==='lord'?'ronin':'lord'
     const other=bodies.find(b=>b.ally&&b.hp&&b.role===role)
-    const {speaker,at,start}=this.farmTalk
-    rig.draw(t,time,preview,true,tail,{other,elapsed:t-start,age:t-at,speaking:speaker===castIds[u.role]})
+    const {speaker,at,start,cue}=this.farmTalk
+    const opening=cue?aperture(cue,voiceClock(cue,'story')):undefined
+    rig.draw(t,time,preview,true,tail,{other,elapsed:t-start,age:t-at,speaking:speaker===castIds[u.role],opening})
    }else rig.draw(t,time,preview,sim.result,tail)
    if(u===this.driver)this.cart?.draw(rig.body,time)
    if(this.rescue&&sim.result&&u.ally&&u.hp)this.rescue.cheer(rig.actor,u,tail,t)

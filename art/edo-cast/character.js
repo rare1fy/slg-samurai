@@ -41,39 +41,73 @@ function haircut(h,c){
  const group=extras(h,[0,235,0],'Headdress')
  if(c.profile){profileHead(group,c);group.finish();return}
  const {loft,box,tube,ring,chain,finish}=group
- const {style:k,hair:m,accent:a,main,built}=c
- const goldBand=c.id==='141'?gold:a
+ const {style:k,hair:m,accent:a,main,sex,age,seed}=c
  if(['long','tail','loose','braid','tousle','wild','cap','wrap','flower','hood','mask'].includes(k)){
    for(const s of [-1,1]){
-     const l=c.sex==='f'?64:44
+     const l=sex==='f'?64:44
      loft(m,[108,s*53,11,20,52,3],[142,s*58,6,15,45,3],[135+l,s*60,1,19,27,.4])
    }
  }
- if(k==='tail'||k==='wild'||k==='band'){
+ // Soft parted feminine fringe for non-profiled female townsfolk (replaces Kagehisa's male bangs).
+ if(sex==='f'&&['flower','tail','braid','hood','straw'].includes(k)&&age<55){
+   for(const s of [-1,1]){
+     loft(m,[90,s*20,17,26,56,4],[112,s*36,16,24,58,4],[134,s*48,8,22,50,3])
+   }
+ }
+ if(k==='tail'||k==='wild'||(k==='band'&&sex==='f')){
    loft(m,[32,-4,17,-82,-49,5],[47,0,33,-106,-39,8],[78,0,27,-99,-33,6])
    loft(a,[60,0,28,-90,-31,5],[74,0,30,-90,-30,5])
-   const l=k==='tail'?210:k==='wild'?118:87
+   const l=k==='tail'?195:k==='wild'?118:84
    loft(m,[39,0,24,-108,-81,5],[66,6,36,-125,-80,5],[75+l*.45,14,29,-147,-98,7],[65+l*.87,28,17,-147,-106,7],[72+l,44,2,-130,-125,1])
-   for(const s of [-1,1])tube(a,[0,70,-85],[s*53,139,-134],9,4,4)
+   for(const s of [-1,1])tube(a,[0,70,-85],[s*46,126,-122],8,3.5,4)
+ }else if(k==='band'){
+   // Male headband workers/fighters: neat short bun or spiky tuft instead of a giant ponytail.
+   if(seed%2===0){
+     loft(m,[36,0,20,-58,-22,6],[58,0,26,-64,-24,7],[74,0,20,-58,-28,5])
+     tube(a,[0,72,-34],[0,60,-40],18,19,8)
+   }else{
+     for(let i=0;i<6;i++){
+       const t=i*Math.PI/3
+       tube(m,[Math.sin(t)*34,82,Math.cos(t)*30-6],[Math.sin(t)*54,54+(i%2)*9,Math.cos(t)*46-12],13,2,5)
+     }
+   }
  }
  if(['band','wild'].includes(k)||c.id==='142'||c.id==='158'){
    loft(a,[98,0,71,-77,59,11],[116,0,71,-78,58,10])
    loft(dark(a),[114,0,71,-78,59,10],[119,0,71,-78,59,10])
    tube(a,[62,113,-46],[89,122,-63],10,12)
  }
- if(k==='flower'||k==='braid'){
-   tube(m,[10,98,-56],[20,128,-108],40,31,9)
-   tube(gold,[-42,105,-24],[89,53,-35],3)
-   for(let i=0;i<5;i++){
-     const x=57+12*Math.cos(i*1.257),y=88+12*Math.sin(i*1.257)
-     tube(c.age>55?gold:0xda685a,[x,y,28],[x,y,57],8,8,6)
+ if(k==='flower'){
+   if(age>=55){
+     // Elder women (116, 125): stately swept silver/grey updo + gold cross-pin (NO girlish pink lollipop!).
+     loft(m,[44,0,28,-64,-18,8],[68,0,36,-72,-18,9],[92,0,32,-68,-24,8])
+     tube(gold,[-68,72,-44],[74,62,-46],4,3.5,7)
+     if(c.id==='116')loft(a,[74,0,34,-70,-22,8],[84,0,36,-72,-22,8])
+   }else{
+     // Young women (101, 123): sleek high Edo bun + distinct ribbon / twin small sakura ornament.
+     tube(m,[6,86,-52],[14,116,-96],34,27,9)
+     tube(gold,[-46,96,-28],[84,52,-38],3)
+     if(c.id==='101'){
+       // Twin ribbon bow on back bun
+       for(const s of [-1,1])tube(a,[10,96,-88],[10+s*46,118,-102],12,6,5)
+     }else{
+       for(let i=0;i<5;i++){
+         const x=54+9*Math.cos(i*1.257),y=92+9*Math.sin(i*1.257)
+         tube(0xd84644,[x,y,30],[x,y,53],6,6,6)
+       }
+       tube(gold,[54,92,42],[54,92,56],5)
+     }
    }
-   tube(gold,[57,88,44],[57,88,60],7)
-   if(k==='braid')for(let i=0;i<7;i++)tube(m,[12+i*4,118+i*21,-88],[23+i*4,142+i*21,-94],15-i,13-i)
+ }
+ if(k==='braid'){
+   // Sleek side-braid with jade/ivory pin (never a pink flower!).
+   tube(m,[8,108,-58],[16,134,-94],32,25,8)
+   tube(paper,[-32,108,-48],[66,92,-56],3)
+   for(let i=0;i<7;i++)tube(m,[12+i*4,122+i*21,-88],[22+i*4,144+i*21,-94],14-i*.8,12-i*.8)
  }
  if(k==='long'||k==='loose'||k==='mask'||k==='hood'){
    for(const s of [-1,0,1])loft(m,[82,s*36,21,-46,3,4],[137,s*43,24,-79,-19,7],
-     [214,s*48,22,-85,-37,5],[c.sex==='f'?336:277,s*53,9,-103,-68,4])
+     [214,s*48,22,-85,-37,5],[sex==='f'?336:277,s*53,9,-103,-68,4])
  }
  if(k==='loose'||k==='tousle'||k==='wild'){
    for(let i=0;i<7;i++){
@@ -92,9 +126,20 @@ function haircut(h,c){
  else if(c.id==='168')loft(a,[177,0,59,-45,60,8],[205,0,61,-49,65,9],[221,0,57,-49,61,8],[247,0,43,-46,53,5])
  else if(k==='mask'||c.id==='174')loft(a,[180,0,57,-37,60,8],[202,0,58,-44,63,8],[246,0,40,-46,44,5])
  if(k==='hat'||k==='straw'||k==='helm'){
-   const hat=k==='straw'?0xb68649:k==='helm'?main:0x292638
-   tube(hat,[0,43,-7],[0,105,-7],k==='helm'?45:15,k==='helm'?82:116,12)
-   tube(k==='straw'?paper:gold,[0,104,-7],[0,111,-7],k==='helm'?85:117,k==='helm'?88:117,12)
+   const hat=k==='straw'?0xc99c58:k==='helm'?main:0x292638
+   if(k==='straw'){
+     // Wide flared woven bamboo sugegasa hat with crown cap + chin ties.
+     tube(hat,[0,36,-6],[0,96,-6],16,126,14)
+     tube(0x9a6d36,[0,94,-6],[0,104,-6],126,132,14)
+     tube(0x885c2d,[0,31,-6],[0,40,-6],12,20,10)
+     for(const s of [-1,1])chain(paper,3,[s*68,104,8],[s*54,186,36],[s*22,232,52],[0,240,54])
+     if(sex==='f'){
+       for(const s of [-1,1])loft(m,[116,s*52,10,-44,24,4],[228,s*58,12,-68,-8,4],[298,s*54,6,-82,-32,3])
+     }
+   }else{
+     tube(hat,[0,43,-7],[0,105,-7],k==='helm'?45:15,k==='helm'?82:116,12)
+     tube(gold,[0,104,-7],[0,111,-7],k==='helm'?85:117,k==='helm'?88:117,12)
+   }
    if(k==='helm'){
      for(const s of [-1,1]){
        for(let j=0;j<3;j++){
@@ -109,7 +154,7 @@ function haircut(h,c){
  }
  // Sculpted chevron moustaches and jaw beards now live in face.js; keep the
  // lower chin drop beard loft here for bearded elders/generals and the 3D eyepatch.
- if(c.mark==='beard'||c.id==='138')loft(m,[218,0,36,39,54,4],[235,0,32,21,55,6],[c.age>55?274:248,0,10,30,45,3])
+ if(c.mark==='beard'||c.id==='138')loft(m,[218,0,36,39,54,4],[235,0,32,21,55,6],[age>55?274:248,0,10,30,45,3])
  if(c.mark==='patch'){
   tube(ink,[26,162,46],[26,162,56],17,16,9)
   chain(ink,3,[-43,115,49],[27,161,54],[56,167,37])
@@ -133,10 +178,14 @@ function dress(nodes,c){
   for(const s of [-1,1])box(m,88*s-15,88*s+15,311,340,77,83,3)
   box(m,-34,34,294,357,-77,-70,5)
  }
- if(q==='scarf'||q==='fur'&&c.profile!=='araki'){
+ if((q==='scarf'&&!['suzu','sohei','tadanobu','seikichi'].includes(c.profile))||q==='fur'&&c.profile!=='araki'){
    const r=q==='fur'?98:76
    loft(a,[228,0,r-14,-63,45,11],[250,0,r+7,-67,65,10],[279,0,r,-71,84,12],[303,0,r*.6,-58,89,12])
    tube(a,[-15,279,-59],[-102,363,-139],18,15,4)
+ }
+ if(c.id==='108'){
+   // Kashiwagi Koharu (108): neat white workshop towel draped cleanly around neck matching busts/108.webp.
+   for(const s of [-1,1])chain(paper,9,[s*50,246,-36],[s*50,252,38],[s*44,314,82],[s*38,376,84])
  }
  if(q==='keys'||q==='ledger'||q==='jitte'||q==='fan'){
    chain(0x663a29,8,[88,266,62],[47,313,89],[-83,435,88])
@@ -165,11 +214,6 @@ function dress(nodes,c){
    chain(0xa72c25,9,[-104,267,-44],[-102,250,13],[-88,264,69],[-77,309,89])
    ring(0xc33929,-75,303,91,10,5,8)
    for(const s of [-1,1])tube(0xb63328,[-76,310,92],[-79+s*11,370,89],4,6,6)
- }
- if(c.id==='138'){
-   loft(0x752635,[228,0,64,-70,51,12],[255,0,85,-74,73,11],[285,0,96,-83,86,12],[302,0,54,-72,90,10])
-   chain(0x903442,12,[-89,264,32],[-50,291,81],[34,301,90],[104,263,35])
-   tube(0x742432,[39,258,-58],[115,346,-137],22,13,5)
  }
  if(c.id==='147'){
    chain(a,8,[-93,265,-50],[-98,242,14],[-91,258,58],[-72,300,82])
@@ -205,7 +249,7 @@ function dress(nodes,c){
   if(q==='prison')box(ink,-24,24,347,389,91,94)
   else box(m,-39,39,375,418,90,97,2)
  }
- if(armor){
+ if(armor&&!['aya','kuro','naizen','tetsunosuke'].includes(c.profile)){
    for(let i=0;i<4;i++){
      const y=304+i*34
      box(dark(m),-96,96,y,y+35,71,93,5)
@@ -225,7 +269,7 @@ function dress(nodes,c){
      }
    }else if(c.seed===171&&s<0&&(q==='sash'||q==='patch')){
      for(let j=0;j<5;j++)p.tube(0xe3b991,[-185+8*j,271+5*j,52],[-180+8*j,262+5*j,55],2.4)
-   }else if(armor){
+   }else if(armor&&!['aya','kuro','naizen','juzo','tetsunosuke'].includes(c.profile)){
      for(let j=0;j<3;j++){
        const y=261+j*33
        p.loft(dark(m),[y,154*s,46,-71,50,4],[y+32,(156+j*4)*s,49,-83,56,5])

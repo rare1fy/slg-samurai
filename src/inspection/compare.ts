@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {reachHand} from './hands'
 import {likenessOverlay} from './likeness'
 import {busts} from '../cast-art'
 import {Person} from '../engine/people'
@@ -47,23 +48,6 @@ function jail(root:T.Group){
   lock.visible=age>=2.68
   lock.rotation.z=.39*Math.sin(Math.max(0,age-2.68)*21)*Math.exp(-Math.max(0,age-2.68)*6)
  }
-}
-
-// The right hand reaches in from the magistrate's side of the table.
-function palm(root:T.Group){
- const g=group(root)
- box(g,0x263a54,.042,-.19,0,.205,.262,.146,.022).rotation.z=.21
- box(g,0xd7a958,.02,-.098,.004,.213,.022,.15,.005).rotation.z=.21
- box(g,0xffebbf,.011,-.065,0,.174,.06,.115,.008).rotation.z=.21
- box(g,0xda9465,0,.009,0,.139,.146,.078,.026)
- for(let i=0;i<4;i++){
-  const x=(i-1.5)*.035,h=[.094,.114,.108,.081][i]
-  box(g,0xe6aa7c,x,.06+h*.5,-.004,.034,h,.052,.013)
-  box(g,0xf6cca8,x,.037+h,.024,.019,.023,.006,.002)
- }
- box(g,0xf0b385,-.078,.024,-.026,.052,.103,.059,.018).rotation.z=.52
- const mesh=bake(g)
- return {g,dispose:()=>mesh.geometry.dispose()}
 }
 
 function courtSeal(root:T.Group){
@@ -154,7 +138,10 @@ export function question(stage:Stage,book:Book,commit:boolean):Activity{
   for(let i=0;i<5;i++)box(hood,0xdab984,.151*side,.046*i-.06,.234,.031,.009,.006,.002).rotation.z=-.44*side
  }
  const bag=bake(hood)
- const hand=palm(root),file=commit?warrant(root):null
+ const hand=reachHand(root,1,'rest',commit?'seal':'grip'),file=commit?warrant(root):null
+ const stampAxis=new T.Quaternion().setFromAxisAngle(v(1,0,0),pi/2)
+ const twist=new T.Quaternion().setFromAxisAngle(v(0,0,1),.52)
+ const orientation=new T.Quaternion()
  const cell=commit?jail(root):null
  const shutter=commit?hearingCut(root):null
  const laidFlat=new T.Quaternion().setFromEuler(new T.Euler(-pi/2,0,-.18))
@@ -175,7 +162,7 @@ export function question(stage:Stage,book:Book,commit:boolean):Activity{
  progress(0,commit?1:2)
  const onHood=(x:number,y:number)=>Math.hypot((x-cx)*camera.aspect,y-cy)<.157
  const point=v()
- function screen(g:T.Group,x:number,y:number,z:number,scale:number,angle:number){
+ function screen(g:T.Object3D,x:number,y:number,z:number,scale:number,angle:number){
   const h=z*Math.tan(camera.fov*pi/360)
   g.position.set((2*x-1)*h*camera.aspect,(1-2*y)*h,-z).applyMatrix4(camera.matrixWorld)
   g.scale.setScalar(scale*h)
@@ -270,23 +257,41 @@ export function question(stage:Stage,book:Book,commit:boolean):Activity{
      locked=true;fx('iron');progress(1,1);finish('黑田佐助，收押入牢')
     }
    }
-   const grasp=commit?Math.sin(pi*close):state==='reveal'?ease(0,.22,age)*(1-reveal):0
+   const grasp=state==='reveal'?ease(0,.22,age):0
    const press=ease(1.88,2.53,taking)-ease(2.66,3.17,taking)
-   screen(hand.g,.86-(commit?.21:.245)*grasp-.51*press,.877-.319*grasp+.33*pan-.39*reveal-.49*press,.62,1.19,.49+.24*grasp)
-   hand.g.rotateX(-.54)
+   screen(hand,.841-.13*pan-.35*press,.851-.051*pan-.19*press,.62,.167,.48)
+   hand.rotateX(-.27)
    if(seal){
-    const pick=ease(.66,1.16,taking)
-    seal.position.set(.208,.918,.498).lerp(hand.g.localToWorld(point.set(-.102,.039,-.089)),pick)
-    seal.rotation.x=pick*1.18
-    seal.scale.setScalar(1-.58*pick)
-    // Centre the underside on the printed stamp, even on narrow screens.
-    const contact=ease(2.23,2.53,taking)-ease(2.61,2.95,taking)
+    const reach=ease(.08,.66,taking),pick=ease(.66,1.16,taking)
+    const contact=ease(2.16,2.53,taking)-ease(2.61,2.95,taking)
+    const onDesk=reach*(1-pick)
+    hand.morphTargetInfluences![0]=ease(.46,.73,taking)
+    // Both motions pivot at the crown. Keep the fingers over it from
+    // pickup until the bottom of the seal meets the moving register.
+    hand.rotateY(.85*pick)
+    hand.rotateX(-.285*pick)
+    hand.position.lerp(point.set(.204,1.076,.506),onDesk)
+    hand.scale.lerp(point.setScalar(.147),onDesk)
+    hand.quaternion.slerp(orientation.copy(stampAxis).invert().multiply(twist),onDesk)
+    hand.quaternion.slerp(orientation.copy(book.hand.quaternion).multiply(twist),contact)
+    if(reach===1){
+     const size=hand.scale.x/.147
+     seal.scale.setScalar(size)
+     seal.quaternion.copy(hand.quaternion).multiply(stampAxis)
+     seal.position.copy(hand.position).add(point.set(0,-.009,-.158).multiplyScalar(size).applyQuaternion(hand.quaternion))
+    }else seal.position.set(.208,.918,.498)
     if(contact){
      root.worldToLocal(book.hand.localToWorld(point.set(0,-.161,.013)))
      point.sub(seal.position).multiplyScalar(contact)
      seal.position.add(point)
-     hand.g.position.add(point)
+     hand.position.add(point)
     }
+   }else if(grasp){
+    // Follow the same corner as the hood turns, in the near camera plane.
+    const corner=hood.localToWorld(point.set(.023,-.139,.192)).project(camera)
+    screen(hand,.841+grasp*((1+corner.x)/2-.811),.851+grasp*((1-corner.y)/2-.829),.62,.167,.48+.23*grasp-.42*reveal)
+    hand.rotateX(-.27+.25*grasp)
+    hand.morphTargetInfluences![0]=ease(.09,.24,age)
    }
    if(state==='reveal'&&age>.84){
     pair=likeness(stage)
@@ -296,7 +301,7 @@ export function question(stage:Stage,book:Book,commit:boolean):Activity{
   dispose(){
    speech?.dispose()
    shutter?.dispose()
-   book.dispose();bag.geometry.dispose();hand.dispose();cue.remove();pair?.dispose();file?.dispose()
+   book.dispose();bag.geometry.dispose();hand.geometry.dispose();cue.remove();pair?.dispose();file?.dispose()
   }
  }
 }

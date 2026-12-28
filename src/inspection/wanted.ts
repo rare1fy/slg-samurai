@@ -3,10 +3,11 @@ import {busts} from '../cast-art.ts'
 import {fortChief} from '../edo-records'
 import {markLikeness} from './likeness'
 import {Person} from '../engine/people'
-import {group,bake,box,pi,put,torus} from '../engine/kit'
+import {group,box,pi,put,torus} from '../engine/kit'
 import {Carpenter,beam,wood,gold,blue,ink,paper,sides} from '../engine/edo-scenes/joinery'
 import {fx} from '../foley'
 import {question} from './compare'
+import {paperHand} from './hands'
 import type {Stage,Activity} from './types'
 
 function hearing(root:T.Group,movingSeal=false){
@@ -43,15 +44,8 @@ function hearing(root:T.Group,movingSeal=false){
 }
 
 function register(root:T.Group,wolf:boolean){
- const hand=group(root),grip=group(hand,-.436,-.278,.011)
- box(grip,0x344562,-.27,-.56,0,.56,.72,.32,.04).rotation.z=-.47
- box(grip,0xdfae58,-.15,-.324,0,.571,.04,.331,.012).rotation.z=-.47
- box(grip,0xf8dfb4,-.108,-.25,0,.463,.096,.276,.019).rotation.z=-.47
- box(grip,0xd7976b,-.064,-.078,-.068,.362,.379,.187,.06).rotation.z=-.42
- for(let i=0;i<3;i++)box(grip,0xd7976b,-.042,.119-i*.085,-.064,.188,.082,.16,.038)
- box(grip,0xe8ab7e,-.012,-.049,.053,.176,.317,.136,.065).rotation.z=-.61
- box(grip,0xf3c19a,.035,.016,.122,.095,.127,.012,.031).rotation.z=-.61
- const fingers=bake(grip)
+ const hand=group(root),fingers=paperHand(hand,.351,true)
+ fingers.position.set(-.5,-.378,0)
 
  const canvas=document.createElement('canvas')
  canvas.width=640;canvas.height=800

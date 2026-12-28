@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {bake,box,cyl,group,pi,put,rng,torus} from '../engine/kit'
+import {fingertipHand} from './hands'
 import {fx} from '../foley'
 import type {Activity,Stage} from './types'
 
@@ -79,20 +80,6 @@ function casework(desk:T.Group){
  for(const y of [-.78,-.63,.64,.76])cyl(measure,brass,0,y,0,.22,.086)
 }
 
-function handModel(hand:T.Group){
- const skin=0xe7a275
- box(hand,skin,.29,-.49,.04,.68,.72,.35,.14)
- for(let i=0;i<4;i++){
-  const h=[.57,.52,.44,.31][i]
-  box(hand,skin,.09+i*.156,-.21+h/2,.03,.153,h,.216,.072)
-  box(hand,0xffc79a,.09+i*.156,-.31+h,.139,.093,.13,.01,.005)
- }
- box(hand,0xf5ad79,-.066,-.36,-.008,.24,.545,.283,.092).rotation.z=.55
- box(hand,0xffe7c3,.31,-.89,.04,.72,.24,.465,.063)
- box(hand,0x253953,.34,-1.96,.03,.93,2.03,.68,.12)
- for(const y of [-1.07,-1.21])box(hand,brass,.34,y,.03,.945,.048,.69,.02)
-}
-
 export function marks({scene,root,camera,progress,hint,finish}:Stage):Activity{
  scene.background=new T.Color(0x53322c)
  camera.position.set(0,8.5,1.34)
@@ -100,21 +87,23 @@ export function marks({scene,root,camera,progress,hint,finish}:Stage):Activity{
  const table=group(root)
  table.rotation.x=-pi/2
  const desk=group(table),hand=group(table)
- casework(desk);handModel(hand)
+ casework(desk)
+ const fingers=fingertipHand(hand,.649,'roll')
+ const touch=new T.Vector3()
  const mat=new T.MeshPhongMaterial({vertexColors:true,specular:0x748794,shininess:24})
  const balls=[1,-1].map((side,i)=>{
   const m=put(table,new T.Mesh(lead(381+i),mat),0,side*1.26,.41)
   m.castShadow=m.receiveShadow=true
   return m
  })
- const fixed=[bake(desk),bake(hand)]
+ const fixed=[bake(desk),fingers]
  const arrow=group(table,0,-2.51,.57)
  for(const side of [-1,1])box(arrow,0xffde82,-.31,side*.074,0,.245,.075,.04).rotation.z=side*.76
  box(arrow,0xffde82,0,0,0,.79,.066,.04)
  const glints:T.Mesh[]=slots.map(x=>box(table,0xffe59c,x,0,1.394,.029,4.05,.03))
  const glintMaterial=new T.MeshBasicMaterial({color:0xffe68c,transparent:true})
  for(const g of glints){g.material=glintMaterial;g.castShadow=false}
- hand.position.set(1,-1.93,.81)
+ hand.position.set(.957,-1.58,.8)
  let aspect=0,angle=.86,prev=0,drag=false,done=false,settle=0,rest=0
  progress(0,100)
  hint('左右转动下方铅弹，对齐三道划痕')
@@ -154,9 +143,17 @@ export function marks({scene,root,camera,progress,hint,finish}:Stage):Activity{
    arrow.scale.x=Math.sign(angle)
    arrow.position.x=-Math.sign(angle)*(.13+.2*Math.sin(time*4))
    if(done)settle+=dt
-   const reach=drag?.73:1.04+Math.min(.62,settle)
-   hand.position.lerp(new T.Vector3(reach+.53*(angle-.86),-1.94-.62*settle+.017*Math.sin(time*3),drag?1.21:.81),1-Math.exp(-16*dt))
-   hand.rotation.z=.51-angle*.19
+   // Follow the lower hemisphere without sinking through it when a fast
+   // swipe crosses the centre. Release away from the matching grooves.
+   const k=1-Math.exp(-16*dt)
+   const curl=fingers.morphTargetInfluences!
+   curl[0]=T.MathUtils.lerp(curl[0],Number(drag),k)
+   touch.set(drag?.14+.535*angle:.957+Math.min(.46,settle),-1.61-.62*settle+.017*Math.sin(time*3),.8)
+   hand.position.lerp(touch,k)
+   const {x,y}=hand.position
+   const surface=balls[1].position.z+Math.sqrt(Math.max(0,.96**2-x*x-(y-balls[1].position.y)**2))
+   hand.position.z=Math.max(hand.position.z,surface+.04*(1-curl[0]))
+   hand.rotation.set(-.086,.39*x*curl[0],.51-angle*.19,'YXZ')
    glintMaterial.opacity=done?Math.max(.09,1-settle*1.4):0
    for(const g of glints)g.visible=done
   },

@@ -1,14 +1,16 @@
 import type {WarrantDisplay,WarrantPage,WarrantPhase} from './pxui/warrant'
 import {zones} from './campaign.ts'
 import {fx} from './foley.ts'
+import {dialogue} from './lines.ts'
+import {prepareVoice,speak,stopVoice,voicePending} from './voice.ts'
 import {current,landAct} from './land.ts'
 import {wolfBoardStep} from './field-status.ts'
 export {wantedClock,wantedRemaining,wolfBoardStep} from './field-status.ts'
 import type {State} from './game.ts'
 
 const lines=[
- [138,'黑濑重信','守桥的人认出了望月源十郎。他的手下刚过宿场街！'],
- [141,'赤松景久','先接乡亲们回城。再循着脚印，找出源十郎。']
+ [138,'黑濑重信','守桥的人认出了望月源十郎。他的手下刚过宿场街！','bounty_intro_0'],
+ [141,'赤松景久','先接乡亲们回城。再循着脚印，找出源十郎。','bounty_intro_1']
 ] as const
 
 
@@ -46,10 +48,21 @@ function board(display:WarrantDisplay,done:()=>void,action:(id:string)=>void){
 }
 
 export function showWantedBoard(display:WarrantDisplay,s:State,done:()=>void){
- let step=0,elapsed=0,last=performance.now(),frame=0,n=0
+ let step=0,elapsed=0,last=performance.now(),frame=0,n=0,spoken=-1
  const {show,signal,finish,close}=board(display,done,press)
+ signal.addEventListener('abort',()=>stopVoice('land'),{once:true})
+ function textOf(i:number){
+  const [actor,name,zh,id]=lines[i]
+  return [actor,name,dialogue(id,zh)] as const
+ }
  function draw(){
-  const line=lines[step],letters=Math.min(line[2].length,1+Math.floor(elapsed*.023))
+  const line=textOf(step),cue=lines[step][3]
+  if(spoken!==step){
+   spoken=step
+   speak('land',cue)
+   if(step+1<lines.length)prepareVoice('land',lines[step+1][3])
+  }
+  const letters=Math.min(line[2].length,1+Math.floor(elapsed*.023))
   if(letters===n)return
   if(!n)fx('page')
   n=letters
@@ -57,6 +70,7 @@ export function showWantedBoard(display:WarrantDisplay,s:State,done:()=>void){
  }
  function next(){
   if(++step===lines.length){
+   stopVoice('land')
    show({phase:'accept',state:s})
    fx('cardSet');cancelAnimationFrame(frame)
   }else{
@@ -68,7 +82,8 @@ export function showWantedBoard(display:WarrantDisplay,s:State,done:()=>void){
   if(step>=lines.length||signal.aborted)return
   elapsed+=Math.max(0,Math.min(100,now-last))
   last=now
-  if(elapsed>lines[step][2].length/.023+1680)next()
+  const line=textOf(step),cue=lines[step][3]
+  if(elapsed>line[2].length/.023+1680&&!voicePending('land',cue))next()
   else draw()
   if(step<lines.length)frame=requestAnimationFrame(animate)
  }
@@ -79,8 +94,9 @@ export function showWantedBoard(display:WarrantDisplay,s:State,done:()=>void){
    return
   }
   if(id!=='next')return
-  if(n===lines[step][2].length)next()
-  else {elapsed=lines[step][2].length/.023;draw()}
+  const line=textOf(step)
+  if(n===line[2].length)next()
+  else {elapsed=line[2].length/.023;draw()}
  }
  draw()
  frame=requestAnimationFrame(animate)

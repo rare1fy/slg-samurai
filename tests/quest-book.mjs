@@ -67,6 +67,15 @@ for(const [i,b] of beats.entries()){
  state.scene=b.hall?'room':b.post?'prison':'city'
  state.deposit=newDeposit()
  inspect()
+ if(b.id===128){
+  state.campaign.ready=[b.index]
+  const ready=directive(state)
+  assert.equal(ready.title,'盟约堂已完工')
+  assert.equal(ready.hint,'点建筑上方的锤子')
+  assert.equal(ready.progress,'待确认')
+  assert.equal(ready.cost,undefined)
+  state.campaign.ready=[]
+ }
  if(b.id){
   l.counts[b.id]=(l.counts[b.id]||0)+1
   if(!b.part){l.done.push(b.id);state.step++}

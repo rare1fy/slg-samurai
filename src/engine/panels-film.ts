@@ -1,4 +1,6 @@
 import {prepareVoice,speak,stopVoice,voiceClock,voicePending} from '../voice.ts'
+import {aperture} from '../articulation.ts'
+import {speakFace} from '../../art/edo-cast/face.js'
 import {dialogue} from '../lines.ts'
 import {fitSpeech} from '../speech-fit.ts'
 import {busts} from '../cast-art'
@@ -6,11 +8,11 @@ import type {Camera, Object3D} from 'three'
 import {speakingDots} from './comic'
 
 const clamp=(x:number)=>Math.min(1,Math.max(0,x))
-const cutins:[number,number,number,string,string,string][]=[
- [20.04,22.58,137,'荒木甚内','鬼头，来战！','high'],
- [22.62,24.5,176,'鬼头内膳','谁敢退！','right'],
- [24.54,26.13,155,'赤鬼众','左翼破了！','left'],
- [26.22,28.35,162,'赤鬼众','快撤！','right']
+const cutins:[number,number,number,string,string,string,string][]=[
+ [20.04,22.58,137,'荒木甚内','鬼头，来战！','high','gate_arrest_137'],
+ [22.62,24.5,176,'鬼头内膳','谁敢退！','right','gate_counter_1'],
+ [24.54,26.13,155,'赤鬼众','左翼破了！','left','gate_counter_5'],
+ [26.22,28.35,162,'赤鬼众','快撤！','right','gate_breach_6']
 ]
 export function battlePanels(canvas:HTMLCanvasElement){
  const el=document.createElement('div')
@@ -24,9 +26,9 @@ export function battlePanels(canvas:HTMLCanvasElement){
   const i=cutins.findIndex(([a,b])=>t>=a&&t<b)
   el.hidden=i<0
   if(i<0){showing=-1;return}
-  const [a,b,id,who,line,side]=cutins[i]
+  const [a,b,id,who,line,side,take]=cutins[i]
   if(i!==showing){
-   el.dataset.side=side;art.src=busts[id];name.textContent=who;words.textContent=line
+   el.dataset.side=side;art.src=busts[id];name.textContent=who;words.textContent=dialogue(take,line)
    showing=i
   }
   const f=clamp((t-a)/.19),g=clamp((b-t)/.17)
@@ -37,18 +39,19 @@ export function battlePanels(canvas:HTMLCanvasElement){
 
 export type Speech=[at:number,id:number,actor:Object3D|undefined,title:string,words:string,take?:string]
 export function portraitSpeech(canvas:HTMLElement){
- const el=document.createElement('div'),dots=speakingDots(canvas)
+ const el=document.createElement('div')
  el.className='film-speech';el.hidden=true
  el.innerHTML='<img alt=""><div><strong></strong><p></p></div>'
  const art=el.querySelector('img')!,name=el.querySelector('strong')!,copy=el.querySelector('p')!
+ const dots=speakingDots(canvas,()=>el.hidden?null:art)
  canvas.after(el)
  let previous:string|undefined
  return (cam:Camera,time:number,lines:Speech[])=>{
   let line:Speech|undefined
   for(const o of lines)if(time>=o[0])line=o
-  // Keep the current speaker visible through the last syllable on a cold
-  // connection. Movement and the camera keep their own, unscaled clocks.
-  if(line&&!line[5]&&previous&&voicePending('land',previous)){
+  // Keep the current speaker visible through the last syllable so the next
+  // line never cuts off the previous recording. Movement and camera stay unscaled.
+  if(line&&previous&&line[5]!==previous&&voicePending('land',previous)){
    line=lines.find(o=>o[5]===previous)??line
   }
   el.hidden=!line
@@ -78,6 +81,11 @@ export function portraitSpeech(canvas:HTMLElement){
   }
   const k=1-clamp(t/.19)
   art.style.transform='translateX('+(id===141?-1:1)*22*k*k+'%)'
+  if(actor&&take){
+   const jaw=aperture(take,voiceClock(take,'land'))
+   const head=actor.getObjectByName('Head')??actor
+   if(jaw!==undefined)speakFace(head,'talk',time,jaw)
+  }
   dots(cam,actor,String(id),t)
  }
 }

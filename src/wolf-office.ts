@@ -73,14 +73,15 @@ export function playWolfOffice(play:HTMLElement,view:StationView,onDone:()=>void
   badge.hidden=phase!=='home'&&phase!=='order'
   if(phase!=='entry'&&phase!=='star')record?.(shown?{phase:'home',line:0}:{phase,line:index})
   if(phase==='offer'||phase==='order'){
-   const [id,name,text]=(phase==='offer'?offer:order)[index]
-   line=[now,id,undefined,name,text,id===139?'wolf_'+phase+'_'+index:undefined]
-   if(phase==='offer'&&index===3)prepareVoice('land','wolf_offer_4')
+   const list=phase==='offer'?offer:order
+   const [id,name,text]=list[index]
+   line=[now,id,undefined,name,text,'wolf_'+phase+'_'+index]
+   if(index+1<list.length)prepareVoice('land','wolf_'+phase+'_'+(index+1))
    if(phase==='offer'&&index<=2)prepareFx(['coins'])
    if(phase==='offer'&&index===offer.length-1)prepareFx(['recruit'])
    fx('page')
   }
-  if(phase==='entry')prepareFx(['page'])
+  if(phase==='entry'){prepareFx(['page']);prepareVoice('land','wolf_offer_0')}
   if(phase==='card'){prepareFx(['cloth','collect','page']);fx('recruit');el('keep').focus({preventScroll:true})}
   if(phase==='star'){fx('cloth');if(!shown)prepareVoice('land','wolf_order_0')}
   if(phase==='home')home.focus({preventScroll:true})

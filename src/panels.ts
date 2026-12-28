@@ -72,7 +72,7 @@ function staffBook(s:State){
   rosterLine('稻田',riceHead,'负责人','l-farm')+
   rosterLine('稻田',riceHand,s.assigned.farm?'在岗':'待安排','l-farm')
  const second=shifts.filter(p=>s.land?.seconds.includes(p.key)).map(p=>rosterLine(p.name,p.second,'第二班')).join('')
- const sworn=(s.land?.members||[]).map(id=>rosterLine('奉行所',worker(String(id) as Worker['role'],id===153?'猎户':id===142?'家臣':'押运头领'),'战力 +8')).join('')
+ const sworn=(s.land?.members||[]).map(id=>rosterLine('奉行所',worker(String(id) as Worker['role'],id===153?'猎户':id===142?'家臣':undefined),'战力 +8')).join('')
  const wings=wingIds.map(k=>rosterLine(wingNames[k],attendants[k],['待聘','在岗','领班'][s.wings.rooms[k].staff])).join('')
  const towns=buildings.map((b,i)=>{
   const open=b.area<=c.cleared

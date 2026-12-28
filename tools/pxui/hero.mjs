@@ -214,7 +214,7 @@ function detail(page) {
     ...layer(),
     ...(page===3?[fade('aura',34,82,344,344,'glow','#efbd62')]:[]),
     image('full', -19, 80, 450, 675, 'hero-full-0'),
-    image('bust', 30, 80, 352, 372, 'hero-bust-3', { visible: false }),
+    image('bust', 16, 88, 380, 'fill', 'hero-bust-3', { ay: 'stretch', b: height + 51, valign: 'bottom', visible: false }),
     fade('dusk', 0, height+52, 412, 104, 'fade', '#2d1911b0', bottom),
     block('base', 0, 0, 412, height+63, '#fbf0d8', bottom),
     block('paper_edge', 0, height+62, 412, 1, '#c69259', bottom),

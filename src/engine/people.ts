@@ -33,7 +33,7 @@ export class Person {
  readonly head:T.Object3D
  readonly grip:Record<Side,T.Group>
  readonly spear?:T.Group
- readonly face:(mood:Mood,seconds:number)=>void
+ readonly face:(mood:Mood,seconds:number,opening?:number)=>void
  readonly mouth:{visible:boolean}
  // The scene timelines use a fixed body/leg/arm order. These are references
  // to the real joints, not duplicate children in the Three.js scene graph.
@@ -189,7 +189,7 @@ export class Person {
   }
  }
 
- reply(seconds:number){
+ reply(seconds:number,opening?:number){
   const first=Math.sin(Math.min(pi,seconds*5))
   const accent=first+.56*Math.max(0,Math.sin(seconds*4.34-.65))**3
   const voice=Math.max(0,Math.sin(seconds*19))*Math.max(0,Math.cos(seconds*3.3))
@@ -197,7 +197,7 @@ export class Person {
   this.head.rotation.x+=accent*.185+voice*.055
   this.head.rotation.y=.156*Math.sin(seconds*3.4)
   this.head.rotation.z+=.069*Math.sin(seconds*2.35+this.seed)
-  this.face('talk',seconds)
+  this.face('talk',seconds,opening)
   n.Torso.rotation.x+=accent*.072
   n.Torso.rotation.y+=.09*Math.sin(seconds*2.81)
   if(this.ties?.[0].visible)return

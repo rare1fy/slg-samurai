@@ -1,6 +1,9 @@
 import {Vector3,type Camera} from 'three'
 import {siegeLines} from '../siege-lines.ts'
-import {speak} from '../voice'
+import {dialogue} from '../lines.ts'
+import {aperture} from '../articulation.ts'
+import {speakFace} from '../../art/edo-cast/face.js'
+import {prepareVoice,speak,voiceClock,voicePending} from '../voice'
 import type {Person} from './people'
 
 const clamp=(lo:number,x:number,hi:number)=>Math.max(lo,Math.min(x,hi))
@@ -21,7 +24,7 @@ const svgNS='http://www.w3.org/2000/svg'
 export function siegeBubbles(canvas:HTMLCanvasElement,people:Person[]){
  // Siege speech is driven by the sequence, including off-screen calls and cut-ins.
  const labels=siegeLines.map(({id,...label})=>label)
- return headBubbles(canvas,[...labels,{step:'timber',at:2.52,span:1.05,actor:3,bubble:'荒木到了！',dx:-5,lift:8}],id=>people[id])
+ return headBubbles(canvas,[...labels,{step:'timber',at:2.52,span:1.05,actor:3,bubble:dialogue('gate_timber_3','荒木到了！'),dx:-5,lift:8}],id=>people[id])
 }
 export type Callout={actor:number,step:string,at:number,span:number,bubble:string,dx:number,lift:number,speaker?:string,id?:string}
 export function headBubbles(canvas:HTMLElement,lines:Callout[],resolve:(id:number)=>Pick<Person,'head'> & {root:{visible:boolean}} & Partial<Pick<Person,'mouth'>>|undefined,minY=24){
@@ -32,7 +35,22 @@ export function headBubbles(canvas:HTMLElement,lines:Callout[],resolve:(id:numbe
  canvas.after(layer)
  const head=new Vector3()
  const live=new Map<Callout,Slot>()
+ const spoken=new WeakSet<Callout>()
+ let queued:Callout|undefined
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ function say(c:Callout){
+  if(!c.id||spoken.has(c))return
+  if(voicePending('land')){
+   queued=c
+   prepareVoice('land',c.id)
+   return
+  }
+  spoken.add(c)
+  if(queued===c)queued=undefined
+  speak('land',c.id)
+  const upcoming=lines.find(next=>next.step===c.step&&next.at>c.at&&next.id&&!spoken.has(next))
+  if(upcoming?.id)prepareVoice('land',upcoming.id)
+ }
  function start(c:Callout,w:number){
   const el=document.createElement('span')
   el.className='siege-bubble'
@@ -53,11 +71,15 @@ export function headBubbles(canvas:HTMLElement,lines:Callout[],resolve:(id:numbe
   svg.setAttribute('viewBox','0 0 '+width+' '+height)
   const slot={el,width,height,rim,plate}
   live.set(c,slot)
-  if(c.id)speak('land',c.id)
+  say(c)
   return slot
  }
  return {
   draw(camera:Camera,step:string,age:number,w:number,h:number){
+   if(queued&&!voicePending('land')){
+    const q=queued;queued=undefined
+    if(q.step===step&&age>=q.at&&age<q.at+q.span+.8)say(q)
+   }
    for(const [c,{el}] of live){
     if(c.step===step&&age>=c.at&&age<c.at+c.span)continue
     el.remove();live.delete(c)
@@ -65,6 +87,7 @@ export function headBubbles(canvas:HTMLElement,lines:Callout[],resolve:(id:numbe
    for(const c of lines){
     const t=age-c.at
     if(step!==c.step||t<0||t>=c.span)continue
+    if(c.id&&!spoken.has(c))say(c)
     const person=resolve(c.actor)
     if(!person)continue
     const slot=live.get(c)
@@ -90,10 +113,12 @@ export function headBubbles(canvas:HTMLElement,lines:Callout[],resolve:(id:numbe
     rim.setAttribute('d',path)
     plate.setAttribute('d',path)
     el.style.opacity=String(alpha)
-    // Speak with the face alone. Keep the attack and its weapon sockets intact.
-    if(person.mouth)person.mouth.visible=t<Math.min(c.span-.17,c.bubble.length*.23)&&Math.sin(t*24)>-.31
+    // Speak with the face alone. Prefer real audio envelope when voiced.
+    const jaw=c.id?aperture(c.id,voiceClock(c.id,'land')):undefined
+    if(jaw!==undefined)speakFace(person.head,'talk',age,jaw)
+    else if(person.mouth)person.mouth.visible=t<Math.min(c.span-.17,c.bubble.length*.23)&&Math.sin(t*24)>-.31
    }
   },
-  dispose(){live.clear();layer.remove()}
+  dispose(){live.clear();queued=undefined;layer.remove()}
  }
 }

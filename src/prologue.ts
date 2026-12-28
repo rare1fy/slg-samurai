@@ -40,7 +40,7 @@ const cast:Record<Cast,string[]>={
  guard:['152'],worker:['102','109','135','151'],archer:['158'],captain:['138']
 }
 function company(part:Part){
- const performers:{body:T.Group,update:(t:number,speaker?:Cast,ambient?:number)=>void}[]=[]
+ const performers:{body:T.Group,update:(t:number,speaker?:Cast,ambient?:number,cueId?:string)=>void}[]=[]
  let suspect:Person|undefined
  const _wL=new T.Vector3(),_wR=new T.Vector3(),_wMid=new T.Vector3(),_wSh=new T.Vector3(),_wOrb=new T.Vector3()
  const _wHandR=new T.Vector3(),_rUp=new T.Vector3(0,1,0),_rDir=new T.Vector3()
@@ -76,7 +76,7 @@ function company(part:Part){
    }
    parent.add(body)
    body.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=true})
-   performers.push({body,update(t,speaker,ambient=t){
+   performers.push({body,update(t,speaker,ambient=t,cueId){
     const d=body.userData
     body.visible=!d.hide
     const detained=role==='prisoner'||d.detained
@@ -86,7 +86,8 @@ function company(part:Part){
     const banditMood=speaker===role?'angry':detained||d.fall||d.pin?'hurt':'battle'
     man.pose(0,0,0,speaker===role?ambient:t,d.motion==='run'?1:d.motion==='walk'?.62:0,0,0,banditMood,d.travel)
     if(role==='bandit'&&speaker===role){
-     const opening=aperture('rice_caught',voiceClock('rice_caught','opening'))
+     const id=cueId||'rice_caught'
+     const opening=aperture(id,voiceClock(id,'opening'))
      speakFace(man.head,'angry',ambient,opening??Math.max(0,Math.sin(17*ambient))*.65)
     }
     if(d.passage)man.passage(d.passage)
@@ -148,7 +149,7 @@ function company(part:Part){
    box(truncheon,0x838f9e,-.075,.224,0,.182,.068,.06)
    cyl(truncheon,0xabbeca,-.133,.309,0,.028,.178)
   }
-  performers.push({body,update(t,speaker,ambient=t){
+  performers.push({body,update(t,speaker,ambient=t,cueId){
    const d=body.userData
    body.visible=!d.hide
    if(!body.visible)return
@@ -157,7 +158,8 @@ function company(part:Part){
    const time=d.clock??((clip==='idle'?ambient:t)*(d.rate||1)+(clip==='idle'?phase:0))
    pose(n,clip,(time%durations[clip])/durations[clip])
    const acting=part==='chase'
-   face(speaker===role?'talk':acting&&role==='hero'?'battle':'idle',ambient)
+   const jaw=speaker===role&&cueId?aperture(cueId,voiceClock(cueId,'opening')):undefined
+   face(speaker===role?'talk':acting&&role==='hero'?'battle':'idle',ambient,jaw)
    shadow.visible=motion!=='ride'
    if(motion==='ride'){
     n.Hips.position.y=.76
@@ -371,7 +373,7 @@ function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:Live
  const ortho=new T.OrthographicCamera(),perspective=new T.PerspectiveCamera()
  const haze=stage.fog??[5,87]
  let camera:T.Camera
- function draw(t:number,speaker?:Cast,ambient=t){
+ function draw(t:number,speaker?:Cast,ambient=t,cueId?:string){
   const shot:Shot=stage.frame?.(t)||stage.shots[0]
   const {clientWidth:w,clientHeight:h}=renderer.domElement,aspect=w/h
   const width=shot.width*k,dist=(shot.distance??250)*k
@@ -399,7 +401,7 @@ function stageView(renderer:T.WebGLRenderer,part:Part,builder:Builder,city?:Live
   fog.near=dist+haze[0]*k;fog.far=dist+haze[1]*k
   wind(ambient,shot)
   const taunt=crowd?.pose(t,true,ambient)
-  for(const actor of performers)actor.update(t,speaker,ambient)
+  for(const actor of performers)actor.update(t,speaker,ambient,cueId)
   mud?.draw(t)
   drawWarm(renderer,scene,camera,part==='arrival'?'city':'outdoor',dist)
   effects?.draw(camera,hits,t)
@@ -641,7 +643,7 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
       layer.dataset.wait=wait
       showLine(exchange.lines[next])
      }
-     const shot=view.draw(frame,wait==='talk'||part==='chase'?speaker(cue):undefined,frame+held)
+     const shot=view.draw(frame,wait==='talk'||part==='chase'?speaker(cue):undefined,frame+held,wait==='talk'||part==='chase'?cue?.id:undefined)
      // Absorb first-frame shader compilation before the clock begins advancing.
      if(!primed){primed=true;reset=true}
      if(part==='arrival'&&wait!=='talk')showLine(shot.taunt,true)

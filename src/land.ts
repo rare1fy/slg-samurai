@@ -24,7 +24,7 @@ export type LandState={
  active:boolean,survey?:number,rallied?:boolean,defended?:boolean,cursor:number,hall:Hall,done:number[],counts:Record<number,number>,opened:number[],
  seconds:string[],members:number[],credentials:number,prisoners:number[],branch?:'confess'|'track',wolfEvidence?:number,rioters?:number,rioterIds?:number[],weights?:number,dojoChangeAt?:number,briefing?:boolean,wolfOffice?:boolean,herdPending?:boolean,
  seals:number[],bounties:number[],rewards:number[],trained:number[],camp:number[],wounded:number,
- townVisit?:number,stationVisit?:number,heldDispatch?:number|'mill'|'farm',workerCard?:number,officeRows?:boolean,clerkAt?:number[],
+ townVisit?:number,stationVisit?:number,worldVisit?:number,heldDispatch?:number|'mill'|'farm',workerCard?:number,officeRows?:boolean,clerkAt?:number[],
  campIncomeAt?:number,
  archiveDue?:number,archiveAt?:number,archiveStored?:number,
  firstTavern?:'host'|'ready'|'back'|'face'|'signed'|'return',

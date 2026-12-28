@@ -83,7 +83,16 @@ export const ids={lord:141,guard:132,elder:139,farmer:135,carpenter:149,gang:142
 // Alternate clothes retain the original head, complexion and silhouette.
 const genji={profile:'genji',hair:0x282030,skin:0xc87c57}
 const yashichi={profile:'yashichi',hair:0x783e30,skin:0xeeae82}
+const tadanobu={profile:'tadanobu',hair:0x221b20,skin:0xcf8760}
 const likeness={
+ 141:{profile:'kagehisa',hair:0x23202e,skin:0xe19f78},
+ 132:{profile:'chiyo',hair:0x5b352c,skin:0xefa883},
+ 139:{profile:'genzo',hair:0xdcd8d4,skin:0xce8864},
+ 138:{profile:'shigenobu',hair:0x24202b,skin:0xd6926c},
+ 140:{profile:'suzu',hair:0xdcd7d8,skin:0xebb08e},
+ 144:{profile:'hatsu',hair:0x3c2524,skin:0xf3b692},
+ 136:{profile:'fuji',hair:0x231d28,skin:0xf0b28e},
+ 114:{profile:'chigusa',hair:0x2b222a,skin:0xefb18b},
  147:{profile:'soji',hair:0x252333,skin:0xce8053},
  142:genji,143:genji,149:yashichi,145:yashichi,
  153:{profile:'jinroku',hair:0x251f26,skin:0xaa5d3c},
@@ -95,13 +104,55 @@ const likeness={
  158:{profile:'shino',hair:0x262031,skin:0xd89270},
  173:{profile:'heir',hair:0x332336,skin:0xe2a37c},
  133:{profile:'heir',hair:0x332336,skin:0xe2a37c},
- 172:{profile:'denji',hair:0x802e38,skin:0xd9875d}
+ 172:{profile:'denji',hair:0x802e38,skin:0xd9875d},
+ 150:{profile:'kuro',hair:0x28232c,skin:0xc9845e},
+ 151:{profile:'kinu',hair:0x5a3529,skin:0xeda982},
+ 152:{profile:'moritsuna',hair:0xd2ccc6,skin:0xd5926b},
+ 168:{profile:'hanzo',hair:0x261f2d,skin:0xd79570},
+ 174:{profile:'kaede',hair:0x27202a,skin:0xeda985},
+ 176:{profile:'naizen',hair:0x8a8482,skin:0xc37b58},
+ 126:{profile:'yagoro',hair:0x221c22,skin:0xb8704e},
+ 175:{profile:'tetsunosuke',hair:0x221d24,skin:0xc27a55},
+ 148:{profile:'sohei',hair:0x28212b,skin:0xe19d76},
+ 156:{profile:'sobei',hair:0x241e27,skin:0xdc9872},
+ 115:{profile:'sohachi',hair:0x292228,skin:0xc88159},
+ 154:{profile:'juzo',hair:0x231d23,skin:0xc47c57},
+ 163:{profile:'kiyotaka',hair:0x241f2a,skin:0xd9966f},
+ 166:{profile:'genjuro',hair:0x251e27,skin:0xd28b63},
+ 128:tadanobu,129:tadanobu,
+ 131:{profile:'rikizo',hair:0x221c22,skin:0xc67e59},
+ 155:{profile:'hachiro',hair:0x272029,skin:0xc8805a},
+ 159:{profile:'tomekichi',hair:0x2b2429,skin:0xc57d59},
+ 160:{profile:'seikichi',hair:0x4b2f27,skin:0xdc9770},
+ 162:{profile:'kurando',hair:0x282028,skin:0xce865f},
+ 164:{profile:'tsuru',hair:0x59362b,skin:0xf0b28e},
+ 127:{profile:'nikichi',hair:0x261f27,skin:0xd18962},
+ 161:{profile:'matsu',hair:0x6e5f5d,skin:0xd28f6b},
+ 134:{profile:'ichibei',hair:0x7c7573,skin:0xd18c66},
+ 167:{profile:'kanemitsu',hair:0xdad5cf,skin:0xd28e69},
+ 169:{profile:'hatsune',hair:0xdcd7d2,skin:0xda9b78},
+ 101:{profile:'saki',hair:0x3e2726,skin:0xf2b38e},
+ 104:{profile:'sachi',hair:0x3e2520,skin:0xe9a67d},
+ 107:{profile:'genpachi',hair:0xdcd7d2,skin:0xd08962},
+ 108:{profile:'koharu',hair:0x5c3a2e,skin:0xf0b28d},
+ 110:{profile:'sumi',hair:0x221d2a,skin:0xeba982},
+ 111:{profile:'shosuke',hair:0xe2ddd7,skin:0xd5926a},
+ 112:{profile:'ume',hair:0x362426,skin:0xe7a37c},
+ 113:{profile:'harukichi',hair:0x5b3729,skin:0xdc9870},
+ 116:{profile:'shizu',hair:0xe4e0da,skin:0xda9b78},
+ 117:{profile:'isuke',hair:0xd2cdc7,skin:0xce865f},
+ 118:{profile:'fumi',hair:0x3a2621,skin:0xe8a57e},
+ 120:{profile:'juro',hair:0x543429,skin:0xd9966f},
+ 121:{profile:'akane',hair:0x6b3228,skin:0xebaa82},
+ 122:{profile:'soan',hair:0xded9d3,skin:0xd4916a},
+ 123:{profile:'hagi',hair:0x241d26,skin:0xf0b28e},
+ 125:{profile:'yoshino',hair:0xd5d0cb,skin:0xd99874}
 }
 export const list=csv.trim().split('\n').map(line=>{
  const [key,fullName,job,gender,style,a,b,c,temper,mark,prop,build,nameJa,kana,storyName]=line.split(' ')
  const name=storyName||fullName
  const seed=+key,age=+gender.slice(1),sex=gender[0],older=age>=56
- const hair=seed===140?0xdad1d0:older?0xd6d0c8:age>48?0x6e605e:[132,149,145,160,151,104,113,118,120,121,172].includes(seed)?0x58342c:[0x2d2128,0x33252b,0x24202c,0x33232a][seed%4]
+ const hair=seed===140?0xdad1d0:seed===119?0x8a8380:older?0xd6d0c8:age>48?0x6e605e:[132,149,145,160,151,104,113,118,120,121,172].includes(seed)?0x58342c:[0x2d2128,0x33252b,0x24202c,0x33232a][seed%4]
  const skin=sex==='f'?(older?0xd89874:seed%2?0xe9a57a:0xf4b893):build==='giant'?0xb26b49:older?0xce8963:[0xe2a27c,0xd79a71,0xcd8762,0xe1a37d][seed%4]
  return {id:key,portrait:key,name,fullName,nameJa,kana,job,sex,age,style,main:parseInt(a,16),inside:parseInt(b,16),accent:parseInt(c,16),hair,skin,eyes:seed%4===0?0x7b4930:0x493027,seed,temper,mark,prop,build,...likeness[seed]}
 })

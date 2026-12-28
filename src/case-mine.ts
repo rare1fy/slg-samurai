@@ -8,7 +8,8 @@ import {BrushFX} from './engine/brush-fx'
 import {fire} from './engine/fire'
 import {headBubbles,type Callout} from './engine/siege-bubbles'
 import {trialLines,type TrialLine} from './trial-lines'
-import {speak,stopVoice,prepareVoice,voicePending} from './voice'
+import {speak,stopVoice,prepareVoice,voiceClock,voicePending} from './voice'
+import {aperture} from './articulation'
 import type {MineDisplay,MineHud} from './pxui/mine'
 import {fx,prepareFx} from './foley'
 import {soundEffect,stopEffect} from './mix'
@@ -105,7 +106,7 @@ function scenery(view:View){
    }
   }
  }
- function stage(beat:Beat,t:number,age:number,stay:number,speaker?:number,speakingFor=0):CaseFrame{
+ function stage(beat:Beat,t:number,age:number,stay:number,speaker?:number,speakingFor=0,speakingCue?:string):CaseFrame{
   const burn=beat==='attack'||beat==='lineup'||beat==='battle',travel=beat==='cart'
   hall.visible=isOffice(beat)||isDesk(beat)
   const meeting=beat==='meeting'
@@ -129,7 +130,7 @@ function scenery(view:View){
     const speaking=lead?.p===p
     const face=Math.atan2(-x,5.46-z)
     p.pose(x,z,face,t,0,0,.016,speaking?'talk':'idle')
-    if(speaking)p.reply(speakingFor)
+    if(speaking)p.reply(speakingFor,speakingCue?aperture(speakingCue,voiceClock(speakingCue,'trial')):undefined)
     else if(lead)p.head.rotation.y+=Math.sin(Math.atan2(lead.x-x,lead.z-z)-face)*.53*ease(0,.36,speakingFor)
    }
    const offset=3.72-.30*ease(0,3.6,age)
@@ -431,7 +432,7 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
   const indoor=isOffice(beat)||isDesk(beat)
   adjustScene(view.renderer,now,false,indoor?'mine-office':'mine-town')
   const time=game.clock+clock
-  const frame=set.stage(beat,time,age,stay,line?trialLines[line].actor:undefined,lineAge)
+  const frame=set.stage(beat,time,age,stay,line?trialLines[line].actor:undefined,lineAge,line?take(line):undefined)
   const pos=isDesk(beat)?set.spot:indoor?office:game.pos
   // The story clock and the real save remain untouched during the handoff.
   // Only the rendering pose changes while the chapter owns input.

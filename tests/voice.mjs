@@ -41,9 +41,8 @@ globalThis.Audio=class {
  load(){}
 }
 const {bank}=await import('../src/audio-bank.ts')
-// The lord's untranslated reply still has no take. The elder's three
-// handoffs now have pickups matching the revised training script.
-const silent=new Map([['dojoOpen_1',captions.coach_1]])
+// All main story and training handoffs now have matching takes and translations.
+const silent=new Map()
 for(const {id} of script){
  if(silent.has(id))continue
  bank['akamatsu/ja/'+id]='data:audio/ogg;base64,AA=='

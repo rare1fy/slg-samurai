@@ -71,7 +71,7 @@ function equipAxe(garment:T.Mesh,weapon:T.Group){
  weapon.add(tool)
 }
 
-type FarmTalk={other?:Unit,elapsed:number,age:number,speaking:boolean}
+type FarmTalk={other?:Unit,elapsed:number,age:number,speaking:boolean,opening?:number}
 
 export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false){
  const role=u.ally&&u.role==='genji'?'gang':u.role
@@ -225,7 +225,7 @@ export function soldier(root:T.Group,u:Unit,effects?:BattleEffects,onCart=false)
   if(talk){
    const nod=ramp(talk.age,.09,.31,.37,.72)
    if(talk.speaking){
-    actor.face('talk',talk.age)
+    actor.face('talk',talk.age,talk.opening)
     n.Head.rotation.x+=.16*nod+.038*Math.sin(talk.age*7.3)
     n.Torso.rotation.x+=.067*nod
    }else if(talk.other)n.Head.rotation.x+=.105*ramp(talk.age,.58,.79,.84,1.16)

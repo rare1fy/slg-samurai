@@ -111,8 +111,8 @@ function head(p, cfg){
     loft(0x282121,[118,59*s,8,1,32,2],[145,56*s,3,4,12,2],[156,56*s,1,5,9,1])
     face(0x272020,[[s*32,76,-15],[s*22,90,43],[s*21,74,-13]],false)
   }
-  // Two blade-like locks that stand away from the brow.
-  if(!cfg || !["elder","recede","crop","sumo","cap","helm"].includes(cfg.style)){
+  // Two blade-like locks that stand away from the brow (skip for female & headwear/receding styles).
+  if(!cfg || (cfg.sex!=='f' && !["elder","recede","crop","sumo","cap","helm","wrap","hood","flower","braid","tail","straw"].includes(cfg.style))){
   loft(0x302827,[94,-31,9,32,55,4],[100,-42,13,41,61,4],
     [123,-57,11,47,74,4],[140,-61,7,44,73,3],[160,-62,4,62,68,2],[182,-63,1,61,63,.4])
   loft(0x251e1d,[91,-8,13,31,49,3],[103,-21,18,43,60,3],

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
 import {takeCash,cashDesk,doorCoins} from '../src/station.ts'
 import {story,posts} from '../src/design.ts'
-import {start,task,tick,advance,finishPost,itinerary,targetPost,forces,order,confirmBuild,price,assign,collect} from '../src/game.ts'
+import {start,task,tick,advance,finishPost,itinerary,targetPost,forces,order,confirmBuild,price,assign,collect,castlePrerequisites} from '../src/game.ts'
 import {tariff,contribute,leavePad,materials,waiting,workDuration} from '../src/deposit.ts'
 import {availableCells,prisonTarget,beats,current,landAct,landSceneEnd,landRoom,mainQuestCount,mayMarch,questIds,syncLand,openStory} from '../src/land.ts'
 import {points,buildings,arrive,develop,confirmDistrictBuild,moveParty,nextPoint,battleStage,isChestOpen,resolvePoint,reveal} from '../src/campaign.ts'
@@ -441,6 +441,13 @@ for(const [cursor,b] of beats.entries()){
     assert.equal(probe.land.cursor,cursor+(b.kind==="camp"?2:1))
    }
    const previous=copy(s.stock)
+   if(b.id===127){
+    // Area 4 landmark repair must stay gated behind Bull transfer warrant 127 so task 128 and alliance talk cannot be skipped.
+    const probe=copy(s)
+    assert.equal(develop(probe,24,'修建'),'先签发堀田弥五郎的押解状')
+    assert.deepEqual(probe,copy(s))
+    assert.equal(castlePrerequisites(s)[1].link,'令')
+   }
    if(b.before==='recover'){
     assert.ok(!s.land.members.includes(153),'treatment is separate from accepting the hunter')
     const legacy=copy(s)

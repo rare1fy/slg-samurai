@@ -13,7 +13,7 @@ import {roninEntry} from './engine/ronin-entry'
 import {soundMarks,type SoundMark} from './engine/comic'
 import {ridingTrial,ridingDuration,shots} from './inspection/range'
 import {recruitAnchor,recruitYard} from './engine/recruit-yard'
-import {voiceClock,stopVoice,prepareVoice} from './voice'
+import {voiceClock,voicePending,stopVoice,prepareVoice} from './voice'
 import {calls,cues,titles,type Part} from './join-lines'
 import {fx,prepareFx} from './foley'
 import {busts} from './cast-art'
@@ -93,7 +93,7 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
   if(rider)return {head:rider,root:rider}
  },16)
  function clear(){
-  if(voiceClock('join_pay','land')||voiceClock('join_post','land'))stopVoice('land')
+  stopVoice('land')
   speech?.dispose();speech=undefined;spoken=0
   if(card){display?.(null);card=false}
   release?.();release=undefined
@@ -141,8 +141,8 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
    at:hit,word:['笃!','笃!','铮!'][i],point:root.getObjectByName('arrow-board-'+i)!,
    dx:i===1?-7:8,dy:-11,angle:-24-i*3,size:i===2?9:7,span:.61
   })):[]
-  if(next==='pay'&&resume<4)prepareVoice('land','join_pay')
-  if(next==='post'&&!display)prepareVoice('land','join_post')
+  const firstCall=remarks.find(c=>c.step===next&&c.id&&(next!=='pay'||resume<4||c.at>=2.4))
+  if(firstCall?.id)prepareVoice('land',firstCall.id)
   age=next==='pay'&&resume>=1?(resume>=4?duration.pay-.1:2.45):0;last=0
   draw(0)
  }
@@ -219,6 +219,7 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
   if(!skip)for(const [at,sound] of cues[part])if(prev<at&&age>=at)fx(sound)
   draw(dt)
   if(age>=stop){
+   if(!skip&&(part==='entry'||part==='pay')&&voicePending('land'))return
    if(part==='post'&&revealed)change('range')
    else atEnd()
   }

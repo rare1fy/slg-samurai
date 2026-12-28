@@ -1,5 +1,6 @@
 import {clip,releaseClip,enableAudio,voiceActive,pendingVoice} from './mix.ts'
 import {dialogue,voiceLanguage as language} from './lines.ts'
+import {legacySiegeTake} from './siege-lines.ts'
 // Keep the previous production's positional IDs out of this story bank.
 type Channel='story'|'incident'|'trial'|'opening'|'land'
 type Cue={channel:Channel,id:string,player:HTMLAudioElement,blocked:boolean,finished:boolean,suspended:boolean,
@@ -51,7 +52,8 @@ export function prepareVoice(channel:Channel,id:string){
  if(!enabled||typeof document==='undefined'||document.hidden||typeof Audio==='undefined')return
  if(prepared?.channel===channel&&prepared.id===id)return
  discardPrepared()
- const url=(language==='ja'||language==='zh')?clip('akamatsu/'+language+'/'+id):''
+ const fallback=legacySiegeTake[id]
+ const url=(language==='ja'||language==='zh')?(clip('akamatsu/'+language+'/'+id)||(fallback?clip('akamatsu/'+language+'/'+fallback):'')):''
  if(!url)return
  const a=new Audio()
  a.dataset.voice=id

@@ -1,17 +1,18 @@
 import * as T from 'three'
 import {Person} from '../engine/people'
-import {bake,box,cyl,group,pi,torus} from '../engine/kit'
+import {bake,cyl,group,pi,torus} from '../engine/kit'
 import {muddyClothes} from '../engine/mud'
 import {mudTracks} from '../engine/mud-tracks'
 import {holdingCell} from './holding-cell'
 import {water} from './water'
+import {bambooHand} from './hands'
 import {fx} from '../foley'
 import type {Stage,Activity} from './types'
 
 // The bamboo barrel points down local -Z. The hand, cuff and sleeve share
 // the grip pivot, so fingers stay wrapped around the same section when aiming.
 function bamboo(root:T.Group){
- const g=group(root),skin=0xe4a17b,ink=0x313453,brass=0xd89d42
+ const g=group(root),ink=0x313453,brass=0xd89d42
  const band=(z:number,r:number,l:number,c:number)=>{
   cyl(g,c,0,0,z,r,l,r,12).rotation.x=pi/2
  }
@@ -31,19 +32,7 @@ function bamboo(root:T.Group){
  band(.157,.035,.005,0xcbad69)
  band(.172,.017,.044,0x603826)
  band(.197,.034,.018,0xbc431f)
- box(g,skin,.048,-.024,.01,.064,.117,.12,.021)
- for(let i=0;i<4;i++){
-  const z=-.05+i*.031
-  box(g,skin,-.021,-.045,z,.087,.035,.03,.011)
-  box(g,skin,-.045,-.02,z,.036,.053,.03,.012)
- }
- box(g,skin,.028,.033,-.004,.076,.044,.069,.02).rotation.z=-.47
- const cuff=group(g,.055,-.056,.034)
- cuff.rotation.x=-.45;cuff.rotation.z=.23
- box(cuff,0xffedce,0,-.03,0,.126,.052,.117,.011)
- box(cuff,ink,0,-.182,0,.175,.272,.174,.019)
- box(cuff,brass,0,-.075,0,.178,.016,.177,.007)
- box(cuff,0x719496,0,-.097,0,.178,.022,.177,.007)
+ bambooHand(g)
  bake(g).castShadow=false
  g.scale.setScalar(.78)
  return g

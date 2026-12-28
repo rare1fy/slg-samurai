@@ -5218,12 +5218,15 @@
         {
           "id": "hero_attr_bust",
           "type": "image",
-          "x": 35,
-          "y": 82,
-          "w": 342,
-          "h": 365,
+          "x": 16,
+          "y": 88,
+          "w": 380,
+          "h": "fill",
+          "ay": "stretch",
+          "b": 290,
           "src": "assets/hero-bust-3.webp",
           "fit": "contain",
+          "valign": "bottom",
           "visible": false
         },
         {
@@ -6325,12 +6328,15 @@
         {
           "id": "hero_rank_bust",
           "type": "image",
-          "x": 35,
-          "y": 82,
-          "w": 342,
-          "h": 365,
+          "x": 16,
+          "y": 88,
+          "w": 380,
+          "h": "fill",
+          "ay": "stretch",
+          "b": 375,
           "src": "assets/hero-bust-3.webp",
           "fit": "contain",
+          "valign": "bottom",
           "visible": false
         },
         {
@@ -7659,12 +7665,15 @@
         {
           "id": "hero_skill_bust",
           "type": "image",
-          "x": 35,
-          "y": 82,
-          "w": 342,
-          "h": 365,
+          "x": 16,
+          "y": 88,
+          "w": 380,
+          "h": "fill",
+          "ay": "stretch",
+          "b": 329,
           "src": "assets/hero-bust-3.webp",
           "fit": "contain",
+          "valign": "bottom",
           "visible": false
         },
         {
@@ -8763,12 +8772,15 @@
         {
           "id": "hero_awake_bust",
           "type": "image",
-          "x": 35,
-          "y": 82,
-          "w": 342,
-          "h": 365,
+          "x": 16,
+          "y": 88,
+          "w": 380,
+          "h": "fill",
+          "ay": "stretch",
+          "b": 310,
           "src": "assets/hero-bust-3.webp",
           "fit": "contain",
+          "valign": "bottom",
           "visible": false
         },
         {

@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {dialogue,subtitleLanguage} from '../lines'
+import {dialogue,subtitleLanguage,voiceLanguage} from '../lines'
+import {fx,prepareFx,type FxName} from '../foley'
 import {taunts,type OpeningLine} from '../prologue-lines'
 import {roster} from '../../art/edo-cast/roster.js'
 import {Person,type Role} from './people'
@@ -79,8 +80,12 @@ export function roadside(root:T.Group,canvas:HTMLCanvasElement,scene:'arrival'|'
    }}
   }
   const speaker=resident(id,0),listener=friend?resident(friend,1.23):undefined
-  return {bubble,line,side,from,to:from+(town&&line?(id==='142'?2.75:2.35):2.05),speaker,listener}
+  const murmur=(!town&&voiceLanguage==='ja'?(`roadside_${scene==='escort'?'heir':'wolf'}_${i}` as FxName):undefined)
+  return {bubble,line,side,from,to:from+(town&&line?(id==='142'?2.75:2.35):2.05),speaker,listener,murmur,fired:false}
  })
+ if(!town&&voiceLanguage==='ja'){
+  prepareFx(crowd.map(c=>c.murmur).filter((m):m is FxName=>!!m))
+ }
  return {
   pose(t:number,active=true,ambient=t){
    let cue:OpeningLine|undefined
@@ -90,6 +95,10 @@ export function roadside(root:T.Group,canvas:HTMLCanvasElement,scene:'arrival'|'
     c.listener?.act(ambient,weight)
     if(!c.bubble)continue
     if(weight>0&&c.line)cue=c.line
+    if(c.murmur){
+     if(active&&t>=c.from&&!c.fired){c.fired=true;fx(c.murmur,undefined,undefined,c.side*.45)}
+     else if(!active||t<c.from)c.fired=false
+    }
     const opacity=weight*ease(c.from+.11,c.from+.30,t)
     c.bubble.hidden=opacity<=0
     if(opacity>0)c.bubble.style.opacity=String(opacity)

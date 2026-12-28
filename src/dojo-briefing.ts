@@ -5,6 +5,9 @@ import {muster,briefingTime} from './engine/dojo-formation'
 import {Person} from './engine/people'
 import {group} from './engine/kit'
 import {fx} from './foley'
+import {dialogue} from './lines'
+import {aperture} from './articulation'
+import {prepareVoice,speak as playVoice,stopVoice,voiceClock,voicePending} from './voice'
 
 // Same south gate as the preceding return from the chase. The lintel is at
 // z=28.811, the magistrate stands on the paving in front of it at z=30.66.
@@ -22,6 +25,7 @@ const casts=new WeakMap<T.Group,ReturnType<typeof assemble>>()
 // These are three beats of one uninterrupted order. Listen even if the
 // player never touches the screen again after paying for the hall.
 const lines=['上回贼人劫狱，\n咱们吃了大亏。','从今日起，\n两人一组操练！','头两名出列，\n跟我进道场！']
+const takes=['dojo_brief_0','dojo_brief_1','dojo_brief_2'] as const
 
 type Display=(m:{nx:number,ny:number,words:string,intro:number}|null,next:()=>void)=>void
 
@@ -51,13 +55,19 @@ export function playDojoBriefing(play:HTMLElement,display:Display,done:()=>void,
  const close=()=>{
   if(closed)return
   closed=true;control.abort();cancelAnimationFrame(raf)
+  stopVoice('land')
   display(null,advance)
   root.visible=false
   lens.restore();screen.dispose();ink.dispose();curtain.remove()
  }
+ prepareVoice('land',takes[0])
  function speak(start:number){
   at=start;line++
-  if(line<lines.length)fx(line?'page':'alert')
+  if(line<lines.length){
+   fx(line?'page':'alert')
+   playVoice('land',takes[line])
+   if(line+1<takes.length)prepareVoice('land',takes[line+1])
+  }else stopVoice('land')
  }
  function advance(){
   // A held touch from the previous room cannot dismiss the assembly.
@@ -73,7 +83,7 @@ export function playDojoBriefing(play:HTMLElement,display:Display,done:()=>void,
   background?.(t,dt)
   last=now
   if(line<0&&t>=title+form)speak(title+form)
-  if(line>=0&&line<lines.length&&t-at>=hold[line])speak(at+hold[line])
+  if(line>=0&&line<lines.length&&t-at>=hold[line]&&!voicePending('land',takes[line]))speak(t)
   const age=t-at,ordered=line>=0&&line<lines.length
   if(line===lines.length&&age>=still+wipe){close();done();return}
   const w=curtain.clientWidth,h=curtain.clientHeight
@@ -93,14 +103,14 @@ export function playDojoBriefing(play:HTMLElement,display:Display,done:()=>void,
    panel.position.set(0,(i?1:-1)*(h*(1.5-T.MathUtils.smoothstep(age,still,still+wipe*.91))-.006),-1)
   }
   lord.pose(0,-1.47,0,t,0,0,-.015)
-  if(ordered)lord.reply(age)
+  if(ordered)lord.reply(age,aperture(takes[line],voiceClock(takes[line],'land')))
   elder.pose(-1.16,-1.76,.39,t,0,0,-.015)
   waiting.pose(2.84,-6.29,1.35,t,0,0,-.015)
   turnkey.pose(3.79,-5.71,-1.47,t,0,0,-.015)
   squad.pose(Math.max(0,t-title),t)
   lord.head.getWorldPosition(point);point.y+=.44;point.project(camera)
   lens.draw()
-  display({nx:point.x,ny:point.y,words:ordered?lines[line]:'',intro:1-T.MathUtils.smoothstep(t,title-.08,title+.13)},advance)
+  display({nx:point.x,ny:point.y,words:ordered?dialogue(takes[line],lines[line]):'',intro:1-T.MathUtils.smoothstep(t,title-.08,title+.13)},advance)
   raf=requestAnimationFrame(frame)
  }
  window.addEventListener('keydown',e=>{

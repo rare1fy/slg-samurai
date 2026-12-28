@@ -5,6 +5,8 @@ import {beam,ink,gold,wood} from '../engine/edo-scenes/joinery'
 import {ids,roster} from '../../art/edo-cast/roster.js'
 import type {Challenge,Unit} from './combat'
 import {hunterPost,hunter} from './hunter-post'
+import {aperture} from '../articulation'
+import {voiceClock} from '../voice.ts'
 
 export const innkeeper=148
 // The first district has a chest between fights two and three. The fourth
@@ -12,7 +14,7 @@ export const innkeeper=148
 export const rescueAtInn=(o:Challenge)=>o.stage===7&&!!o.guided&&o.boss&&!o.drill
 export const rescueTarget=(o:Challenge)=>o.road&&o.stage===11?hunter:rescueAtInn(o)?innkeeper:0
 export type RescueTarget=ReturnType<typeof rescueTarget>
-export type Line=readonly [number,string,string]
+export type Line=readonly [number,string,string,string?]
 function responder(units:Unit[]){
  return units.find(a=>a.ally&&a.hp>0&&a.hero===0)??units.find(a=>a.ally&&a.hp>0&&a.front)??units.find(a=>a.ally&&a.hp>0)
 }
@@ -25,18 +27,18 @@ export function rescueLines(allies:Unit[],hostage:RescueTarget=innkeeper):Line[]
  const owner=roster.get(String(hostage))!.fullName
  const speaker=roster.get(String(id))!.fullName
  if(hostage===hunter)return [
-  [hunter,owner,'多谢搭救……我还以为得死在这根桩子上。'],
-  [hunter,owner,'我叫山冈甚六。有人雇我巡山，进了山砦才看见赤鬼旗。'],
-  [id,speaker,'你的肩膀还在流血。他们为什么绑你？'],
-  [hunter,owner,'他们要给我烙上鬼印，逼我下山劫粮。我不肯，就挨了这顿打。'],
-  [id,speaker,'扶着我，慢慢走。咱们回镇上，先把伤治好。']
+  [hunter,owner,'多谢搭救……我还以为得死在这根桩子上。','rescue_hunter_0'],
+  [hunter,owner,'我叫山冈甚六。有人雇我巡山，进了山砦才看见赤鬼旗。','rescue_hunter_1'],
+  [id,speaker,'你的肩膀还在流血。他们为什么绑你？','rescue_hunter_2'],
+  [hunter,owner,'他们要给我烙上鬼印，逼我下山劫粮。我不肯，就挨了这顿打。','rescue_hunter_3'],
+  [id,speaker,'扶着我，慢慢走。咱们回镇上，先把伤治好。','rescue_hunter_4']
  ]
  return [
-  [innkeeper,owner,'多谢搭救！这绳子差点勒断我的手腕。'],
-  [id,speaker,'听这口音，你也是赤松人？'],
-  [innkeeper,owner,'我是酒屋的宗平。赤鬼众砸了我的店，连招牌都劈了。'],
-  [id,speaker,'跟我们回镇吧。那块招牌，咱们重新挂。'],
-  [innkeeper,owner,'好！我这就开坛老酒，把相熟的浪人都请来助阵！']
+  [innkeeper,owner,'多谢搭救！这绳子差点勒断我的手腕。','rescue_inn_0'],
+  [id,speaker,'听这口音，你也是赤松人？','rescue_inn_1'],
+  [innkeeper,owner,'我是酒屋的宗平。赤鬼众砸了我的店，连招牌都劈了。','rescue_inn_2'],
+  [id,speaker,'跟我们回镇吧。那块招牌，咱们重新挂。','rescue_inn_3'],
+  [innkeeper,owner,'好！我这就开坛老酒，把相熟的浪人都请来助阵！','rescue_inn_4']
  ]
 }
 
@@ -78,7 +80,7 @@ function innYard(root:T.Group){
  torus(board,gold,0,0,.063,.265,.03)
  for(let j=0;j<3;j++)box(board,gold,0,.112*(j-1),.062,.26,.055,.05)
  bake(store)
- function draw(t:number,age:number,voice:number,voiceAt:number){
+ function draw(t:number,age:number,voice:number,voiceAt:number,opening?:number){
   const open=ease(age,.24,.97),walk=ease(age,.65,1.97)
   const turn=ease(age,1.32,2.08),bow=Math.sin(pi*ease(age,1.98,2.97))
   const x=restX+1.87*walk,z=restZ+.18*walk
@@ -91,7 +93,7 @@ function innYard(root:T.Group){
    owner.head.rotation.set(-.2+.104*Math.sin(6*t),.27*Math.sin(t*2.9),0)
    owner.face('talk',t)
   }else if(walk===1){
-   if(voice===innkeeper)owner.reply(t-voiceAt)
+   if(voice===innkeeper)owner.reply(t-voiceAt,opening)
    else owner.head.rotation.x+=.09*Math.sin(t*4.1)
    owner.bow(.54*bow)
   }
@@ -103,11 +105,12 @@ export function rescueScene(root:T.Group,id:Exclude<RescueTarget,0>){
  const post=id===hunter?hunterPost(root):null
  const scene=post??innYard(root),owner=scene.owner
  const target=new T.Vector3()
- let voice=-1,voiceAt=0,helper:Unit|undefined
- function speak(id:number,t:number){voice=id;voiceAt=t}
+ let voice=-1,voiceAt=0,voiceCue='',helper:Unit|undefined
+ function speak(id:number,t:number,cue=''){voice=id;voiceAt=t;voiceCue=cue}
+ const mouth=()=>voiceCue?aperture(voiceCue,voiceClock(voiceCue,'story')):undefined
  function draw(t:number,won:boolean,tail:number,units:Unit[]){
   helper=post&&won?responder(units):undefined
-  scene.draw(t,won?tail:0,voice,voiceAt)
+  scene.draw(t,won?tail:0,voice,voiceAt,mouth())
  }
  function cheer(actor:Person,u:Unit,tail:number,t:number){
   const turn=ease(tail,.58,1.79)
@@ -126,7 +129,7 @@ export function rescueScene(root:T.Group,id:Exclude<RescueTarget,0>){
    actor.nodes.Torso.rotation.z+=sign*.062*salute
   }
   if(talking){
-   actor.face('talk',t-voiceAt)
+   actor.face('talk',t-voiceAt,mouth())
    actor.head.rotation.x+=.11*Math.sin((t-voiceAt)*6.4)
   }
  }
