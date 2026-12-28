@@ -14,6 +14,7 @@ import {demonstration,start} from '../src/game.ts'
 import {mainQuestCount} from '../src/land.ts'
 import {autoSlot,battleSlot} from '../src/saves.ts'
 import {createRoster} from '../src/battle/combat.ts'
+import {tapPx} from './touch-px.mjs'
 
 const output='.local/mobile-qa'
 const slowdown=Number(process.env.MOBILE_CPU||1)
@@ -103,14 +104,14 @@ async function measure(scene){
  }
  await page.addInitScript(probe,{key:autoSlot(false),state,scene,team,teamKey:battleSlot()})
  try{
-  await page.goto('http://127.0.0.1:'+server.address().port+'/'+encodeURIComponent(entry)+'?intro=off',{waitUntil:'commit',timeout:90000})
+  await page.goto('http://127.0.0.1:'+server.address().port+'/'+encodeURIComponent(entry)+'?intro=off'+(scene==='battle'?'&pxinspect=1':''),{waitUntil:'commit',timeout:90000})
   if(scene==='battle'){
    await page.locator('#loading').waitFor({state:'hidden',timeout:90000})
    await page.locator('#markers [data-act="开战"]').first().tap({timeout:60000})
-   await page.locator('#battle [data-battle="auto"]').first().tap()
+   await tapPx(page,'road_deploy_auto')
   }
   await page.waitForFunction(()=>window.perfProbe?.ready>0,null,{timeout:90000})
-  if(scene==='battle')await page.locator('#battle [data-battle="start"]:enabled').tap()
+  if(scene==='battle')await tapPx(page,'road_deploy_start')
   await page.waitForFunction(()=>window.perfProbe.start&&performance.now()>window.perfProbe.start+5000)
   const result=await page.evaluate(scene=>{
    const {times,cpu,ready,sizes}=window.perfProbe

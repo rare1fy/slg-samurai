@@ -10,7 +10,7 @@ export function useHerbs(s:State,n:number){
 }
 export function medicinePanel(s:State,back:string){
  const max=doseLimit(s)
- return `<div class="works-panel medicine"><h1 id="heading"><button data-act="${back}" class="works-back" aria-label="取消">‹</button>使用药草</h1>
+ return `<div class="works-panel medicine"><h1 id="heading"><button data-act="${back}" class="works-back" aria-label="取消"><i class="scene-next prev" aria-hidden="true"></i></button>使用药草</h1>
  <div class="works-body">
  <div class="works-power">${itemFrame(stockItem('herb',Math.floor(s.stock.herb)))} 体力　${Math.floor(s.energy)} / 120</div>
  <div class="works-row"><span>每份消耗 5 株</span><b>体力 +40</b></div>

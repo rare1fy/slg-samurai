@@ -7,7 +7,9 @@ import type {Point} from './design.ts'
 import shot from './audio/shot.mp3'
 import cart from './audio/cart.mp3'
 import blast from './audio/blast.mp3'
-import {fx,stopFx} from './foley.ts'
+import {fx,prepareFx,stopFx} from './foley.ts'
+import {soundEffect,stopEffect} from './mix.ts'
+import {streetBlows,lastCharge,crossingBlows,rescueBlows,strokeBetween} from './early-sounds.ts'
 
 export type Incident={time:number,from:Point,bridge?:boolean,rescue?:boolean,command?:boolean,queued?:boolean,captionAt?:number}
 export {streetAt,raidLength} from './raid-cues.ts'
@@ -37,7 +39,7 @@ let sound=true
 try{sound=localStorage.getItem('akamatsu-sound')!=='off'}catch{}
 setVoiceEnabled(sound)
 const voices=new Set<HTMLAudioElement>()
-export function stopSounds(){stopFx();stopVoice();for(const el of voices)el.pause();voices.clear()}
+export function stopSounds(){stopEffect('hooves');stopFx();stopVoice();for(const el of voices)el.pause();voices.clear()}
 export function toggleSound(){
  sound=!sound
  setVoiceEnabled(sound)
@@ -73,7 +75,7 @@ export function commandBridge(s:State){
  // away, then start the next shot and its reply together.
  if(voicePending('incident',a.rescue?'rescue_2':'bridge_2'))a.queued=true
  else startCommand(a)
- fx(a.rescue?'bolt':'uiConfirm')
+ if(!a.rescue)fx('uiConfirm')
  return true
 }
 function startCommand(a:Incident){
@@ -104,30 +106,38 @@ function speechPending(v:Incident,to:number){
 }
 export function tickIncident(s:State,dt:number){
  const v=s.incident!
+ if(v.time===0&&!v.command)prepareFx(v.rescue?['plank','bolt','iron','fall']:
+  v.bridge?['cloth','spear','plank','block']:['bomb','impact','stone','plank','hammer','ropeSwing','bolt'])
  if(v.queued&&!voicePending('incident'))startCommand(v)
  const at=v.bridge&&!v.command?Math.min(5,v.time+dt):v.time+dt
  const waiting=speechPending(v,at)
  if(v.rescue){
   if(v.time===0&&!v.command)play(cart,.75)
+  if(v.command)strokeBetween(rescueBlows,v.time,at,fx)
+  else if(v.time<1.15&&at>=1.15)fx('plank',.32)
   v.time=at
   return !!v.command&&v.time>=2&&!waiting
  }
  if(v.bridge){
   const prev=v.time
   v.time=at
-  if(prev<2.43&&at>=2.43)fx('spear')
-  if(prev<6.31&&at>=6.31)fx('block')
-  if(prev<8.67&&at>=8.67)fx('plank')
+  strokeBetween(crossingBlows,prev,at,fx)
   return v.time>=11&&!waiting
  }
  const before=v.time-streetAt,t=at-streetAt
  v.time=at
  const crosses=(n:number)=>before<n&&t>=n
  if(crosses(.1-streetAt))play(shot,.58,.88)
+ if(crosses(0))fx('bolt')
  if(crosses(2+5/30))play(shot,.74)
+ if(t>=2.12&&t<8.5)soundEffect('hooves',.33,200,true)
+ else if(crosses(8.5))stopEffect('hooves')
+ strokeBetween(streetBlows,before,t,fx)
  if(crosses(4.85))play(cart,.85)
  if(crosses(7.32))play(cart,.54,1.15)
- if(crosses(8.8))play(blast,.95,.76)
+ if(crosses(lastCharge.release))fx('ropeSwing',.31)
+ if(crosses(lastCharge.burst))play(blast,.95,.76)
+ if(crosses(13.97))fx('plank',.28)
  const k=Math.max(0,Math.min(1,1+t/.7))
  s.pos=[v.from[0]*(1-k),v.from[1]*(1-k)+21.68*k]
  return v.time>=streetAt+raidLength&&!waiting
@@ -199,7 +209,7 @@ export function incidentOverlay(s:State){
  let out=''
  if(t>=0){
   out+=eventSubtitle(line,1216+botY)
-  out+='<g class="tap" data-act="跳过事件"><rect x="621" y="'+(33+topY)+'" width="168" height="64" rx="2" fill="#14283be5" stroke="#d8be90bb" stroke-width="2"/><text x="705" y="'+(77+topY)+'" font-weight="bold" font-size="28" fill="#fff4dc" text-anchor="middle">跳过演出  »</text></g>'
+  out+='<g class="tap" data-act="跳过事件"><rect x="621" y="'+(33+topY)+'" width="168" height="64" rx="2" fill="#14283be5" stroke="#d8be90bb" stroke-width="2"/><text x="690" y="'+(77+topY)+'" font-weight="bold" font-size="28" fill="#fff4dc" text-anchor="middle">跳过演出</text><path transform="translate(753 '+(56+topY)+')" fill="#fff4dc" d="M0 0 12 7V0L24 9 12 18V11L0 18Z"/></g>'
  }
  return out
 }

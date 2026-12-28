@@ -20,9 +20,10 @@ function gallery21(r, o, initial, persist, back, home) {
       (current === i) + '" ' + (disabled ? 'disabled' : '') + '>' + text + '</button>').join('') + '</div>'
   const resources = () => '<div class="x-funds">' + icon('quest') + '经验 ' + r.experience +
     icon('slips') + '技能书 ' + r.books + '</div>'
+  const growthArrow = '<i class="bt-growth-arrow" role="img" aria-label="提升至"></i>'
   const lines = (data, preview) => '<div class="x-lines">' + data.map(([k,v,n]) =>
     '<div><span>' + k + '</span><b>' + v + '</b>' +
-    (preview ? '<i>→</i><strong>' + n + '</strong>' : '<strong>' + (n ?? '') + '</strong>') + '</div>').join('') + '</div>'
+    (preview ? growthArrow + '<strong>' + n + '</strong>' : '<strong>' + (n ?? '') + '</strong>') + '</div>').join('') + '</div>'
   const group = h => h.front ? 1 : h.role === 'elder' ? 3 : 2
   function list() {
     const strength = i => Growth.rating(stats(r,i,o.force))
@@ -117,7 +118,7 @@ function gallery21(r, o, initial, persist, back, home) {
       order=reserve()?recruitButton():button('tab-'+to,'前往'+(to?'升星':'升级'),'x-action')
     }else{
       desc=(selected?'战斗中'+Growth.skillType[selected]+'提升':h.description+(id===2?' 治疗效果':' 战技威力'))+' <b>'+s.effect+'%</b>'+
-        (full?'':' <strong>→ '+(s.effect+s.step)+'%</strong>')
+        (full?'':' <strong>'+growthArrow+' '+(s.effect+s.step)+'%</strong>')
       order=full?button('learn',selected===4?'固定 1 级':'技能已满级','x-action',true):
         r.stars[id]<s.gate?button('tab-1','需 '+s.gate+' 星 · 前往','x-action'):button(r.books<s.books?'books':'learn','升级','x-action')
       if(!full)order='<span class="x-cost'+(r.books<s.books?' x-short':'')+'">'+icon('slips')+'技能书 '+r.books+' / '+s.books+'</span>'+order
@@ -178,13 +179,13 @@ function gallery21(r, o, initial, persist, back, home) {
       if(q!=='UR'&&tab===3)tab=0
       selected=Math.min(selected,Growth.count(id)-1)
       const body=[()=>attributes(guide,level,now),()=>star(now),()=>skill(h),()=>awake(now)][tab]()
-      root.className='h21 bt-gallery page-'+tab
+      root.className='h21 bt-gallery page-'+tab+(home?'':' bt-training')
       root.innerHTML='<div class="x-stage"><div class="x-head">'+
         nav('back',home?'返回名册':'返回布阵','x-back',!!guide)+'<h3>'+name(h)+'</h3>'+
         nav('source','属性来源','x-chart',false,'<i></i><i></i><i></i>')+'</div>'+
         '<div class="x-dots">'+members.map(i=>nav('choose-'+i,name(heroes[i]),'x-dot'+(id===i?' x-here':''),!!guide)).join('')+'</div>'+
         '<img class="bt-standing" draggable="false" alt="'+h.name+'全身立绘">'+
-        '<u class="x-grade '+q+'">'+q+'</u>'+
+        (home?'<u class="x-grade '+q+'">'+q+'</u>':'<span class="x-grade '+q+'" role="img" aria-label="品质 '+q+'"></span>')+
         (tab===2?'<div class="x-flanks">'+slots21(true)+'</div>':'<span class="x-office">'+offices[h.role]+' · '+formation(h)+'</span>')+
         (index>0&&!guide?nav('prev','上一位','x-arrow x-prev'):'')+
         (index<members.length-1&&!guide?nav('next','下一位','x-arrow'):'')+
@@ -225,7 +226,9 @@ function gallery21(r, o, initial, persist, back, home) {
       if (ev.clientX < rect.left || ev.clientX > rect.right ||
           ev.clientY < rect.top || ev.clientY > rect.bottom) stopHold()
     },opts)
-    window.addEventListener('blur',stopHold,opts)
+    // draw() replaces the focused button. Capturing its blur would discard
+    // the release listeners while the repeat timer is still being rearmed.
+    window.addEventListener('blur',stopHold,{signal:controller.signal})
     document.addEventListener('visibilitychange',stopHold,opts)
     root.addEventListener('lostpointercapture',ev => {
       if (ev.target === root) cancel(ev)
@@ -241,6 +244,7 @@ function gallery21(r, o, initial, persist, back, home) {
       persist()
       playCue('upgrade')
       draw()
+      if (controller.signal.aborted) return
       if (r.levels[id] < Growth.levelCap && r.experience >= cost(r.levels[id])) timer = setTimeout(repeat,150)
       else stopHold()
     }
@@ -250,7 +254,9 @@ function gallery21(r, o, initial, persist, back, home) {
     stopHold()
     const start = pressed
     pressed = null
-    if (e.detail && start !== e.target.closest('button,.x-dim')) { e.stopPropagation(); return }
+    // Touch compatibility clicks can have detail=0, just like keyboard
+    // activation. Only a physical press carries a positive pointerId.
+    if ((e.detail || e.pointerId > 0) && start !== e.target.closest('button,.x-dim')) { e.stopPropagation(); return }
     const btn = e.target.closest('button[data-battle]')
     const dismiss = e.target.classList.contains('x-dim')
     if (!dismiss && (!btn || btn.disabled)) return

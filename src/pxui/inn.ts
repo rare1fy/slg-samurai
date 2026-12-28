@@ -79,7 +79,7 @@ export function bindInn(ui:any,send:(id:string)=>void){
   if(hasFlipCaption)ui.node('b_cast_flip_caption').visible=sealed&&!m.turn
   tap('turn','flip',sealed&&!m.turn,false)
   show('rise_banner',signed)
-  val('rise','战力　'+m.power+(m.delta?'　↑ '+m.delta:''))
+  val('rise','战力　'+m.power+(m.delta?'　[i=assets/mono-upgrade.webp] '+m.delta:''))
   show('notice',!!m.notice)
   val('notice',m.notice||'')
   return 'inn_table'

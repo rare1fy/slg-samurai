@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import path from 'node:path'
+import {applyControlArt} from './control-art.mjs'
 process.chdir(fileURLToPath(new URL('../../',import.meta.url)))
 const screens={}
 for (const file of fs.readdirSync('tools/pxui').sort()) {
@@ -11,6 +12,7 @@ for (const file of fs.readdirSync('tools/pxui').sort()) {
   screens[name]=screen
  }
 }
+applyControlArt(screens)
 // Allow a targeted proposal while other screens are being edited independently.
 const only=process.argv.find(v=>v.startsWith('--screens='))?.slice(10).split(',')
 if(only){

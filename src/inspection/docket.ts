@@ -87,7 +87,7 @@ export function report({host,root,camera,hint,finish,progress}:Stage):Activity{
  a.flush(root,'验物台')
  camera.position.set(0,6,.03);camera.lookAt(0,0,0)
  const lines='<i></i><i></i><i></i>'
- const el=overlay(host,'<div class="file-envelope"><span>赤松奉行所</span><strong>劫案证物</strong><div>'+lines+'</div><em>封</em></div><div class="file-print">火铳验痕录<div>'+lines+'</div><span>黑田佐助　所持火铳</span></div><div class="file-arrow">↑</div>')
+ const el=overlay(host,'<div class="file-envelope"><span>赤松奉行所</span><strong>劫案证物</strong><div>'+lines+'</div><em>封</em></div><div class="file-print">火铳验痕录<div>'+lines+'</div><span>黑田佐助　所持火铳</span></div><div class="file-arrow" aria-hidden="true"></div>')
  const card=el.querySelector<HTMLElement>('.file-print')!
  let down=0,v=0,drag=false,matched=false,rest=0,clock=0
  hint('向上推，对准弹痕')

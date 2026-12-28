@@ -138,7 +138,7 @@ function attributes(s:State,r:Roster,i:number,f:number,canTrain:boolean){
 function promotion(s:State,r:Roster,i:number,f:number,canTrain:boolean,wake:boolean){
  const n=r.stars[i],awake=r.awake[i],full=wake?awake>=growth.capAwake:n>=10
  const now=figures(r,i,s),next=figures(growth.preview(r,i,wake?'awake':'star'),i,s)
- const row=(what:string,k:'attack'|'hp'|'defense')=>`<div><span>${what}</span><b>${number(now[k])}</b>${full?'':`<i>➜</i><strong>${number(next[k])}</strong>`}</div>`
+ const row=(what:string,k:'attack'|'hp'|'defense')=>`<div><span>${what}</span><b>${number(now[k])}</b>${full?'':`<i class="scene-gain-arrow" aria-hidden="true"></i><strong>${number(next[k])}</strong>`}</div>`
  const {owned,can,extra,wild,need}=growth.supply(r,i)
  const heading=wake?'觉醒 '+awake+' / '+growth.capAwake:stars(n)+n+' 星 '+(full?'':r.steps[i]+' / 5 阶')
  let controls='',materials=''
@@ -266,7 +266,7 @@ function pubPopup(p:PubRecord,pool:PubPool,view:string,backTo:string,jade:number
    `<span>${portrait(face(i))}${h.name} × ${number(last.pieces[i])}</span>`:'').join('')+'</div>专属碎片已收入背包'
  }else return ''
  return `<div class="rt-curtain"><div class="rt-dialog" role="dialog" aria-modal="true" aria-label="${heading}">
-  ${btn(backTo,'×','dismiss','aria-label="关闭"')}<strong>${heading}</strong><div>${body}</div>${ok||close}
+  ${btn(backTo,'','dismiss','aria-label="关闭"')}<strong>${heading}</strong><div>${body}</div>${ok||close}
  </div></div>`
 }
 function tavern(s:State,worker:boolean,filter:number|undefined,r:Roster|undefined,pick:number,view=''){

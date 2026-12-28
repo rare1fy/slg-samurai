@@ -1,11 +1,12 @@
 import * as T from 'three'
+import {looseAt,hitAt,crashAt,splashAt} from './opening-clock'
 import {bake,box,cyl,group,put,torus} from '../kit'
 import {Person} from '../people'
 import {beam,wood,gold,red,pi,ease,clamp} from './joinery'
 import {path,type Key} from './procession'
 
 // All times are on the natural 1.0x chase clock (natural pre-mount dialogue + realistic gallop).
-export const looseAt=16.95,hitAt=17.42,crashAt=17.85,splashAt=18.30
+export {looseAt,hitAt,crashAt,splashAt}
 type Bones=Person['nodes']
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const forward=v(0,0,1),up=v(0,1,0)

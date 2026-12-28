@@ -1154,13 +1154,13 @@ function actBody(id:string,value:string,previous:string,confirmed:boolean){
   return
  }
  if((id==='烽火侦察'||id==='瞭望')&&s.land?.active&&s.land.done.includes(108)&&s.levels.castle<6){
-  stopInput();close();inBattle=true;save()
+  stopInput();close();inBattle=true;px.notify('');save()
   showBeaconDesk(play,()=>{inBattle=false;clock=performance.now();stopInput()},true)
   return
  }
  if((id==='烽火侦察'||id==='瞭望')&&s.land?.active&&current(s)?.title==='重燃烽火'){
   const cursor=s.land.cursor
-  stopInput();close();inBattle=true;save()
+  stopInput();close();inBattle=true;px.notify('');save()
   showBeaconDesk(play,confirmed=>{
    inBattle=false;clock=performance.now()
    if(confirmed){landAct(s,cursor);lastStep=s.step;save()}
@@ -1862,7 +1862,8 @@ function frame(now:number){
  if(s.scene==='room'&&s.land&&s.land.hall!=='blackwall')s.pos=toStation(s.wingPos,stationFrame(s))
  if(s.scene==='wing')s.pos=toStation(s.wingPos,'practice')
  if(!atWolfDesk&&(!page||page==='clover'||page==='平定'||/^(l-|b-|zone|pt-|p-)/.test(page)||s.scene!==view.kind||redrawScene)){
-  if(mobile)adjustScene(view.renderer,now,idle)
+  if(mobile)adjustScene(view.renderer,now,idle,
+   s.incident?.bridge?'bridge':s.incident?'raid':s.scene==='room'?'room-'+s.land?.hall:s.scene)
   view.draw(s,dt,charge>0)
  }
  const speaking=s.phase!=='enter'&&!transitionLeft&&!px.harvest.holding

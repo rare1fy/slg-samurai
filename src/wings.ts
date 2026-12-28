@@ -156,7 +156,7 @@ function completeStep(w:Wings,q:WingTask){
   }
   if(plans[q.wing][w.phase].kind==='battle')w.events.push(`${q.wing}_trouble`)
   if(q.kind==='hire')return '已雇用'+appointment(attendants[q.wing])
-  return q.title+' ✓'
+  return q.title+'　已完成'
 }
 // 对已占领据点可在进入出征阶段时补发一次。其他胜利不提前发放任务道具。
 export function winWing(w:Wings,site:WingSite):string{

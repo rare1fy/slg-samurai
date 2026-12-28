@@ -1,4 +1,5 @@
 import {scenes} from '../src/story.ts'
+import {tapPx,pxScreen} from './touch-px.mjs'
 import {walkPosts} from './move.mjs'
 import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
@@ -16,7 +17,7 @@ try{
  page.setDefaultTimeout(90000)
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- const url=pathToFileURL(process.cwd()+'/dist/index.html').href+'?intro=off'
+ const url=pathToFileURL(process.cwd()+'/dist/index.html').href+'?intro=off&pxinspect=1'
  // Set up isolated save snapshots, then interact through the visible controls.
  await page.addInitScript(()=>{const data=sessionStorage.getItem("fixture");if(data){localStorage.setItem("akamatsu-story-v2",data);sessionStorage.removeItem("fixture")}})
  const fixture=async s=>{
@@ -76,13 +77,17 @@ try{
  await page.waitForSelector('main[data-talk="p1-1"]')
  await page.keyboard.press('Escape')
  await page.waitForSelector('#battle')
- await page.locator('[data-battle=auto]').click()
+ await tapPx(page,'road_deploy_auto')
  await snap('formation')
- for(const k of ['train','level','back','start'])await page.locator('#battle button[data-battle='+k+']:visible:enabled').first().click()
+ await tapPx(page,'train-3')
+ await pxScreen(page,'road_profile')
+ for(let i=0;i<4;i++)await tapPx(page,'road_profile_go')
+ await tapPx(page,'road_profile_back')
+ await tapPx(page,'road_deploy_start')
  await page.waitForTimeout(1800)
  await snap('cards')
- await page.locator('[data-battle=skip]').click()
- await page.locator('[data-battle=confirm]').click()
+ await tapPx(page,'road_action_skip')
+ await tapPx(page,'ceremony_win_next')
  await page.waitForSelector('#battle',{state:'detached'})
  const state=await save()
  assert.deepEqual(state.campaign.won,[0])
@@ -101,9 +106,9 @@ try{
  await page.locator('button[data-act^="进军-"]').click()
  await page.waitForSelector('main[data-talk="p4-3"]')
  await page.keyboard.press('Escape')
- await page.locator('[data-battle=start]').click()
- await page.locator('[data-battle=skip]').click()
- await page.locator('[data-battle=confirm]').click()
+ await tapPx(page,'road_deploy_start')
+ await tapPx(page,'road_action_skip')
+ await tapPx(page,'ceremony_win_next')
  await page.waitForSelector('main[data-talk="surrender"]')
  await page.keyboard.press('Escape')
  await page.waitForSelector('main[data-phase="rescue"] [data-act="发令"]')

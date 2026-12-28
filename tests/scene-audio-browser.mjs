@@ -12,8 +12,8 @@ import {moveParty,points} from '../src/campaign.ts'
 import {autoSlot,battleSlot} from '../src/saves.ts'
 import {pxScreen,tapPx} from './touch-px.mjs'
 
-const out='.local/scene-audio-qa'
-const url=pathToFileURL(process.env.SAMURAI_HTML||'dist/index.html').href+'?intro=off&pxinspect=1'
+const out=process.env.AUDIO_CAPTURE||'.local/scene-audio-qa'
+const url=(process.env.QA_URL||pathToFileURL(process.env.SAMURAI_HTML||'dist/index.html').href)+'?intro=off&pxinspect=1'
 mkdirSync(out,{recursive:true})
 const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required','--enable-unsafe-swiftshader','--mute-audio']})
 const findings=[]
@@ -44,16 +44,32 @@ async function run(name){
  await page.addInitScript(({game,roster,sid,bid})=>{
   localStorage.setItem(sid,JSON.stringify({...game,saved:Date.now()}))
   localStorage.setItem(bid,JSON.stringify(roster))
-  const tracks=new Set(),log=[]
+  const tracks=new Set(),log=[],gains=new WeakMap(),ramps=new WeakMap()
+  // Observe actual Web Audio gain as well as volume on the media element.
+  const connect=AudioNode.prototype.connect,ramp=AudioParam.prototype.linearRampToValueAtTime
+  AudioNode.prototype.connect=function(target,...args){
+   if(this.mediaElement)gains.set(this.mediaElement,target)
+   return connect.call(this,target,...args)
+  }
+  AudioParam.prototype.linearRampToValueAtTime=function(value,at){
+   ramps.set(this,at)
+   return ramp.call(this,value,at)
+  }
+  const level=a=>a.volume*(gains.get(a)?.gain.value??1)
+  const expires=a=>{
+   const node=gains.get(a)
+   if(!node)return null
+   return Math.round(1000*((ramps.get(node.gain)??0)-node.context.currentTime))
+  }
   let key=''
   const tag=a=>a.dataset.track||a.dataset.effect||a.dataset.voice||'?'
   const sample=(event='')=>{
-   const active=[...tracks].filter(a=>!a.ended&&!a.paused&&!a.muted&&a.volume>.001&&a.readyState>=2)
+   const active=[...tracks].filter(a=>!a.ended&&!a.paused&&!a.muted&&level(a)>.001&&a.readyState>=2)
    const scene=document.querySelector('#battle')?.dataset.phase||document.querySelector('#land-scene')?.dataset.scene||document.querySelector('#play')?.dataset.scene
    const list=active.map(tag),state=scene+' '+list.join(',')
    if(key!==state||event){
     key=state
-    log.push({t:Math.round(performance.now()),scene,event,list,levels:active.map(a=>+a.volume.toFixed(4)),length:active.map(a=>+a.duration.toFixed(2))})
+    log.push({t:Math.round(performance.now()),scene,event,list,levels:active.map(a=>+level(a).toFixed(4)),remaining:active.map(expires),length:active.map(a=>+a.duration.toFixed(2))})
    }
    return {scene,list}
   }
@@ -70,9 +86,12 @@ async function run(name){
   requestAnimationFrame(tick)
  },{game,roster,sid:autoSlot(),bid:battleSlot()})
  const check=async (step,id)=>{
-  // Check the first audible score, even on a cold decode. The event log
-  // also covers the gap before this sample, including any overlapping audio.
-  await page.waitForFunction(()=>window.audioQA.sample().list.some(id=>/^(?:S0[123]|0[1-9])$/.test(id)),null,{timeout:8000})
+  // A cold stream may still have the outgoing music under it. Require
+  // the intended loop to settle alone within a bounded time.
+  await page.waitForFunction(id=>{
+   const music=window.audioQA.sample().list.filter(k=>/^(?:S0[123]|0[1-9])$/.test(k))
+   return music.length===1&&music[0]===id
+  },id,{timeout:8000})
   const {scene,list}=await page.evaluate(step=>window.audioQA.sample('@'+step),step)
   const music=list.filter(k=>/^(?:S0[123]|0[1-9])$/.test(k))
   console.log(name,step,scene,music)
@@ -142,13 +161,32 @@ async function run(name){
  }finally{
   const log=await page.evaluate(()=>window.audioQA.log)
   writeFileSync(out+'/'+name+'.json',JSON.stringify(log,null,2))
-  const overlap=log.find(v=>v.list.filter(k=>/^(?:S0[123]|0[1-9])$/.test(k)).length>1)
-  if(overlap)findings.push([name,'overlap',overlap])
+  const transitions=[]
+  let since,deadline
+  for(const row of log){
+   const music=row.list.flatMap((id,i)=>/^(?:S0[123]|0[1-9])$/.test(id)?[row.levels[i]]:[])
+   if(music.length>2||music.reduce((n,g)=>n+g,0)>.093)findings.push([name,'unbounded mix',row])
+   if(music.length===2){
+    since??=row.t
+    const remaining=row.list.flatMap((id,i)=>/^(?:S0[123]|0[1-9])$/.test(id)?[row.remaining[i]]:[])
+    if(remaining.every(n=>n!==null)){
+     assert.ok(remaining.every(n=>n>=-50&&n<=1255),'audio ramp overshot its window')
+     deadline=row.t+Math.max(...remaining)
+    }
+   }
+   else if(since!==undefined){
+    // A scene load can block paint after the audio thread finishes.
+    transitions.push(Math.min(row.t,deadline??Infinity)-since)
+    since=deadline=undefined
+   }
+  }
+  if(!transitions.length||transitions.some(x=>x>2200))findings.push([name,'missing or prolonged fades',transitions])
+  console.log('Crossfade windows',name,transitions)
   await page.close()
  }
 }
 try{
  for(const name of ['town','win','loss','reward'])if(process.argv.length===2||process.argv.includes(name))await run(name)
  console.log('Audio checks:',JSON.stringify(findings))
- assert.equal(findings.length,0,'Unexpected music routing or simultaneous music players')
+ assert.equal(findings.length,0,'Unexpected music routing, level or fade duration')
 }finally{await browser.close()}

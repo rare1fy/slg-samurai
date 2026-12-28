@@ -95,7 +95,7 @@ const table=screen('table',
   hand('turn_hint',192,212),
   group('rise_banner',0,-51,384,44,[
    tint('rising','hero-band',26,0,332,44,'#eea426'),
-   val('rise','战力　210　↑ 8',0,0,384,44,cream,light)
+   val('rise','战力　210　[i=assets/mono-upgrade.webp] 8',0,0,384,44,cream,light)
   ]),
   group('draw_buttons',0,425,384,63,[
    button('two','寻访两次',20,1,166,60,'gold',{sub:'招募券 × 2',subSize:12,subColor:cream}),

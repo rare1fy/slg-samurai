@@ -172,7 +172,7 @@ export function advance(s:State){
  s.progress=0;s.step++
  credit(s,openingPay(i))
  if(i===38)openStory(s)
- return note(s,q.title+'  ✓')
+ return note(s,q.title+'　已完成')
 }
 export function finishPost(s:State,p:Post){
  if(p!==targetPost(s))return ''

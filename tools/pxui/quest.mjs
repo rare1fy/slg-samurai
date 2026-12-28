@@ -62,7 +62,7 @@ const row=box('row',0,0,384,'hug',[
     block('row_rule',0,82,384,1,'#d9cba8')
   ],{fill:'#fff7e7'}),
   val('detail','把门口的弥七带到右边的羁押室。',0,0,384,38,ink,{pad:[15,3],fill:'#fffbef',...left,wrap:true,...hide}),
-  val('route','◆ 羁押室 › 审讯间',0,0,384,36,muted,{pad:[15,3],fill:'#fffbef',...left,wrap:true,...hide}),
+  val('route','[i=assets/b-dot-ready.webp] 羁押室 [i=assets/mono-forward.webp] 审讯间',0,0,384,36,muted,{pad:[15,3],fill:'#fffbef',...left,wrap:true,...hide}),
   box('bill',0,0,384,32,[
     text('bill_title','还需',3,0,42,30,muted),
     ...many(4,i=>box('cost_'+i,43+84*i,0,84,30,[

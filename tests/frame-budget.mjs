@@ -33,20 +33,44 @@ function checkSize(width){
 }
 budget.width=390;budget.height=844
 let now=1000
-function frames(n,ms,idle=false){
- for(let i=0;i<n;i++)budget.sample(now+=ms,idle)
+function frames(n,ms,idle=false,scene='town'){
+ for(let i=0;i<n;i++)budget.sample(now+=ms,idle,scene)
 }
 checkSize(720)
 frames(1,650);frames(120,16);checkSize(720)
 frames(400,34,true);checkSize(720)
-frames(64,25);checkSize(612)
-frames(64,25);checkSize(504)
-frames(300,16);checkSize(504)
-frames(100,16);checkSize(612)
-frames(400,16);checkSize(720)
-frames(1,320);frames(100,16);checkSize(720)
-frames(20,220);checkSize(612)
-frames(1,1900);frames(400,16);checkSize(720)
+// A steady 30 Hz source must not drive the scene to its lowest detail.
+frames(200,1000/30);checkSize(648)
+frames(90,50);checkSize(576)
+frames(205,16,true);checkSize(720)
+frames(110,50);checkSize(576)
+frames(55,1000/30,true);checkSize(648)
+frames(55,1000/30,true);checkSize(720)
+// The 30 Hz idle target is not evidence of recovery if the device is
+// missing even those deadlines. Sustained good active frames still recover.
+frames(110,50);checkSize(576)
+frames(150,48,true);checkSize(576)
+frames(205,16);checkSize(648)
+frames(205,16);checkSize(720)
+frames(1,320);frames(105,16);checkSize(720)
+frames(40,220);checkSize(576)
+// Switching the shared renderer restores detail before the first draw.
+frames(1,690,false,'world');checkSize(720)
+frames(10,80,false,'world');checkSize(720)
+frames(105,16,false,'world');checkSize(720)
+frames(110,50,false,'world');checkSize(576)
+frames(1,40,false,'room-clinic');checkSize(720)
+frames(110,50,false,'room-clinic');checkSize(576)
+frames(1,1900,false,'room-clinic');checkSize(576)
+frames(400,16,false,'room-clinic');checkSize(720)
+for(const hz of [60,80,90,100,120,144]){
+ const due=frameGate(true)
+ for(let i=0;i<9*hz;i++){
+  now+=1000/hz
+  if(due(now))budget.sample(now,false,'film')
+ }
+ checkSize(720)
+}
 budget.width=115;budget.height=140;checkSize(345)
 budget.width=390;budget.height=1100
 budget.fit(r)

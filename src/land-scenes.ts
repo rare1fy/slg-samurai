@@ -1,9 +1,11 @@
 import type {ChaseDisplay} from './pxui/chase'
-import {frameGate} from './engine/frame-budget'
+import {frameGate,mobile} from './engine/frame-budget'
 import {blows,breakAt,remount} from './ranch-timing'
 import type {MineDisplay} from './pxui/mine'
 import {score,landScore,soundEffect,stopEffect} from './mix'
-import {fx} from './foley.ts'
+import {fx,prepareFx} from './foley.ts'
+import {landHits,landMotion,prepareLandSound} from './land-sound.ts'
+import {siegeSeconds} from './engine/town-defense'
 import {prepareVoice,speak,stopVoice,voicePending} from './voice'
 import {dialogue} from './lines'
 import {Pursuit,chaseLength} from './pursuit'
@@ -16,8 +18,7 @@ import {siegeLines} from './siege-lines.ts'
 
 // Trigger once on the resulting beat, never while waiting on the prompt.
 const beatSounds:Partial<Record<string,Parameters<typeof fx>[0]>>={
- halt:'alert',arrest:'assist',pursuit:'block',lift:'plank',free:'bolt',testimony:'page',
- caught:'cloth',miss:'uiDeny',reveal:'iron',signal:'alert'
+ halt:'alert',arrest:'assist',caught:'cloth',miss:'uiDeny',signal:'alert'
 }
 type Evidence={archery?:boolean,chase?:ChaseDisplay,paid?:boolean,display?:MineDisplay,panel?:'claim'|'receipt',chapter?:(panel?:'claim'|'receipt')=>void,verified:number,checking?:boolean,marks?:number,note?:(mask:number)=>void,record:(verified:number)=>void,siege?:'rally'|'victory'}
 export function openLandScene(host:HTMLElement,id:string,finish:(result:string,rioterIds?:number[])=>void,evidence?:Evidence):void{
@@ -54,7 +55,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
  layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',title)
  layer.innerHTML=`<canvas aria-hidden="true"></canvas>
   <header><b>录</b><strong>${title}</strong></header>
-  <button type="button" data-land-action="next" hidden>快进 »</button>
+  <button type="button" data-land-action="next" hidden>快进<span aria-hidden="true" class="scene-skip-icon"></span></button>
   <button type="button" class="ld-hit" hidden><i></i><strong></strong></button>
   <div class="ld-page"><em></em><p aria-live="polite"></p>
    <div class="ld-verdict" hidden>
@@ -76,6 +77,21 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
  let raf=0,last=0,done=false,checking=false
  let verified=evidence?.verified??0,pieces=evidence?.marks??0
  const good=()=>chase.nearest()!==-1&&chase.cooldown<=0
+ let moving:ReturnType<typeof landMotion>='still'
+ function motion(){
+  if(scene==='ranch')return
+  const clock=siege?siegeSeconds(step,duration?Math.min(1,age/duration):0):undefined
+  const now=landMotion(step,age,clock)
+  if(now!==moving){
+   if(moving==='wagon')stopEffect('wheels')
+   if(moving==='rider'||moving==='wagon')stopEffect('hooves')
+   if(moving==='foot')stopEffect('walk')
+   moving=now
+  }
+  if(now==='wagon')soundEffect('wheels',.28,150,true)
+  if(now==='wagon'||now==='rider')soundEffect('hooves',now==='rider'?.47:.33,150,true)
+  if(now==='foot')soundEffect('walk',.36,150,true)
+ }
  function draw(dt:number){
   if(display&&(step==='claim'||step==='receipt')){
    view.draw('claim',0,time,phase,result,dt,hit,age)
@@ -117,11 +133,13 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   if(!siege)stopVoice('land')
   if(scene==='escort'&&step==='brief')prepareVoice('land','escort_brief_0')
   if(scene==='ranch'&&step==='homeRide')prepareVoice('land','riot_1')
-  if(['inbound','ride','escape'].includes(step))soundEffect('wheels',.36)
-  else stopEffect('wheels')
-  if(step==='board')fx('bolt')
-  if(step==='swing'&&!chase.waiting||step==='homeRide')soundEffect('hooves',.28,200,true)
-  else stopEffect('hooves')
+  if(scene==='ranch'){
+   if(step==='swing'&&!chase.waiting||step==='homeRide')soundEffect('hooves',.28,200,true)
+   else stopEffect('hooves')
+  }else{
+   prepareFx(prepareLandSound(step,beats[index+1]?.[0]))
+   motion()
+  }
   const cue=beatSounds[step]
   if(cue&&(scene!=='heir'||step==='halt'||step==='arrest'))fx(cue)
   const original=step==='sentence'?verdicts[result as keyof typeof verdicts]:line
@@ -137,7 +155,7 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   done=true;cancelAnimationFrame(raf)
   window.removeEventListener('keydown',keys,true)
   document.removeEventListener('visibilitychange',resume)
-  stopVoice('land');stopEffect('hooves');stopEffect('wheels')
+  stopVoice('land');stopEffect('hooves');stopEffect('wheels');stopEffect('walk')
   chaseDisplay?.(null,act)
   const rioterIds=view.captured?.()
   view.dispose();layer.remove();finish(result,rioterIds)
@@ -214,20 +232,16 @@ export function openLandScene(host:HTMLElement,id:string,finish:(result:string,r
   if(done)return
   raf=requestAnimationFrame(tick)
   if(!due(now))return
-  if(document.hidden||checking||paused||(last&&now-last<13))return
+  // At 90 Hz the mobile gate deliberately alternates 11 and 22 ms gaps.
+  if(document.hidden||checking||paused||(!mobile&&last&&now-last<13))return
   const dt=last?Math.min((now-last)*.001,step==='swing'?1:.12):0
+  const before=age
   last=now;age+=dt;time+=dt
-  if(step==='flow'){
-   if(age-dt<.2&&age>=.2){fx('plank');fx('splash')}
-   if(age>.45&&age<4.5)fx('water',.28)
-  }
-  if(step==='sentence'&&age-dt<.4&&age>=.4)fx('stampHeavy')
+  motion()
+  landHits(step,before,age,fx)
+  if(step==='flow'&&age>.45&&age<4.5)fx('water',.28)
   if(step==='handoff'&&age-dt<1.48&&age>=1.48)fx('stampHeavy')
-  if(step==='board'){
-   if(age-dt<1.12&&age>=1.12)fx('cloth',.34)
-   if(age-dt<1.54&&age>=1.54)fx('plank')
-   if(age-dt<2.25&&age>=2.25)soundEffect('latch',.45)
-  }
+  if(step==='board'&&before<2.25&&age>=2.25)soundEffect('latch',.45)
   if(scene==='ranch'){
    const crossed=(at:number)=>age-dt<at&&age>=at
    if(step==='homeRide'){

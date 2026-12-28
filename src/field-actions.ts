@@ -99,7 +99,7 @@ function tradePage(s:State,units=1,history=false){
  }
  if(cart)units=cart.units
  const max=stockLimit(s),id=cart?.id??nextOrder(f)
- const route=`<div class="field-road"><div>${lots.castle.name}<i>➜</i>${market.name}</div>${wagon}
+ const route=`<div class="field-road"><div>${lots.castle.name}<i class="scene-gain-arrow" aria-hidden="true"></i>${market.name}</div>${wagon}
   <div class="field-status">${cart?ready?'货物已送达':meter(s,cart):'往返 '+time(travel)}</div></div>`
  const count=cart?`<strong>${units} 批</strong>`:`<div class="field-counts">${btn('quote-'+(units-1),'−','adjust',units<=1,'aria-label="减少一批"')}
   <strong>${units} 批</strong>${btn('quote-'+(units+1),'＋','adjust',units>=max,'aria-label="增加一批"')}</div>`

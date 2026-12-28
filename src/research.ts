@@ -137,7 +137,7 @@ function windowFrame(title:string,body:string,backId:string,overlay=''){
 }
 function popup(title:string,body:string,backId:string){
  return '<div class="study-cover" data-act="tech-'+backId+'"></div><div class="study-pop" role="dialog" aria-modal="true" aria-label="'+title+'"><div class="study-caption">'+title+
-  btn(backId,'×','dismiss','aria-label="关闭"')+'</div>'+body+'</div>'
+  btn(backId,'','dismiss','aria-label="关闭"')+'</div>'+body+'</div>'
 }
 // TechPanel, ll_techClassItem. Display, sort and unlock checks are distinct.
 const artSlot:Record<number,number>={1:0,2:1,3:2,4:3,14:4,15:5,5:6,8:7}
@@ -196,7 +196,7 @@ function nodePanel(s:State,t:Topic){
  const n=level(s,t),row=t.rows[n],occupied=jobs(s),job=occupied.find(j=>j.id===t.id)
  const backId='tree-'+group(t),school=schoolLevel(s)
  const benefit=t.percent>0?'+'+(t.percent*n)+'%':''
- const next=row&&t.percent>0?'<i>➜</i><b>+'+Number(((n+1)*t.percent).toFixed(2))+'%</b>':''
+ const next=row&&t.percent>0?'<i class="scene-gain-arrow" aria-hidden="true"></i><b>+'+Number(((n+1)*t.percent).toFixed(2))+'%</b>':''
  let body='<div class="study-effect">'+glyph(t.icon)+'<div><b>'+t.name+'　Lv.'+n+'</b><span>'+t.effect+'</span></div></div>'+
   (benefit?'<div class="study-compare">'+benefit+next+'</div>':'')
  const wrap=(extra:string)=>popup('研究详情',body+extra,backId)

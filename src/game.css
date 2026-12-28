@@ -74,6 +74,30 @@ button.alt{background:var(--indigo);border-color:#112532}
 button:active:not(:disabled){filter:brightness(.94)}
 button:hover:not(:disabled){filter:brightness(1.08)}
 button:disabled{opacity:.65;cursor:default;filter:saturate(.25)}
+/* Standalone scene owners keep their original hit boxes and event handlers.
+   The crossed strokes sit under the seal while the shared artwork loads. */
+:is(#inspection>button,.beacon-desk .bd-close,#camp-income [data-close],#wolf-office .wo-dismiss,.judgment .jc-head button,#sheet button:is(.rt-dismiss,.upgrade-dismiss,.study-dismiss))::after{
+ content:"";position:absolute;inset:6%;pointer-events:none;
+ background-image:var(--edo-close,none),
+  linear-gradient(45deg,transparent 43%,#fff0d2 44% 56%,transparent 57%),
+  linear-gradient(-45deg,transparent 43%,#fff0d2 44% 56%,transparent 57%);
+ background-size:contain,42% 42%,42% 42%;background-position:center;background-repeat:no-repeat
+}
+#play :is(#inspection>button,.beacon-desk .bd-close,#camp-income [data-close],#wolf-office .wo-dismiss,.judgment .jc-head button,#sheet button:is(.rt-dismiss,.upgrade-dismiss,.study-dismiss)){
+ background:none;border:none;box-shadow:none
+}
+.scene-next,.scene-gain-arrow{
+ display:inline-block;flex:none;vertical-align:middle;pointer-events:none;background:currentColor
+}
+.scene-next{width:.55em;height:.85em;clip-path:polygon(0 0,35% 0,100% 50%,35% 100%,0 100%,61% 50%)}
+.scene-next.prev{transform:rotate(180deg)}
+.scene-gain-arrow{width:1.32em;height:.88em;clip-path:polygon(0 34%,54% 34%,54% 0,100% 50%,54% 100%,54% 66%,0 66%)}
+/* Same two triangles as the dialogue skip tab. The land scene's ::after
+   already expands the touch target, so keep the art on its inner span. */
+#pass:after,.scene-skip-icon{
+ content:"";display:inline-block;flex:none;width:3cqw;height:2.31cqw;background:currentColor;
+ clip-path:polygon(0 0,50% 40%,50% 0,100% 50%,50% 100%,50% 60%,0 100%);pointer-events:none
+}
 .close{position:absolute;right:1.8cqw;top:50%;transform:translateY(-50%);margin:0;padding:0;width:9cqw;height:9cqw;color:#ecd4a7;font:4.9cqw/1 Arial;background:none;border:1px solid #c8a36c80;box-shadow:none}
 article{background:#a37b4310;border-block:1px solid #a7845590;padding:1.8cqw .7cqw;margin-bottom:2.3cqw}
 .row{display:flex;align-items:center;justify-content:space-between;padding:1.46cqw 1cqw;gap:1.4cqw}

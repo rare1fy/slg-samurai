@@ -145,7 +145,8 @@ export function bindHome(ui:any,act:(id:string)=>void){
    show(id,!!row)
    if(row){
     value(id+'_name',row[0])
-    value(id+'_text',preview(row[1]))
+    const line=preview(row[1])
+    value(id+'_text',row[0]==='城报'?line.replace(/\u2713$/,'[i=assets/b-gear-check.webp]'):line)
    }
   }
   const unread=s.civic?.unread||0

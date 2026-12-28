@@ -239,7 +239,7 @@ function stage(t:CaseState,{place,beat}:Page,person:number){
     <path d="M51 7Q38 38 57 73 M58 7Q46 38 64 70 M66 12Q56 36 71 65" fill="none" stroke="#30303e" stroke-width="4"/>
     <path d="M53 7Q40 38 59 73 M60 7Q48 38 66 70 M68 12Q58 36 73 65" fill="none" stroke="#e9c591" stroke-width="1.7"/>
   </svg>`
-  const prop=(bit:number,key:string,icon:string,label:string)=>`<button data-case="${key}" class="jc-prop jc-p${bit}" ${t.evidence&bit?'disabled data-verified':bit===2&&!t.evidence?'disabled':''}>${icon}${label}${t.evidence&bit?' ✓':''}</button>`
+  const prop=(bit:number,key:string,icon:string,label:string)=>`<button data-case="${key}" class="jc-prop jc-p${bit}" ${t.evidence&bit?'disabled data-verified aria-label="'+label+'，已查验"':bit===2&&!t.evidence?'disabled':''}>${icon}${label}</button>`
   return panorama+figure(141,'left')+figure(171,'right')+'<div class="jc-bench"></div>'+
     prop(1,'seal',pict('quest'),'人相书')+prop(2,'ledger',shot,'铅弹')
 }
@@ -298,7 +298,7 @@ export function openCase(parent:HTMLElement,s:State,launch:(won:(success:boolean
     const title=t.phase==='inspect'||t.phase==='judge'?'黑田佐助案':t.phase==='pledge'?'招贤榜':
       t.phase==='scout'||t.phase==='fight'?'铁山告急':'重开铁山'
     layer.setAttribute('aria-label',title)
-    layer.innerHTML=`<div class="jc-head">${pict(place==='铁山'?'city':'fan')}<div><small>赤松奉行所　第二幕</small><strong>${title}</strong></div><button data-case="exit" aria-label="暂时离开">×</button></div>
+    layer.innerHTML=`<div class="jc-head">${pict(place==='铁山'?'city':'fan')}<div><small>赤松奉行所　第二幕</small><strong>${title}</strong></div><button data-case="exit" aria-label="暂时离开"></button></div>
       <div class="jc-scene">${stage(t,page,actor)}<b>${place} · ${beat}</b></div>
       <div class="jc-page"><div class="jc-line"><i class="jc-actor-${actor}" style="background-image:url(${busts[actor]})" aria-hidden="true"></i><strong>${who}</strong><b>${beat}</b></div>
       <div class="jc-tale" aria-live="polite">${escapeLine(body)}</div>

@@ -28,7 +28,7 @@ export function wolfOfficeSet(anchor:HTMLElement,view:StationView){
  const purseGeometry=bake(pouch).geometry
  const talk=portraitSpeech(anchor)
  const speakers:Record<number,Person>={141:lord,137:araki,139:elder}
- let received=false
+ let lastDeal=0
  function draw(time:number,visit:number,exit:number,deal:number,line?:Speech){
   const w=anchor.clientWidth,h=anchor.clientHeight
   if(!w||!h)return
@@ -56,7 +56,9 @@ export function wolfOfficeSet(anchor:HTMLElement,view:StationView){
   if(lean>0)araki.reach('R',v.set(14.04,1.09,19.78+.63*lean),stage)
   pouch.visible=deal<1.17
   pouch.position.set(13.76+.31*pay+.16*take,1+.24*Math.sin(pi*take),20.87-.45*pay-.71*take)
-  if(!received&&deal>.69){fx('coins');received=true}
+  // A restored offer starts after the hand-off (deal=4).
+  if(lastDeal<=.69&&deal>.69&&deal<1.17)fx('coins')
+  lastDeal=deal
   wolf.pose(16.85,19.64,-1.28,time,0,0,.081,'hurt')
   wolf.bound();wolf.head.rotation.y+=.23*Math.sin(1.86*time)
   // The passage stops at the east wall. Turn there instead of crossing

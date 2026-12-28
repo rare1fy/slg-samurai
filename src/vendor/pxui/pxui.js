@@ -288,7 +288,7 @@ export function createUI(opts = {}) {
     const oc = outline && !style?.plain ? colRGBA(outline) : null, passes = oc ? 2 : 1, o = Math.max(1, Math.round((ow || 1) * S * .65));
     // Fit a single caption into its existing control. Keep the baseline grid for rich text and wrapped lines.
     const first = t.lines[0];
-    const fit = style?.size && t.lines.length === 1 && first.w && first.items.every(it => it.t.k === 'g' && it.t.size === first.h)
+    const fit = style?.size && t.lines.length === 1 && first.w && first.items.every(it => it.t.size === first.h)
       ? Math.min(style.size / first.h, rn.box.w * u / first.w, rn.box.h * u / first.h) : 1;
     const height = fit !== 1 ? Math.max(1, toDev(first.h * fit)) : 0;
     for (let pass = 0; pass < passes; pass++) {
@@ -308,7 +308,14 @@ export function createUI(opts = {}) {
           const r = glyphRegion(tk.cp, sc, face), w = font.adv(tk.cp) * sc, h = 12 * sc;
           if (pass === 0 && oc) { for (const [dx, dy] of OFFS) R.quad(r, 0, 0, r.w, r.h, x + dx * o, y + dy * o, x + dx * o + w, y + dy * o + h, oc, A, G, B); }
           else R.quad(r, 0, 0, r.w, r.h, x, y, x + w, y + h, colRGBA(tk.color, baseColor), A, G, B); }
-        else if (tk.k === 'i') { const s = toDev(tk.size); cx += s; if (!hidden && pass === passes - 1) { const r = iconRegion(tk.icon, 'ink'); if (r) R.quad(r, 0, 0, r.w, r.h, x, y, x + s, y + s, WHITE, A, G, B); } }
+        else if (tk.k === 'i') {
+          const s = height || toDev(tk.size); cx += s;
+          if (!hidden && pass === passes - 1) {
+            const r = iconRegion(tk.icon, 'ink');
+            const tint = tk.icon.startsWith('assets/mono-') ? colRGBA(tk.color, baseColor) : WHITE;
+            if (r) R.quad(r, 0, 0, r.w, r.h, x, y, x + s, y + s, tint, A, G, B);
+          }
+        }
       }
       }
     }
@@ -363,8 +370,9 @@ export function createUI(opts = {}) {
         R.quad(r, 0, 0, r.w, r.h, DX(ix), DY(iy), DX(ix + s), DY(iy + s), d.tint ? colRGBA(d.tint) : WHITE, A, G, B); break; }
       case 'image': { const im = image(d.src); if (!im) break; const r = im.region, cx0 = x + I.l, cy0 = y + I.t, cw = w - I.l - I.r, ch = hh - I.t - I.b;
         if (platform.drawSprite?.(d, R, r, X0, Y0, X1, Y1, now, A, rectOf)) { st.dynamic = true; break; }
-        if (d.fit === 'none' || d.fit === 'contain') { const am = assetMeta(d.src); let iw = im.w / am.density * (d.imgScale || 1), ih = im.h / am.density * (d.imgScale || 1); if (d.fit === 'contain') { const s = Math.min(cw / iw, ch / ih); iw *= s; ih *= s; } const ix = cx0 + (d.align === 'left' ? 0 : d.align === 'right' ? Math.floor(cw - iw) : Math.floor((cw - iw) / 2)), iy = cy0 + (d.valign === 'top' ? 0 : d.valign === 'bottom' ? Math.floor(ch - ih) : Math.floor((ch - ih) / 2)); R.quad(r, 0, 0, r.w, r.h, DX(ix), DY(iy), DX(ix + iw), DY(iy + ih), d.tint ? colRGBA(d.tint) : WHITE, A, G, B); }
-        else R.quad(r, 0, 0, r.w, r.h, DX(cx0), DY(cy0), DX(cx0 + cw), DY(cy0 + ch), d.tint ? colRGBA(d.tint) : WHITE, A, G, B); break; }
+        const topV = d.flipY ? r.h : 0, bottomV = d.flipY ? 0 : r.h;
+        if (d.fit === 'none' || d.fit === 'contain') { const am = assetMeta(d.src); let iw = im.w / am.density * (d.imgScale || 1), ih = im.h / am.density * (d.imgScale || 1); if (d.fit === 'contain') { const s = Math.min(cw / iw, ch / ih); iw *= s; ih *= s; } const ix = cx0 + (d.align === 'left' ? 0 : d.align === 'right' ? Math.floor(cw - iw) : Math.floor((cw - iw) / 2)), iy = cy0 + (d.valign === 'top' ? 0 : d.valign === 'bottom' ? Math.floor(ch - ih) : Math.floor((ch - ih) / 2)); R.quad(r, 0, topV, r.w, bottomV, DX(ix), DY(iy), DX(ix + iw), DY(iy + ih), d.tint ? colRGBA(d.tint) : WHITE, A, G, B); }
+        else R.quad(r, 0, topV, r.w, bottomV, DX(cx0), DY(cy0), DX(cx0 + cw), DY(cy0 + ch), d.tint ? colRGBA(d.tint) : WHITE, A, G, B); break; }
       case 'bar': { const c = rn._c; if (!c) break; const bx = x + I.l, by = y + I.t, W = w - I.l - I.r, H = hh - I.t - I.b; if (W <= 0 || H <= 0) break; const f = clamp(c.val / c.max, 0, 1), fw = Math.round(f * W), band = Math.max(1, Math.round(H / 6));
         R.rect(DX(bx), DY(by), DX(bx + W), DY(by + H), colRGBA(d.bg, '#1a0c0a'), A, G, B);
         if (d.ghost != null) R.rect(DX(bx), DY(by), DX(bx + Math.round(clamp(+d.ghost, f, 1) * W)), DY(by + H), rgba('#fff0b0'), A, G, B);

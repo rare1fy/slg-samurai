@@ -240,7 +240,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
   let clock=''
   if(lot&&level){
    const actual=buildTime(s,lot),original=normalBuildTime(s,lot)
-   clock=(actual<original?format(original)+' 秒 → ':'')+format(actual)+' 秒'
+   clock=(actual<original?format(original)+' 秒 [i=assets/mono-forward.webp] ':'')+format(actual)+' 秒'
   }
   const gateTime=guidedDistrictTime(s,index)
   if(gateTime)clock=format(gateTime)+' 秒'
@@ -415,7 +415,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    rows.push([builder.fullName,(order?1:0)+' / 1'])
    if(order){
     const level=s.levels[order.lot]
-    name=lots[order.lot].name+'　'+level+'级 → '+(level+1)+'级'
+    name=lots[order.lot].name+'　'+level+'级 [i=assets/mono-forward.webp] '+(level+1)+'级'
     action='l-'+order.lot
     caption=order.left?'定位建筑':'前往确认'
     node('job_bar').set({value:Math.round(100*(1-order.left/order.time))})
@@ -454,7 +454,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
      const total=power(s),change=total-before.power
      if(change>0&&performance.now()-assignedAt<3200){
       show('dispatch_gain',true)
-      value('dispatch_gain_value','战力　'+format(total)+'　↑ '+format(change))
+      value('dispatch_gain_value','战力　'+format(total)+'　[i=assets/mono-upgrade.webp] '+format(change))
      }else pendingCamp=undefined
     }
     action=shift.action;caption=shift.done?'已派遣':'派遣';blocked=shift.done
@@ -615,7 +615,7 @@ export function bindBuilding(ui:any,act:(id:string)=>void){
    show(k,index!==undefined)
    if(index!==undefined){
     if(detailed)value(k+'_site',buildings[index].name)
-    else value(k+'_go',buildings[index].name+'　待确认　›')
+    else value(k+'_go',buildings[index].name+'　待确认　[i=assets/mono-forward.webp]')
     tap(k+'_go','b-'+index)
    }
   }

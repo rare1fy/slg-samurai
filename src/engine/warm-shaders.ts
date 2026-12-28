@@ -96,7 +96,8 @@ void main(){
  float z=zAt(pos);
  float localSpan=max(.001,span*mix(z/focusZ,1.,ortho));
  float aerial=smoothstep(.08,1.32,(z-focusZ)/span)*(1.-actor*.71);
- float cir=aperture>0.?max(blurAt(z),smoothstep(.262,.51,abs(pos.y-.52))*.94)*(1.-actor*.97):0.;
+ float edgeBlur=smoothstep(mix(.262,.325,ortho),.51,abs(pos.y-.52));
+ float cir=aperture>0.?max(blurAt(z),edgeBlur*.94)*(1.-actor*.97):0.;
  vec3 c=orig.rgb;
  float ao=0.;
  for(int j=0;j<TAPS;j++){

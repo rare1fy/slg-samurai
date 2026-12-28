@@ -24,20 +24,30 @@ export function frameGate(enabled=mobile){
 }
 
 export class SceneBudget {
- private last=0
+ private last?:number
+ private scene?:string|object
+ private settleUntil=0
+ private idle=false
  private total=0
  private frames=0
  private healthy=0
  private level=0
- private readonly widths=limited?[600,522,450]:[720,612,504]
+ private readonly widths=limited?[600,552,504]:[720,648,576]
  width=0
  height=0
- // Don't react to a single shader compilation, a menu, or a background tab.
- // Recover one step only after several good windows to avoid resize churn.
- sample(now:number,idle=false){
-  const elapsed=this.last?now-this.last:0
+ sample(now:number,idle=false,scene?:string|object){
+  const elapsed=this.last===undefined?0:now-this.last
   this.last=now
-  if(idle||elapsed>1000||elapsed<=0){
+  // A shared renderer can move from a busy town to a much cheaper interior.
+  // Start the new view at its own cap and exclude first-use shader work.
+  if(this.scene!==scene||!this.settleUntil){
+   const resized=this.level!==0
+   this.scene=scene;this.idle=idle;this.settleUntil=now+900
+   this.total=this.frames=this.healthy=this.level=0
+   return resized
+  }
+  if(this.idle!==idle||elapsed>1000||elapsed<=0||now<this.settleUntil){
+   this.idle=idle
    this.total=this.frames=this.healthy=0
    return false
   }
@@ -47,9 +57,12 @@ export class SceneBudget {
   if(this.total<1600)return false
   const average=this.total/this.frames
   this.total=this.frames=0
-  this.healthy=average<18.5?this.healthy+1:0
-  if(average>22&&this.level<this.widths.length-1)this.level++
-  else if(this.healthy>=4&&this.level>0){this.level--;this.healthy=0}
+  // Idle deliberately runs at 30 Hz. A stable idle frame is enough to
+  // restore detail. Reserve the lowest tier for actual sub-30 Hz overload.
+  const fast=idle?36.5:this.level===2?30:19
+  this.healthy=average<fast?this.healthy+1:0
+  if(!idle&&this.level<this.widths.length-1&&average>(this.level===0?24:38))this.level++
+  else if(this.healthy>=(idle?1:2)&&this.level>0){this.level--;this.healthy=0}
   else return false
   return true
  }
@@ -68,8 +81,8 @@ export function sizeScene(r:WebGLRenderer,w:number,h:number){
  if(!b){b=new SceneBudget();budgets.set(r,b)}
  b.width=w;b.height=h;b.fit(r)
 }
-export function adjustScene(r:WebGLRenderer,now:number,idle=false){
+export function adjustScene(r:WebGLRenderer,now:number,idle=false,scene?:string|object){
  if(!mobile)return
  const b=budgets.get(r)
- if(b?.sample(now,idle))b.fit(r)
+ if(b?.sample(now,idle,scene))b.fit(r)
 }

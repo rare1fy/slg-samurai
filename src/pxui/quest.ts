@@ -79,7 +79,7 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
   child('detail').set({vars:{v:d.detail}})
   if(d.route){
    const {names,at}=d.route
-   const v=names.map((name,i)=>(i<at?'✓ ':i===at?'◆ ':'')+name).join(' › ')
+   const v=names.map((name,i)=>(i<at?'[i=assets/b-gear-check.webp] ':i===at?'[i=assets/b-dot-ready.webp] ':'')+name).join(' [i=assets/mono-forward.webp] ')
    child('route').set({vars:{v}})
   }
   if(d.cost){
@@ -89,7 +89,7 @@ export function bindQuest(ui:any,act:(id:string)=>void,previewPrize:(item:Prize)
     child(k).set({visible:!!m})
     if(!m)continue
     const left=Math.max(0,d.cost[m]!-(d.paid?s.deposit.paid[m]:0))
-    const short=left>s.stock[m],v=names[m]+' '+(left||'✓')
+    const short=left>s.stock[m],v=names[m]+' '+(left||'[i=assets/b-gear-check.webp]')
     child(k+'_icon').set({src:asset(m)})
     child(k+'_amount').set({visible:!short,vars:{v}})
     child(k+'_short').set({visible:short,vars:{v}})

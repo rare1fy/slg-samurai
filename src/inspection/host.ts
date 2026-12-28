@@ -25,7 +25,7 @@ export function inspect(host:HTMLElement,exercise:Exercise,complete:()=>void,lea
  layer.innerHTML=`<canvas aria-hidden="true"></canvas>
   <header><i>验</i><strong></strong><span></span><div><b></b></div></header>
   <footer><p role="status"></p></footer><i class="inspect-cursor" hidden></i>
-  <button aria-label="退出回看" hidden>×</button>`
+  <button aria-label="退出回看" hidden></button>`
  const canvas=layer.querySelector('canvas')!,label=layer.querySelector('span')!
  const bar=layer.querySelector('b')!,prompt=layer.querySelector('p')!
  const cursor=layer.querySelector<HTMLElement>('.inspect-cursor')!,exit=layer.querySelector('button')!

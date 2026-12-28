@@ -11,7 +11,7 @@ import {busts as faces} from './cast-art.ts'
 
 type Pict=(name:string,size?:number)=>string
 const header=(pict:Pict,ico:string,name:string,closable=true)=>
- '<h1 id="heading">'+pict(ico)+name+(closable?'<button class="close" data-act="关" aria-label="关闭">×</button>':'')+'</h1>'
+ '<h1 id="heading">'+pict(ico)+name+(closable?'<button class="close" data-act="关" aria-label="关闭"></button>':'')+'</h1>'
 const btn=(act:string,text:string,cls='',icon='',pict?:Pict)=>
  '<button class="'+cls+'" data-act="'+act+'">'+(icon&&pict?pict(icon):'')+text+'</button>'
 

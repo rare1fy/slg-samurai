@@ -101,7 +101,7 @@
 .daily-stop.taken::after {background:#8aff91;box-shadow:0 0 1.1cqw #50df8b}
 .daily-stop.taken span {color:#c0ff91}
 .daily-stop.taken i{filter:grayscale(.82);opacity:.74}
-.daily-stop.taken i::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font:900 7cqw Arial;color:white}
+.daily-stop.taken i::after{content:"";position:absolute;inset:0;background:url('../ui/assets/b-gear-check.webp') center/68% auto no-repeat}
 .daily-stop.ready i::after{content:'';position:absolute;right:-.2cqw;top:.25cqw;border:.35cqw solid #b02918;background:#f84323;border-radius:50%;width:2.5cqw;aspect-ratio:1}
 .daily-stop.ready i{filter:drop-shadow(0 0 .77cqw #fff294)}
 .daily-chest .duty-pay{display:flex;gap:2cqw;justify-content:center;margin-top:4cqw}

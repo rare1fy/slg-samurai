@@ -1,3 +1,4 @@
+import {tapPx,pxScreen} from './touch-px.mjs'
 import {walkPosts,reachInspection} from './move.mjs'
 import { chromium } from 'playwright-core'
 import {washMud} from './inspection-input.mjs'
@@ -31,7 +32,7 @@ try{
  })
  const errors=[]
  page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)})
- await page.goto(pathToFileURL(process.cwd()+'/dist/index.html').href+'?intro=off')
+ await page.goto(pathToFileURL(process.cwd()+'/dist/index.html').href+'?intro=off&pxinspect=1')
  await page.waitForSelector('main[data-step="0"]')
  const readAll=process.argv.includes('--read')
  const spoken=[]
@@ -61,7 +62,7 @@ try{
  }
  const step=()=>page.locator('main').getAttribute('data-step')
  const press=async id=>page.locator('button[data-act="'+id+'"]').click()
- const battle=key=>page.locator('#battle [data-battle="'+key+'"]').click()
+ const battle=key=>tapPx(page,key)
  for(const [i,q] of story.entries()){
   console.log(i+1,q.title)
   assert.equal(await step(),String(i))
@@ -138,14 +139,15 @@ try{
    }
    if(q.action==='defend'){
     await page.waitForSelector('#battle[data-phase="formation"]')
-    assert.equal(await page.locator('[data-battle=start]').isDisabled(),i===32)
-    await battle('auto')
-    if(i===32)assert.match(await page.locator('#battle .bt-strip').innerText(),/重信/)
-    await battle('start')
-    await battle('skip')
+    await pxScreen(page,'road_deploy')
+    assert.equal(await page.evaluate(()=>!!PXUI.node('road_deploy_start').disabled),i===32)
+    await battle('road_deploy_auto')
+    if(i===32)await page.waitForFunction(()=>PXUI.node('road_deploy_unit1')._get('act')==='hero-3'&&PXUI.node('road_deploy_unit1_check').visible)
+    await battle('road_deploy_start')
+    await battle('road_action_skip')
     await page.waitForSelector('#battle[data-phase="won"]')
-    await battle('stats')
-    await battle('confirm')
+    await battle('ceremony_win_stats')
+    await battle('ceremony_win_next')
     await page.waitForSelector('#battle',{state:'detached'})
    }
    if(q.action==='assign')await press('派遣-'+q.where)

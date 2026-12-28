@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {mountAt,disarmAt,arrestAt,bindDoneAt} from './opening-clock'
 import {box,cyl,group,put} from '../kit'
 import {Carpenter,wood,blue,beam,pine,red,pi,sides,ease,clamp} from './joinery'
 import {gate,gateJoint,wallRun,avenue,meadow,horizon,river,cross} from './landscape'
@@ -135,7 +136,7 @@ function road(root:T.Group,end=false){
 
 // Natural 1.0x pre-mount exchange (9.40s) with full room for all four lines before mountAt,
 // followed by realistic gallop pursuit, arrow cut, mud disarm and 2-wrap 3/4 binding.
-export const mountAt=9.40,disarmAt=20.30,arrestAt=21.00,bindDoneAt=23.25
+export {mountAt,disarmAt,arrestAt,bindDoneAt}
 export const escortTalk={start:13.85,hold:14.30}
 
 const openingKeys:Key[]=[

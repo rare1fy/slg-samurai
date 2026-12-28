@@ -390,12 +390,18 @@
 #play #sheet [data-edo-panel="周边据点"] > button[data-act^="s-"] .pict { position:absolute; left:3.65cqw }
 #play #sheet [data-edo-panel="城下营造"] > button[data-act^="l-"]::after,
 #play #sheet [data-edo-panel="周边据点"] > button[data-act^="s-"]::after {
-  content:"›";
+  content:"";
   position:absolute;
   right:4.5cqw;
-  font:600 5cqw Arial;
-  color:var(--paper-gold);
+  width:3.5cqw;height:4.4cqw;
+  background:var(--edo-arrow) center/contain no-repeat;
 }
+#play #sheet .camp-line:not(.camp-paid) strong,
+#play #sheet button.pack-back::after {
+  content:"";display:block;width:4.5cqw;height:5.5cqw;
+  background:var(--edo-arrow) center/contain no-repeat;
+}
+#play #sheet button.pack-back::after { transform:scaleX(-1) }
 
 /* Dialogue uses the existing portrait and speech animation. Fit to the whole
    bust bitmap, never crop or enlarge just the face. */

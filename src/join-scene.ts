@@ -15,7 +15,7 @@ import {ridingTrial,ridingDuration,shots} from './inspection/range'
 import {recruitAnchor,recruitYard} from './engine/recruit-yard'
 import {voiceClock,stopVoice,prepareVoice} from './voice'
 import {calls,cues,titles,type Part} from './join-lines'
-import {fx} from './foley'
+import {fx,prepareFx} from './foley'
 import {busts} from './cast-art'
 import {trialSpeech} from './trial-speech'
 import type {MineDisplay} from './pxui/mine'
@@ -67,7 +67,7 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
  const layer=document.createElement('section')
  layer.id='land-scene';layer.dataset.scene='join';layer.tabIndex=-1
  layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true')
- layer.innerHTML='<canvas></canvas><header><b>录</b><strong></strong></header><button data-land-action="next">快进 »</button><footer></footer>'
+ layer.innerHTML='<canvas></canvas><header><b>录</b><strong></strong></header><button data-land-action="next">快进<span aria-hidden="true" class="scene-skip-icon"></span></button><footer></footer>'
  host.append(layer);layer.focus({preventScroll:true})
  const canvas=layer.querySelector('canvas')!,fast=layer.querySelector('button')!,actions=layer.querySelector('footer')!
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.065,135)
@@ -104,6 +104,9 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
  function start(next:Part,resume=0){
   clear()
   part=layer.dataset.step=next
+  // ridingTrial fires at the actual release and hit poses, not in cues[].
+  prepareFx(next==='range'?['plank','hammer','bow','arrowHit']:cues[next].map(c=>c[1]))
+  if(next==='entry')prepareFx(['page','cloth','seal'])
   layer.querySelector('strong')!.textContent=titles[part]
   layer.setAttribute('aria-label',titles[part])
   actions.replaceChildren();fast.hidden=false;waiting=false
@@ -225,8 +228,8 @@ export function openJoin(host:HTMLElement,part:Part,save:Save,done:(choice:Choic
   if(ended)return
   raf=requestAnimationFrame(tick)
   if(!due(now))return
-  adjustScene(renderer,now)
   if(document.hidden)return
+  adjustScene(renderer,now,false,part)
   const dt=last?Math.min(.115,(now-last)*.001):0;last=now
   if(returning){
    returning+=dt

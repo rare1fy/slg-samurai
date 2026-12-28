@@ -351,12 +351,12 @@ async function operate(s){
   if(s.battle==='lost')return hold('battle lost')
   if(s.battle==='formation'){
    if(!deployed.has(i)){
-    if(await tap('#battle [data-battle="auto"]'))deployed.add(i)
-   }else await tap('#battle [data-battle="start"]')
+    if(await pxTap('road_deploy_auto'))deployed.add(i)
+   }else await pxTap('road_deploy_start')
   }
   if(s.battle==='won'&&!wins.has(i)&&Date.now()-changed>1800){
    await shot('victory-'+(i+1))
-   if(await tap('#battle [data-battle="confirm"]'))wins.add(i)
+   if(await pxTap('ceremony_win_next'))wins.add(i)
   }
   return
  }

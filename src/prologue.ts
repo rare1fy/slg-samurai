@@ -443,7 +443,7 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
   <div class="pg-narration" hidden></div>
   <button type="button" class="pg-talk" data-action="continue" hidden>
    <img alt="" draggable="false"><b><strong></strong><em></em></b>
-   <span aria-live="polite"></span><small><i></i>点击任意处继续 ▾</small>
+   <span aria-live="polite"></span><small><i></i>点击任意处继续</small>
   </button>
   <button type="button" class="pg-target" hidden>
    <i></i><span></span>
@@ -453,7 +453,7 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
     <path fill="#963527" stroke="#2b2524" stroke-width="2.2" d="M16 50H40V58H16Z"/>
    </svg>
   </button>
- </div><button type="button" data-action="skip">跳过序章　»</button>`
+ </div><button type="button" data-action="skip">跳过序章<span aria-hidden="true" class="scene-skip-icon"></span></button>`
  const film=layer.querySelector<HTMLElement>('.pg-film')!
  const title=layer.querySelector('strong')!,bubble=layer.querySelector<HTMLElement>('.pg-bubble')!
  const target=layer.querySelector<HTMLButtonElement>('.pg-target')!
@@ -593,15 +593,11 @@ export async function prologue(host:HTMLElement,getTown:()=>LiveTown):Promise<vo
       queued=false;wait='';layer.dataset.wait='';dt=0
      }
      if(wait&&wait!=='talk'&&!resized)continue
-     adjustScene(renderer,now)
+     adjustScene(renderer,now,false,part)
      const old=t
      // Pure 1.0x choreography; advance cleanly up to each exchange hold.
      if(!wait||wait==='talk'&&exchange&&t<exchange.hold){
       t+=dt
-     }
-     if(part==='chase'){
-      if(old<arrestAt+.08&&t>=arrestAt+.08)fx('cloth',.32)
-      if(old<arrestAt+.85&&t>=arrestAt+.85||old<arrestAt+1.40&&t>=arrestAt+1.40||old<arrestAt+2.10&&t>=arrestAt+2.10)fx('rope',.34)
      }
      if(part==='chase'&&!wait){
       const mark=gate===0?mountAt:gate===1?arrestAt:duration

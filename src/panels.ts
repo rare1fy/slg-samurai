@@ -28,7 +28,7 @@ import {busts} from './cast-art.ts'
 const button=(act:string,text:string,style='',icon='',disabled=false)=>
  '<button class="'+style+'" data-act="'+act+'" '+(disabled?'disabled':'')+'>'+(icon?pict(icon):'')+text+'</button>'
 const title=(ico:string,name:string,body:string,closable=true)=>
- '<h1 id="heading">'+pict(ico)+name+(closable?'<button class="close" data-act="关" aria-label="关闭">×</button>':'')+'</h1>'+body
+ '<h1 id="heading">'+pict(ico)+name+(closable?'<button class="close" data-act="关" aria-label="关闭"></button>':'')+'</h1>'+body
 const row=(label:string,value:string|number,icon='')=>'<div class="row"><span>'+(icon?pict(icon):'')+label+'</span><b>'+value+'</b></div>'
 const card=(body:string)=>'<article>'+body+'</article>'
 const intro=(body:string)=>'<p>'+body+'</p>'

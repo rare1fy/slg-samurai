@@ -131,6 +131,7 @@
 .film-speech{inset:0;overflow:hidden;color:#231912;z-index:1}
 .film-speech img{position:absolute;bottom:13%;height:42%;max-width:64%;right:-6%;object-fit:contain;object-position:bottom;filter:drop-shadow(1cqw .2cqw .72cqw #170e0ab3)}
 .film-speech[data-actor="141"] img{left:-6%;right:auto}
+#play>.film-speech:not([data-actor="141"],[data-actor="170"],[data-actor="137"],[data-actor="130"])>img,
 #play :not(#wolf-office)>.film-speech:not([data-actor="141"],[data-actor="170"],[data-actor="137"],[data-actor="130"])>img{scale:-1 1}
 .film-speech>div{position:absolute;bottom:6%;inset-inline:0;background:linear-gradient(111deg,#fff8e9f7,#efe1c8f7);box-shadow:0 0 3cqw #26170866;border-block:.53cqw solid #715643;padding:6.1cqw 6cqw 4cqw;min-height:26cqw}
 .film-speech strong{position:absolute;top:0;right:6%;transform:translateY(-55%);padding:.86cqw 4cqw;color:#fff3d6;background:#263648;border-bottom:.64cqw solid #c79f68;font:900 5.1cqw/1.17 var(--script)}
@@ -139,3 +140,4 @@
 
 #land-scene[data-step=swing] header,#land-scene[data-scene=ranch][data-step=caught] header{display:none}
 #land-scene[data-scene=ranch]{background:#090808}
+#land-scene[data-scene=ranch] .siege-bubble{max-width:52cqw;text-wrap:balance}

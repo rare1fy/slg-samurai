@@ -189,7 +189,7 @@ export function bindLedger(ui:any,act:(id:string)=>void,preview:(item:Prize)=>vo
     if(!row)continue
     if(heading){
      value(k+'_label',row.title)
-     value(k+'_chevron',row.folded?'＋':'−')
+     node(k+'_chevron').set({src:row.folded?'assets/mono-forward.webp':'assets/b-mine-arrow.webp',tint:row.folded?'#a33321':null})
      art(k+'_symbol',row.icon)
      tap(k+'_heading',row.act)
     }else{

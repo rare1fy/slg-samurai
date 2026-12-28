@@ -13,7 +13,8 @@
 .case-desk i{display:block;margin:1.24cqw auto;height:1.24cqw;background:linear-gradient(#d0a452,#fff4bd);width:32cqw;transform:rotate(-4deg)}
 .case-desk i:first-child{width:27cqw;margin-left:8cqw}
 .case-desk i:last-child{width:21cqw;margin-right:10cqw}
-.file-arrow{position:absolute;top:49%;left:50%;transform:translateX(-50%);font:900 24cqw/1 sans-serif;color:#fff4ce;text-shadow:0 .6cqw 1.8cqw #372114;animation:file-up 1.25s ease-in-out infinite}
+.file-arrow{position:absolute;top:43%;left:50%;transform:translateX(-50%);width:10cqw;height:20cqw;
+ background:linear-gradient(#dd9732 40%,#fff3cb00);clip-path:polygon(50% 0,100% 35%,66% 35%,66% 100%,34% 100%,34% 35%,0 35%);animation:file-up 1.25s ease-in-out infinite}
 [data-match] .file-arrow{display:none}
 [data-match] i{background:#72eea1}
 [data-match] .file-print{box-shadow:0 0 7cqw #27ab74}

@@ -29,3 +29,135 @@
 .bt-signal strong{display:block;font:700 7cqw/1.66 var(--script);color:#ffda80}
 .bt-signal p{line-height:1.6;margin:1cqw 0 5cqw;font-size:4cqw}
 #battle .bt-signal button{width:100%}
+
+/* The Vite gallery and standalone battle use the same paper, ink and
+   badges as the PXUI hero sheet. Keep the battle-specific lesson controls. */
+#battle .bt-mask:has(>.bt-training){background:#160f0bdd}
+#battle .bt-training{
+ --train-ink:url('../../ui/assets/b-ink.webp');
+ --train-red:url('../../ui/assets/b-red.webp');
+ --train-pine:url('../../ui/assets/b-pine.webp');
+ --train-paper:url('../../ui/assets/b-paper.webp');
+ --train-mountains:url('../../ui/assets/b-study-landscape.webp');
+ --train-swords:url('../../ui/assets/b-icon-sword.webp');
+}
+#play #battle .bt-mask>.bt-training.h21,
+#play #battle .bt-window.bt-training{
+ width:90cqw;max-height:96%;box-sizing:border-box;
+ color:#392a22;background:#fcf2d9;border:.7cqw solid #b4915e;
+ border-image:var(--train-paper) 18 fill/2cqw;
+ box-shadow:0 .55cqw 2cqw #0e09086b;
+}
+#play #battle .bt-mask>.bt-training.h21{
+ height:min(96%,168cqw);grid-template-rows:minmax(0,1fr) 65cqw 12.4cqw;
+ --rank-gold:#983724;--rank-line:#79523638;--rank-pale:#694938;--rank-jade:#23694f;
+}
+#play #battle .bt-training.h21 .x-stage,
+#battle .bt-training .bt-scroll{
+ background:linear-gradient(0deg,#241609aa,transparent 31%),var(--train-mountains) center/cover;
+}
+#play #battle .bt-training .x-head,#play #battle .bt-window.bt-training .bt-ribbon{
+ background:#2c2824;border-image:var(--train-ink) 18 fill/2cqw;color:#fff4d7
+}
+#play #battle .bt-training .x-head h3{
+ display:flex;align-items:center;justify-content:center;gap:3.6cqw;
+ color:#fff4da;font:700 5.25cqw/1.2 var(--script);
+}
+#play #battle .bt-training .x-head h3::before,#play #battle .bt-training .x-head h3::after{
+ content:'';width:5.6cqw;height:5.6cqw;background:url('../../ui/assets/b-states-crest.webp') center/contain no-repeat;
+}
+#play #battle .bt-training .x-head button.x-chart{color:#f0d6a1}
+#play #battle .bt-training .x-head button.x-chart::after{border:0;background:none}
+#play #battle .bt-training button.x-back::before,
+#play #battle .bt-training button.x-arrow::before{
+ content:'';background:url('../../ui/assets/b-hero-arrow-left.webp') center/contain no-repeat;
+ border:none;transform:none;width:9cqw;height:11cqw;filter:none;
+}
+#play #battle .bt-training button.x-arrow:not(.x-prev)::before{
+ background-image:url('../../ui/assets/b-hero-arrow-right.webp');transform:none;
+}
+#play #battle .bt-training .x-dots{top:12.1cqw}
+#play #battle .bt-training .x-stage .bt-standing{
+ top:18cqw;left:12%;width:76%;height:calc(100% - 18cqw);object-position:center bottom;
+}
+#play #battle .bt-training .x-stage .x-grade{
+ top:17cqw;left:3cqw;width:13cqw;height:7cqw;background:center/contain no-repeat
+}
+#play #battle .bt-training .x-stage .x-grade.UR{background-image:url('../../ui/assets/b-medal-ur.webp')}
+#play #battle .bt-training .x-stage .x-grade.SSR{background-image:url('../../ui/assets/b-medal-ssr.webp')}
+#play #battle .bt-training .x-stage .x-grade.SR{background-image:url('../../ui/assets/b-medal-sr.webp')}
+#play #battle .bt-training .x-stage .x-grade.R{background-image:url('../../ui/assets/b-medal-r.webp')}
+#play #battle .bt-training .x-office{
+ top:17.6cqw;right:0;left:auto;width:26cqw;text-align:center;padding-block:.8cqw;
+ font:700 3.15cqw var(--script);color:#fff6df;background:linear-gradient(90deg,transparent,#291f19c2 20%);
+}
+#play #battle .bt-training .x-power{
+ inset:auto 25% -5cqw;height:10.5cqw;background:url('../../ui/assets/b-power-frame.webp') center/100% 100% no-repeat;
+ font:700 4cqw var(--reading);color:#ffe6ab
+}
+#play #battle .bt-training .x-power .x-icon{background-image:var(--train-swords)!important}
+#play #battle .bt-training .x-body{
+ background:transparent;padding:5.5cqw 3.2cqw 1.5cqw;justify-content:space-evenly;
+}
+#play #battle .bt-training .x-status{height:8cqw;border:0}
+#play #battle .bt-training .x-status .bt-petals{font-size:5.5cqw}
+#play #battle .bt-training .x-lines,#battle .bt-training .bt-numbers{
+ padding:1cqw 2cqw;background:#f4e6c8;border:0
+}
+#play #battle .bt-training .x-lines>div{height:7cqw}
+#play :is(#battle,#sheet) .h21 .bt-growth-arrow{
+ display:inline-block;width:3.8cqw;height:3.8cqw;vertical-align:middle;justify-self:center;
+ background:url('../../ui/assets/b-next.webp') center/contain no-repeat;
+}
+#play #battle .bt-training .x-orders button.x-action,
+#play #battle .bt-window.bt-training :is(.bt-actions button,[data-battle=back]),
+#play #battle .bt-training .x-pop button.x-action{
+ color:#fff6de;text-shadow:0 .18cqw .25cqw #39191077;background:transparent;
+ border-image:var(--train-red) 15 36 fill/1.5cqw 3.5cqw;box-shadow:none;
+}
+#play #battle .bt-training .x-orders button.x-action.x-blue,#play #battle .bt-training .x-pop button.x-action.x-blue,
+#play #battle .bt-window.bt-training [data-battle=back]{
+ border-image-source:var(--train-pine)
+}
+#play #battle .bt-training .x-orders button.x-action.x-honey,#play #battle .bt-window.bt-training .bt-actions .bt-gold{
+ border-image-source:url('../../ui/assets/b-gold.webp');color:#462f1c;text-shadow:none
+}
+#play #battle .bt-training .x-orders button.x-action{width:39cqw;font-size:4.2cqw;padding:.6cqw}
+#play #battle .bt-training .x-cost{color:#513923;font-size:3.15cqw;gap:.65cqw}
+#play #battle .bt-training .x-cost.x-short{color:#a23323}
+#play #battle .bt-training .x-tabs{background:#392d26;border-top:0}
+#play #battle .bt-training .x-tabs button.x-tab{
+ font:700 4.35cqw var(--script);background:none;color:#fdefd5;text-shadow:none;
+ border-left:1px solid #f5dfb738
+}
+#play #battle .bt-training .x-tabs button.x-tab[aria-pressed=true]{background:#a63823;color:#fff9ea;box-shadow:none}
+#play #battle .bt-training .x-effect{color:#4c3827;font-size:3.55cqw}
+#play #battle .bt-training .x-effect b{color:#8e3525}
+#play #battle .bt-training .x-bonuses .x-bonus{background:#ecd8b3;color:#5d4330;border:none;font-size:3.5cqw;width:26cqw}
+#play #battle .bt-training .x-bonuses .x-bonus.lit{background:#cda15f;color:#432716}
+#play #battle .bt-training .x-pop{
+ width:94%;color:#412c22;background:#fdf1d4;border-image:var(--train-paper) 18 fill/2cqw;
+ padding:4cqw 2cqw;gap:3cqw
+}
+#play #battle .bt-training .x-pop :is(.x-source>div,.x-description){color:#513923}
+#play #battle .bt-training .x-pop .x-source>div:nth-child(n+3):not(:last-child) b{color:#82563c}
+#play #battle .bt-training.page-1 .x-lines>div{height:5.5cqw}
+#play #battle .bt-training.h21 button.x-slot{
+ background:url('../../ui/assets/b-spell-normal.webp') center/contain no-repeat;border:none;box-shadow:none
+}
+#play #battle .bt-training.h21 button.x-slot.sealed{background-image:url('../../ui/assets/b-spell-locked.webp')}
+#play #battle .bt-training.h21 button.x-slot.chosen{background-image:url('../../ui/assets/b-spell-selected.webp');outline:none}
+#play #battle .bt-training .x-slot.ready::after{
+ top:0;right:0;width:3.2cqw;height:3.2cqw;border:0;background:url('../../ui/assets/b-dot-ready.webp') center/contain no-repeat
+}
+#play #battle .bt-training .x-slot small{background:#231813e0;inset:auto 4% 4%}
+#play #battle .bt-training.h21 .x-flanks button.x-slot{top:31%;width:12cqw;height:12cqw}
+#play #battle .bt-training.h21 .x-flanks button.slot-3{top:49%}
+#play #battle .bt-training.h21 .x-flanks button:is(.slot-1,.slot-4){top:67%}
+#play #battle .bt-training.page-2 button.x-arrow{top:84%;height:16%}
+#play #battle .bt-window.bt-training .bt-scroll::before{background:var(--train-mountains) center/cover}
+#play #battle .bt-window.bt-training :is(.bt-earn,.bt-numbers,.bt-ability){color:#483527}
+#play #battle .bt-window.bt-training .bt-numbers b{color:#226043}
+#play #battle .bt-window.bt-training :is(.bt-ability strong,.bt-training-power){color:#923420}
+#play #battle .bt-window.bt-training h3{color:#382819;background:#fff5dfed;text-shadow:none}
+#battle .bt-window.bt-training [data-battle=back]{margin-top:2cqw}

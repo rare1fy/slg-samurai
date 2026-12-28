@@ -6,7 +6,7 @@ import {bank} from '../src/audio-bank.ts'
 const ids=['01','02','03','04','05','06','07','08','09','S01','S02','S03']
 for(const id of ids)bank[id]=id+'.ogg'
 const players=[],starts=[],frames=[],layers={}
-let now=0,blocked=false
+let now=0,blocked=false,stall=false
 Object.defineProperty(globalThis,'performance',{value:{now:()=>now}})
 Object.defineProperty(globalThis,'localStorage',{value:{getItem:()=>null,setItem(){}}})
 globalThis.requestAnimationFrame=fn=>frames.push(fn)
@@ -31,6 +31,7 @@ globalThis.Audio=class extends EventTarget{
   if(blocked)throw new DOMException('Autoplay denied','NotAllowedError')
   this.paused=this.ended=false
   starts.push(label(this))
+  if(stall)return
   this.onplaying?.()
   this.dispatchEvent(new Event('playing'))
  }
@@ -43,19 +44,25 @@ globalThis.Audio=class extends EventTarget{
  removeAttribute(name){this[name]=''}
  load(){}
 }
-const {mixGame,score,soundEffect,enableAudio}=await import('../src/mix.ts')
+const {mixGame,score,soundEffect,enableAudio,voiceActive}=await import('../src/mix.ts')
 const state={scene:'city',step:100,campaign:{},pos:[0,0],wingPos:[0,0]}
+function checkMix(){
+ const live=audible()
+ assert.ok(live.length<=2,'More than two tracks at '+now+' ms: '+heard())
+ assert.equal(new Set(heard()).size,live.length,'duplicate track')
+ assert.ok(live.reduce((sum,a)=>sum+a.volume,0)<=.093,'excess music gain at '+now)
+}
 async function tick(ms=20){
  for(let i=0;i<ms;i+=20){
   now+=20
   if(!document.hidden)mixGame(state)
-  assert.ok(heard().length<=1,'Routing overlap at '+now+' ms: '+heard())
+  checkMix()
   for(const callback of frames.splice(0))callback(now)
   await Promise.resolve()
-  assert.ok(heard().length<=1,'Fade overlap at '+now+' ms: '+heard())
+  checkMix()
  }
 }
-async function expect(id,ms=500){
+async function expect(id,ms=1400){
  await tick(ms)
  assert.deepEqual(heard(),id?[id]:[],'Unexpected music at '+now+' ms')
 }
@@ -64,11 +71,49 @@ function visibility(hidden){
  document.dispatchEvent(new Event('visibilitychange'))
 }
 
-await expect('04')
+// A first frame route change must not jump the outgoing loop to full volume.
+await tick(80)
+const first=audible()[0],initial=first.volume
 state.scene='world'
-await expect('05')
+await tick(20)
+assert.ok(first.volume-initial<.009)
 state.scene='city'
 await expect('04')
+const town=audible()[0]
+assert.ok(town.volume<=.045)
+state.scene='world'
+stall=true
+await tick(740)
+assert.deepEqual(heard(),['04'],'the old loop must cover an unprimed stream')
+const world=players.at(-1)
+assert.equal(world.volume,0)
+stall=false
+world.onplaying()
+let previous=town.volume,incoming=0
+for(let i=0;i<62;i++){
+ await tick()
+ assert.ok(world.volume>=incoming&&world.volume-incoming<.002)
+ assert.ok(town.volume<=previous&&previous-town.volume<.002)
+ if(i===29)assert.deepEqual(heard(),['04','05'])
+ previous=town.volume;incoming=world.volume
+}
+await expect('05',150)
+assert.ok(town.paused&&!town.src)
+voiceActive(true)
+await tick(520)
+assert.ok(world.volume<.016)
+voiceActive(false)
+await tick(2200)
+assert.ok(world.volume>.048)
+state.scene='city'
+await tick(340)
+const back=players.at(-1)
+state.scene='world'
+await tick(120)
+assert.equal(players.at(-1),back,'reverse in place')
+state.scene='city'
+await expect('04')
+assert.equal(players.at(-1),back)
 
 // Use battle phases rather than directly invoking their fanfares. A player
 // may leave the report well before the victory/defeat music would finish.
@@ -80,21 +125,29 @@ for(const [phase,id] of [['won','S01'],['lost','S03']]){
  battle.dataset.phase=phase
  await expect(id)
  delete layers.battle
- await tick()
+ await tick(720)
  assert.ok(!heard().includes(id),'Report music survived leaving '+phase)
  await expect('04')
 }
 
 // The reward cue is longer than the previous fixed 2.6 s ducking window.
+const underReward=audible()[0]
 soundEffect('S02',.47)
-assert.deepEqual(heard(),['S02'])
+await expect('S02',470)
 await expect('S02',2800)
-audible()[0].end()
+const sting=audible()[0]
+sting.duration=3.7
+sting.currentTime=3.19
+await tick(260)
+assert.deepEqual(heard(),['04','S02'])
+assert.equal(audible()[0],underReward)
+sting.end()
 await expect('04')
+assert.equal(audible()[0],underReward)
 soundEffect('S02',.47)
 await expect('S02')
 state.scene='world'
-await tick()
+await tick(720)
 assert.ok(!heard().includes('S02'),'Reward carried into the next map')
 await expect('05')
 
@@ -135,8 +188,10 @@ await expect('09')
 
 // Autoplay is rejected for two successive sources. Only the latest request
 // should retry on the next gesture, including after the page is restored.
+enableAudio(false)
 blocked=true
 delete layers['land-scene']
+enableAudio(true)
 await expect('')
 state.scene='world'
 await expect('')
@@ -153,6 +208,19 @@ await expect('')
 window.dispatchEvent(new Event('pageshow'))
 await expect('04')
 
+// Keep the old loop when the incoming stream fails. Never retry each frame.
+state.scene='world'
+stall=true
+await tick(40)
+const broken=players.at(-1)
+broken.onerror()
+await expect('04')
+assert.equal(players.at(-1),broken)
+stall=false
+state.scene='city'
+await expect('04')
+state.scene='world'
+await expect('05')
 enableAudio(false)
 assert.deepEqual(heard(),[])
 console.log('Music routes, reports, reward, visibility and mute passed over',now/20,'simulated frames.')

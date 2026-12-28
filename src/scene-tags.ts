@@ -96,9 +96,9 @@ export function taskDial(kind:string,ratio:number|null,ready=false,scale=1){
  const ring=pct?'<circle r="26" fill="none" pathLength="100" stroke="'+(ready?'#de6e20':'#469052')+
   '" stroke-width="4" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="'+pct+' 100"/>':''
  // Keep the tip anchored. Centre both the stroke and symbol on the painted rim.
- // Square seals and the long blade need clearance from the stroke at the corners.
+ // Square seals, boxy stamps and the long blade need clearance from the stroke at the corners.
  const size=61,icon=tasks[kind as keyof typeof tasks]
- const width=kind in seals?35:icon==='blade'?37:icon==='build'?39:41
+ const width=kind in seals?33:icon==='blade'?37:icon==='stamp'?38:icon==='build'?39:41
  return g('class="task-dial" transform="scale('+scale+')"',badgePlate(size)+
   at(0,badgeDialY(size),ring+taskArt(kind,width)))
 }

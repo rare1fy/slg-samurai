@@ -38,7 +38,10 @@ export const grade=(id:number)=>roadGrades[id]||rarity[id]||'SR'
 const fullName=(id:number,short:string)=>id===3?'黑濑重信':id===4?'坂井玄次':short
 export const roadCrop=(id:number)=>asset((id>=100?'b-road-bust-':'b-bust-cut-')+id)
 export const petal=(step:number)=>asset('b-petal-6-'+Math.max(0,Math.min(6,step)))
-export const frame=(id:number)=>grade(id)==='UR'?'item_gold':grade(id)==='SSR'?'item_purple':'item_blue'
+export function frame(id:number,o:Challenge){
+ const quality=o.road||id>=100?grade(id):rarity[id]
+ return quality==='UR'?'item_gold':quality==='SSR'?'item_purple':'item_blue'
+}
 const number=(n:number)=>n.toLocaleString('zh-CN')
 const clock=(n:number)=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(t=>String(t).padStart(2,'0')).join(':')
 
@@ -217,8 +220,10 @@ export function bindRoad(ui:any,fire:(action:string)=>void){
  // The arriving rider is a scene actor until his interruption ends. He has
  // no player skill or cooldown, and is never inserted in the saved roster.
  let lastFrame=''
+ // Five per side plus a late reinforcement in a regular boss encounter.
+ const healthCount=11
  function trackHealth(){
-  for(let i=0;i<10;i++)ui.world('road_action_head'+i).follow(()=>{
+  for(let i=0;i<healthCount;i++)ui.world('road_action_head'+i).follow(()=>{
    const u=fight?.sim.units[i]
    if(!fight||!u)return
    const {left,top}=fight.project(u)
@@ -259,7 +264,7 @@ export function bindRoad(ui:any,fire:(action:string)=>void){
   if(lastFrame===key)return
   if(!lastFrame)trackHealth()
   lastFrame=key
-  for(let i=0;i<10;i++){
+  for(let i=0;i<healthCount;i++){
    const u=sim.units[i]
    visible('head'+i,!banner&&!!u?.hp)
    if(!u?.hp)continue
@@ -270,20 +275,23 @@ export function bindRoad(ui:any,fire:(action:string)=>void){
   value('elapsed',clock(Math.floor(sim.time)).slice(3))
   value('speed',(locked?1:r.speed)+' ×')
   tap('speed','speed',!locked);tap('skip','skip',!locked)
-  const party=sim.units.filter(u=>u.ally&&(u.hero!==arakiId||sim.time>=challengeAt))
+  // Reserve NPCs spawn after the enemies. Only Araki brings a skill card.
+  const firstEnemy=sim.units.findIndex(u=>!u.ally)
+  const party=sim.units.filter(u=>u.ally&&(u.id<firstEnemy||u.hero===arakiId&&sim.time>=challengeAt))
   for(let i=0;i<5;i++){
    const u=party[i],key='slot'+i
    visible(key,!!u)
    if(!u)continue
    const guest=u.hero===arakiId
    const lv=guest?20:roadLevel(r,u.hero)
-   node(key+'_frame').frame=guest?'item_gold':frame(u.hero)
+   node(key+'_frame').frame=guest?'item_gold':frame(u.hero,sim.options)
    node(key+'_face').src=portrait(u.hero)
    node(key+'_hp').set({max:u.max,value:u.hp})
    node(key).disabled=!u.hp
    value(key+'_level','Lv.'+lv)
-   visible(key+'_timer',!guest&&!!u.abilityReady&&!!u.hp)
-   if(!guest&&u.abilityReady&&u.hp){
+   const timed=!guest&&u.abilityReady!==false&&!!u.hp
+   visible(key+'_timer',timed)
+   if(timed){
     // A cooldown can expire before the next attack, or just before defeat.
     // Only an actual release of the special move earns the cast cue.
     const casting=u.strike?.special&&sim.time-u.strike.at<.29

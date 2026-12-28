@@ -38,6 +38,8 @@
 .duty-route{font-size:3.02cqw;font-weight:600;color:#716452;gap:.15cqw 1.17cqw}
 .duty-route i{font:normal 3.6cqw/1 var(--reading);color:#8e7154}
 .duty-route .live{color:#963a2c}.duty-route .visited{color:#346059}
+.duty-route .live::before{content:"";display:inline-block;width:.52em;height:.52em;background:currentColor;transform:rotate(45deg);margin-right:.35em;vertical-align:.09em}
+.duty-check{display:inline-block;width:1.1em;height:1.1em;vertical-align:middle;background:center/contain no-repeat url('../ui/assets/b-gear-check.webp')}
 .duty-bill>span,.lot-resources span{display:flex;align-items:center;gap:.83cqw;color:#4d473b;font-size:3.31cqw}
 .duty-bill b{color:#35574f;font-size:3.69cqw}
 .duty-bill .short b,.lot-resources .short{color:#ad2c1e}

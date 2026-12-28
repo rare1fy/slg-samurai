@@ -20,7 +20,6 @@
  background:#14283bdb;color:#fff1d3;font:500 3.3cqw/1.35 var(--reading)
 }
 #pass:before{content:"";position:absolute;inset:-2cqw}
-#pass:after{content:"»";font:500 4.4cqw/1 Arial;color:#e8c894}
 #speech{
  position:absolute;left:3.6%;right:3.6%;bottom:calc(4.3cqw + var(--sab,0px));display:flex;flex-direction:column;
  min-height:37.8cqw;padding:1.1cqw 3.65cqw;

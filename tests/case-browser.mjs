@@ -213,7 +213,7 @@ try{
     await mine('battle','mine_marker')
     await page.locator('#battle[data-phase=formation]').waitFor()
     assert.equal(await page.locator('.judgment').isVisible(),false)
-    for(const action of ['auto','start'])await page.locator('[data-battle='+action+']').tap()
+    for(const action of ['auto','start'])await tapPx(page,'road_deploy_'+action)
     const finalLine=page.locator('#battle .iron-exchange[data-ready="yes"]')
     await finalLine.waitFor()
     await snap('retreat')

@@ -84,12 +84,10 @@ async function run(stage,level,won){
    await pxScreen(page,'road_deploy')
    prior=await city()
    base=growth(await roster())
-   await tapPx(page,'start')
-  }else await battle.locator('[data-battle=start]').tap()
-  if(index<=14){
-   await pxScreen(page,'road_action')
-   assert.equal(await page.evaluate(()=>PXUI.node('road_action_speed').vars.value),'1 ×')
-  }else assert.match(await battle.locator('[data-battle=speed]').innerText(),/^1\s*×/)
+  }
+  await tapPx(page,'road_deploy_start')
+  await pxScreen(page,'road_action')
+  assert.equal(await page.evaluate(()=>PXUI.node('road_action_speed').vars.value),'1 ×')
   await page.waitForFunction(k=>PXUI.isShown(k),area,{timeout:120000})
   assert.equal(await page.locator('.bt-report').count(),0)
   assert.equal(await battle.getAttribute('data-phase'),won?'won':'lost')

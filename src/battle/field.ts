@@ -248,7 +248,7 @@ export class Field {
    const heroId=this.slotHeroes[i]??-1
    const sel=i===this.selectedPad||i===this.dragPad,has=heroId>=0
    if(this.iron)pad.root.visible=has
-   pad.empty.visible=this.road&&!has
+   pad.empty.visible=!has
    pad.ring.visible=pad.disc.visible=!pad.empty.visible
    const dm=pad.disc.material as T.MeshBasicMaterial
    const rm=pad.ring.material as T.MeshBasicMaterial
@@ -276,7 +276,6 @@ export class Field {
  }
  // A successful placement briefly lights the footprint under the actor.
  flashPlacement(index:number){
-  if(!this.road)return
   if(!this.landing){
    const shape=new T.CylinderGeometry(1.36,1.36,2.25,4,1,true,pi/4)
    const pos=shape.getAttribute('position'),rgba=[]

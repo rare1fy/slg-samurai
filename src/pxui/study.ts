@@ -151,7 +151,7 @@ export function bindStudy(ui:any,act:(id:string)=>void){
   if(detailed)image('effect_back',row&&(job||ready(s,t))?'b-estate-banner-red':'b-estate-banner')
   node('effect_name').set({vars:{v:t.name,level:rank}})
   value('effect_desc',t.effect)
-  value('effect_gain',t.percent?'+'+rank*t.percent+'%'+(row?'  →  +'+(rank+1)*t.percent+'%':''):'')
+  value('effect_gain',t.percent?'+'+rank*t.percent+'%'+(row?' [i=assets/mono-forward.webp] +'+(rank+1)*t.percent+'%':''):'')
   show('field',!row&&t.id===2007)
   show('busy',!!job)
   show('duration',!!row&&!job&&row[3]>0&&(!detailed||ready(s,t)))
@@ -191,7 +191,7 @@ export function bindStudy(ui:any,act:(id:string)=>void){
   if(row[1]||row[2])for(const key of materials)rows.push(need(key,names[key],s.stock[key],cost(row,key)))
   requirements(rows)
   const time=seconds(s,row)
-  value('duration_value','研究用时    '+(time===row[3]?'':duration(row[3])+'  →  ')+duration(time))
+  value('duration_value','研究用时    '+(time===row[3]?'':duration(row[3])+' [i=assets/mono-forward.webp] ')+duration(time))
   if(!ready(s,t)){
    if(school<row[0]&&row[0]<=8)button('前往学问所','go')
    else note('研究条件未满足')

@@ -26,7 +26,7 @@ const feed=box('viewport',14,128,360,308,[
   pic('art'+i,'fair-'+i,0,0,360,120),
   txt('name'+i,v,12,24,140,32,cream,{...white,...left}),
   val('count'+i,'今日剩余　3 / 3',14,60,144,27,cream,{outline:ink,...left}),
-  btn('rule'+i,'？',13+v.length*24,19,38,41,'glass')
+  btn('rule'+i,'规则',13+v.length*24,19,38,41,'glass')
  ])))
 ],{clip:true})
 const shopLink=(id,y)=>box(id,0,y,388,64,[

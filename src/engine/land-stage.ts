@@ -544,6 +544,11 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
   b.flush(road,'东山驿路')
   for(const d of sides)for(let i=0;i<7;i++)forestEdge(road,d*15,-(i+(d>0?1:0))*38,38,-d*pi/2,230+i)
   const home=run.archery?undefined:ranchReturn(root,hero,pony,player)
+  if(home)marks.push(
+   {at:3.94,word:'砰!',point:vec(1.25,1.35,-11.2),dx:11,dy:-6,angle:-24,size:7.8,span:.62},
+   {at:5.71,word:'咚!',point:vec(-1.25,1.35,-11.2),dx:-11,dy:-6,angle:-28,size:8.1,span:.62},
+   {at:6.87,word:'砰!',point:vec(.25,1.35,-9.85),dx:12,dy:-10,angle:-26,size:9.2,span:.7}
+  )
   // Keep the same body, clothes and face from the gate to the road.
   // The last two runners were already ahead of the group inside the hall.
   const mob=home?run.runners.map((_,i)=>home.fugitives[i]??player(`escape-${i}`)):[]
@@ -665,7 +670,7 @@ export function landStage(canvas:HTMLCanvasElement,id:LandId,pursuit?:Pursuit){
     bubbles.draw(camera,id==='heir'&&at>=20.04&&at<28.35?'':step==='sentence'?choice:step,age,w,h)
    }
    drawWarm(renderer,scene,camera,id==='heir'?'night':dusk?'dusk':inside?'indoor':'outdoor',position.distanceTo(aim))
-   const activeMarks=id==='heir'||step==='board'||step==='depart'||id==='wolf'&&step==='sentence'?marks:
+   const activeMarks=id==='heir'||step==='board'||step==='depart'||id==='wolf'&&step==='sentence'||id==='ranch'&&step==='signal'?marks:
     id==='rescue'&&step==='lift'?marks.slice(0,1):id==='rescue'&&step==='free'?marks.slice(1,2):[]
    sfxMarks.draw(camera,activeMarks,id==='heir'?siegeSeconds(step,u):step==='depart'?2.43+age:age)
    crowd?.project(camera)

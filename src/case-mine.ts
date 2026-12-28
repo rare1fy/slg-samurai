@@ -10,7 +10,9 @@ import {headBubbles,type Callout} from './engine/siege-bubbles'
 import {trialLines,type TrialLine} from './trial-lines'
 import {speak,stopVoice,prepareVoice,voicePending} from './voice'
 import type {MineDisplay,MineHud} from './pxui/mine'
-import {fx} from './foley'
+import {fx,prepareFx} from './foley'
+import {soundEffect,stopEffect} from './mix'
+import {mineBlow} from './early-sounds'
 import type {CaseState} from './judgment'
 import type {State} from './game'
 import type {CaseFrame,View} from './view'
@@ -226,6 +228,11 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
  }
  function at(next:Beat,initialLine=0,elapsed=0){
   releaseInput()
+  if(beat==='cart'){stopEffect('wheels');stopEffect('hooves')}
+  if(next==='attack')prepareFx(['armorHit','plank'])
+  if(next==='wreck'||next==='build')prepareFx(['hammer','plank','buildDone'])
+  if(next==='desk')prepareFx(['collect','cardLift','recruit'])
+  if(next==='farm'||next==='assigned')prepareFx(['cardSet','iron','collect'])
   beat=next;age=elapsed;layer.dataset.beat=beat;line=undefined;waiting=false
   delete layer.dataset.line;delete layer.dataset.ready
   speech.splice(0)
@@ -234,6 +241,7 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
   if(scenes[beat]&&(beat!=='meeting'||initialLine))startLine(initialLine)
  }
  function fade(next:Beat){
+  if(beat==='cart'){stopEffect('wheels');stopEffect('hooves')}
   if(rememberMine(t,next))checkpoint()
   transition={next,left:.68}
   releaseInput()
@@ -385,9 +393,21 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
   if(done)return
   raf=requestAnimationFrame(tick)
   if(!due(now))return
-  adjustScene(view.renderer,now)
   if(document.hidden){last=0;releaseInput();return}
   const dt=last?Math.min(.14,(now-last)*.001):0;last=now;age+=dt;clock+=dt
+  if(!transition){
+   const crossed=(at:number)=>age-dt<at&&at<=age
+   if(beat==='cart'&&age<2.93){
+    soundEffect('wheels',.33,200,true);soundEffect('hooves',.35,200,true)
+   }else if(beat==='lineup'){
+    if(crossed(.3))fx('armorHit',.26)
+    if(crossed(.89))fx('plank',.31)
+   }else if(beat==='build'){
+    if(crossed(.47))fx('plank')
+    if(age>.56&&age<mineBuildSeconds-.16&&mineBlow(true,game.clock+clock,dt))fx('hammer')
+   }else if(beat==='produce'&&mineBlow(false,game.clock+clock,dt))fx('iron',.32)
+   else if(beat==='receipt'&&crossed(.34))fx('cardLift')
+  }
   cue(dt)
   if(done)return
   const width=layer.clientWidth,height=layer.clientHeight
@@ -409,6 +429,7 @@ export function mineChapter(host:HTMLElement,t:CaseState,apply:(key:string)=>voi
    if(stay>=1){at('hire');fx('collect')}
   }
   const indoor=isOffice(beat)||isDesk(beat)
+  adjustScene(view.renderer,now,false,indoor?'mine-office':'mine-town')
   const time=game.clock+clock
   const frame=set.stage(beat,time,age,stay,line?trialLines[line].actor:undefined,lineAge)
   const pos=isDesk(beat)?set.spot:indoor?office:game.pos

@@ -93,7 +93,7 @@ export function bindMisc(ui:any,act:(id:string)=>void,preview:(p:Prize)=>void,in
    node('chat_card_'+i).set({x,w:width,frame:own?'b_pine':'b_row'})
    node('body_'+i).set({x:x+12,w:width-24,color:own?'#fff8e9':'#382a1c'})
    node('sender_'+i).set({align:own?'right':'left'})
-   text('sender_'+i,r[0]);text('body_'+i,msg)
+   text('sender_'+i,r[0]);text('body_'+i,r[0]==='城报'?msg.replace(/\u2713$/,'[i=assets/b-gear-check.webp]'):msg)
   }
   if(opening)update('')
   prev=rows.length

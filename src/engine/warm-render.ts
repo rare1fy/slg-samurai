@@ -157,9 +157,11 @@ class WarmPass {
   const span=2*(ortho?1:z)/cam.projectionMatrix.elements[0]
   u.n.value=cam.near;u.f.value=cam.far;u.ortho.value=+ortho
   u.focusZ.value=z;u.span.value=span
-  u.sharp.value=(city||inside) ? .5 : .34
+  // On a tilted map, even neighbouring selectable roofs differ greatly
+  // in camera depth. Keep the play area sharp and soften the outer banks.
+  u.sharp.value=ortho ? .72 : (city||inside||battle) ? .5 : .34
   u.radius.value=1.52*(1-.16*(city?1:battle?T.MathUtils.smoothstep(span,5,11):0))
-  u.aperture.value=mode==='inspection'?0:city?9.8:inside?4.25:8.5
+  u.aperture.value=mode==='inspection'?0:ortho&&!inside?6.5:city?9.8:inside?4.25:8.5
   this.lit.value=0
   if(inside)this.focus.set(0,0,-z).applyMatrix4(cam.matrixWorld)
   r.getDrawingBufferSize(this.dimensions)

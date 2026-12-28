@@ -1,2 +1,12 @@
-#battle .bt-up-btn{font-size:0}
-#battle .bt-up-btn:after{content:'⬆';font-size:3.7cqw;color:#fff}
+/* Standalone rehearsals without the game surface use the same two assets
+   as road_deploy_tag*_up. No glyph or OS-specific emoji fallback. */
+#battle .bt-utag button.bt-up-btn{
+ pointer-events:auto;display:grid;place-items:center;
+ width:6cqw;height:6cqw;min-height:0;padding:0;border:0;
+ background:url('../../ui/assets/b-pine.webp') center/100% 100% no-repeat;
+ box-shadow:none;position:relative
+}
+#battle .bt-up-btn::after{content:"";width:4cqw;height:4cqw;background:url('../../ui/assets/mono-upgrade.webp') center/contain no-repeat}
+#battle .bt-up-btn::before{content:"";position:absolute;inset:-1.3cqw}
+#battle .bt-card .bt-checked{display:inline-block;width:2.7cqw;height:2.7cqw;vertical-align:middle;background:url('../../ui/assets/b-gear-check.webp') center/contain no-repeat}
+#battle .bt-cell.bt-empty i{background:url('../../ui/assets/b-gear-add.webp') center/contain no-repeat}

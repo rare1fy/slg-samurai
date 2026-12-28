@@ -47,7 +47,6 @@ async function tap(selector){
 }
 const marker=act=>'#markers [data-act="'+act+'"]'
 const panel=id=>tapPx(page,id)
-const battle=act=>'#battle [data-battle="'+act+'"]'
 async function talk(id){
  await page.locator('main[data-talk="'+id+'"]').waitFor()
  await page.locator('#story:not([hidden]) #pass').waitFor()
@@ -89,12 +88,14 @@ try{
  await shot('farm-attack')
  await tap(marker('开战'))
  await page.locator('#battle[data-phase="formation"]').waitFor()
- assert.equal(await page.locator(battle('start')).isDisabled(),true)
+ await pxScreen(page,'road_deploy')
+ assert.equal(await page.evaluate(()=>PXUI.node('road_deploy_start').disabled),true)
  await shot('formation')
- await tap(battle('auto'))
- assert.equal(await page.locator(battle('start')).isEnabled(),true)
+ await panel('road_deploy_auto')
+ await page.waitForFunction(()=>!PXUI.node('road_deploy_start').disabled)
  await shot('deployed')
- await tap(battle('start'))
+ await panel('road_deploy_start')
+ await pxScreen(page,'road_action')
  await page.locator('#battle[data-phase="fighting"]').waitFor()
  await page.waitForTimeout(1750)
  await shot('fight')

@@ -21,7 +21,7 @@ export const items:Record<Item,[string,string]>={
 }
 const glyph=(k:Item)=>relief(k).replace('prize-art','supply-art')
 const cmd=(a:string,t:string,cls='',disabled=false,extra='')=>'<button class="'+cls+'" data-act="'+a+'" '+extra+(disabled?' disabled':'')+'>'+t+'</button>'
-const head=(title:string,back='关')=>'<h1 id="heading">'+pict('bag')+title+cmd(back,'×','close',false,'aria-label="关闭"')+'</h1>'
+const head=(title:string,back='关')=>'<h1 id="heading">'+pict('bag')+title+cmd(back,'','close',false,'aria-label="关闭"')+'</h1>'
 const row=(k:Item,n:number|string)=>'<div class="row"><span>'+glyph(k)+names[k]+'</span><b>'+n+'</b></div>'
 const qty=(k:Item,n:number)=>'<span>'+glyph(k)+itemNumber(n)+'</span>'
 const desc=(k:Item)=>'<p>'+stockItem(k,0).description+'</p>'
@@ -30,14 +30,14 @@ function drawer(s:State){
  const line=(a:string,icon:string,label:string,status:string,claim=false,ratio=0)=>
   cmd(a,pict(icon)+'<span>'+label+'<em>'+status+'</em>'+
    (ratio>0?'<i style="--done:'+Math.round(Math.min(1,ratio)*100)+'%"></i>':'')+
-   '</span><strong>'+(claim?'收取':'›')+'</strong>','camp-line'+(claim?' camp-paid':''))
+   '</span><strong>'+(claim?'收取':'')+'</strong>','camp-line'+(claim?' camp-paid':''))
  const harvest=(k:'farm'|'mill')=>{
    const amount=Math.floor(s.stockpile[k]),max=capacity(s,k)
    const ready=amount>0&&s.order?.lot!==k
    return line(ready?'collect-'+k:'l-'+k,k==='farm'?'food':'wood',lots[k].name,
     max?amount+' / '+max:'待建造',ready,amount/Math.max(1,max))
  }
- return '<h1 id="heading">日常待办'+cmd('关','‹','close',false,'aria-label="收起待办"')+'</h1>'+
+ return '<h1 id="heading">日常待办'+cmd('关','','close',false,'aria-label="收起待办"')+'</h1>'+
   '<div class="camp-scroll">'+title('奉行所')+
   line('任务簿','quest','主线任务',task(s).title)+
   line('轮值','clinic','牢房值班','在岗 '+s.guards+' 人　·　牢房 '+s.cells+' 间')+
@@ -56,7 +56,7 @@ function search(s:State,selected:string){
  const index=keys.indexOf(target)
  const choices=keys.map(k=>cmd('找寻-'+k,pict(({rice:'food',bamboo:'wood',port:'herb',fort:'city'})[k])+'<span>'+sites[k].name+'</span>',
    'scout-point',false,'aria-pressed="'+(k===target)+'"')).join('')
- return '<h1 id="heading">'+pict('search')+'世界搜索'+cmd('关','×','close',false,'aria-label="关闭"')+'</h1>'+
+ return '<h1 id="heading">'+pict('search')+'世界搜索'+cmd('关','','close',false,'aria-label="关闭"')+'</h1>'+
   '<div class="scout-choices">'+choices+'</div><label class="scout-level">等级'+
    '<input aria-label="据点等级" type="range" min="0" max="3" step="1" value="'+index+'" data-targets="'+keys.join(' ')+'">'+
    '<output>Lv.'+sites[target].level+'</output></label>'+
@@ -141,7 +141,7 @@ export function contents(s:State,id:string,demo:boolean){
   const {item,op}=group[column]
   grid.push(`<div class="pack-info" style="--column:${column}"><strong>${itemName(item)}　× ${item.amount!.toLocaleString('zh-CN')}</strong><p>${item.description}</p>${op}</div>`)
  }
- return '<h1 id="heading">'+cmd('关','‹','pack-back',false,'aria-label="返回"')+'背包<div class="pack-wallet">'+stock.slice(0,3).map(k=>qty(k,unit(k))).join('')+'</div>'+cmd('总览-'+tab,'统计','pack-stat',false,'aria-label="资源总览"')+'</h1>'+
+ return '<h1 id="heading">'+cmd('关','','pack-back',false,'aria-label="返回"')+'背包<div class="pack-wallet">'+stock.slice(0,3).map(k=>qty(k,unit(k))).join('')+'</div>'+cmd('总览-'+tab,'统计','pack-stat',false,'aria-label="资源总览"')+'</h1>'+
   '<div class="pack-tabs">'+['全部','资源','英雄','特殊'].map(x=>cmd(pane(x),x,'pack-tab'+(x==='特殊'&&s.civic?.unseen?.length?' pack-fresh':''),false,'aria-pressed="'+(x===tab)+'"')).join('')+'</div>'+
   '<div class="pack-grid">'+grid.join('')+'</div>'+
   '<div class="pack-foot">'+pict('potion')+'体力　'+Math.floor(s.energy)+' / 120'+(can&&selection!=='jade'?replenish():'')+'</div>'

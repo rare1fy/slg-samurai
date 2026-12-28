@@ -17,11 +17,11 @@ const clean=(text:string)=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;').repla
 
 function buildQueue(s:State,pict:Icon){
  const o=s.order
- const active=o?'<div class="works-job">'+pict('build')+'<div><strong>'+lots[o.lot].name+'　Lv.'+s.levels[o.lot]+' → '+(s.levels[o.lot]+1)+'</strong>'+
+ const active=o?'<div class="works-job">'+pict('build')+'<div><strong>'+lots[o.lot].name+'　Lv.'+s.levels[o.lot]+' <i class="scene-gain-arrow" aria-hidden="true"></i> '+(s.levels[o.lot]+1)+'</strong>'+
   '<div class="work-progress"><i style="width:'+100*(1-o.left/o.time)+'%"></i><span>'+(o.left>0?t(Math.ceil(o.left)):'待确认')+'</span></div></div></div>'+
   button('l-'+o.lot,o.left?'定位建筑':'前往确认','works-go'):
   '<div class="works-job">'+pict('build')+'<strong>建造队列空闲</strong></div>'+button('建造','前往建造','works-go')
- const ready=(s.campaign.ready||[]).map(i=>button('b-'+i,pict('tools')+buildings[i].name+'　待确认　›','works-link')).join('')
+ const ready=(s.campaign.ready||[]).map(i=>button('b-'+i,pict('tools')+buildings[i].name+'　待确认 <i class="scene-next" aria-hidden="true"></i>','works-link')).join('')
  return dialog('建造队列',row(builder.fullName,(o?1:0)+' / 1')+active+ready)
 }
 const lotIcon:Record<Lot,string>={castle:'city',house:'hero',mill:'wood',farm:'food',prison:'clinic'}

@@ -87,7 +87,12 @@ export function bindMine(ui:any,act:(id:string)=>void,state:()=>State){
    const rows=first?['重信入队','守住稻田','审问佐助','招募关口绫']:['升级天守阁','扩建奉行所','听取急报','保卫奉行所']
    rows.forEach((r,i)=>{
     const complete=id==='defended'||finished[i]
-    value('goal_'+i,r);value('mark_'+i,complete?'✓':'！')
+    value('goal_'+i,r)
+    // Keep the inspector's status value. The seal covers the disc's outer rim.
+    node('mark_'+i).set({
+     type:complete?'image':'text',src:'assets/b-gear-check.webp',fit:'contain',
+     pad:complete?-1:0,vars:{v:complete?'\u2713':'！'}
+    })
     node('disc_'+i).set({tint:complete?'#327259':'#a4311e'})
    })
    accept=intro?'令':id==='first'?'关':'accept'

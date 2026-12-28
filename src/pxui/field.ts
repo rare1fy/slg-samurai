@@ -81,7 +81,7 @@ export function bindField(ui:any,act:(id:string)=>void,previewPrize:(p:Prize)=>v
  tap('radar_go','search')
  function trade(s:State,quote:number,history:boolean){
   const f=read(s),cart=f.cart,ready=!!cart&&due(s,cart)
-  const route=lots.castle.name+'  →  '+market.name
+  const route=lots.castle.name+' [i=assets/mono-forward.webp] '+market.name
   if(history){
    badge('history_count_0',+ready)
    show('history_empty',!f.receipts.length)

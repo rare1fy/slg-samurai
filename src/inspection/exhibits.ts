@@ -108,7 +108,14 @@ export function exhibits({root,scene,camera,hint,progress,finish,host}:Stage,sec
     rect(35,y,740,657,'#ceb78c');rect(48,y+10,714,633,'#f6e7c3')
     for(let i=0;i<3;i++)words('密案卷'[i],405,y+182+i*118,89)
     rect(32,y+610,746,36,'#4c261b');rect(52,y+615,706,18,'#b87b43')
-    words('↑',405,y+563,91,'#9e3325')
+    // Keep the case-file gesture legible even when the brush font lacks arrows.
+    ink.save()
+    ink.translate(405,y+489)
+    ink.beginPath()
+    ink.moveTo(0,0);ink.lineTo(40,33);ink.lineTo(13,33)
+    ink.lineTo(13,74);ink.lineTo(-13,74);ink.lineTo(-13,33);ink.lineTo(-40,33)
+    ink.closePath();ink.fillStyle='#9e3325';ink.fill()
+    ink.restore()
     rect(132,873,548,111,'#f6e7c3');words('向上展开绘卷',405,943,41)
    }
   }

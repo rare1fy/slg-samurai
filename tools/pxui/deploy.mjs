@@ -21,22 +21,23 @@ const tags=many(5,i=>{
   image(k+'_class',5,10,19,19,'mono-shield'),
   value(k+'_level',23,9,37,20,'Lv.15'),
   group(k+'_up',57,1,34,36,[
-   box(k+'_frame',5,6,24,24,{frame:'green'}),
+   image(k+'_frame',5,6,24,24,'b-pine',{fit:'stretch'}),
    image(k+'_arrow',9,10,16,16,'mono-upgrade'),
   ],{pe:true}),
  ],{pivot:[.34,.5],preview:[25+i*10,42],clamp:1})
 })
-const cards=many(4,i=>{
+const cards=many(6,i=>{
  const k='unit'+i
- return group(k,0,0,69,71,[
-  image(k+'_image',2,1,65,67,['hero-face-3','ceremony-aya','hero-face-4','agent-153'][i]),
-  box(k+'_shade',2,2,65,67,{fill:'#111b2b61'}),
-  fade(k+'_fade',2,26,65,42,'fade','#081526ec'),
-  image(k+'_class',4,49,16,16,'mono-shield'),
-  value(k+'_level',19,47,46,21,'Lv.15'),
-  text(k+'_check',18,19,34,31,'✓',24,'#53eb68',{outline:'#124d25',outlineW:2}),
-  value(k+'_rank',34,1,34,17,'★1',12,'#ffe983',{visible:false}),
- ],{frame:'item_blue',pe:true})
+ return group(k,0,0,89,102,[
+  image(k+'_image',2,2,85,98,['b-bust-cut-3','b-road-bust-170','b-bust-cut-4','b-road-bust-153','b-bust-cut-2','b-bust-cut-5'][i],{fit:'stretch'}),
+  box(k+'_shade',2,2,85,98,{fill:'#111b2b61'}),
+  fade(k+'_fade',2,53,85,47,'fade','#081526ec'),
+  image(k+'_class',6,76,21,21,'hero-armor'),
+  value(k+'_level',27,74,57,21,'Lv.15'),
+  image(k+'_check',65,1,23,23,'b-gear-check'),
+  text(k+'_rank',2,2,32,19,'　{count}',12,'#ffe983',{visible:false,fill:'#2a2019',mock:{count:1}}),
+  image(k+'_step',3,3,17,17,'b-petal-6-0'),
+ ],{frame:'item_blue',pe:true,visible:i<4})
 })
 export const screens={road_deploy:{visible:false,z:75,attach:'column',children:[
  box('title_band',0,0,412,41,{frame:'header'}),
@@ -66,8 +67,8 @@ export const screens={road_deploy:{visible:false,z:75,attach:'column',children:[
   box('panel',2,2,408,216,{frame:'panel'}),
   box('filter_band',15,17,382,41,{fill:'#b5a28c'}),
   ...['全部','前排','后排'].map((v,i)=>btn('filter'+i,15+i*127,17,127,41,v,i?'':'nav',24)),
-  group('cards',17,72,378,75,cards,{layout:{dir:'row',gap:9}}),
-  value('tip',20,172,372,27,'拖拽或点选调换阵位，点原位撤下',12,'#534437',{outline:null}),
+  group('cards',12,71,388,106,cards,{layout:{dir:'row',gap:8,align:'center',justify:'center'}}),
+  value('tip',20,186,372,27,'拖拽或点选调换阵位，点原位撤下',12,'#534437',{outline:null}),
   btn('auto',41,238,147,54,'一键上阵','green'),
   btn('start',224,238,147,54,'出战','blue'),
   hand('dispatch_hand',118,216),

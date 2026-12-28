@@ -2238,16 +2238,18 @@
                     },
                     {
                       "id": "building_upgrade_cross",
-                      "type": "text",
+                      "type": "image",
                       "x": 0,
                       "y": 0,
                       "w": 51,
                       "h": 51,
-                      "text": "×",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#fff9e6"
+                      "src": "assets/mono-cross.webp",
+                      "fit": "contain",
+                      "pad": [
+                        16,
+                        16
+                      ],
+                      "tint": "#fff9e6"
                     }
                   ]
                 }
@@ -2435,16 +2437,18 @@
                 },
                 {
                   "id": "building_gain_0_arrow",
-                  "type": "text",
+                  "type": "image",
                   "x": 262,
                   "y": 0,
                   "w": 30,
                   "h": 33,
-                  "text": "→",
-                  "fontSize": 24,
-                  "align": "center",
-                  "valign": "center",
-                  "color": "#976529"
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    3,
+                    5
+                  ],
+                  "tint": "#976529"
                 },
                 {
                   "id": "building_gain_0_next",
@@ -2510,16 +2514,18 @@
                 },
                 {
                   "id": "building_gain_1_arrow",
-                  "type": "text",
+                  "type": "image",
                   "x": 262,
                   "y": 0,
                   "w": 30,
                   "h": 33,
-                  "text": "→",
-                  "fontSize": 24,
-                  "align": "center",
-                  "valign": "center",
-                  "color": "#976529"
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    3,
+                    5
+                  ],
+                  "tint": "#976529"
                 },
                 {
                   "id": "building_gain_1_next",
@@ -2585,16 +2591,18 @@
                 },
                 {
                   "id": "building_gain_2_arrow",
-                  "type": "text",
+                  "type": "image",
                   "x": 262,
                   "y": 0,
                   "w": 30,
                   "h": 33,
-                  "text": "→",
-                  "fontSize": 24,
-                  "align": "center",
-                  "valign": "center",
-                  "color": "#976529"
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    3,
+                    5
+                  ],
+                  "tint": "#976529"
                 },
                 {
                   "id": "building_gain_2_next",
@@ -2660,16 +2668,18 @@
                 },
                 {
                   "id": "building_gain_3_arrow",
-                  "type": "text",
+                  "type": "image",
                   "x": 262,
                   "y": 0,
                   "w": 30,
                   "h": 33,
-                  "text": "→",
-                  "fontSize": 24,
-                  "align": "center",
-                  "valign": "center",
-                  "color": "#976529"
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    3,
+                    5
+                  ],
+                  "tint": "#976529"
                 },
                 {
                   "id": "building_gain_3_next",
@@ -2811,13 +2821,17 @@
                 },
                 {
                   "id": "building_need_0_check",
-                  "type": "icon",
+                  "type": "image",
                   "x": 322,
                   "y": 9,
                   "w": 22,
                   "h": 22,
-                  "icon": "check",
-                  "tint": "#245646"
+                  "src": "assets/b-gear-check.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    1
+                  ]
                 },
                 {
                   "id": "building_need_0_link",
@@ -2909,13 +2923,17 @@
                 },
                 {
                   "id": "building_need_1_check",
-                  "type": "icon",
+                  "type": "image",
                   "x": 322,
                   "y": 9,
                   "w": 22,
                   "h": 22,
-                  "icon": "check",
-                  "tint": "#245646"
+                  "src": "assets/b-gear-check.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    1
+                  ]
                 },
                 {
                   "id": "building_need_1_link",
@@ -3007,13 +3025,17 @@
                 },
                 {
                   "id": "building_need_2_check",
-                  "type": "icon",
+                  "type": "image",
                   "x": 322,
                   "y": 9,
                   "w": 22,
                   "h": 22,
-                  "icon": "check",
-                  "tint": "#245646"
+                  "src": "assets/b-gear-check.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    1
+                  ]
                 },
                 {
                   "id": "building_need_2_link",
@@ -3105,13 +3127,17 @@
                 },
                 {
                   "id": "building_need_3_check",
-                  "type": "icon",
+                  "type": "image",
                   "x": 322,
                   "y": 9,
                   "w": 22,
                   "h": 22,
-                  "icon": "check",
-                  "tint": "#245646"
+                  "src": "assets/b-gear-check.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    1
+                  ]
                 },
                 {
                   "id": "building_need_3_link",
@@ -3203,13 +3229,17 @@
                 },
                 {
                   "id": "building_need_4_check",
-                  "type": "icon",
+                  "type": "image",
                   "x": 322,
                   "y": 9,
                   "w": 22,
                   "h": 22,
-                  "icon": "check",
-                  "tint": "#245646"
+                  "src": "assets/b-gear-check.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    1
+                  ]
                 },
                 {
                   "id": "building_need_4_link",
@@ -6699,17 +6729,18 @@
                     },
                     {
                       "id": "hero_rank_arrow_0",
-                      "type": "text",
+                      "type": "image",
                       "x": 181,
                       "y": 0,
                       "w": 34,
                       "h": 28,
-                      "text": "→",
-                      "fontSize": 24,
-                      "color": "#447c60",
-                      "align": "center",
-                      "valign": "center",
-                      "outline": null
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        5,
+                        2
+                      ],
+                      "tint": "#447c60"
                     },
                     {
                       "id": "hero_rank_next_0",
@@ -6769,17 +6800,18 @@
                     },
                     {
                       "id": "hero_rank_arrow_1",
-                      "type": "text",
+                      "type": "image",
                       "x": 181,
                       "y": 0,
                       "w": 34,
                       "h": 28,
-                      "text": "→",
-                      "fontSize": 24,
-                      "color": "#447c60",
-                      "align": "center",
-                      "valign": "center",
-                      "outline": null
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        5,
+                        2
+                      ],
+                      "tint": "#447c60"
                     },
                     {
                       "id": "hero_rank_next_1",
@@ -6839,17 +6871,18 @@
                     },
                     {
                       "id": "hero_rank_arrow_2",
-                      "type": "text",
+                      "type": "image",
                       "x": 181,
                       "y": 0,
                       "w": 34,
                       "h": 28,
-                      "text": "→",
-                      "fontSize": 24,
-                      "color": "#447c60",
-                      "align": "center",
-                      "valign": "center",
-                      "outline": null
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        5,
+                        2
+                      ],
+                      "tint": "#447c60"
                     },
                     {
                       "id": "hero_rank_next_2",
@@ -9062,17 +9095,18 @@
                     },
                     {
                       "id": "hero_awake_arrow_0",
-                      "type": "text",
+                      "type": "image",
                       "x": 181,
                       "y": 0,
                       "w": 34,
                       "h": 28,
-                      "text": "→",
-                      "fontSize": 24,
-                      "color": "#447c60",
-                      "align": "center",
-                      "valign": "center",
-                      "outline": null
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        5,
+                        2
+                      ],
+                      "tint": "#447c60"
                     },
                     {
                       "id": "hero_awake_next_0",
@@ -9132,17 +9166,18 @@
                     },
                     {
                       "id": "hero_awake_arrow_1",
-                      "type": "text",
+                      "type": "image",
                       "x": 181,
                       "y": 0,
                       "w": 34,
                       "h": 28,
-                      "text": "→",
-                      "fontSize": 24,
-                      "color": "#447c60",
-                      "align": "center",
-                      "valign": "center",
-                      "outline": null
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        5,
+                        2
+                      ],
+                      "tint": "#447c60"
                     },
                     {
                       "id": "hero_awake_next_1",
@@ -9202,17 +9237,18 @@
                     },
                     {
                       "id": "hero_awake_arrow_2",
-                      "type": "text",
+                      "type": "image",
                       "x": 181,
                       "y": 0,
                       "w": 34,
                       "h": 28,
-                      "text": "→",
-                      "fontSize": 24,
-                      "color": "#447c60",
-                      "align": "center",
-                      "valign": "center",
-                      "outline": null
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        5,
+                        2
+                      ],
+                      "tint": "#447c60"
                     },
                     {
                       "id": "hero_awake_next_2",
@@ -9525,13 +9561,15 @@
               "y": 6,
               "w": 37,
               "h": 35,
-              "label": "×",
+              "label": "",
               "frame": "b_red",
               "color": "#fff4d5",
               "subColor": "#fff4d5",
               "fontSize": 24,
               "subSize": 12,
-              "outline": ""
+              "outline": "",
+              "icon": "assets/mono-cross.webp",
+              "iconSize": 18
             },
             {
               "id": "hero_tip_rule",
@@ -10848,13 +10886,15 @@
               "y": 9,
               "w": 38,
               "h": 38,
-              "label": "×",
+              "label": "",
               "frame": "b_red",
               "color": "#fff4d5",
               "subColor": "#fff4d5",
               "fontSize": 24,
               "subSize": 12,
-              "outline": ""
+              "outline": "",
+              "icon": "assets/mono-cross.webp",
+              "iconSize": 18
             },
             {
               "id": "hero_dialog_divider",
@@ -11743,17 +11783,18 @@
             },
             {
               "id": "home_drawer_arrow",
-              "type": "text",
+              "type": "image",
               "x": 0,
               "y": 18,
               "w": 18,
               "h": 30,
-              "text": "▶",
-              "fontSize": 12,
-              "color": "#e4f6ff",
-              "align": "center",
-              "valign": "center",
-              "outline": "#101b28"
+              "src": "assets/mono-forward.webp",
+              "fit": "contain",
+              "pad": [
+                0,
+                6
+              ],
+              "tint": "#e4f6ff"
             },
             {
               "id": "home_drawer_dot",
@@ -12214,7 +12255,9 @@
                       "align": "left",
                       "valign": "center",
                       "outline": "",
-                      "mock": { "v": "收取稻米 ✓" }
+                      "mock": {
+                        "v": "收取稻米 [i=assets/b-gear-check.webp]"
+                      }
                     }
                   ]
                 },
@@ -12264,7 +12307,9 @@
                       "align": "left",
                       "valign": "center",
                       "outline": "",
-                      "mock": { "v": "天守阁升到二级 ✓" }
+                      "mock": {
+                        "v": "天守阁升到二级 [i=assets/b-gear-check.webp]"
+                      }
                     }
                   ]
                 },
@@ -12718,32 +12763,33 @@
               "children": [
                 {
                   "id": "home_fold_arrow",
-                  "type": "text",
+                  "type": "image",
                   "x": 4,
                   "y": 0,
                   "w": 20,
                   "h": 31,
-                  "text": "▼",
-                  "fontSize": 12,
-                  "color": "#fffaf0",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": ""
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    2,
+                    7
+                  ]
                 },
                 {
                   "id": "home_fold_closed",
-                  "type": "text",
+                  "type": "image",
                   "x": 4,
                   "y": 0,
                   "w": 20,
                   "h": 31,
-                  "text": "▶",
-                  "fontSize": 12,
-                  "color": "#fffaf0",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": "",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    6
+                  ],
+                  "tint": "#fffaf0"
                 },
                 {
                   "id": "home_fold_name",
@@ -13148,17 +13194,17 @@
               "children": [
                 {
                   "id": "home_add_plus",
-                  "type": "text",
+                  "type": "image",
                   "x": 3,
                   "y": 2,
                   "w": 26,
                   "h": 26,
-                  "text": "＋",
-                  "fontSize": 24,
-                  "color": "#f9cf85",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": ""
+                  "src": "assets/b-gear-add.webp",
+                  "fit": "contain",
+                  "pad": [
+                    3,
+                    3
+                  ]
                 },
                 {
                   "id": "home_add_name",
@@ -13909,17 +13955,18 @@
           "children": [
             {
               "id": "home_hall_left",
-              "type": "text",
+              "type": "image",
               "x": 8,
               "y": 0,
               "w": 26,
               "h": 32,
-              "text": "◆",
-              "fontSize": 12,
-              "color": "#ffda82",
-              "align": "center",
-              "valign": "center",
-              "outline": "#101b28"
+              "src": "assets/b-states-crest.webp",
+              "fit": "contain",
+              "pad": [
+                6,
+                9
+              ],
+              "tint": "#ffda82"
             },
             {
               "id": "home_hall_name",
@@ -13938,17 +13985,18 @@
             },
             {
               "id": "home_hall_right",
-              "type": "text",
+              "type": "image",
               "x": 132,
               "y": 0,
               "w": 26,
               "h": 32,
-              "text": "◆",
-              "fontSize": 12,
-              "color": "#ffda82",
-              "align": "center",
-              "valign": "center",
-              "outline": "#101b28"
+              "src": "assets/b-states-crest.webp",
+              "fit": "contain",
+              "pad": [
+                6,
+                9
+              ],
+              "tint": "#ffda82"
             }
           ],
           "ax": "center",
@@ -14197,13 +14245,14 @@
                 },
                 {
                   "id": "home_quest_check",
-                  "type": "icon",
+                  "type": "image",
                   "x": 171,
                   "y": 15,
                   "w": 20,
                   "h": 20,
-                  "icon": "check",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-gear-check.webp",
+                  "fit": "contain"
                 }
               ],
               "act": "令"
@@ -14303,18 +14352,18 @@
                         },
                         {
                           "id": "ledger_q_0_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -14436,18 +14485,18 @@
                         },
                         {
                           "id": "ledger_q_1_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -14569,18 +14618,18 @@
                         },
                         {
                           "id": "ledger_q_2_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -14702,18 +14751,18 @@
                         },
                         {
                           "id": "ledger_q_3_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -14835,18 +14884,18 @@
                         },
                         {
                           "id": "ledger_q_4_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -14968,18 +15017,18 @@
                         },
                         {
                           "id": "ledger_q_5_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -15101,18 +15150,18 @@
                         },
                         {
                           "id": "ledger_q_6_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -15234,18 +15283,18 @@
                         },
                         {
                           "id": "ledger_q_7_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -15367,18 +15416,18 @@
                         },
                         {
                           "id": "ledger_q_8_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -15500,18 +15549,18 @@
                         },
                         {
                           "id": "ledger_q_9_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -15633,18 +15682,18 @@
                         },
                         {
                           "id": "ledger_q_10_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -15766,18 +15815,18 @@
                         },
                         {
                           "id": "ledger_q_11_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -15899,18 +15948,18 @@
                         },
                         {
                           "id": "ledger_q_12_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -16032,18 +16081,18 @@
                         },
                         {
                           "id": "ledger_q_13_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -16165,18 +16214,18 @@
                         },
                         {
                           "id": "ledger_q_14_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -16298,18 +16347,18 @@
                         },
                         {
                           "id": "ledger_q_15_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -16431,18 +16480,18 @@
                         },
                         {
                           "id": "ledger_q_16_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -16564,18 +16613,18 @@
                         },
                         {
                           "id": "ledger_q_17_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -16697,18 +16746,18 @@
                         },
                         {
                           "id": "ledger_q_18_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -16830,18 +16879,18 @@
                         },
                         {
                           "id": "ledger_q_19_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -16963,18 +17012,18 @@
                         },
                         {
                           "id": "ledger_q_20_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -17096,18 +17145,18 @@
                         },
                         {
                           "id": "ledger_q_21_chevron",
-                          "type": "text",
+                          "type": "image",
                           "x": 196,
                           "y": 0,
                           "w": 29,
                           "h": 33,
                           "children": [],
-                          "text": "{v}",
-                          "color": "#a33321",
-                          "fontSize": 12,
-                          "align": "center",
-                          "valign": "center",
-                          "mock": { "v": "−" }
+                          "src": "assets/b-mine-arrow.webp",
+                          "fit": "contain",
+                          "pad": [
+                            5,
+                            7
+                          ]
                         }
                       ],
                       "frame": "b_ivory",
@@ -17209,17 +17258,19 @@
               "children": [
                 {
                   "id": "ledger_shut_dir",
-                  "type": "text",
+                  "type": "image",
                   "x": 0,
                   "y": 0,
                   "w": 29,
                   "h": 72,
                   "children": [],
-                  "text": "‹",
-                  "color": "#fff7e3",
-                  "fontSize": 24,
-                  "align": "center",
-                  "valign": "center"
+                  "src": "assets/mono-back.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    23
+                  ],
+                  "tint": "#fff7e3"
                 }
               ],
               "frame": "b_seal"
@@ -21252,7 +21303,7 @@
               "h": 46,
               "children": [],
               "frame": "",
-              "label": "统计  ›",
+              "label": "统计  [i=assets/mono-forward.webp]",
               "fontSize": 12,
               "color": "#fff7e3",
               "outline": ""
@@ -22011,63 +22062,71 @@
                 },
                 {
                   "id": "ledger_bag_info_0_arrow_0",
-                  "type": "text",
+                  "type": "image",
                   "x": 29,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": true
+                  "visible": true,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_0_arrow_1",
-                  "type": "text",
+                  "type": "image",
                   "x": 125,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_0_arrow_2",
-                  "type": "text",
+                  "type": "image",
                   "x": 221,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_0_arrow_3",
-                  "type": "text",
+                  "type": "image",
                   "x": 317,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_0_name",
@@ -22504,63 +22563,71 @@
                 },
                 {
                   "id": "ledger_bag_info_1_arrow_0",
-                  "type": "text",
+                  "type": "image",
                   "x": 29,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": true
+                  "visible": true,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_1_arrow_1",
-                  "type": "text",
+                  "type": "image",
                   "x": 125,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_1_arrow_2",
-                  "type": "text",
+                  "type": "image",
                   "x": 221,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_1_arrow_3",
-                  "type": "text",
+                  "type": "image",
                   "x": 317,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_1_name",
@@ -22997,63 +23064,71 @@
                 },
                 {
                   "id": "ledger_bag_info_2_arrow_0",
-                  "type": "text",
+                  "type": "image",
                   "x": 29,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": true
+                  "visible": true,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_2_arrow_1",
-                  "type": "text",
+                  "type": "image",
                   "x": 125,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_2_arrow_2",
-                  "type": "text",
+                  "type": "image",
                   "x": 221,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_2_arrow_3",
-                  "type": "text",
+                  "type": "image",
                   "x": 317,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_2_name",
@@ -23490,63 +23565,71 @@
                 },
                 {
                   "id": "ledger_bag_info_3_arrow_0",
-                  "type": "text",
+                  "type": "image",
                   "x": 29,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": true
+                  "visible": true,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_3_arrow_1",
-                  "type": "text",
+                  "type": "image",
                   "x": 125,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_3_arrow_2",
-                  "type": "text",
+                  "type": "image",
                   "x": 221,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_3_arrow_3",
-                  "type": "text",
+                  "type": "image",
                   "x": 317,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_3_name",
@@ -23805,63 +23888,71 @@
                 },
                 {
                   "id": "ledger_bag_info_4_arrow_0",
-                  "type": "text",
+                  "type": "image",
                   "x": 29,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": true
+                  "visible": true,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_4_arrow_1",
-                  "type": "text",
+                  "type": "image",
                   "x": 125,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_4_arrow_2",
-                  "type": "text",
+                  "type": "image",
                   "x": 221,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_4_arrow_3",
-                  "type": "text",
+                  "type": "image",
                   "x": 317,
                   "y": -12,
                   "w": 27,
                   "h": 16,
                   "children": [],
-                  "text": "▲",
-                  "color": "#372c23",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-pointer.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    0
+                  ],
+                  "flipY": true
                 },
                 {
                   "id": "ledger_bag_info_4_name",
@@ -24567,31 +24658,33 @@
             },
             {
               "id": "study_guide_estate_l",
-              "type": "text",
+              "type": "image",
               "x": 135,
               "y": 0,
               "w": 14,
               "h": 66,
-              "text": "◆",
-              "color": "#e6bc78",
-              "fontSize": 12,
-              "align": "center",
-              "valign": "center",
-              "displaySize": 9
+              "src": "assets/b-states-crest.webp",
+              "fit": "contain",
+              "pad": [
+                0,
+                26
+              ],
+              "tint": "#e6bc78"
             },
             {
               "id": "study_guide_estate_r",
-              "type": "text",
+              "type": "image",
               "x": 263,
               "y": 0,
               "w": 14,
               "h": 66,
-              "text": "◆",
-              "color": "#e6bc78",
-              "fontSize": 12,
-              "align": "center",
-              "valign": "center",
-              "displaySize": 9
+              "src": "assets/b-states-crest.webp",
+              "fit": "contain",
+              "pad": [
+                0,
+                26
+              ],
+              "tint": "#e6bc78"
             }
           ],
           "fill": "#292620"
@@ -24711,29 +24804,33 @@
                 },
                 {
                   "id": "study_list_left",
-                  "type": "text",
+                  "type": "image",
                   "x": 135,
                   "y": 0,
                   "w": 24,
                   "h": 63,
-                  "text": "◆",
-                  "color": "#e3bc80",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center"
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    5,
+                    25
+                  ],
+                  "tint": "#e3bc80"
                 },
                 {
                   "id": "study_list_right",
-                  "type": "text",
+                  "type": "image",
                   "x": 253,
                   "y": 0,
                   "w": 24,
                   "h": 63,
-                  "text": "◆",
-                  "color": "#e3bc80",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center"
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    5,
+                    25
+                  ],
+                  "tint": "#e3bc80"
                 },
                 {
                   "id": "study_list_rule",
@@ -26196,31 +26293,33 @@
             },
             {
               "id": "study_tree_estate_l",
-              "type": "text",
+              "type": "image",
               "x": 135,
               "y": 0,
               "w": 14,
               "h": 66,
-              "text": "◆",
-              "color": "#e6bc78",
-              "fontSize": 12,
-              "align": "center",
-              "valign": "center",
-              "displaySize": 9
+              "src": "assets/b-states-crest.webp",
+              "fit": "contain",
+              "pad": [
+                0,
+                26
+              ],
+              "tint": "#e6bc78"
             },
             {
               "id": "study_tree_estate_r",
-              "type": "text",
+              "type": "image",
               "x": 263,
               "y": 0,
               "w": 14,
               "h": 66,
-              "text": "◆",
-              "color": "#e6bc78",
-              "fontSize": 12,
-              "align": "center",
-              "valign": "center",
-              "displaySize": 9
+              "src": "assets/b-states-crest.webp",
+              "fit": "contain",
+              "pad": [
+                0,
+                26
+              ],
+              "tint": "#e6bc78"
             }
           ],
           "fill": "#292620"
@@ -30952,11 +31051,12 @@
                   "w": 34,
                   "h": 34,
                   "frame": "b_seal",
-                  "label": "{v}",
-                  "mock": { "v": "×" },
+                  "label": "",
                   "fontSize": 24,
                   "color": "#fff1d3",
-                  "displaySize": 22
+                  "displaySize": 22,
+                  "icon": "assets/mono-cross.webp",
+                  "iconSize": 18
                 }
               ],
               "frame": "seal_ink"
@@ -31053,7 +31153,9 @@
                   "fontSize": 12,
                   "align": "left",
                   "valign": "center",
-                  "mock": { "v": "+2%  →  +3%" },
+                  "mock": {
+                    "v": "+2%  [i=assets/mono-forward.webp]  +3%"
+                  },
                   "outline": "#412317",
                   "displaySize": 15
                 }
@@ -31066,7 +31168,7 @@
               "y": 0,
               "w": 378,
               "h": 37,
-              "text": "◆　研究条件　◆",
+              "text": "[i=assets/mono-star.webp]　研究条件　[i=assets/mono-star.webp]",
               "color": "#8d4527",
               "fontSize": 12,
               "align": "center",
@@ -31536,7 +31638,9 @@
                   "fontSize": 12,
                   "align": "left",
                   "valign": "center",
-                  "mock": { "v": "研究用时    08:00  →  07:52" },
+                  "mock": {
+                    "v": "研究用时    08:00  [i=assets/mono-forward.webp]  07:52"
+                  },
                   "displaySize": 15
                 }
               ]
@@ -31747,11 +31851,12 @@
                   "w": 34,
                   "h": 34,
                   "frame": "b_seal",
-                  "label": "{v}",
-                  "mock": { "v": "×" },
+                  "label": "",
                   "fontSize": 24,
                   "color": "#fff1d3",
-                  "displaySize": 22
+                  "displaySize": 22,
+                  "icon": "assets/mono-cross.webp",
+                  "iconSize": 18
                 }
               ],
               "frame": "seal_ink"
@@ -32158,31 +32263,33 @@
                 },
                 {
                   "id": "building_catalog_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 135,
                   "y": 0,
                   "w": 14,
                   "h": 65,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    26
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "building_catalog_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 263,
                   "y": 0,
                   "w": 14,
                   "h": 65,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    26
+                  ],
+                  "tint": "#e6bc78"
                 }
               ],
               "fill": "#292620"
@@ -34810,16 +34917,18 @@
                     },
                     {
                       "id": "building_service_cross",
-                      "type": "text",
+                      "type": "image",
                       "x": 0,
                       "y": 0,
                       "w": 51,
                       "h": 51,
-                      "text": "×",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#fff9e6"
+                      "src": "assets/mono-cross.webp",
+                      "fit": "contain",
+                      "pad": [
+                        16,
+                        16
+                      ],
+                      "tint": "#fff9e6"
                     }
                   ],
                   "act": "关"
@@ -34906,16 +35015,18 @@
                     },
                     {
                       "id": "building_dispatch_cross",
-                      "type": "text",
+                      "type": "image",
                       "x": 0,
                       "y": 0,
                       "w": 51,
                       "h": 51,
-                      "text": "×",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#fff9e6"
+                      "src": "assets/mono-cross.webp",
+                      "fit": "contain",
+                      "pad": [
+                        16,
+                        16
+                      ],
+                      "tint": "#fff9e6"
                     }
                   ],
                   "act": "关"
@@ -35123,16 +35234,17 @@
                     },
                     {
                       "id": "building_post_0_plus",
-                      "type": "text",
+                      "type": "image",
                       "x": 0,
                       "y": 0,
                       "w": 79,
                       "h": 92,
-                      "text": "＋",
-                      "fontSize": 36,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#245646"
+                      "src": "assets/b-gear-add.webp",
+                      "fit": "contain",
+                      "pad": [
+                        23,
+                        30
+                      ]
                     },
                     {
                       "id": "building_post_0_person",
@@ -35233,16 +35345,17 @@
                     },
                     {
                       "id": "building_post_1_plus",
-                      "type": "text",
+                      "type": "image",
                       "x": 0,
                       "y": 0,
                       "w": 79,
                       "h": 92,
-                      "text": "＋",
-                      "fontSize": 36,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#245646"
+                      "src": "assets/b-gear-add.webp",
+                      "fit": "contain",
+                      "pad": [
+                        23,
+                        30
+                      ]
                     },
                     {
                       "id": "building_post_1_person",
@@ -35343,16 +35456,17 @@
                     },
                     {
                       "id": "building_post_2_plus",
-                      "type": "text",
+                      "type": "image",
                       "x": 0,
                       "y": 0,
                       "w": 79,
                       "h": 92,
-                      "text": "＋",
-                      "fontSize": 36,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#245646"
+                      "src": "assets/b-gear-add.webp",
+                      "fit": "contain",
+                      "pad": [
+                        23,
+                        30
+                      ]
                     },
                     {
                       "id": "building_post_2_person",
@@ -35453,16 +35567,17 @@
                     },
                     {
                       "id": "building_post_3_plus",
-                      "type": "text",
+                      "type": "image",
                       "x": 0,
                       "y": 0,
                       "w": 79,
                       "h": 92,
-                      "text": "＋",
-                      "fontSize": 36,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#245646"
+                      "src": "assets/b-gear-add.webp",
+                      "fit": "contain",
+                      "pad": [
+                        23,
+                        30
+                      ]
                     },
                     {
                       "id": "building_post_3_person",
@@ -36129,7 +36244,7 @@
                   "y": 0,
                   "w": 153,
                   "h": 48,
-                  "text": "待确认　›",
+                  "text": "待确认　[i=assets/mono-forward.webp]",
                   "fontSize": 12,
                   "displaySize": 16,
                   "align": "right",
@@ -36205,7 +36320,7 @@
                   "y": 0,
                   "w": 153,
                   "h": 48,
-                  "text": "待确认　›",
+                  "text": "待确认　[i=assets/mono-forward.webp]",
                   "fontSize": 12,
                   "displaySize": 16,
                   "align": "right",
@@ -36281,7 +36396,7 @@
                   "y": 0,
                   "w": 153,
                   "h": 48,
-                  "text": "待确认　›",
+                  "text": "待确认　[i=assets/mono-forward.webp]",
                   "fontSize": 12,
                   "displaySize": 16,
                   "align": "right",
@@ -36357,7 +36472,7 @@
                   "y": 0,
                   "w": 153,
                   "h": 48,
-                  "text": "待确认　›",
+                  "text": "待确认　[i=assets/mono-forward.webp]",
                   "fontSize": 12,
                   "displaySize": 16,
                   "align": "right",
@@ -36433,7 +36548,7 @@
                   "y": 0,
                   "w": 153,
                   "h": 48,
-                  "text": "待确认　›",
+                  "text": "待确认　[i=assets/mono-forward.webp]",
                   "fontSize": 12,
                   "displaySize": 16,
                   "align": "right",
@@ -36707,31 +36822,33 @@
                 },
                 {
                   "id": "building_roster_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 107,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "building_roster_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 257,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 }
               ],
               "fill": "#292620"
@@ -36862,17 +36979,18 @@
                     },
                     {
                       "id": "building_worker_0_arrow",
-                      "type": "text",
+                      "type": "image",
                       "x": 350,
                       "y": 0,
                       "w": 18,
                       "h": 74,
-                      "text": "▶",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#a97335",
-                      "displaySize": 21
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        0,
+                        25
+                      ],
+                      "tint": "#a97335"
                     },
                     {
                       "id": "building_worker_0_face",
@@ -36966,17 +37084,18 @@
                     },
                     {
                       "id": "building_worker_1_arrow",
-                      "type": "text",
+                      "type": "image",
                       "x": 350,
                       "y": 0,
                       "w": 18,
                       "h": 74,
-                      "text": "▶",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#a97335",
-                      "displaySize": 21
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        0,
+                        25
+                      ],
+                      "tint": "#a97335"
                     },
                     {
                       "id": "building_worker_1_face",
@@ -37070,17 +37189,18 @@
                     },
                     {
                       "id": "building_worker_2_arrow",
-                      "type": "text",
+                      "type": "image",
                       "x": 350,
                       "y": 0,
                       "w": 18,
                       "h": 74,
-                      "text": "▶",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#a97335",
-                      "displaySize": 21
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        0,
+                        25
+                      ],
+                      "tint": "#a97335"
                     },
                     {
                       "id": "building_worker_2_face",
@@ -37174,17 +37294,18 @@
                     },
                     {
                       "id": "building_worker_3_arrow",
-                      "type": "text",
+                      "type": "image",
                       "x": 350,
                       "y": 0,
                       "w": 18,
                       "h": 74,
-                      "text": "▶",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#a97335",
-                      "displaySize": 21
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        0,
+                        25
+                      ],
+                      "tint": "#a97335"
                     },
                     {
                       "id": "building_worker_3_face",
@@ -37278,17 +37399,18 @@
                     },
                     {
                       "id": "building_worker_4_arrow",
-                      "type": "text",
+                      "type": "image",
                       "x": 350,
                       "y": 0,
                       "w": 18,
                       "h": 74,
-                      "text": "▶",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#a97335",
-                      "displaySize": 21
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        0,
+                        25
+                      ],
+                      "tint": "#a97335"
                     },
                     {
                       "id": "building_worker_4_face",
@@ -37382,17 +37504,18 @@
                     },
                     {
                       "id": "building_worker_5_arrow",
-                      "type": "text",
+                      "type": "image",
                       "x": 350,
                       "y": 0,
                       "w": 18,
                       "h": 74,
-                      "text": "▶",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#a97335",
-                      "displaySize": 21
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        0,
+                        25
+                      ],
+                      "tint": "#a97335"
                     },
                     {
                       "id": "building_worker_5_face",
@@ -37486,17 +37609,18 @@
                     },
                     {
                       "id": "building_worker_6_arrow",
-                      "type": "text",
+                      "type": "image",
                       "x": 350,
                       "y": 0,
                       "w": 18,
                       "h": 74,
-                      "text": "▶",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#a97335",
-                      "displaySize": 21
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        0,
+                        25
+                      ],
+                      "tint": "#a97335"
                     },
                     {
                       "id": "building_worker_6_face",
@@ -37590,17 +37714,18 @@
                     },
                     {
                       "id": "building_worker_7_arrow",
-                      "type": "text",
+                      "type": "image",
                       "x": 350,
                       "y": 0,
                       "w": 18,
                       "h": 74,
-                      "text": "▶",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#a97335",
-                      "displaySize": 21
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        0,
+                        25
+                      ],
+                      "tint": "#a97335"
                     },
                     {
                       "id": "building_worker_7_face",
@@ -37694,17 +37819,18 @@
                     },
                     {
                       "id": "building_worker_8_arrow",
-                      "type": "text",
+                      "type": "image",
                       "x": 350,
                       "y": 0,
                       "w": 18,
                       "h": 74,
-                      "text": "▶",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#a97335",
-                      "displaySize": 21
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        0,
+                        25
+                      ],
+                      "tint": "#a97335"
                     },
                     {
                       "id": "building_worker_8_face",
@@ -37798,17 +37924,18 @@
                     },
                     {
                       "id": "building_worker_9_arrow",
-                      "type": "text",
+                      "type": "image",
                       "x": 350,
                       "y": 0,
                       "w": 18,
                       "h": 74,
-                      "text": "▶",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#a97335",
-                      "displaySize": 21
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        0,
+                        25
+                      ],
+                      "tint": "#a97335"
                     },
                     {
                       "id": "building_worker_9_face",
@@ -37902,17 +38029,18 @@
                     },
                     {
                       "id": "building_worker_10_arrow",
-                      "type": "text",
+                      "type": "image",
                       "x": 350,
                       "y": 0,
                       "w": 18,
                       "h": 74,
-                      "text": "▶",
-                      "fontSize": 24,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#a97335",
-                      "displaySize": 21
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        0,
+                        25
+                      ],
+                      "tint": "#a97335"
                     },
                     {
                       "id": "building_worker_10_face",
@@ -38115,83 +38243,88 @@
         },
         {
           "id": "ceremony_reward_spark_0",
-          "type": "text",
+          "type": "image",
           "x": 49,
           "y": 203,
           "w": 16,
           "h": 18,
-          "text": "◆",
-          "fontSize": 12,
-          "color": "#ffde94",
-          "align": "center",
-          "valign": "center",
-          "outline": "#14192d",
           "anim": "bob",
-          "visible": false
+          "visible": false,
+          "src": "assets/b-states-crest.webp",
+          "fit": "contain",
+          "pad": [
+            1,
+            2
+          ],
+          "tint": "#ffde94"
         },
         {
           "id": "ceremony_reward_spark_1",
-          "type": "text",
+          "type": "image",
           "x": 104,
           "y": 243,
           "w": 16,
           "h": 18,
-          "text": "◆",
-          "fontSize": 12,
-          "color": "#ffde94",
-          "align": "center",
-          "valign": "center",
-          "outline": "#14192d",
           "anim": "pulse",
-          "visible": false
+          "visible": false,
+          "src": "assets/b-states-crest.webp",
+          "fit": "contain",
+          "pad": [
+            1,
+            2
+          ],
+          "tint": "#ffde94"
         },
         {
           "id": "ceremony_reward_spark_2",
-          "type": "text",
+          "type": "image",
           "x": 177,
           "y": 283,
           "w": 16,
           "h": 18,
-          "text": "◆",
-          "fontSize": 12,
-          "color": "#ffde94",
-          "align": "center",
-          "valign": "center",
-          "outline": "#14192d",
           "anim": "bob",
-          "visible": false
+          "visible": false,
+          "src": "assets/b-states-crest.webp",
+          "fit": "contain",
+          "pad": [
+            1,
+            2
+          ],
+          "tint": "#ffde94"
         },
         {
           "id": "ceremony_reward_spark_3",
-          "type": "text",
+          "type": "image",
           "x": 325,
           "y": 203,
           "w": 16,
           "h": 18,
-          "text": "◆",
-          "fontSize": 12,
-          "color": "#ffde94",
-          "align": "center",
-          "valign": "center",
-          "outline": "#14192d",
           "anim": "pulse",
-          "visible": false
+          "visible": false,
+          "src": "assets/b-states-crest.webp",
+          "fit": "contain",
+          "pad": [
+            1,
+            2
+          ],
+          "tint": "#ffde94"
         },
         {
           "id": "ceremony_reward_spark_4",
-          "type": "text",
+          "type": "image",
           "x": 358,
           "y": 243,
           "w": 16,
           "h": 18,
-          "text": "◆",
-          "fontSize": 12,
-          "color": "#ffde94",
-          "align": "center",
-          "valign": "center",
-          "outline": "#14192d",
           "anim": "bob",
-          "visible": false
+          "visible": false,
+          "src": "assets/b-states-crest.webp",
+          "fit": "contain",
+          "pad": [
+            1,
+            2
+          ],
+          "tint": "#ffde94"
         },
         {
           "type": "group",
@@ -39002,33 +39135,35 @@
                 },
                 {
                   "id": "ceremony_reward_mark_left",
-                  "type": "text",
+                  "type": "image",
                   "x": 31,
                   "y": 147,
                   "w": 26,
                   "h": 49,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#ffde94",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": "#14192d",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    6,
+                    18
+                  ],
+                  "tint": "#ffde94"
                 },
                 {
                   "id": "ceremony_reward_mark_right",
-                  "type": "text",
+                  "type": "image",
                   "x": 355,
                   "y": 147,
                   "w": 26,
                   "h": 49,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#ffde94",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": "#14192d",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    6,
+                    18
+                  ],
+                  "tint": "#ffde94"
                 }
               ],
               "abs": true
@@ -39165,17 +39300,18 @@
                         },
                         {
                           "id": "ceremony_built_arrow_0",
-                          "type": "text",
+                          "type": "image",
                           "x": 227,
                           "y": 0,
                           "w": 28,
                           "h": 43,
-                          "text": "→",
-                          "fontSize": 24,
-                          "color": "#cd7920",
-                          "align": "center",
-                          "valign": "center",
-                          "outline": null
+                          "src": "assets/mono-forward.webp",
+                          "fit": "contain",
+                          "pad": [
+                            2,
+                            10
+                          ],
+                          "tint": "#cd7920"
                         },
                         {
                           "id": "ceremony_built_new_0",
@@ -39236,17 +39372,18 @@
                         },
                         {
                           "id": "ceremony_built_arrow_1",
-                          "type": "text",
+                          "type": "image",
                           "x": 227,
                           "y": 0,
                           "w": 28,
                           "h": 43,
-                          "text": "→",
-                          "fontSize": 24,
-                          "color": "#cd7920",
-                          "align": "center",
-                          "valign": "center",
-                          "outline": null
+                          "src": "assets/mono-forward.webp",
+                          "fit": "contain",
+                          "pad": [
+                            2,
+                            10
+                          ],
+                          "tint": "#cd7920"
                         },
                         {
                           "id": "ceremony_built_new_1",
@@ -39307,17 +39444,18 @@
                         },
                         {
                           "id": "ceremony_built_arrow_2",
-                          "type": "text",
+                          "type": "image",
                           "x": 227,
                           "y": 0,
                           "w": 28,
                           "h": 43,
-                          "text": "→",
-                          "fontSize": 24,
-                          "color": "#cd7920",
-                          "align": "center",
-                          "valign": "center",
-                          "outline": null
+                          "src": "assets/mono-forward.webp",
+                          "fit": "contain",
+                          "pad": [
+                            2,
+                            10
+                          ],
+                          "tint": "#cd7920"
                         },
                         {
                           "id": "ceremony_built_new_2",
@@ -39378,17 +39516,18 @@
                         },
                         {
                           "id": "ceremony_built_arrow_3",
-                          "type": "text",
+                          "type": "image",
                           "x": 227,
                           "y": 0,
                           "w": 28,
                           "h": 43,
-                          "text": "→",
-                          "fontSize": 24,
-                          "color": "#cd7920",
-                          "align": "center",
-                          "valign": "center",
-                          "outline": null
+                          "src": "assets/mono-forward.webp",
+                          "fit": "contain",
+                          "pad": [
+                            2,
+                            10
+                          ],
+                          "tint": "#cd7920"
                         },
                         {
                           "id": "ceremony_built_new_3",
@@ -39627,33 +39766,35 @@
                 },
                 {
                   "id": "ceremony_built_mark_left",
-                  "type": "text",
+                  "type": "image",
                   "x": 31,
                   "y": 147,
                   "w": 26,
                   "h": 49,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#ffde94",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": "#14192d",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    6,
+                    18
+                  ],
+                  "tint": "#ffde94"
                 },
                 {
                   "id": "ceremony_built_mark_right",
-                  "type": "text",
+                  "type": "image",
                   "x": 355,
                   "y": 147,
                   "w": 26,
                   "h": 49,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#ffde94",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": "#14192d",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    6,
+                    18
+                  ],
+                  "tint": "#ffde94"
                 }
               ],
               "abs": true
@@ -40111,33 +40252,35 @@
                 },
                 {
                   "id": "ceremony_hire_mark_left",
-                  "type": "text",
+                  "type": "image",
                   "x": 31,
                   "y": 147,
                   "w": 26,
                   "h": 49,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#ffde94",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": "#14192d",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    6,
+                    18
+                  ],
+                  "tint": "#ffde94"
                 },
                 {
                   "id": "ceremony_hire_mark_right",
-                  "type": "text",
+                  "type": "image",
                   "x": 355,
                   "y": 147,
                   "w": 26,
                   "h": 49,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#ffde94",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": "#14192d",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    6,
+                    18
+                  ],
+                  "tint": "#ffde94"
                 }
               ],
               "abs": true
@@ -42023,33 +42166,35 @@
                 },
                 {
                   "id": "ceremony_win_mark_left",
-                  "type": "text",
+                  "type": "image",
                   "x": 31,
                   "y": 147,
                   "w": 26,
                   "h": 49,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#ffde94",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": "#14192d",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    6,
+                    18
+                  ],
+                  "tint": "#ffde94"
                 },
                 {
                   "id": "ceremony_win_mark_right",
-                  "type": "text",
+                  "type": "image",
                   "x": 355,
                   "y": 147,
                   "w": 26,
                   "h": 49,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#ffde94",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": "#14192d",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    6,
+                    18
+                  ],
+                  "tint": "#ffde94"
                 }
               ],
               "abs": true
@@ -43191,33 +43336,35 @@
                 },
                 {
                   "id": "ceremony_loss_mark_left",
-                  "type": "text",
+                  "type": "image",
                   "x": 31,
                   "y": 147,
                   "w": 26,
                   "h": 49,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#cfe5fa",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": "#14192d",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    6,
+                    18
+                  ],
+                  "tint": "#cfe5fa"
                 },
                 {
                   "id": "ceremony_loss_mark_right",
-                  "type": "text",
+                  "type": "image",
                   "x": 355,
                   "y": 147,
                   "w": 26,
                   "h": 49,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#cfe5fa",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": "#14192d",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    6,
+                    18
+                  ],
+                  "tint": "#cfe5fa"
                 }
               ],
               "abs": true
@@ -43430,7 +43577,9 @@
               "fontSize": 12,
               "align": "center",
               "valign": "center",
-              "mock": { "v": "天守阁  →  商人町" },
+              "mock": {
+                "v": "天守阁  [i=assets/mono-forward.webp]  商人町"
+              },
               "outline": "#162e47"
             },
             {
@@ -47496,17 +47645,18 @@
                       "id": "field_brief_selected_0"
                     },
                     {
-                      "type": "text",
-                      "text": "✓",
+                      "type": "image",
                       "x": 53,
                       "y": -2,
                       "w": 30,
                       "h": 30,
-                      "fontSize": 24,
-                      "color": "#fff1d4",
-                      "align": "center",
-                      "valign": "center",
-                      "id": "field_brief_check_0"
+                      "id": "field_brief_check_0",
+                      "src": "assets/b-gear-check.webp",
+                      "fit": "contain",
+                      "pad": [
+                        4,
+                        4
+                      ]
                     }
                   ],
                   "frame": "thin",
@@ -47582,17 +47732,18 @@
                       "id": "field_brief_selected_1"
                     },
                     {
-                      "type": "text",
-                      "text": "✓",
+                      "type": "image",
                       "x": 53,
                       "y": -2,
                       "w": 30,
                       "h": 30,
-                      "fontSize": 24,
-                      "color": "#fff1d4",
-                      "align": "center",
-                      "valign": "center",
-                      "id": "field_brief_check_1"
+                      "id": "field_brief_check_1",
+                      "src": "assets/b-gear-check.webp",
+                      "fit": "contain",
+                      "pad": [
+                        4,
+                        4
+                      ]
                     }
                   ],
                   "frame": "thin",
@@ -47668,17 +47819,18 @@
                       "id": "field_brief_selected_2"
                     },
                     {
-                      "type": "text",
-                      "text": "✓",
+                      "type": "image",
                       "x": 53,
                       "y": -2,
                       "w": 30,
                       "h": 30,
-                      "fontSize": 24,
-                      "color": "#fff1d4",
-                      "align": "center",
-                      "valign": "center",
-                      "id": "field_brief_check_2"
+                      "id": "field_brief_check_2",
+                      "src": "assets/b-gear-check.webp",
+                      "fit": "contain",
+                      "pad": [
+                        4,
+                        4
+                      ]
                     }
                   ],
                   "frame": "thin",
@@ -47754,17 +47906,18 @@
                       "id": "field_brief_selected_3"
                     },
                     {
-                      "type": "text",
-                      "text": "✓",
+                      "type": "image",
                       "x": 53,
                       "y": -2,
                       "w": 30,
                       "h": 30,
-                      "fontSize": 24,
-                      "color": "#fff1d4",
-                      "align": "center",
-                      "valign": "center",
-                      "id": "field_brief_check_3"
+                      "id": "field_brief_check_3",
+                      "src": "assets/b-gear-check.webp",
+                      "fit": "contain",
+                      "pad": [
+                        4,
+                        4
+                      ]
                     }
                   ],
                   "frame": "thin",
@@ -47840,17 +47993,18 @@
                       "id": "field_brief_selected_4"
                     },
                     {
-                      "type": "text",
-                      "text": "✓",
+                      "type": "image",
                       "x": 53,
                       "y": -2,
                       "w": 30,
                       "h": 30,
-                      "fontSize": 24,
-                      "color": "#fff1d4",
-                      "align": "center",
-                      "valign": "center",
-                      "id": "field_brief_check_4"
+                      "id": "field_brief_check_4",
+                      "src": "assets/b-gear-check.webp",
+                      "fit": "contain",
+                      "pad": [
+                        4,
+                        4
+                      ]
                     }
                   ],
                   "frame": "thin",
@@ -49424,16 +49578,18 @@
                 },
                 {
                   "id": "misc_dose_cross",
-                  "type": "text",
+                  "type": "image",
                   "x": 5,
                   "y": 6,
                   "w": 38,
                   "h": 37,
-                  "color": "#fff4d9",
-                  "text": "×",
-                  "align": "center",
-                  "valign": "center",
-                  "fontSize": 24
+                  "src": "assets/mono-cross.webp",
+                  "fit": "contain",
+                  "pad": [
+                    10,
+                    9
+                  ],
+                  "tint": "#fff4d9"
                 }
               ],
               "pe": true
@@ -54405,31 +54561,33 @@
                 },
                 {
                   "id": "profile_power_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 103,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "profile_power_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 253,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 }
               ],
               "fill": "#292620"
@@ -55083,31 +55241,33 @@
                 },
                 {
                   "id": "profile_role_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 103,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "profile_role_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 253,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 }
               ],
               "fill": "#292620"
@@ -55346,17 +55506,18 @@
                 },
                 {
                   "id": "profile_role_profile_next",
-                  "type": "text",
+                  "type": "image",
                   "x": 318,
                   "y": 0,
                   "w": 40,
                   "h": 61,
-                  "text": "›",
-                  "color": "#a6321b",
-                  "fontSize": 24,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 31
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    8,
+                    18
+                  ],
+                  "tint": "#a6321b"
                 },
                 {
                   "id": "profile_role_profile_rule",
@@ -55405,17 +55566,18 @@
                 },
                 {
                   "id": "profile_role_look_next",
-                  "type": "text",
+                  "type": "image",
                   "x": 318,
                   "y": 0,
                   "w": 40,
                   "h": 61,
-                  "text": "›",
-                  "color": "#a6321b",
-                  "fontSize": 24,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 31
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    8,
+                    18
+                  ],
+                  "tint": "#a6321b"
                 },
                 {
                   "id": "profile_role_look_rule",
@@ -55464,17 +55626,18 @@
                 },
                 {
                   "id": "profile_role_shield_next",
-                  "type": "text",
+                  "type": "image",
                   "x": 318,
                   "y": 0,
                   "w": 40,
                   "h": 61,
-                  "text": "›",
-                  "color": "#a6321b",
-                  "fontSize": 24,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 31
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    8,
+                    18
+                  ],
+                  "tint": "#a6321b"
                 },
                 {
                   "id": "profile_role_shield_rule",
@@ -55584,31 +55747,33 @@
                 },
                 {
                   "id": "profile_pact_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 103,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "profile_pact_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 253,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 }
               ],
               "fill": "#292620"
@@ -56211,31 +56376,33 @@
                 },
                 {
                   "id": "profile_tech_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 103,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "profile_tech_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 253,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 }
               ],
               "fill": "#292620"
@@ -56779,31 +56946,33 @@
                 },
                 {
                   "id": "profile_avatar_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 103,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "profile_avatar_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 253,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 }
               ],
               "fill": "#292620"
@@ -57669,31 +57838,33 @@
                 },
                 {
                   "id": "profile_confirm_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 103,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "profile_confirm_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 253,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 }
               ],
               "fill": "#292620"
@@ -57957,31 +58128,33 @@
                 },
                 {
                   "id": "profile_exercises_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 103,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "profile_exercises_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 253,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 }
               ],
               "fill": "#292620"
@@ -58767,31 +58940,33 @@
             },
             {
               "id": "profile_mail_estate_l",
-              "type": "text",
+              "type": "image",
               "x": 135,
               "y": 0,
               "w": 14,
               "h": 66,
-              "text": "◆",
-              "color": "#e6bc78",
-              "fontSize": 12,
-              "align": "center",
-              "valign": "center",
-              "displaySize": 9
+              "src": "assets/b-states-crest.webp",
+              "fit": "contain",
+              "pad": [
+                0,
+                26
+              ],
+              "tint": "#e6bc78"
             },
             {
               "id": "profile_mail_estate_r",
-              "type": "text",
+              "type": "image",
               "x": 263,
               "y": 0,
               "w": 14,
               "h": 66,
-              "text": "◆",
-              "color": "#e6bc78",
-              "fontSize": 12,
-              "align": "center",
-              "valign": "center",
-              "displaySize": 9
+              "src": "assets/b-states-crest.webp",
+              "fit": "contain",
+              "pad": [
+                0,
+                26
+              ],
+              "tint": "#e6bc78"
             }
           ],
           "fill": "#292620"
@@ -60430,29 +60605,33 @@
                 },
                 {
                   "id": "quest_book_finial0",
-                  "type": "text",
+                  "type": "image",
                   "x": 126,
                   "y": 0,
                   "w": 16,
                   "h": 62,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#e8c180",
-                  "align": "center",
-                  "valign": "center"
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    24
+                  ],
+                  "tint": "#e8c180"
                 },
                 {
                   "id": "quest_book_finial1",
-                  "type": "text",
+                  "type": "image",
                   "x": 270,
                   "y": 0,
                   "w": 16,
                   "h": 62,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#e8c180",
-                  "align": "center",
-                  "valign": "center"
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    24
+                  ],
+                  "tint": "#e8c180"
                 },
                 {
                   "id": "quest_book_trim",
@@ -60697,7 +60876,7 @@
                   "y": 0,
                   "w": 122,
                   "h": 44,
-                  "label": "任务目录   ›",
+                  "label": "任务目录   [i=assets/mono-forward.webp]",
                   "frame": "",
                   "fontSize": 12,
                   "color": "#a33720",
@@ -61146,8 +61325,13 @@
                         "color": "#795a3d",
                         "align": "left",
                         "valign": "center",
-                        "mock": { "v": "◆ 羁押室 › 审讯间" },
-                        "pad": [15, 3],
+                        "mock": {
+                          "v": "[i=assets/b-dot-ready.webp] 羁押室 [i=assets/mono-forward.webp] 审讯间"
+                        },
+                        "pad": [
+                          15,
+                          3
+                        ],
                         "fill": "#fffbef",
                         "wrap": true,
                         "visible": false
@@ -61480,16 +61664,18 @@
                       },
                       {
                         "id": "quest_entry_arrow",
-                        "type": "text",
+                        "type": "image",
                         "x": 351,
                         "y": 0,
                         "w": 31,
                         "h": 55,
-                        "text": "›",
-                        "fontSize": 24,
-                        "color": "#a78257",
-                        "align": "center",
-                        "valign": "center"
+                        "src": "assets/mono-forward.webp",
+                        "fit": "contain",
+                        "pad": [
+                          3,
+                          15
+                        ],
+                        "tint": "#a78257"
                       },
                       {
                         "id": "quest_entry_rule",
@@ -61534,7 +61720,7 @@
                   "y": 12,
                   "w": 114,
                   "h": 48,
-                  "label": "‹　前章",
+                  "label": "[i=assets/mono-back.webp]　前章",
                   "frame": "",
                   "fontSize": 12,
                   "color": "#31251c",
@@ -61561,7 +61747,7 @@
                   "y": 12,
                   "w": 114,
                   "h": 48,
-                  "label": "后章　›",
+                  "label": "后章　[i=assets/mono-forward.webp]",
                   "frame": "",
                   "fontSize": 12,
                   "color": "#31251c",
@@ -61685,11 +61871,13 @@
                   "y": 0,
                   "w": 50,
                   "h": 51,
-                  "label": "×",
+                  "label": "",
                   "frame": "",
                   "fontSize": 24,
                   "color": "#fff3d6",
-                  "outline": null
+                  "outline": null,
+                  "icon": "assets/mono-cross.webp",
+                  "iconSize": 18
                 }
               ]
             },
@@ -61855,29 +62043,33 @@
                 },
                 {
                   "id": "quest_wanted_finial0",
-                  "type": "text",
+                  "type": "image",
                   "x": 64,
                   "y": 0,
                   "w": 16,
                   "h": 62,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#e8c180",
-                  "align": "center",
-                  "valign": "center"
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    24
+                  ],
+                  "tint": "#e8c180"
                 },
                 {
                   "id": "quest_wanted_finial1",
-                  "type": "text",
+                  "type": "image",
                   "x": 332,
                   "y": 0,
                   "w": 16,
                   "h": 62,
-                  "text": "◆",
-                  "fontSize": 12,
-                  "color": "#e8c180",
-                  "align": "center",
-                  "valign": "center"
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    1,
+                    24
+                  ],
+                  "tint": "#e8c180"
                 },
                 {
                   "id": "quest_wanted_trim",
@@ -63002,31 +63194,33 @@
                 },
                 {
                   "id": "training_drills_head_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 105,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "training_drills_head_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 255,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "training_drills_crest",
@@ -63170,18 +63364,19 @@
                     },
                     {
                       "id": "training_drills_care_more",
-                      "type": "text",
+                      "type": "image",
                       "x": 308,
                       "y": 0,
                       "w": 27,
                       "h": 42,
-                      "text": "›",
-                      "fontSize": 12,
-                      "displaySize": 26,
-                      "align": "center",
-                      "valign": "center",
-                      "color": "#245c4b",
-                      "pe": false
+                      "pe": false,
+                      "src": "assets/mono-forward.webp",
+                      "fit": "contain",
+                      "pad": [
+                        1,
+                        9
+                      ],
+                      "tint": "#245c4b"
                     }
                   ],
                   "fill": "#286c5012"
@@ -63967,31 +64162,33 @@
                 },
                 {
                   "id": "training_clinic_head_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 105,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "training_clinic_head_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 255,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "training_clinic_crest",
@@ -64290,31 +64487,33 @@
                 },
                 {
                   "id": "training_gate_head_estate_l",
-                  "type": "text",
+                  "type": "image",
                   "x": 105,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "training_gate_head_estate_r",
-                  "type": "text",
+                  "type": "image",
                   "x": 255,
                   "y": 0,
                   "w": 14,
                   "h": 60,
-                  "text": "◆",
-                  "color": "#e6bc78",
-                  "fontSize": 12,
-                  "align": "center",
-                  "valign": "center",
-                  "displaySize": 9
+                  "src": "assets/b-states-crest.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    23
+                  ],
+                  "tint": "#e6bc78"
                 },
                 {
                   "id": "training_gate_crest",
@@ -64462,11 +64661,13 @@
                   "y": 4,
                   "w": 54,
                   "h": 54,
-                  "label": "×",
+                  "label": "",
                   "frame": "",
                   "fontSize": 24,
                   "color": "#fff3d6",
-                  "outline": null
+                  "outline": null,
+                  "icon": "assets/mono-cross.webp",
+                  "iconSize": 18
                 }
               ],
               "fill": "#292723"
@@ -64877,32 +65078,34 @@
                 },
                 {
                   "id": "world_search_site_0_check",
-                  "type": "text",
+                  "type": "image",
                   "x": 280,
                   "y": 13,
                   "w": 47,
                   "h": 54,
-                  "text": "{v}",
-                  "mock": { "v": "✓" },
-                  "fontSize": 24,
-                  "color": "#f5d18a",
-                  "valign": "center",
-                  "align": "center",
-                  "visible": true
+                  "visible": true,
+                  "src": "assets/b-gear-check.webp",
+                  "fit": "contain",
+                  "pad": [
+                    11,
+                    14
+                  ]
                 },
                 {
-                  "type": "text",
-                  "text": "›",
+                  "type": "image",
                   "x": 296,
                   "y": 14,
                   "w": 24,
                   "h": 52,
-                  "fontSize": 24,
-                  "color": "#765438",
-                  "align": "center",
-                  "valign": "center",
                   "visible": false,
-                  "id": "world_search_site_0_arrow"
+                  "id": "world_search_site_0_arrow",
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    14
+                  ],
+                  "tint": "#765438"
                 }
               ],
               "pe": true,
@@ -64956,32 +65159,34 @@
                 },
                 {
                   "id": "world_search_site_1_check",
-                  "type": "text",
+                  "type": "image",
                   "x": 280,
                   "y": 13,
                   "w": 47,
                   "h": 54,
-                  "text": "{v}",
-                  "mock": { "v": "✓" },
-                  "fontSize": 24,
-                  "color": "#f5d18a",
-                  "valign": "center",
-                  "align": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-gear-check.webp",
+                  "fit": "contain",
+                  "pad": [
+                    11,
+                    14
+                  ]
                 },
                 {
-                  "type": "text",
-                  "text": "›",
+                  "type": "image",
                   "x": 296,
                   "y": 14,
                   "w": 24,
                   "h": 52,
-                  "fontSize": 24,
-                  "color": "#765438",
-                  "align": "center",
-                  "valign": "center",
                   "visible": true,
-                  "id": "world_search_site_1_arrow"
+                  "id": "world_search_site_1_arrow",
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    14
+                  ],
+                  "tint": "#765438"
                 }
               ],
               "pe": true,
@@ -65035,32 +65240,34 @@
                 },
                 {
                   "id": "world_search_site_2_check",
-                  "type": "text",
+                  "type": "image",
                   "x": 280,
                   "y": 13,
                   "w": 47,
                   "h": 54,
-                  "text": "{v}",
-                  "mock": { "v": "✓" },
-                  "fontSize": 24,
-                  "color": "#f5d18a",
-                  "valign": "center",
-                  "align": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-gear-check.webp",
+                  "fit": "contain",
+                  "pad": [
+                    11,
+                    14
+                  ]
                 },
                 {
-                  "type": "text",
-                  "text": "›",
+                  "type": "image",
                   "x": 296,
                   "y": 14,
                   "w": 24,
                   "h": 52,
-                  "fontSize": 24,
-                  "color": "#765438",
-                  "align": "center",
-                  "valign": "center",
                   "visible": true,
-                  "id": "world_search_site_2_arrow"
+                  "id": "world_search_site_2_arrow",
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    14
+                  ],
+                  "tint": "#765438"
                 }
               ],
               "pe": true,
@@ -65114,32 +65321,34 @@
                 },
                 {
                   "id": "world_search_site_3_check",
-                  "type": "text",
+                  "type": "image",
                   "x": 280,
                   "y": 13,
                   "w": 47,
                   "h": 54,
-                  "text": "{v}",
-                  "mock": { "v": "✓" },
-                  "fontSize": 24,
-                  "color": "#f5d18a",
-                  "valign": "center",
-                  "align": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-gear-check.webp",
+                  "fit": "contain",
+                  "pad": [
+                    11,
+                    14
+                  ]
                 },
                 {
-                  "type": "text",
-                  "text": "›",
+                  "type": "image",
                   "x": 296,
                   "y": 14,
                   "w": 24,
                   "h": 52,
-                  "fontSize": 24,
-                  "color": "#765438",
-                  "align": "center",
-                  "valign": "center",
                   "visible": true,
-                  "id": "world_search_site_3_arrow"
+                  "id": "world_search_site_3_arrow",
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    0,
+                    14
+                  ],
+                  "tint": "#765438"
                 }
               ],
               "pe": true,
@@ -65675,7 +65884,7 @@
             },
             {
               "type": "text",
-              "text": "◆　行军队列　◆",
+              "text": "[i=assets/mono-star.webp]　行军队列　[i=assets/mono-star.webp]",
               "x": 0,
               "y": 0,
               "w": 336,
@@ -67394,16 +67603,18 @@
                 },
                 {
                   "id": "misc_supply_cross",
-                  "type": "text",
+                  "type": "image",
                   "x": 5,
                   "y": 6,
                   "w": 38,
                   "h": 37,
-                  "color": "#fff4d9",
-                  "text": "×",
-                  "align": "center",
-                  "valign": "center",
-                  "fontSize": 24
+                  "src": "assets/mono-cross.webp",
+                  "fit": "contain",
+                  "pad": [
+                    10,
+                    9
+                  ],
+                  "tint": "#fff4d9"
                 }
               ],
               "pe": true
@@ -67832,17 +68043,18 @@
                 },
                 {
                   "id": "misc_supply_mark",
-                  "type": "text",
+                  "type": "image",
                   "x": 37,
                   "y": 5,
                   "w": 32,
                   "h": 32,
-                  "text": "✓",
-                  "color": "#c3ecb9",
-                  "fontSize": 24,
-                  "align": "center",
-                  "valign": "center",
-                  "visible": false
+                  "visible": false,
+                  "src": "assets/b-gear-check.webp",
+                  "fit": "contain",
+                  "pad": [
+                    6,
+                    6
+                  ]
                 },
                 {
                   "id": "misc_supply_skip",
@@ -69584,7 +69796,9 @@
                   "w": 18,
                   "h": 18,
                   "text": "{v}",
-                  "mock": { "v": "✓" },
+                  "mock": {
+                    "v": "[i=assets/b-gear-check.webp]"
+                  },
                   "fontSize": 12,
                   "color": "#fff3d6",
                   "outline": "",
@@ -69645,7 +69859,9 @@
                   "w": 18,
                   "h": 18,
                   "text": "{v}",
-                  "mock": { "v": "✓" },
+                  "mock": {
+                    "v": "[i=assets/b-gear-check.webp]"
+                  },
                   "fontSize": 12,
                   "color": "#fff3d6",
                   "outline": "",
@@ -69706,7 +69922,9 @@
                   "w": 18,
                   "h": 18,
                   "text": "{v}",
-                  "mock": { "v": "✓" },
+                  "mock": {
+                    "v": "[i=assets/b-gear-check.webp]"
+                  },
                   "fontSize": 12,
                   "color": "#fff3d6",
                   "outline": "",
@@ -69767,7 +69985,9 @@
                   "w": 18,
                   "h": 18,
                   "text": "{v}",
-                  "mock": { "v": "✓" },
+                  "mock": {
+                    "v": "[i=assets/b-gear-check.webp]"
+                  },
                   "fontSize": 12,
                   "color": "#fff3d6",
                   "outline": "",
@@ -70470,7 +70690,7 @@
           "y": 15,
           "w": 90,
           "h": 48,
-          "label": "快进 »",
+          "label": "快进 [i=assets/mono-forward.webp]",
           "fontSize": 12,
           "ax": "right",
           "color": "#fff3d3",
@@ -70727,11 +70947,13 @@
               "y": 8,
               "w": 36,
               "h": 36,
-              "label": "×",
+              "label": "",
               "fontSize": 24,
               "outline": null,
               "color": "#fff1d4",
-              "frame": "b_seal"
+              "frame": "b_seal",
+              "icon": "assets/mono-cross.webp",
+              "iconSize": 18
             },
             {
               "id": "road_house_slip_band",
@@ -70956,11 +71178,13 @@
               "y": 8,
               "w": 36,
               "h": 36,
-              "label": "×",
+              "label": "",
               "fontSize": 24,
               "outline": null,
               "color": "#fff1d4",
-              "frame": "b_seal"
+              "frame": "b_seal",
+              "icon": "assets/mono-cross.webp",
+              "iconSize": 18
             },
             {
               "id": "road_card_flip",
@@ -71292,11 +71516,13 @@
               "y": 8,
               "w": 36,
               "h": 36,
-              "label": "×",
+              "label": "",
               "fontSize": 24,
               "outline": null,
               "color": "#fff1d4",
-              "frame": "b_seal"
+              "frame": "b_seal",
+              "icon": "assets/mono-cross.webp",
+              "iconSize": 18
             },
             {
               "id": "road_team_filter0",
@@ -72310,11 +72536,13 @@
               "y": 8,
               "w": 36,
               "h": 36,
-              "label": "×",
+              "label": "",
               "fontSize": 24,
               "outline": null,
               "color": "#fff1d4",
-              "frame": "b_seal"
+              "frame": "b_seal",
+              "icon": "assets/mono-cross.webp",
+              "iconSize": 18
             },
             {
               "id": "road_profile_grade",
@@ -72711,18 +72939,18 @@
                 },
                 {
                   "id": "road_profile_arrow0",
-                  "type": "text",
+                  "type": "image",
                   "x": 143,
                   "y": 51,
                   "w": 34,
                   "h": 26,
-                  "text": "→",
-                  "fontSize": 12,
-                  "color": "#497d62",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": null,
-                  "displaySize": 16
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    5,
+                    1
+                  ],
+                  "tint": "#497d62"
                 },
                 {
                   "id": "road_profile_after0",
@@ -72773,18 +73001,18 @@
                 },
                 {
                   "id": "road_profile_arrow1",
-                  "type": "text",
+                  "type": "image",
                   "x": 143,
                   "y": 77,
                   "w": 34,
                   "h": 26,
-                  "text": "→",
-                  "fontSize": 12,
-                  "color": "#497d62",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": null,
-                  "displaySize": 16
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    5,
+                    1
+                  ],
+                  "tint": "#497d62"
                 },
                 {
                   "id": "road_profile_after1",
@@ -72835,18 +73063,18 @@
                 },
                 {
                   "id": "road_profile_arrow2",
-                  "type": "text",
+                  "type": "image",
                   "x": 143,
                   "y": 103,
                   "w": 34,
                   "h": 26,
-                  "text": "→",
-                  "fontSize": 12,
-                  "color": "#497d62",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": null,
-                  "displaySize": 16
+                  "src": "assets/mono-forward.webp",
+                  "fit": "contain",
+                  "pad": [
+                    5,
+                    1
+                  ],
+                  "tint": "#497d62"
                 },
                 {
                   "id": "road_profile_after2",
@@ -73604,6 +73832,35 @@
                   "fill": "#ef6459",
                   "fillHi": "#ff8877",
                   "fillLo": "#ca4944"
+                }
+              ]
+            },
+            {
+              "id": "road_action_head10",
+              "type": "world",
+              "visible": false,
+              "x": 0,
+              "y": 0,
+              "w": 27,
+              "h": 5,
+              "fill": "#422929",
+              "pivot": [0.5, 0.5],
+              "clamp": 2,
+              "children": [
+                {
+                  "id": "road_action_health10",
+                  "type": "bar",
+                  "x": 1,
+                  "y": 1,
+                  "w": 25,
+                  "h": 3,
+                  "max": 100,
+                  "value": 90,
+                  "showValue": false,
+                  "bg": "#392222",
+                  "fill": "#8ce05a",
+                  "fillHi": "#a3e477",
+                  "fillLo": "#73bd45"
                 }
               ]
             },
@@ -74822,11 +75079,13 @@
                   "y": 4,
                   "w": 42,
                   "h": 42,
-                  "label": "×",
+                  "label": "",
                   "frame": "b_seal",
                   "color": "#fff3d6",
                   "fontSize": 24,
-                  "outline": null
+                  "outline": null,
+                  "icon": "assets/mono-cross.webp",
+                  "iconSize": 18
                 },
                 {
                   "id": "b_cast_fair_main_mon",
@@ -74978,10 +75237,11 @@
                           "y": 38,
                           "w": 43,
                           "h": 43,
-                          "label": "?",
+                          "label": "规则",
                           "frame": "disc_ivory",
                           "color": "#352319",
-                          "fontSize": 24,
+                          "fontSize": 12,
+                          "displaySize": 14,
                           "outline": null
                         }
                       ],
@@ -75053,10 +75313,11 @@
                           "y": 38,
                           "w": 43,
                           "h": 43,
-                          "label": "?",
+                          "label": "规则",
                           "frame": "disc_ivory",
                           "color": "#352319",
-                          "fontSize": 24,
+                          "fontSize": 12,
+                          "displaySize": 14,
                           "outline": null
                         }
                       ],
@@ -75128,10 +75389,11 @@
                           "y": 38,
                           "w": 43,
                           "h": 43,
-                          "label": "?",
+                          "label": "规则",
                           "frame": "disc_ivory",
                           "color": "#352319",
-                          "fontSize": 24,
+                          "fontSize": 12,
+                          "displaySize": 14,
                           "outline": null
                         }
                       ],
@@ -75266,11 +75528,13 @@
                   "y": 4,
                   "w": 42,
                   "h": 42,
-                  "label": "×",
+                  "label": "",
                   "frame": "b_seal",
                   "color": "#fff3d6",
                   "fontSize": 24,
-                  "outline": null
+                  "outline": null,
+                  "icon": "assets/mono-cross.webp",
+                  "iconSize": 18
                 },
                 {
                   "id": "b_cast_fair_preview_mon",
@@ -75462,11 +75726,13 @@
                   "y": 4,
                   "w": 42,
                   "h": 42,
-                  "label": "×",
+                  "label": "",
                   "frame": "b_seal",
                   "color": "#fff3d6",
                   "fontSize": 24,
-                  "outline": null
+                  "outline": null,
+                  "icon": "assets/mono-cross.webp",
+                  "iconSize": 18
                 },
                 {
                   "id": "b_cast_fair_info_mon",
@@ -75714,11 +75980,13 @@
                   "y": 4,
                   "w": 42,
                   "h": 42,
-                  "label": "×",
+                  "label": "",
                   "frame": "b_seal",
                   "color": "#fff3d6",
                   "fontSize": 24,
-                  "outline": null
+                  "outline": null,
+                  "icon": "assets/mono-cross.webp",
+                  "iconSize": 18
                 },
                 {
                   "id": "b_cast_fair_cash_mon",
@@ -76042,11 +76310,13 @@
                   "y": 4,
                   "w": 42,
                   "h": 42,
-                  "label": "×",
+                  "label": "",
                   "frame": "b_seal",
                   "color": "#fff3d6",
                   "fontSize": 24,
-                  "outline": null
+                  "outline": null,
+                  "icon": "assets/mono-cross.webp",
+                  "iconSize": 18
                 },
                 {
                   "id": "b_cast_fair_shop_mon",
@@ -77485,17 +77755,17 @@
             },
             {
               "id": "road_deploy_more",
-              "type": "text",
+              "type": "image",
               "x": 149,
               "y": 10,
               "w": 21,
               "h": 25,
-              "text": "▼",
-              "fontSize": 12,
-              "color": "#fffbef",
-              "outline": "#14233e",
-              "align": "center",
-              "valign": "center"
+              "src": "assets/b-states-pointer.webp",
+              "fit": "contain",
+              "pad": [
+                2,
+                4
+              ]
             }
           ],
           "pe": true
@@ -78214,7 +78484,9 @@
                       "outline": null,
                       "align": "center",
                       "valign": "center",
-                      "mock": { "value": "★1" },
+                      "mock": {
+                        "count": 1
+                      },
                       "visible": false,
                       "fill": "#2a2019",
                       "displaySize": 12
@@ -78319,7 +78591,9 @@
                       "outline": null,
                       "align": "center",
                       "valign": "center",
-                      "mock": { "value": "★1" },
+                      "mock": {
+                        "count": 1
+                      },
                       "visible": false,
                       "fill": "#2a2019",
                       "displaySize": 12
@@ -78424,7 +78698,9 @@
                       "outline": null,
                       "align": "center",
                       "valign": "center",
-                      "mock": { "value": "★1" },
+                      "mock": {
+                        "count": 1
+                      },
                       "visible": false,
                       "fill": "#2a2019",
                       "displaySize": 12
@@ -78529,7 +78805,9 @@
                       "outline": null,
                       "align": "center",
                       "valign": "center",
-                      "mock": { "value": "★1" },
+                      "mock": {
+                        "count": 1
+                      },
                       "visible": false,
                       "fill": "#2a2019",
                       "displaySize": 12
@@ -78547,6 +78825,222 @@
                   ],
                   "frame": "item_blue",
                   "pe": true
+                },
+                {
+                  "id": "road_deploy_unit4",
+                  "type": "group",
+                  "x": 0,
+                  "y": 0,
+                  "w": 89,
+                  "h": 102,
+                  "children": [
+                    {
+                      "id": "road_deploy_unit4_image",
+                      "type": "image",
+                      "x": 3,
+                      "y": 3,
+                      "w": 83,
+                      "h": 96,
+                      "src": "assets/b-bust-cut-4.webp",
+                      "fit": "stretch"
+                    },
+                    {
+                      "id": "road_deploy_unit4_shade",
+                      "type": "group",
+                      "x": 2,
+                      "y": 2,
+                      "w": 85,
+                      "h": 98,
+                      "fill": "#3f291429"
+                    },
+                    {
+                      "id": "road_deploy_unit4_fade",
+                      "type": "image",
+                      "x": 2,
+                      "y": 39,
+                      "w": 85,
+                      "h": 61,
+                      "src": "assets/hero-fade.png",
+                      "tint": "#23180e"
+                    },
+                    {
+                      "id": "road_deploy_unit4_class",
+                      "type": "image",
+                      "x": 7,
+                      "y": 73,
+                      "w": 22,
+                      "h": 22,
+                      "src": "assets/mono-shield.webp",
+                      "fit": "contain"
+                    },
+                    {
+                      "id": "road_deploy_unit4_level",
+                      "type": "text",
+                      "x": 28,
+                      "y": 74,
+                      "w": 55,
+                      "h": 21,
+                      "text": "{value}",
+                      "fontSize": 12,
+                      "color": "#fffbef",
+                      "outline": "#14233e",
+                      "align": "center",
+                      "valign": "center",
+                      "mock": { "value": "Lv.15" }
+                    },
+                    {
+                      "id": "road_deploy_unit4_check",
+                      "type": "image",
+                      "x": 65,
+                      "y": 1,
+                      "w": 23,
+                      "h": 23,
+                      "outlineW": 2,
+                      "src": "assets/b-gear-check.webp",
+                      "fit": "stretch"
+                    },
+                    {
+                      "id": "road_deploy_unit4_rank",
+                      "type": "text",
+                      "x": 2,
+                      "y": 2,
+                      "w": 32,
+                      "h": 19,
+                      "text": "　{count}",
+                      "fontSize": 12,
+                      "color": "#ffe983",
+                      "outline": null,
+                      "align": "center",
+                      "valign": "center",
+                      "mock": {
+                        "count": 1
+                      },
+                      "visible": false,
+                      "fill": "#2a2019",
+                      "displaySize": 12
+                    },
+                    {
+                      "id": "road_deploy_unit4_step",
+                      "type": "image",
+                      "x": 3,
+                      "y": 3,
+                      "w": 17,
+                      "h": 17,
+                      "src": "assets/b-petal-6-0.webp",
+                      "fit": "stretch"
+                    }
+                  ],
+                  "frame": "item_blue",
+                  "pe": true,
+                  "visible": false
+                },
+                {
+                  "id": "road_deploy_unit5",
+                  "type": "group",
+                  "x": 0,
+                  "y": 0,
+                  "w": 89,
+                  "h": 102,
+                  "children": [
+                    {
+                      "id": "road_deploy_unit5_image",
+                      "type": "image",
+                      "x": 3,
+                      "y": 3,
+                      "w": 83,
+                      "h": 96,
+                      "src": "assets/b-bust-cut-5.webp",
+                      "fit": "stretch"
+                    },
+                    {
+                      "id": "road_deploy_unit5_shade",
+                      "type": "group",
+                      "x": 2,
+                      "y": 2,
+                      "w": 85,
+                      "h": 98,
+                      "fill": "#3f291429"
+                    },
+                    {
+                      "id": "road_deploy_unit5_fade",
+                      "type": "image",
+                      "x": 2,
+                      "y": 39,
+                      "w": 85,
+                      "h": 61,
+                      "src": "assets/hero-fade.png",
+                      "tint": "#23180e"
+                    },
+                    {
+                      "id": "road_deploy_unit5_class",
+                      "type": "image",
+                      "x": 7,
+                      "y": 73,
+                      "w": 22,
+                      "h": 22,
+                      "src": "assets/mono-shield.webp",
+                      "fit": "contain"
+                    },
+                    {
+                      "id": "road_deploy_unit5_level",
+                      "type": "text",
+                      "x": 28,
+                      "y": 74,
+                      "w": 55,
+                      "h": 21,
+                      "text": "{value}",
+                      "fontSize": 12,
+                      "color": "#fffbef",
+                      "outline": "#14233e",
+                      "align": "center",
+                      "valign": "center",
+                      "mock": { "value": "Lv.15" }
+                    },
+                    {
+                      "id": "road_deploy_unit5_check",
+                      "type": "image",
+                      "x": 65,
+                      "y": 1,
+                      "w": 23,
+                      "h": 23,
+                      "outlineW": 2,
+                      "src": "assets/b-gear-check.webp",
+                      "fit": "stretch"
+                    },
+                    {
+                      "id": "road_deploy_unit5_rank",
+                      "type": "text",
+                      "x": 2,
+                      "y": 2,
+                      "w": 32,
+                      "h": 19,
+                      "text": "　{count}",
+                      "fontSize": 12,
+                      "color": "#ffe983",
+                      "outline": null,
+                      "align": "center",
+                      "valign": "center",
+                      "mock": {
+                        "count": 1
+                      },
+                      "visible": false,
+                      "fill": "#2a2019",
+                      "displaySize": 12
+                    },
+                    {
+                      "id": "road_deploy_unit5_step",
+                      "type": "image",
+                      "x": 3,
+                      "y": 3,
+                      "w": 17,
+                      "h": 17,
+                      "src": "assets/b-petal-6-0.webp",
+                      "fit": "stretch"
+                    }
+                  ],
+                  "frame": "item_blue",
+                  "pe": true,
+                  "visible": false
                 }
               ],
               "layout": { "dir": "row", "align": "center", "justify": "center", "gap": 8 }
@@ -79381,10 +79875,12 @@
                   "w": 42,
                   "h": 42,
                   "frame": "b_seal",
-                  "label": "×",
+                  "label": "",
                   "fontSize": 24,
                   "color": "#fff3d6",
-                  "outline": null
+                  "outline": null,
+                  "icon": "assets/mono-cross.webp",
+                  "iconSize": 18
                 },
                 {
                   "id": "b_cast_inn_head_left",
@@ -79478,18 +79974,18 @@
               "children": [
                 {
                   "id": "inn_add0",
-                  "type": "text",
+                  "type": "image",
                   "x": 0,
                   "y": 0,
                   "w": 75,
                   "h": 75,
-                  "text": "＋",
-                  "fontSize": 36,
-                  "color": "#927050",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": null,
-                  "scale": 0.76
+                  "scale": 0.76,
+                  "src": "assets/b-gear-add.webp",
+                  "fit": "contain",
+                  "pad": [
+                    21,
+                    21
+                  ]
                 }
               ],
               "frame": "b_row"
@@ -79504,18 +80000,18 @@
               "children": [
                 {
                   "id": "inn_add1",
-                  "type": "text",
+                  "type": "image",
                   "x": 0,
                   "y": 0,
                   "w": 75,
                   "h": 75,
-                  "text": "＋",
-                  "fontSize": 36,
-                  "color": "#927050",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": null,
-                  "scale": 0.76
+                  "scale": 0.76,
+                  "src": "assets/b-gear-add.webp",
+                  "fit": "contain",
+                  "pad": [
+                    21,
+                    21
+                  ]
                 }
               ],
               "frame": "b_row"
@@ -79530,18 +80026,18 @@
               "children": [
                 {
                   "id": "inn_add2",
-                  "type": "text",
+                  "type": "image",
                   "x": 0,
                   "y": 0,
                   "w": 75,
                   "h": 75,
-                  "text": "＋",
-                  "fontSize": 36,
-                  "color": "#927050",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": null,
-                  "scale": 0.76
+                  "scale": 0.76,
+                  "src": "assets/b-gear-add.webp",
+                  "fit": "contain",
+                  "pad": [
+                    21,
+                    21
+                  ]
                 }
               ],
               "frame": "b_row"
@@ -79556,18 +80052,18 @@
               "children": [
                 {
                   "id": "inn_add3",
-                  "type": "text",
+                  "type": "image",
                   "x": 0,
                   "y": 0,
                   "w": 75,
                   "h": 75,
-                  "text": "＋",
-                  "fontSize": 36,
-                  "color": "#927050",
-                  "align": "center",
-                  "valign": "center",
-                  "outline": null,
-                  "scale": 0.76
+                  "scale": 0.76,
+                  "src": "assets/b-gear-add.webp",
+                  "fit": "contain",
+                  "pad": [
+                    21,
+                    21
+                  ]
                 }
               ],
               "frame": "b_row"
@@ -80067,7 +80563,9 @@
                   "color": "#f4cf8a",
                   "align": "center",
                   "valign": "center",
-                  "mock": { "v": "战力　210　↑ 8" },
+                  "mock": {
+                    "v": "战力　210　[i=assets/mono-upgrade.webp] 8"
+                  },
                   "outline": null,
                   "scale": 1,
                   "displaySize": 16
@@ -80144,10 +80642,12 @@
               "w": 42,
               "h": 42,
               "frame": "b_seal",
-              "label": "×",
+              "label": "",
               "fontSize": 24,
               "color": "#fff3d6",
-              "outline": null
+              "outline": null,
+              "icon": "assets/mono-cross.webp",
+              "iconSize": 18
             },
             {
               "id": "inn_draw_hint",
@@ -81263,18 +81763,17 @@
             },
             {
               "id": "road_target_arrow",
-              "type": "text",
+              "type": "image",
               "x": 103,
               "y": 213,
               "w": 26,
               "h": 19,
-              "text": "{v}",
-              "mock": { "v": "▼" },
-              "color": "#fff1d4",
-              "fontSize": 12,
-              "align": "center",
-              "valign": "center",
-              "outline": "#815335"
+              "src": "assets/b-mine-arrow.webp",
+              "fit": "contain",
+              "pad": [
+                5,
+                1
+              ]
             }
           ]
         }
@@ -83289,18 +83788,18 @@
             },
             {
               "id": "warrant_next",
-              "type": "text",
+              "type": "image",
               "x": 366,
               "y": 110,
               "w": 28,
               "h": 20,
-              "text": "{v}",
-              "mock": { "v": "▼" },
-              "align": "center",
-              "valign": "center",
-              "fontSize": 12,
-              "color": "#a73622",
-              "anim": "bob"
+              "anim": "bob",
+              "src": "assets/b-mine-arrow.webp",
+              "fit": "contain",
+              "pad": [
+                6,
+                2
+              ]
             }
           ],
           "ay": "bottom",

@@ -4,13 +4,14 @@ export {campClock,campIncome,archiveIncome} from './field-status.ts'
 import {battleSlot,validRoster,replaceProgress} from './saves'
 import {createRoster,type Roster} from './battle/combat'
 import {confirmDistrictBuild} from './campaign'
-import {itemFrame,previewAttrs,stockItem,inspectPrize,relief,type Prize} from './items'
+import {itemFrame,previewAttrs,stockItem,inspectPrize,type Prize} from './items'
 import {fx} from './foley'
 import './ceremony.css'
 import './camp-income.css'
 
 type Payout=(r:DOMRect|undefined,amount:Partial<Record<'experience'|'food'|'wood'|'iron',number>>)=>void
 const goods=['food','wood','iron'] as const
+const campIcon=(key:typeof goods[number]|'star')=>`<i class="prize-art ci-${key}" aria-hidden="true"></i>`
 
 export function startCampIncome(s:State,now=Date.now()){
  const l=s.land
@@ -87,12 +88,12 @@ export function showCampIncome(play:HTMLElement,s:State,demo:boolean,done:()=>vo
  const panel=document.createElement('div')
  panel.id='camp-income'
  panel.innerHTML=`<section role="dialog" aria-modal="true" aria-label="骑马营物资">
-  <div class="ci-art chest"><i class="edict-art"></i></div>
-  <header>骑马营物资<button type="button" aria-label="关闭" data-close>×</button></header>
+  <div class="ci-art" aria-hidden="true"></div>
+  <header>骑马营物资<button type="button" aria-label="关闭" data-close></button></header>
   <div class="ci-paper">
    <h3>驻营时间</h3>
    <div class="ci-clock"><i></i><time></time></div>
-   <div class="ci-rates">${goods.map(k=>`<span>${relief(k)}${rate[k].toLocaleString('en-US')}/时</span>`).join('')}</div>
+   <div class="ci-rates">${goods.map(k=>`<span>${campIcon(k)}${rate[k].toLocaleString('en-US')}/时</span>`).join('')}</div>
    <div class="ci-drop"><h3>可领物资</h3><div class="ci-items"></div></div>
    <p role="status"></p>
    <button type="button" data-collect>领取物资</button>
@@ -109,8 +110,8 @@ export function showCampIncome(play:HTMLElement,s:State,demo:boolean,done:()=>vo
   bar.style.width=100*gain.seconds/gain.cap+'%'
   if(gain.minutes===minutes)return
   minutes=gain.minutes
-  const prizes:Prize[]=goods.map(k=>stockItem(k,gain[k]))
-  prizes.push({name:'修行经验',amount:gain.experience,tone:'green',art:relief('star'),description:'用于提升家臣等级。'})
+  const prizes:Prize[]=goods.map(k=>({...stockItem(k,gain[k]),art:campIcon(k)}))
+  prizes.push({name:'修行经验',amount:gain.experience,tone:'green',art:campIcon('star'),description:'用于提升家臣等级。'})
   tiles.innerHTML=prizes.map(v=>`<div>${itemFrame(v,previewAttrs(v))}<small>${v.name}</small></div>`).join('')
   msg.textContent=minutes?gain.seconds===gain.cap?'营仓已满，请领取物资':'':'驻营满一分钟后可领取'
   button.disabled=!minutes

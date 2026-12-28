@@ -14,7 +14,7 @@ const robes=['绀青','朱赤','松绿']
 const swatches=['#253949','#bd3527','#368f83']
 const format=(time:number)=>[Math.floor(Math.ceil(time)/3600),Math.floor(Math.ceil(time)/60)%60,Math.ceil(time)%60].map(n=>String(n).padStart(2,'0')).join(':')
 const button=(id:string,title:string,disabled=false,wide=false)=>`<button class="${wide?'works-link':'works-go'}" data-act="${id}" ${disabled?'disabled':''}>${title}</button>`
-const shell=(title:string,content:string)=>`<div class="works-panel services"><h1 id="heading"><button class="works-back" data-act="关" aria-label="关闭">‹</button>${title}</h1><div class="works-body">${content}</div></div>`
+const shell=(title:string,content:string)=>`<div class="works-panel services"><h1 id="heading"><button class="works-back" data-act="关" aria-label="关闭"><i class="scene-next prev" aria-hidden="true"></i></button>${title}</h1><div class="works-body">${content}</div></div>`
 const row=(name:string,value:string)=>`<div class="works-row"><span>${name}</span><b>${value}</b></div>`
 function gate(s:State,title:string,i:number){
  const b=buildings[i],open=s.campaign.cleared>=b.area

@@ -79,7 +79,11 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
   if(message===notice&&now<noticeUntil)return
   notice=message
   noticeUntil=message?now+1600:0
-  if(message)ui.node('notice_content').set({vars:{message:message.replace(/\[/g,'［').replace(/([^\n]{22})(?=[^\n])/gu,'$1\n')}})
+  if(message){
+   // Notices in pre-migration saves may carry an old completion marker.
+   const label=message.replace(/\s*\u2713\s*$/u,' 已完成').replace(/\[/g,'［')
+   ui.node('notice_content').set({vars:{message:label.replace(/([^\n]{22})(?=[^\n])/gu,'$1\n')}})
+  }
  }
  let picked='',prizeSlot=''
  const tip=ui.world('prize_card')
@@ -140,7 +144,7 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
  }
  function target(i:number,view:View){
   dismiss()
-  if(i<=14&&!review)deploy.prime(render)
+  if(!review)deploy.prime(render)
   encounter.open(h.state(),i,h.demo(),view)
   active='pt-'+i;modal=['road_target'];last=performance.now()
  }
@@ -161,6 +165,13 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
  }
  let softBackdrop=false,waitingUntil=0,timedOut=false
  function submit(missing:boolean){
+  const chapterBackdrop=ui.isShown('mine_board')
+  // Release the chapter overlay immediately, even while the next panel
+  // is waiting for sprites. Only enable it once the board is drawable.
+  if(softBackdrop&&!chapterBackdrop){
+   softBackdrop=false
+   canvas.style.backdropFilter=''
+  }
   // Keep the previous composited frame until the new panel has its art.
   // A slow or broken URL must not block the controls indefinitely.
   if(!missing)timedOut=false
@@ -173,10 +184,9 @@ export function createSamuraiUI(host:HTMLElement,canvas:HTMLCanvasElement,h:Hook
   waitingUntil=0
   // The chapter card sits above a softened live scene. Do not filter the
   // character layers, counters, text, or the touch surface itself.
-  const chapterBackdrop=ui.isShown('mine_board')
-  if(softBackdrop!==chapterBackdrop){
-   softBackdrop=chapterBackdrop
-   canvas.style.backdropFilter=softBackdrop?'blur(4px) sepia(.26)':''
+  if(!softBackdrop&&chapterBackdrop){
+   softBackdrop=true
+   canvas.style.backdropFilter='blur(4px) sepia(.26)'
   }
   gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)

@@ -7,7 +7,11 @@ const combat={
  heal:[.25,290],bomb:[.38,275],boss:[.36,380],fall:[.28,240],assist:[.29,380],
  skillRush:[.26,190],battleStart:[.34,500]
 } as const
+// These four existing one-shots are stored next to the longer movement
+// loops. Decode them on the same sample clock as the other impacts.
+const contact={blade:[.65,140],mud:[.56,220],wood:[.42,200],latch:[.48,200]} as const
 const cues={
+ ...contact,
  ...combat,cardSet:[.24,85],cardLift:[.19,85],
  uiTap:[.135,70,2],uiConfirm:[.21,110],uiBack:[.19,120],uiDeny:[.25,320],
  uiOpen:[.19,165],page:[.2,170],seal:[.33,165],map:[.2,210],fog:[.29,420],
@@ -25,13 +29,13 @@ const last=new Map<FxName,number>(),alternate=new Set<FxName>()
 // Only decode effects used by this scene. Concurrent hits share one request.
 const pending=new Map<string,Promise<AudioBuffer>>()
 const buffers=new Map<string,AudioBuffer>()
-const cacheBudget=2*1024*1024
+const cacheBudget=4*1024*1024
 let cachedBytes=0
 let ctx:AudioContext|undefined,bus:GainNode|undefined,enabled=true,speech=false
 let resuming:Promise<void>|undefined
 
 // One context for all short cues. Never replay a backlog when autoplay unlocks.
-function unlock(){
+function unlock(event?:Event){
  if(!enabled||typeof AudioContext==='undefined'||document.hidden)return
  if(!ctx){
   try{ctx=new AudioContext({latencyHint:'interactive'})}catch{return}
@@ -39,7 +43,7 @@ function unlock(){
   bus.gain.value=speech?.46:1
   bus.connect(ctx.destination)
  }
- if(ctx.state==='suspended'&&!resuming){
+ if(ctx.state==='suspended'&&(!resuming||event?.isTrusted)){
   resuming=ctx.resume().catch(()=>{}).finally(()=>{resuming=undefined})
  }
 }
@@ -102,21 +106,35 @@ function decode(context:AudioContext,key:string){
  pending.set(key,request)
  return request
 }
-// A pad has a short stand-still period before the first debit. On mobile,
-// fetching a cold effect at debit time can exceed the stale-hit cutoff.
-export function preparePayment(names:readonly FxName[]){
+// Fetch the next action while it is still off screen. On a cold mobile
+// connection even a tiny effect can miss its 160 ms playback window.
+export function prepareFx(names:readonly FxName[]){
  if(!enabled||typeof document==='undefined'||document.hidden)return false
- if(!ctx&&navigator.userActivation?.hasBeenActive!==false)unlock()
+ if(!ctx)unlock()
  if(!ctx)return false
  for(const name of names){
   for(const suffix of cues[name].length===3?['','2']:['']){
-   const key='fx/'+name+suffix
+   const key=(name in contact?'':'fx/')+name+suffix
    if(!bank[key]||buffers.has(key)||pending.has(key))continue
    Promise.resolve(decode(ctx,key)).catch(()=>{})
   }
  }
  return true
 }
+export const preparePayment=prepareFx
+
+// Schedule the fade on the audio thread so shader compilation and scene
+// loading cannot freeze a transition. Trim handles read-only mobile volumes.
+// Use the effects context for its gesture handling, not the effects bus.
+export function musicOutput(element:HTMLAudioElement){
+ unlock()
+ if(!ctx)return
+ const source=ctx.createMediaElementSource(element),gain=ctx.createGain(),trim=ctx.createGain()
+ gain.gain.value=0
+ source.connect(gain).connect(trim).connect(ctx.destination)
+ return {clock:ctx,gain:gain.gain,trim:trim.gain,dispose(){source.disconnect();gain.disconnect();trim.disconnect()}}
+}
+
 export function fx(name:FxName,gain:number=cues[name][0],cooldownMs:number=cues[name][1]){
  if(!enabled||typeof document==='undefined'||document.hidden)return
  if(!ctx){
@@ -129,14 +147,14 @@ export function fx(name:FxName,gain:number=cues[name][0],cooldownMs:number=cues[
  last.set(name,now)
  const pair=cues[name].length===3,second=alternate.has(name)
  if(pair){if(second)alternate.delete(name);else alternate.add(name)}
- const key='fx/'+name+(second?'2':'')
+ const key=(name in contact?'':'fx/')+name+(second?'2':'')
  if(!bank[key])return
  const context=ctx,out=bus
  // Count pending decodes too. Skip and mute can cancel them before they start.
  if(active.size>=6)retire(active.values().next().value!)
  const voice:Voice={name}
  active.add(voice)
- Promise.all([decode(context,key),resuming]).then(([buffer])=>{
+ const start=(buffer:AudioBuffer)=>{
   if(!active.has(voice)||document.hidden||context.state!=='running'||performance.now()-now>160){
    active.delete(voice);return
   }
@@ -147,5 +165,10 @@ export function fx(name:FxName,gain:number=cues[name][0],cooldownMs:number=cues[
   voice.source=source
   source.onended=()=>{active.delete(voice);source.disconnect();level.disconnect()}
   source.start()
- }).catch(()=>{active.delete(voice)})
+ }
+ // A heavy first draw in the same task can delay microtasks past the
+ // obsolete-cue deadline. A decoded buffer can start on the contact frame.
+ const data=decode(context,key)
+ if(!(data instanceof Promise)&&context.state==='running')start(data)
+ else Promise.all([data,resuming]).then(([buffer])=>start(buffer)).catch(()=>{active.delete(voice)})
 }

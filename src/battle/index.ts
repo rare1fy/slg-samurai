@@ -196,10 +196,8 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
  }
  function layout(initial=false){
   mark('formation');field.reset();modal.hidden=true;banner.hidden=true
-  if(o.road){
-   signalDue=wolf;skipAfterSignal=false
-   heads.hidden=false;deck.hidden=false;el('.bt-top').hidden=false
-  }
+  signalDue=wolf||!!o.guided&&o.stage===12;skipAfterSignal=false
+  heads.hidden=false;deck.hidden=false;el('.bt-top').hidden=false
   if(rescue){
    deck.hidden=false;el('.bt-top').hidden=false
    callIndex=0;callTime=0;fieldLines=[];call.hidden=true;call.replaceChildren()
@@ -219,29 +217,28 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    {name:'前后呼应',req:'前排≥1 且 后排≥1',fx:'全队攻+5% · 体+5%',on:buff.title==='前后呼应'},
    {name:'同袍并进',req:'任意出阵≥2名家臣',fx:'全队攻+3%',on:buff.title==='同袍并进'}
   ]
-  if(o.road){
-   field.setFormation(true,roster.slots,selected,foes)
-   // Creating the battle canvas replaces the map immediately. Draw the posed
-   // formation in this task so the HUD never lands over an empty canvas.
-   if(initial)field.draw(sim,0,clock,true)
-   forming=battleDeploy({o,r:roster,team,selected,filter:roleFilter,allyPow,foePow,
-    foe:el('.bt-av-foe img')?.getAttribute('src')||'',buffOpen,tiers,
-    project:(i,h)=>field.project(slots[i][0],slots[i][1],h),
-    highlight:i=>field.setDragTarget(i),drop:resolveDrop},act)
-   if(forming){
-    deck.hidden=true;deck.replaceChildren();el('.bt-top').hidden=true
-    el('.bt-time').textContent='布 阵';positions.replaceChildren()
-    persist()
-    return
-   }
+  field.setFormation(true,roster.slots,selected,foes)
+  // The same overlay serves town, drill, story and expedition encounters.
+  // Pose the units before the first projection so cards cannot cover a blank field.
+  if(initial)field.draw(sim,0,clock,true)
+  forming=battleDeploy({o,r:roster,team,selected,filter:roleFilter,allyPow,foePow,levelLimit,
+   foe:el('.bt-av-foe img')?.getAttribute('src')||'',buffOpen,tiers,
+   project:(i,h)=>field.project(slots[i][0],slots[i][1],h),
+   highlight:i=>field.setDragTarget(i),drop:resolveDrop},act)
+  if(forming){
+   deck.hidden=true;deck.replaceChildren();el('.bt-top').hidden=true
+   el('.bt-time').textContent='布 阵';positions.replaceChildren()
+   persist()
+   return
   }
+  // Standalone combat previews have no host PXUI renderer.
   const synergyPop=buffOpen?`<div class="bt-synergy-pop" role="region" aria-label="阵型羁绊详情">
    <div class="bt-sp-head"><strong>阵型羁绊</strong><span>当前 前${buff.frontRow} · 后${buff.backRow}</span></div>
-   ${tiers.map(t=>`<div class="bt-sp-row ${t.on?'is-on':''}"><div><b>${t.name}</b><small>${t.req}</small></div><em>${t.on?'✓ ':''}${t.fx}</em></div>`).join('')}
+   ${tiers.map(t=>`<div class="bt-sp-row ${t.on?'is-on':''}"><div><b>${t.name}</b><small>${t.req}</small></div><em>${t.on?'已生效 ':''}${t.fx}</em></div>`).join('')}
    <p>加成实时计入出阵战力与战场攻防。</p>
   </div>`:''
-  el('.bt-synergy').innerHTML=`<button type="button" class="bt-buff ${buffOpen?'is-open':''}" data-battle="buff" aria-expanded="${buffOpen}" title="${buff.desc}"><b>阵</b>${buffSummary}<i>▾</i></button>`+
-   (underpowered?`<button type="button" class="bt-warn" data-battle="train">战力偏低 · 前往养成 ›</button>`:`<span class="bt-count">已出阵 ${buff.deployed}/${Math.min(5,team.length)}</span>`)+synergyPop
+  el('.bt-synergy').innerHTML=`<button type="button" class="bt-buff ${buffOpen?'is-open':''}" data-battle="buff" aria-expanded="${buffOpen}" title="${buff.desc}"><b>阵</b>${buffSummary}<i></i></button>`+
+   (underpowered?`<button type="button" class="bt-warn" data-battle="train">战力偏低 · 前往养成</button>`:`<span class="bt-count">已出阵 ${buff.deployed}/${Math.min(5,team.length)}</span>`)+synergyPop
   el('.bt-synergy').hidden=false
   const guide=iron?(deployFirst?'点「一键上阵」，让关口绫入阵':'重信迎敌，景久和绫放箭'):
    deployFirst&&o.stage===2?'点「一键上阵」，重信在前，景久压阵':deployFirst?'点「一键上阵」，前排持枪挡敌，后排压阵':
@@ -252,11 +249,11 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   const visibleOwned=team.filter(id=>roleFilter==='all'||(roleFilter==='front'?front(id):!front(id)))
   const cards=visibleOwned.map(id=>{
    const h=fighter(o,id),index=roster.slots.indexOf(id)
-   const badge=index>=0?(id===0?'✓ 督':'✓ '+(index+1)):'待命'
+   const badge=index>=0?'<span class="bt-checked"></span> '+(id===0?'督':index+1):'待命'
    const tag=troopTag(h.role,h.front)
    // The district roster earns a full star every six marks, independently of city ranks.
    const earned=o.road?Math.floor(roadMerit(roster,id)/6):0
-   const star=earned?'<b class="x-deck-rank">★'+earned+'</b> ':''
+   const star=earned?'<b class="x-deck-rank">'+rankPetal(5)+earned+'</b> ':''
    const rank=o.road?'<small>'+star+'Lv.'+level(id)+' '+(h.front?'前':'后')+'</small>':
     id>=100?'<small>Lv.'+level(id)+' · 后</small>':`<small>Lv.${roster.levels[id]} · ${h.front?'前':'后'}</small>`
    return button('hero-'+id,`<b class="bt-type ${h.front?'is-front':'is-back'}">${tag}</b><em>${badge}</em><span class="bt-thumb">${icon(id)}</span><strong>${h.name}</strong>${rank}`,'bt-card '+(index>=0?'bt-active':'')+(next?.id===id?' bt-prompt':''),iron||guided&&next?.id!==id)
@@ -275,12 +272,11 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
      ${button('start','出 战',ready&&!missing?'bt-prompt':'',!ready)}</div>`
   if(iron)deck.querySelector('.bt-actions .bt-prompt')?.insertAdjacentHTML('beforeend',
    '<svg class="iron-guide" aria-hidden="true" viewBox="-85 -85 210 210"><g transform="scale(1 -1)">'+hand()+'</g></svg>')
-  field.setFormation(true,roster.slots,selected,foes)
   const slotLocs=slots.map(([x,z])=>field.project(x,z,0))
   const emptyLocs=slots.map((_,i)=>roster.slots[i]<0?slotLocs[i]:null).filter((v):v is {left:number,top:number}=>!!v)
   const slotButtons=guided||iron?'':slots.map((_,i)=>{
    const loc=slotLocs[i],occ=roster.slots[i]>=0
-   return `<button class="bt-cell ${occ?'bt-occupied':'bt-empty'} ${i===selected?'bt-selected':''}" data-battle="slot-${i}" style="left:${loc.left}%;top:${loc.top}%" aria-label="${i+1}号位">${occ?'':`<i>+</i><span>${i+1}</span>`}</button>`
+   return `<button class="bt-cell ${occ?'bt-occupied':'bt-empty'} ${i===selected?'bt-selected':''}" data-battle="slot-${i}" style="left:${loc.left}%;top:${loc.top}%" aria-label="${i+1}号位">${occ?'':`<i></i><span>${i+1}</span>`}</button>`
   }).join('')
   const allyBoxes:{left:number,top:number}[]=[]
   const allyTags=slots.map(([x,z],i)=>{
@@ -364,10 +360,10 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   const guide=next?(chosen?(next.subsidy?'奉行所补足 '+next.subsidy+' 经验':'需 '+next.tuition+' 经验'):'点选'+heroes[next.id].name+'，继续修行'):
    completed?h.name+'已升到 '+lv+' 级，回阵迎敌':''
   const levelText=next?'升至 '+next.level+' 级':lv>=25?'等级已满':'升级 · '+points+'经验'
-  const fullName=cast.get(String(characterIds[h.role as keyof typeof characterIds]))?.fullName
+  const fullName=cast.get(String(characterIds[(h.role==='genji'?'gang':h.role) as keyof typeof characterIds]))?.fullName
   const members=owned.includes(0)?owned:[0,...owned]
   const strip=members.map(i=>button('choose-'+i,icon(i)+'<strong>'+heroes[i].name+'</strong>','bt-card '+(i===id?'bt-active':'')+(next?.id===i&&!chosen?' bt-prompt':''),!!next&&next.id!==i)).join('')
-  modal.innerHTML=`<div class="bt-window bt-gallery">
+  modal.innerHTML=`<div class="bt-window bt-gallery bt-training">
    <div class="bt-ribbon">家臣修行</div>
    <div class="bt-earn">${guide||'经验 '+roster.experience+'　·　朱印 '+roster.seals}</div>
    <div class="bt-strip">${strip}</div>
@@ -376,7 +372,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
     <div class="bt-dossier">
       <small>${offices[h.role]}　·　${canTrain?(h.front?'前阵':'后阵'):'本战留守'}</small>
       <h3>${fullName||h.name} <sup>Lv.${lv}</sup>${rankPetals(roster,id)}</h3>
-      <div class="bt-numbers"><div>体力 <b>${hp}</b></div><div>攻击 <b>${attack}</b></div><div>战力 <b>${power(hp,attack)}</b></div></div>
+      <div class="bt-numbers"><div>体力 <b>${hp}</b></div><div>攻击 <b>${attack}</b></div><div class="bt-training-power">战力 <b>${power(hp,attack)}</b></div></div>
       <div class="bt-ability"><strong>${h.skill}</strong>${h.description}</div>
     </div>
    </div>
@@ -401,13 +397,11 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
   el('[data-battle=exit]').hidden=true
   banner.hidden=false;banner.textContent=wolf?'望月队 · 铁壁阵':objective||(o.boss?'迎战大将':'开 战')
   now=performance.now()
-  if(o.road){
-   hud=showAction()
-   if(hud){
-    deck.hidden=true;deck.replaceChildren()
-    el('.bt-top').hidden=true
-    return
-   }
+  hud=showAction()
+  if(hud){
+   deck.hidden=true;deck.replaceChildren()
+   el('.bt-top').hidden=true
+   return
   }
   const cards=allies.map(u=>`<div class="bt-card" data-bt-id="${u.id}">${unitIcon(u)}
    <strong>${fighter(o,u.hero).skill}</strong>${iron||o.road?'<small class="bt-countdown"></small>':''}<i></i><i></i></div>`).join('')
@@ -433,6 +427,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    },()=>field.speakerHead(arakiId))
    return
   }
+  clearAction()
   modal.innerHTML=`<div class="bt-signal">
    <img alt="荒木甚内封住山口" draggable="false">
    <div><small>烽火台　荒木甚内</small><strong>退路归我。</strong>
@@ -600,10 +595,12 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
    playCue('uiConfirm')
    modal.hidden=true
    if(skipAfterSignal||sim.result!==null)skipFight()
+   else hud=showAction()
    return
   }
   const next=lesson(roster,o)
   if(key==='train'||key==='choose'){
+   clearDeploy()
    buffOpen=false;playCue('cardLift')
    const selectedHero=selected>=0&&roster.slots[selected]>=0?roster.slots[selected]:undefined
    const upgradeable=team.find(i=>level(i)<levelLimit&&roster.experience>=cost(level(i)))
@@ -635,7 +632,7 @@ export function openBattle(parent:HTMLElement,o:Challenge,finish:(won:boolean)=>
     else auto(roster,o.stage)
     playCue('cardSet');selected=-1;layout()
    }
-   if(key==='hero'){if(next){playCue('cardLift');if(o.road)roadCard(next.id);else train(next.id)}else toggle(Number(id))}
+   if(key==='hero'){if(next){clearDeploy();playCue('cardLift');if(o.road)roadCard(next.id);else train(next.id)}else toggle(Number(id))}
    if(key==='slot')pick(Number(id))
    if(key==='start'&&performance.now()>=retryGuardUntil)start()
   }else if(phase==='fighting'){

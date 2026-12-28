@@ -15,7 +15,8 @@
 }
 #wolf-office .film-speech[data-actor="137"] img{scale:-1 1}
 #wolf-office .film-speech>div::after{
- content:"▼";position:absolute;right:5cqw;bottom:2cqw;color:#302118;font-size:3cqw
+ content:"";position:absolute;right:5cqw;bottom:2cqw;width:3.89cqw;height:2.92cqw;
+ background:url('../ui/assets/b-mine-arrow.webp') center/contain no-repeat
 }
 #wolf-office .wo-recommend{
  position:absolute;inset:0;z-index:3;display:grid;place-items:center;

@@ -285,7 +285,7 @@ function complete(s:State,b:Beat,pay=true){
  }
  s.leg=0;s.progress=b.part?l.counts[b.id]:0;s.workTime=0;s.deposit=newDeposit()
  l.active=l.cursor<beats.length
- return b.title+'  ✓'
+ return b.title+'　已完成'
 }
 // Reconcile confirmed progress on play and when loading saves. Never simulate player input.
 export function syncLand(s:State){
@@ -376,7 +376,7 @@ export function landRoom(s:State,b:Beat){
   if(prior==='warden')l.prisonStop='special'
   else delete l.prisonStop
   s.workTime=0
-  return prisonStops[prior].title+'  ✓'
+  return prisonStops[prior].title+'　已完成'
  }
  if(b.transfer==='gate')l.prisonStop='warden'
  if(b.transfer==='cell'){
@@ -397,7 +397,7 @@ export function landRoom(s:State,b:Beat){
    if(index<0||open.includes(index))return ''
    open.push(index);delete l.cellPad;s.cells++
    next(s,b)
-   return chosen.title+'  ✓'
+   return chosen.title+'　已完成'
   }
   case 45:s.cells++;break
   case 61:case 62:(l.clerkAt??=[])[b.id-61]=s.clock;break

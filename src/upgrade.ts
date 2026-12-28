@@ -145,7 +145,7 @@ export function upgradePanel(s:State,id:string):string{
  const current=pending||(full?'已满级':level?'Lv.'+level:lot?'待建造':'待修复')
  return '<div class="upgrade-view">'+
   '<div class="upgrade-head">'+picture+'<div class="upgrade-name"><div id="heading">'+name+'</div><span>'+current+'</span></div>'+
-  '<button class="upgrade-dismiss" data-act="关" aria-label="关闭">×</button></div>'+
+  '<button class="upgrade-dismiss" data-act="关" aria-label="关闭"></button></div>'+
   '<div class="upgrade-body"><div class="upgrade-divider">'+(full?'建筑属性':level?'升级效果':lot?'建造效果':'修复效果')+'</div>'+
   gains(s,id,level,!full)+(full?'':construction(s,lot,index,level,id))+'</div></div>'
 }

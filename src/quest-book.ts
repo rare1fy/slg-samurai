@@ -159,19 +159,20 @@ export function questBook(s:State,id:string,demo:boolean,busts:Record<number,str
    const count=entry.end-entry.start,num=Math.max(0,Math.min(count,s.step-entry.start))
    const current=i===here&&currentIndex>=0
    return '<button class="duty-index-link'+(current?' current':'')+'" data-act="任务簿-'+i+'">'+
-    '<span>'+no(i+1)+'</span><strong>'+entry.name+'</strong><span>'+(num===count?'已完成':current?'当前 · '+num+'/'+count:count+' 项')+'</span><i>›</i></button>'
+    '<span>'+no(i+1)+'</span><strong>'+entry.name+'</strong><span>'+(num===count?'已完成':current?'当前 · '+num+'/'+count:count+' 项')+'</span><i class="scene-next" aria-hidden="true"></i></button>'
   }).join('')
   return head+'<div class="duty-book"><div class="duty-list-head"><b>章节一览</b><span>完成 '+s.step+' / '+mainQuestCount+'</span></div>'+
    '<div class="duty-rows">'+index+'</div><button class="duty-back" data-act="任务簿">返回当前任务</button></div></div>'
  }
  const chapter=groups[page],done=Math.max(0,Math.min(chapter.items.length,s.step-chapter.start))
  const complete=done===chapter.items.length,active=here===page
+ const checked='<i class="duty-check" role="img" aria-label="已完成"></i>'
  const route=d.route?'<div class="duty-route">'+d.route.names.map((name,j)=>
-  '<span class="'+(j===d.route!.at?'live':j<d.route!.at?'visited':'')+'">'+(j<d.route!.at?'✓ ':j===d.route!.at?'◆ ':'')+name+'</span>').join('<i>›</i>')+'</div>':''
+  '<span '+(j===d.route!.at?'class="live" aria-current="step"':j<d.route!.at?'class="visited"':'')+'>'+(j<d.route!.at?checked:'')+name+'</span>').join('<i class="scene-next" aria-hidden="true"></i>')+'</div>':''
  const cost=d.cost
  const bill=cost?'<div class="duty-bill">还需'+materials(cost).map(m=>{
   const left=Math.max(0,cost[m]!-(d.paid?s.deposit.paid[m]:0))
-  return '<span class="'+(left>s.stock[m]?'short':'')+'">'+relief(m)+names[m]+' <b>'+(left?left:'✓')+'</b></span>'
+  return '<span class="'+(left>s.stock[m]?'short':'')+'">'+relief(m)+names[m]+' <b>'+(left||checked)+'</b></span>'
  }).join('')+'</div>':''
  function payout(amount?:Cost){
   return amount?rewardTiles(amount):''
@@ -188,7 +189,7 @@ export function questBook(s:State,id:string,demo:boolean,busts:Record<number,str
    '<div class="duty-main"><span class="duty-num">'+(number||pict(d.reward?'gift':'quest'))+'</span>'+
    '<div class="duty-task"><b>'+d.title+' '+progress+'</b><span>'+d.hint+'</span>'+
    payout(d.reward?bountyPay:pay)+'</div>'+
-   '<button class="duty-act'+(ready||guiding?' claim':'')+'" data-act="'+action+'" aria-label="'+label+' · '+d.title+'">'+label+' <i>›</i></button></div>'+
+   '<button class="duty-act'+(ready||guiding?' claim':'')+'" data-act="'+action+'" aria-label="'+label+' · '+d.title+'">'+label+' <i class="scene-next" aria-hidden="true"></i></button></div>'+
    '<div class="duty-now"><p>'+d.detail+'</p>'+route+bill+'</div></li>'
  }
  const rows=chapter.items.map((e,i)=>{
@@ -209,8 +210,8 @@ export function questBook(s:State,id:string,demo:boolean,busts:Record<number,str
    '<span>第'+chapterNumeral[page]+'章</span><strong>'+chapter.name+'</strong>'+
    '<div class="duty-tally">'+(complete?'本章完成':'本章进度')+' <b>'+done+' / '+chapter.items.length+'</b></div>'+
    track(done/chapter.items.length)+'</div></div>'+
-   (guiding?'':'<div class="duty-list-head"><button class="duty-link" data-act="任务簿-目录">任务目录 ›</button><span>'+(demo?'演示存档':'主线进度')+'　'+s.step+' / '+mainQuestCount+'</span></div>')+
+   (guiding?'':'<div class="duty-list-head"><button class="duty-link" data-act="任务簿-目录">任务目录 <i class="scene-next" aria-hidden="true"></i></button><span>'+(demo?'演示存档':'主线进度')+'　'+s.step+' / '+mainQuestCount+'</span></div>')+
    '<ol class="duty-rows" tabindex="0" aria-label="本章任务">'+list+'</ol>'+
-   (guiding?'':'<nav>'+nav(page-1,'‹ 前章')+'<button data-act="'+(active?'任务簿-目录':'任务簿')+'" class="duty-home">'+(active?'章节一览':'回到当前')+'</button>'+nav(page+1,'后章 ›')+'</nav>')+
+   (guiding?'':'<nav>'+nav(page-1,'<i class="scene-next prev" aria-hidden="true"></i> 前章')+'<button data-act="'+(active?'任务簿-目录':'任务簿')+'" class="duty-home">'+(active?'章节一览':'回到当前')+'</button>'+nav(page+1,'后章 <i class="scene-next" aria-hidden="true"></i>')+'</nav>')+
   '</div></div>'
 }

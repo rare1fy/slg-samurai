@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {arrivalDisembarkAt,arrivalDisembarkEnd} from './opening-clock'
 import {axis} from '../../city-plan'
 import {group} from '../kit'
 import {BrushFX} from '../brush-fx'
@@ -16,7 +17,7 @@ const brass=0xb39661,oak=0x785f4c,smoke=0x423e3a,clay=0x853e34
 
 // Pure 1.0x native timing for the opening arrival reel (no reelClock speedup or slow-mo cuts).
 export const arrivalTalk={start:20.55,hold:22.4}
-export const arrivalDisembarkAt=23.2,arrivalDisembarkEnd=25.95
+export {arrivalDisembarkAt,arrivalDisembarkEnd}
 export const arrivalDuration=32.85
 
 const arrivalLens:Key[]=[

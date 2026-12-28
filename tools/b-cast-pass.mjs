@@ -244,7 +244,7 @@ export function apply(layout) {
   set('fair_name'+i,{align:'left'})
   title('fair_count'+i,9,61,128,28)
   set('fair_count'+i,{frame:'b_red'})
-  box('fair_rule'+i,302,38,43,43,{frame:'disc_ivory',fontSize:24,color:ink,outline:null,label:'?'})
+  box('fair_rule'+i,302,38,43,43,{frame:'disc_ivory',fontSize:12,displaySize:14,color:ink,outline:null,label:'规则'})
  }
  for(const k of ['fair_shop_link','fair_cash_shop']){
   set(k,{frame:'b_dark'})

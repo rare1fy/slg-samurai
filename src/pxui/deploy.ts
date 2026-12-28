@@ -1,6 +1,6 @@
-import {cost,fighter,formationBuff,roadMerit,type Challenge,type Roster} from '../battle/combat'
+import {cost,fighter,formationBuff,ironPass,roadMerit,type Challenge,type Roster} from '../battle/combat'
 import {formationRules} from '../battle/lessons'
-import {roadCap,roadLevel} from '../battle/road'
+import {roadLevel} from '../battle/road'
 import {fx} from '../foley'
 import {battleOverlay} from './battle'
 import {frame,portrait,petal,roadCrop} from './road'
@@ -9,7 +9,7 @@ type Target={kind:'slot'|'hero',index:number,heroId:number,over:number}
 type Point={x:number,y:number,id:number}
 type Deployment={
  o:Challenge,r:Roster,team:number[],selected:number,filter:'all'|'front'|'back',
- allyPow:number,foePow:number,foe:string,buffOpen:boolean,
+ allyPow:number,foePow:number,foe:string,buffOpen:boolean,levelLimit:number,
  tiers:{name:string,req:string,fx:string,on:boolean}[],
  project:(i:number,h:number)=>{left:number,top:number},
  highlight:(i:number)=>void,drop:(d:Target,remove:boolean)=>void
@@ -56,7 +56,7 @@ export function bindDeploy(ui:any,fire:(k:string)=>void){
  window.addEventListener('pointercancel',clear,true)
  window.addEventListener('blur',clear)
  function down(e:Point,act:string){
-  if(!current||!act||current.buffOpen||formationRules(current.r,current.o,current.team).guided)return
+  if(!current||!act||current.buffOpen||ironPass(current.o)||formationRules(current.r,current.o,current.team).guided)return
   const [kind,arg]=act.split('-')
   if(kind!=='slot'&&kind!=='hero')return
   const slots=current.r.slots
@@ -73,7 +73,7 @@ export function bindDeploy(ui:any,fire:(k:string)=>void){
    d.active=true
    fx('cardLift')
    node('moving').src=portrait(d.heroId)
-   node('ghost').set({frame:frame(d.heroId),visible:true})
+   node('ghost').set({frame:frame(d.heroId,current.o),visible:true})
   }
   d.x=e.x;d.y=e.y
   let over=-1,min=Infinity
@@ -109,14 +109,14 @@ export function bindDeploy(ui:any,fire:(k:string)=>void){
   const {left,top}=current.project(i,h)
   return {nx:left/50-1,ny:1-top/50}
  }
- let guidedSlot=-1
+ let guideTarget=''
  function install(){
   for(let i=0;i<5;i++){
    ui.world(key('slot'+i)).follow(()=>anchor(i,0))
    ui.world(key('tag'+i)).follow(()=>anchor(i,2.14))
   }
   ui.world(key('guide')).follow(()=>{
-   const b=node('tag'+guidedSlot+'_up').rect()
+   const b=guideTarget&&node(guideTarget).rect()
    return b&&{x:b.x+b.w/2,y:b.y+b.h/2}
   })
   ui.world(key('ghost')).follow(()=>drag)
@@ -124,17 +124,18 @@ export function bindDeploy(ui:any,fire:(k:string)=>void){
  function open(){
   clear()
   if(!bound.size)install()
-  const {o,r,team,selected,filter,allyPow,foePow,foe,buffOpen,tiers}=current!
-  const {guided,next,ready,missing,deployFirst}=formationRules(r,o,team)
+  const {o,r,team,selected,filter,allyPow,foePow,foe,buffOpen,tiers,levelLimit}=current!
+  const {guided,next,ready,missing,deployFirst,opening}=formationRules(r,o,team)
+  const iron=ironPass(o)
   const buff=formationBuff(r.slots)
   const level=(id:number)=>roadLevel(r,id)
-  const train=(id:number)=>id===next?.id||level(id)<roadCap(o.stage)&&r.experience>=cost(level(id))
+  const train=(id:number)=>!iron&&(id===next?.id||!guided&&level(id)<levelLimit&&r.experience>=cost(level(id)))
   function badge(k:string,id:number){
    const front=fighter(o,id).front
    node(k+'_class').set({src:front?'assets/hero-armor.webp':'assets/hero-bow.webp',fill:null})
   }
   value('title',o.title)
-  value('stage',Math.max(1,o.stage-3))
+  value('stage',o.road?Math.max(1,o.stage-3):o.drill?'演':o.stage)
   value('blue',allyPow.toLocaleString('zh-CN'))
   value('red',foePow.toLocaleString('zh-CN'))
   node('foe').src=foe||'assets/siege.webp'
@@ -142,8 +143,8 @@ export function bindDeploy(ui:any,fire:(k:string)=>void){
   node('ally').src=portrait(0)
   node('exit').visible=!next
   tap('exit','exit',!next)
-  tap('train','train',!guided)
-  node('train').visible=!guided
+  tap('train','train',!guided&&!iron)
+  node('train').visible=!guided&&!iron
   node('dot').visible=!guided&&team.some(train)
   tap('buff')
   tap('clear','buff',buffOpen)
@@ -152,36 +153,45 @@ export function bindDeploy(ui:any,fire:(k:string)=>void){
   tiers.forEach((t,i)=>{
    value('kind'+i,t.name)
    value('req'+i,t.req)
-   value('bonus'+i,(t.on?'✓ ':'')+t.fx)
+   value('bonus'+i,(t.on?'已生效 ':'')+t.fx)
    node('bonus'+i).color=t.on?'#216044':'#574533'
   })
   tap('auto','auto',!next)
   tap('start','start',ready)
-  node('start').disabled=!ready&&!guided
+  node('auto').disabled=!!next
+  node('start').disabled=!ready
   const filters=['all','front','back']
   filters.forEach((k,i)=>{
    node('filter'+i).set({fill:k===filter?'#a33420':'#35271e'})
    tap('filter'+i,'filter-'+k,!guided)
   })
   const members=team.filter(id=>filter==='all'||fighter(o,id).front===(filter==='front'))
-  for(let i=0;i<4;i++){
+  // Four expedition cards, five regular slots and up to six recruits at
+  // the training ground. Scale the whole row so hit boxes follow the art.
+  const width=Math.max(388,members.length*97-8)
+  node('cards').set({x:206-width/2,w:width,scale:388/width})
+  for(let i=0;i<6;i++){
    const k='unit'+i,id=members[i]
    node(k).visible=id!=null
    if(id==null)continue
-   const deployed=r.slots.includes(id),earned=Math.floor(roadMerit(r,id)/6)
-   node(k).frame=frame(id)
+   const deployed=r.slots.includes(id)
+   const earned=o.road?Math.floor(roadMerit(r,id)/6):r.stars[id]??0
+   const part=(r as Roster&{steps?:number[]}).steps?.[id]??0
+   node(k).frame=frame(id,o)
    node(k+'_image').src=roadCrop(id)
-   node(k+'_step').src=petal(earned>=5?6:roadMerit(r,id)%6)
+   node(k+'_step').src=o.road?petal(earned>=5?6:roadMerit(r,id)%6):
+    'assets/b-petal-5-'+(earned>=10?5:part)+(earned>=5?'-red':'')+'.webp'
+   node(k+'_step').visible=!iron
    badge(k,id)
    value(k+'_level','Lv.'+level(id))
    node(k+'_shade').visible=node(k+'_check').visible=deployed
-   node(k+'_rank').visible=earned>0
-   node(k+'_rank').set({vars:{value:'★'+earned,count:earned}})
-   tap(k,'hero-'+id,!guided||id===next?.id)
+   node(k+'_rank').visible=!iron&&earned>0
+   node(k+'_rank').set({vars:{count:earned}})
+   tap(k,'hero-'+id,!iron&&(!guided||id===next?.id))
   }
   r.slots.forEach((id,i)=>{
    const k='tag'+i
-   tap('slot'+i,'slot-'+i,!guided)
+   tap('slot'+i,'slot-'+i,!guided&&!iron)
    node(k).visible=id>=0
    if(id<0)return
    badge(k,id)
@@ -189,12 +199,18 @@ export function bindDeploy(ui:any,fire:(k:string)=>void){
    node(k+'_up').visible=train(id)
    tap(k+'_up','train-'+id,train(id)&&(!guided||id===next?.id))
   })
-  guidedSlot=next?r.slots.indexOf(next.id):-1
-  node('hand').visible=node('guide').visible=guidedSlot>=0
+  const slot=next?r.slots.indexOf(next.id):-1
+  guideTarget=!next?'':slot>=0?'tag'+slot+'_up':'unit'+members.indexOf(next.id)
+  node('hand').visible=node('guide').visible=!!next
+  node('focus').visible=slot>=0
   node('dispatch_hand').visible=deployFirst
-  hand=deployFirst?'dispatch_hand':guidedSlot>=0?'hand':''
-  const tip=selected>=0?'点另一阵位交换，点原位撤下':missing?'拖拽或点击武将上阵，或一键布阵':'拖拽或点选调换阵位，点原位撤下'
-  value('tip',guided?'':tip)
+  hand=deployFirst?'dispatch_hand':next?'hand':''
+  const tip=iron?(deployFirst?'点「一键上阵」，让关口绫入阵':'重信迎敌，景久和绫放箭'):
+   deployFirst?'点「一键上阵」，前排迎敌，后排压阵':
+   next?'点'+(slot>=0?'箭头':'家臣卡')+'，将'+fighter(o,next.id).name+'升到 '+next.level+' 级':
+   selected>=0?(opening?'点另一阵位交换':'点另一阵位交换，点原位撤下'):
+   missing?'拖拽或点击武将上阵，或一键布阵':opening?'拖拽或点选阵位换位':'拖拽或点选调换阵位，点原位撤下'
+  value('tip',tip)
   return ['road_deploy']
  }
  function animate(){

@@ -1,5 +1,6 @@
 import type {View} from '../view'
 import {drawWarm} from './warm-render'
+import {adjustScene} from './frame-budget'
 
 export type StationView=Pick<View,'scene'|'root'|'renderer'|'sun'|'perspective'>
 // A cut can borrow a second lens on the station. Never relocate the save,
@@ -20,7 +21,10 @@ export function stationShot(view:StationView,x:number,z:number,halfWidth:number,
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld()
  }
- function draw(){drawWarm(renderer,scene,camera,'station',distance)}
+ function draw(){
+  adjustScene(renderer,performance.now(),false,camera)
+  drawWarm(renderer,scene,camera,'station',distance)
+ }
  function restore(){
   camera.removeFromParent()
   sun.position.copy(light);sun.target.position.copy(target);sun.shadow.needsUpdate=true

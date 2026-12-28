@@ -107,7 +107,7 @@ export function showBeaconDesk(play:HTMLElement,done:(confirmed:boolean)=>void,p
  el.tabIndex=-1
  el.innerHTML=`<div class="bd-table">
    <header><h2>六哨舆图</h2><span>下次换报 <time></time></span></header>
-   <button type="button" class="bd-close" aria-label="离开烽火楼">×</button>
+   <button type="button" class="bd-close" aria-label="离开烽火楼"></button>
    <div class="bd-panes">${places.map(([title,art],i)=>`
     <figure><canvas aria-hidden="true"></canvas>
      <img src="${art}" draggable="false" alt="">
@@ -118,7 +118,7 @@ export function showBeaconDesk(play:HTMLElement,done:(confirmed:boolean)=>void,p
   </div>
   <div class="bd-route" hidden>
    <div class="bd-order">
-    <header>黑壁狱<button type="button" class="bd-close" aria-label="返回侦察图">×</button></header>
+    <header>黑壁狱<button type="button" class="bd-close" aria-label="返回侦察图"></button></header>
     <div class="bd-castle"><img src="${prison}" alt="黑壁狱"><img src="${tower}" alt=""><img src="${tower}" alt=""><img src="${gate}" alt=""></div>
     <p>押送重犯望月源十郎</p>
     <button type="button" class="bd-go">押送囚犯</button>

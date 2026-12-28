@@ -1,4 +1,5 @@
 import {deck,lip,road,wait,worldStep,type Transfer} from '../custody'
+import {landingProgress} from './opening-clock'
 import * as T from 'three'
 import {Person} from '../people'
 import {escortActing,leadLine} from './escort-acting'
@@ -7,7 +8,7 @@ import type {cart} from './procession'
 
 // Bound hands can't catch a fall. Shuffle to the lip, hesitate, drop under
 // gravity once the trailing sole is clear, and absorb the landing at the knees.
-const push=.52,land=.697
+const push=.52,land=landingProgress
 export function disembark(van:ReturnType<typeof cart>,progress:number){
  // Turn while unfolding the knees. Finish facing the hatch before approaching the lip.
  const u=clamp(progress),turn=ease(.005,.28,u)

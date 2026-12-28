@@ -24,7 +24,8 @@ function make(area){
  ]})
  if(area==='action')return {visible:false,z:76,attach:'column',children:[
   group('main',0,0,'fill','fill',[
-   ...many(10,i=>box('head'+i,'world',0,0,27,5,{
+   ...many(11,i=>box('head'+i,'world',0,0,27,5,{
+    visible:i<10,
     fill:'#422929',pivot:[.5,.5],preview:[21+i%5*14,i<5?59:38],clamp:2,children:[
      box('health'+i,'bar',1,1,25,3,{max:100,value:90,showValue:false,bg:'#392222',
       fill:i<5?'#8ce05a':'#ef6459',fillHi:i<5?'#a3e477':'#ff8877',fillLo:i<5?'#73bd45':'#ca4944'}),

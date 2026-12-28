@@ -3,7 +3,7 @@ import {wolfOfficeSet} from './engine/wolf-office-set'
 import type {Speech} from './engine/panels-film'
 import type {LandState} from './land'
 import {busts} from './cast-art'
-import {fx} from './foley'
+import {fx,prepareFx} from './foley'
 import {stopVoice,voicePending,prepareVoice} from './voice'
 import './land-scenes.css'
 import './wolf-office.css'
@@ -28,7 +28,7 @@ function recommendation(){
   <div class="wo-card">
    <div class="wo-gold"></div><img class="wo-hero" alt="荒木甚内" src="${busts[137]}">
    <div class="wo-quote">“带上人相书，驿站见。”</div>
-   <button class="wo-dismiss" aria-label="关闭推荐">×</button>
+   <button class="wo-dismiss" aria-label="关闭推荐"></button>
    <div class="wo-name"><em>UR</em>荒木甚内</div>
    <div class="wo-profile">
     <strong>浪人　·　骑将</strong>
@@ -76,9 +76,12 @@ export function playWolfOffice(play:HTMLElement,view:StationView,onDone:()=>void
    const [id,name,text]=(phase==='offer'?offer:order)[index]
    line=[now,id,undefined,name,text,id===139?'wolf_'+phase+'_'+index:undefined]
    if(phase==='offer'&&index===3)prepareVoice('land','wolf_offer_4')
+   if(phase==='offer'&&index<=2)prepareFx(['coins'])
+   if(phase==='offer'&&index===offer.length-1)prepareFx(['recruit'])
    fx('page')
   }
-  if(phase==='card'){fx('recruit');el('keep').focus({preventScroll:true})}
+  if(phase==='entry')prepareFx(['page'])
+  if(phase==='card'){prepareFx(['cloth','collect','page']);fx('recruit');el('keep').focus({preventScroll:true})}
   if(phase==='star'){fx('cloth');if(!shown)prepareVoice('land','wolf_order_0')}
   if(phase==='home')home.focus({preventScroll:true})
  }
